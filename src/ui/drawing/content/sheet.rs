@@ -224,7 +224,7 @@ pub fn show_consent(ctx: &egui::Context) -> ConsentAction {
             ui.add_space(14.0);
             ui.label(kit::text(
                 tr!(
-                    "To show its text and the author's picture, DegenView sends this post's link to {host}, asks X's embed service for the author's picture and downloads it from X's image server. The few lines and the picture it gets back are kept on the card. Nothing else is sent: no account, no cookies, nothing about your charts.",
+                    "To show its text and the author's picture, Svechka sends this post's link to {host}, asks X's embed service for the author's picture and downloads it from X's image server. The few lines and the picture it gets back are kept on the card. Nothing else is sent: no account, no cookies, nothing about your charts.",
                     host = FETCH_HOST
                 ),
                 size::SUBHEADLINE,

@@ -1,5 +1,5 @@
-//! TradingView's settings as DegenView's. Each tool starts with DegenView's own default look and
-//! takes what the drawing sets, where DegenView has the setting. TradingView names and nests these
+//! TradingView's settings as Svechka's. Each tool starts with Svechka's own default look and
+//! takes what the drawing sets, where Svechka has the setting. TradingView names and nests these
 //! differently from tool to tool; the names are those of the web app's own default settings.
 
 use super::super::color::{self, with_transparency};
@@ -66,7 +66,7 @@ fn line_in(object: &Value, base: MiddleLine) -> MiddleLine {
 }
 
 /// The tools whose levels are read: TradingView stores theirs as `level1`…, each
-/// `[ratio, colour, shown]`, and numbers them as DegenView's defaults do.
+/// `[ratio, colour, shown]`, and numbers them as Svechka's defaults do.
 pub(super) fn reads_levels(tool: Tool) -> bool {
     matches!(
         tool,
@@ -293,7 +293,7 @@ fn horizontal(name: &str) -> Option<HorizontalAlign> {
 }
 
 /// TradingView names the edge of the words that meets the line, so its `bottom` is above the line;
-/// DegenView names the side of the line.
+/// Svechka names the side of the line.
 fn vertical(name: &str) -> Option<VerticalAlign> {
     match name {
         "bottom" => Some(VerticalAlign::Top),
@@ -420,7 +420,7 @@ fn channel(raw: &RawDrawing, style: &mut DrawingStyle) {
             style.middle_line.dash = dash(code);
         }
     }
-    // DegenView's extra lines are at 0.25, 0.75, -0.25 and 1.25, in that order.
+    // Svechka's extra lines are at 0.25, 0.75, -0.25 and 1.25, in that order.
     for (slot, key) in ["level3", "level5", "level1", "level7"].iter().enumerate() {
         let (Some(stored), Some(level)) = (raw.props.get(*key), style.channel_levels.get_mut(slot))
         else {

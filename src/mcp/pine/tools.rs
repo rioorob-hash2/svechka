@@ -7,7 +7,7 @@ use crate::mcp::chart::tools::ChartPineParams;
 use crate::mcp::pine::{self, InputArgs, PineCommand, Target, Version};
 use crate::mcp::state::ClientIdentity;
 use crate::mcp::tools::{
-    Caller, DegenViewMcp, failure, invalid, parse_chart_id, parse_id, parse_workspace_id,
+    Caller, SvechkaMcp, failure, invalid, parse_chart_id, parse_id, parse_workspace_id,
     unexpected,
 };
 use crate::mcp::types::{
@@ -212,10 +212,10 @@ fn parse_instance_id(raw: &str) -> Result<u64, CallToolResult> {
 }
 
 #[tool_router(router = pine_router, vis = "pub(in crate::mcp)")]
-impl DegenViewMcp {
+impl SvechkaMcp {
     #[tool(
         name = "degenview_list_pine_scripts",
-        description = "List the Pine scripts in DegenView's Pine Studio: id, name, type (indicator, strategy, library), whether an unsaved draft exists, and the last compile status. No file paths are returned.",
+        description = "List the Pine scripts in Svechka's Pine Studio: id, name, type (indicator, strategy, library), whether an unsaved draft exists, and the last compile status. No file paths are returned.",
         annotations(
             read_only_hint = true,
             destructive_hint = false,
@@ -320,7 +320,7 @@ impl DegenViewMcp {
 
     #[tool(
         name = "degenview_save_pine_script",
-        description = "Save a Pine script's current draft over its saved source, as the editor's Save does (records a revision, keeps history). Needs expected_revision to match the draft you reviewed, and the draft must compile without errors (COMPILATION_FAILED otherwise; the draft is kept). Charts keep running the source they were applied with; alert subscriptions to this script will show 'script changed'. Saving cannot be undone from here (revision history stays in the Pine Studio). Asks the user to approve it in DegenView first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
+        description = "Save a Pine script's current draft over its saved source, as the editor's Save does (records a revision, keeps history). Needs expected_revision to match the draft you reviewed, and the draft must compile without errors (COMPILATION_FAILED otherwise; the draft is kept). Charts keep running the source they were applied with; alert subscriptions to this script will show 'script changed'. Saving cannot be undone from here (revision history stays in the Pine Studio). Asks the user to approve it in Svechka first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
         annotations(
             read_only_hint = false,
             destructive_hint = true,
@@ -368,7 +368,7 @@ impl DegenViewMcp {
 
     #[tool(
         name = "degenview_compile_pine_script",
-        description = "Compile a Pine script (saved or draft) or a source string with DegenView's own compiler and return its errors and warnings with codes and line/column positions. Compiling does not run the script: no trades, alerts, webhooks, saves or chart changes. A name nothing defines is reported as an error (PINE3050 variable, PINE3051 function). The check is lenient (a name declared anywhere counts, and members of builtin namespaces such as ta.* are judged only at run time), so a clean compile does not prove the script runs; apply it to a chart (degenview_add_pine_script_to_chart) and read its last-run error with degenview_get_pine_instance.",
+        description = "Compile a Pine script (saved or draft) or a source string with Svechka's own compiler and return its errors and warnings with codes and line/column positions. Compiling does not run the script: no trades, alerts, webhooks, saves or chart changes. A name nothing defines is reported as an error (PINE3050 variable, PINE3051 function). The check is lenient (a name declared anywhere counts, and members of builtin namespaces such as ta.* are judged only at run time), so a clean compile does not prove the script runs; apply it to a chart (degenview_add_pine_script_to_chart) and read its last-run error with degenview_get_pine_instance.",
         annotations(
             read_only_hint = true,
             destructive_hint = false,
@@ -618,7 +618,7 @@ impl DegenViewMcp {
 
     #[tool(
         name = "degenview_list_pine_alerts",
-        description = "List the alert subscriptions of Pine scripts: script, market, timeframe, state (active, paused, script_changed, script_deleted) and note. cannot_run is set on an active alert that does not fire because its script does not compile or stopped with a runtime error, with the diagnostic; it is known only once the alert's chart has been open since DegenView started. DegenView keeps no log of fired script alerts, so no history is returned (event_history_available is false); reading never runs a script or sends anything.",
+        description = "List the alert subscriptions of Pine scripts: script, market, timeframe, state (active, paused, script_changed, script_deleted) and note. cannot_run is set on an active alert that does not fire because its script does not compile or stopped with a runtime error, with the diagnostic; it is known only once the alert's chart has been open since Svechka started. Svechka keeps no log of fired script alerts, so no history is returned (event_history_available is false); reading never runs a script or sends anything.",
         annotations(
             read_only_hint = true,
             destructive_hint = false,
@@ -739,7 +739,7 @@ impl DegenViewMcp {
 
     #[tool(
         name = "degenview_remove_pine_instance",
-        description = "Take a script off a chart. The saved script is left alone, and the user can undo the removal in the app. Refused with CONFLICT while a script alert is armed on the instance, because removing it would silence that alert. Asks the user to approve it in DegenView first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
+        description = "Take a script off a chart. The saved script is left alone, and the user can undo the removal in the app. Refused with CONFLICT while a script alert is armed on the instance, because removing it would silence that alert. Asks the user to approve it in Svechka first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
         annotations(
             read_only_hint = false,
             destructive_hint = true,
@@ -785,7 +785,7 @@ impl Drop for AbortOnDrop {
     }
 }
 
-impl DegenViewMcp {
+impl SvechkaMcp {
     /// Runs a script-library read or compile off the async workers and off the app thread, at
     /// most `PINE_JOBS` at a time. The permission is checked again once the work is done: a
     /// credential revoked meanwhile gets nothing.

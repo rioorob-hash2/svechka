@@ -1,5 +1,5 @@
 use super::AppAction;
-use super::DegenViewApp;
+use super::SvechkaApp;
 use super::alert::SharedFxRates;
 use super::mcp::McpQuestions;
 use super::now_ms;
@@ -272,7 +272,7 @@ fn show_session_save_error(ctx: &egui::Context, error: &SessionSaveError) {
         tint: kit::ORANGE,
         title: tr!("Couldn\u{2019}t Save Open Tabs"),
         message: tr!(
-            "DegenView couldn\u{2019}t save which tabs are open, so they may not reopen after a restart. It keeps trying in the background."
+            "Svechka couldn\u{2019}t save which tabs are open, so they may not reopen after a restart. It keeps trying in the background."
         ),
     };
     let dismissed = kit::notice_with(ctx, egui::Id::new("session-save-error"), &spec, |ui| {
@@ -303,7 +303,7 @@ fn show_restart_prompt(ctx: &egui::Context, env: &WindowEnv, update: &UpdateView
         return;
     }
     let message = tr!(
-        "DegenView {version} is ready. DegenView will close and reopen.",
+        "Svechka {version} is ready. Svechka will close and reopen.",
         version = version
     );
     let outcome = kit::alert(
@@ -334,7 +334,7 @@ fn show_restart_prompt(ctx: &egui::Context, env: &WindowEnv, update: &UpdateView
     }
 }
 
-impl DegenViewApp {
+impl SvechkaApp {
     pub(super) fn sync_viewports(&self, ctx: &egui::Context) {
         // What a script alert would watch: the focused chart's market.
         let chart_info = self

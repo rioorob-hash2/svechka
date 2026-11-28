@@ -204,7 +204,7 @@ pub enum LeftOut {
         symbol: TvSymbol,
         count: usize,
     },
-    /// Drawings of a kind DegenView has no tool for.
+    /// Drawings of a kind Svechka has no tool for.
     DrawingsOfTool {
         class: String,
         count: usize,
@@ -215,14 +215,14 @@ pub enum LeftOut {
     PositionsWithoutPriceStep(usize),
     /// Drawings whose points do not make their shape.
     BrokenDrawings(usize),
-    /// Drawings whose text was cut to DegenView's limit.
+    /// Drawings whose text was cut to Svechka's limit.
     CutText(usize),
     Indicator(String),
-    /// An indicator is brought over with DegenView's settings, not TradingView's.
+    /// An indicator is brought over with Svechka's settings, not TradingView's.
     IndicatorSettings(String),
     /// Charts TradingView keeps but its grid does not show.
     HiddenCharts(usize),
-    /// A chart type DegenView does not draw.
+    /// A chart type Svechka does not draw.
     ChartStyle(i64),
     /// An interval that is not a length of time (ticks, ranges).
     Interval(String),
@@ -234,7 +234,7 @@ pub enum LeftOut {
     SameMarket(usize),
     /// Symbols past what a watchlist holds.
     ListFull(usize),
-    /// Fibonacci or Gann drawings brought over with DegenView's levels.
+    /// Fibonacci or Gann drawings brought over with Svechka's levels.
     DefaultLevels(usize),
     /// Drawings pinned to a place on the screen.
     Pinned(usize),

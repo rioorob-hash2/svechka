@@ -5,6 +5,7 @@
 #[cfg(test)]
 pub mod mock;
 pub mod native;
+pub mod supabase;
 
 use super::record::{RecordName, SyncRecord};
 use std::sync::Arc;
@@ -57,7 +58,7 @@ pub enum AccountChange {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ZoneEvent {
-    /// The user deleted DegenView's iCloud data (or the zone) elsewhere.
+    /// The user deleted Svechka's iCloud data (or the zone) elsewhere.
     Deleted,
     Purged,
     /// iCloud lost its encryption keys; every record must be uploaded again.
@@ -228,7 +229,7 @@ mod tests {
     #[test]
     fn the_production_schema_error_is_recognised() {
         assert!(super::schema_not_deployed(
-            "Error saving record <CKRecordID: 0x1; recordName=watchlist.1> to server: Cannot create new type DegenViewSyncRecord in production schema"
+            "Error saving record <CKRecordID: 0x1; recordName=watchlist.1> to server: Cannot create new type SvechkaSyncRecord in production schema"
         ));
         assert!(!super::schema_not_deployed(
             "The network connection was lost"

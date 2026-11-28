@@ -31,22 +31,22 @@
 ; makes the next installer install beside the old one instead of over it. The app writes the same
 ; id (`INSTALLER_APP_ID` in src/service/update/install/installed_version.rs, kept in step by a test) to keep
 ; the displayed version current after a self-update.
-AppId={{79717C79-2D1E-4206-B25A-F3E626438640}
-AppName=DegenView
+AppId={{B4C1E9A2-7D53-4F08-9A61-15C2D8E34F77
+AppName=Svechka
 AppVersion={#AppVersion}
-AppPublisher=Nico Oelgart
-AppPublisherURL=https://github.com/degenview/degenview
-AppSupportURL=https://github.com/degenview/degenview/issues
+AppPublisher=rioorob-hash2
+AppPublisherURL=https://github.com/rioorob-hash2/svechka
+AppSupportURL=https://github.com/rioorob-hash2/svechka/issues
 ; Per-user only, on purpose. With no admin rights {autopf} is %LOCALAPPDATA%\Programs, a folder the
 ; app can write to, which is what the self-updater needs; an all-users install under Program Files
 ; could not update itself. So there is no PrivilegesRequiredOverridesAllowed.
 PrivilegesRequired=lowest
-DefaultDirName={autopf}\DegenView
+DefaultDirName={autopf}\Svechka
 DisableProgramGroupPage=yes
 ArchitecturesAllowed={#ArchAllowed}
 ArchitecturesInstallIn64BitMode={#ArchAllowed}
 LicenseFile=..\..\LICENSE.md
-SetupIconFile=..\..\assets\brand\DegenView.ico
+SetupIconFile=..\..\assets\brand\Svechka.ico
 UninstallDisplayIcon={app}\degenview.exe
 WizardStyle=modern
 Compression=lzma2
@@ -55,7 +55,7 @@ SolidCompression=yes
 CloseApplications=yes
 RestartApplications=no
 OutputDir=..\..\dist
-OutputBaseFilename=DegenView-{#Tag}-windows-{#Arch}-setup
+OutputBaseFilename=Svechka-{#Tag}-windows-{#Arch}-setup
 ShowLanguageDialog=auto
 
 [Languages]

@@ -56,7 +56,7 @@ pub fn app_icon() -> std::sync::Arc<egui::IconData> {
         {
             return Arc::new(icon);
         }
-        let bytes = include_bytes!("../../../assets/brand/DegenView-512-rounded.png");
+        let bytes = include_bytes!("../../../assets/brand/Svechka-512-rounded.png");
         Arc::new(eframe::icon_data::from_png_bytes(bytes).expect("the bundled icon decodes"))
     }))
 }

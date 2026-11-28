@@ -1,4 +1,4 @@
-//! TradingView's chart grids, as DegenView's columns. A layout names its arrangement with a code
+//! TradingView's chart grids, as Svechka's columns. A layout names its arrangement with a code
 //! (`s`, `2h`, `3s`…); the table here is the web app's own: `h(…)` puts its parts side by side,
 //! `v(…)` one above the other, and a number is the chart at that place in the layout's list.
 
@@ -64,7 +64,7 @@ const ARRANGEMENTS: &[(&str, &str)] = &[
     ),
 ];
 
-/// Columns from left to right, each holding chart places from top to bottom. A DegenView grid is
+/// Columns from left to right, each holding chart places from top to bottom. A Svechka grid is
 /// columns only, so a chart spanning several of TradingView's columns sits in the first of them.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Grid {

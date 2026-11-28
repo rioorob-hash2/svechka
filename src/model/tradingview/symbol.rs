@@ -1,4 +1,4 @@
-//! TradingView's `EXCHANGE:TICKER` names and how each exchange DegenView serves writes the same
+//! TradingView's `EXCHANGE:TICKER` names and how each exchange Svechka serves writes the same
 //! market. A pair is split only at a known quote currency; a venue no provider serves, and a
 //! derivative, are reported as such and left for the user to map.
 

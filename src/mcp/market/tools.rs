@@ -14,7 +14,7 @@ use crate::mcp::market::{
 };
 use crate::mcp::state::ClientIdentity;
 use crate::mcp::tools::{
-    Caller, DegenViewMcp, McpSource, alpaca_configured, failure, invalid, oanda_configured,
+    Caller, SvechkaMcp, McpSource, alpaca_configured, failure, invalid, oanda_configured,
     parse_id, unexpected,
 };
 use crate::model::mcp::Permission;
@@ -455,14 +455,14 @@ fn search_all(
                     if data == DataSource::Alpaca && !alpaca_ready {
                         return (
                             source,
-                            Err("Alpaca needs API credentials: add them in DegenView Settings > API Keys"
+                            Err("Alpaca needs API credentials: add them in Svechka Settings > API Keys"
                                 .to_owned()),
                         );
                     }
                     if data == DataSource::Oanda && !oanda_ready {
                         return (
                             source,
-                            Err("Oanda needs API credentials: add them in DegenView Settings > Oanda"
+                            Err("Oanda needs API credentials: add them in Svechka Settings > Oanda"
                                 .to_owned()),
                         );
                     }
@@ -484,7 +484,7 @@ fn search_all(
 }
 
 #[tool_router(router = market_router, vis = "pub(in crate::mcp)")]
-impl DegenViewMcp {
+impl SvechkaMcp {
     #[tool(
         name = "degenview_search_symbols",
         description = "Search the market data providers for symbols by ticker or name. Returns, per hit, the `source` and `symbol` to pass to degenview_add_chart, degenview_get_quotes, degenview_create_price_alert and the watchlist tools, plus how the app labels it. Searches Binance, Coinbase, OKX, Kraken, Bybit, Gate.io, MEXC, CoinGecko, DEXScreener and (with API keys) Alpaca stocks and Oanda forex side by side. Binance hits ending in `.P` (`BTCUSDT.P`) are USDⓈ-M perpetual futures, priced apart from the spot pair; a provider that fails is reported in `source_errors` while the others still answer. Hits only prove the provider lists the market; ask degenview_get_quotes for a price.",
@@ -636,12 +636,12 @@ impl DegenViewMcp {
             .instrument;
         if source == DataSource::Alpaca && !alpaca_configured().await {
             return Err(failure(&McpError::Unsupported(
-                "Alpaca needs API credentials: add them in DegenView Settings > API Keys".into(),
+                "Alpaca needs API credentials: add them in Svechka Settings > API Keys".into(),
             )));
         }
         if source == DataSource::Oanda && !oanda_configured().await {
             return Err(failure(&McpError::Unsupported(
-                "Oanda needs API credentials: add them in DegenView Settings > Oanda".into(),
+                "Oanda needs API credentials: add them in Svechka Settings > Oanda".into(),
             )));
         }
         let Some(permit) = self.shared.try_candle_job() else {
@@ -862,7 +862,7 @@ impl DegenViewMcp {
 
     #[tool(
         name = "degenview_delete_watchlist",
-        description = "Permanently delete a watchlist and its markets and sections. This cannot be undone from here. Favorites (is_favorites) cannot be deleted. Asks the user to approve it in DegenView first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
+        description = "Permanently delete a watchlist and its markets and sections. This cannot be undone from here. Favorites (is_favorites) cannot be deleted. Asks the user to approve it in Svechka first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
         annotations(
             read_only_hint = false,
             destructive_hint = true,
@@ -885,7 +885,7 @@ impl DegenViewMcp {
     }
 }
 
-impl DegenViewMcp {
+impl SvechkaMcp {
     async fn change_watchlist(
         &self,
         client: &ClientIdentity,

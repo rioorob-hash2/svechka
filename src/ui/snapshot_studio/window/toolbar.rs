@@ -250,7 +250,7 @@ fn include(ui: &mut Ui, input: &Input<'_>, output: &mut Output) {
         },
         Toggle {
             icon: Icon::Branding,
-            name: tr!("DegenView mark"),
+            name: tr!("Svechka mark"),
             on: include.branding,
             unavailable: (config.style != Style::Styled)
                 .then_some(tr!("The mark belongs to the Styled look")),

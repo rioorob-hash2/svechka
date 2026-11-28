@@ -69,7 +69,7 @@ fn a_set_of_permissions_reads_as_how_much_and_where_not_as_a_capsule_per_area() 
             false
         )
     );
-    // Anything that changes DegenView says so, names what it changes, and counts the rest.
+    // Anything that changes Svechka says so, names what it changes, and counts the rest.
     let mixed = PermissionSet::of([
         Permission::ChartsRead,
         Permission::ChartsCreate,

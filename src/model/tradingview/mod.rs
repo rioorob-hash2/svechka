@@ -1,5 +1,5 @@
 //! What a TradingView account holds, as far as this machine's copy of the desktop app knows it,
-//! and the pure rules that turn it into DegenView layouts, drawings, watchlists and scripts.
+//! and the pure rules that turn it into Svechka layouts, drawings, watchlists and scripts.
 //!
 //! TradingView keeps charts on its servers. The desktop app is a browser, so what it last loaded
 //! is in its HTTP cache; `service::tradingview` reads that and this module understands it. A

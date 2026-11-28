@@ -8,7 +8,7 @@ use crate::mcp::portfolio::{
     PortfolioCommand, PortfoliosResult, TransactionsResult, value_holdings,
 };
 use crate::mcp::state::ClientIdentity;
-use crate::mcp::tools::{Caller, DegenViewMcp, failure, invalid, parse_id, unexpected};
+use crate::mcp::tools::{Caller, SvechkaMcp, failure, invalid, parse_id, unexpected};
 use crate::model::InstrumentId;
 use crate::model::mcp::Permission;
 use rmcp::handler::server::wrapper::{Json, Parameters};
@@ -59,7 +59,7 @@ fn portfolio_id(raw: Option<&str>) -> Result<Option<u64>, CallToolResult> {
 }
 
 #[tool_router(router = portfolio_router, vis = "pub(in crate::mcp)")]
-impl DegenViewMcp {
+impl SvechkaMcp {
     #[tool(
         name = "degenview_list_portfolios",
         description = "List the user's portfolios: id, name, base currency, whether archived, how many transactions, and which one the app has selected. `privacy_mode` says whether the app hides amounts on screen; the figures returned are real. Read-only.",
@@ -207,7 +207,7 @@ impl DegenViewMcp {
     }
 }
 
-impl DegenViewMcp {
+impl SvechkaMcp {
     /// Fails when `client` lost `permission` while the call was waiting.
     pub(in crate::mcp) fn still_allowed(
         &self,

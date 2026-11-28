@@ -1,6 +1,6 @@
 //! The moving picture at the head of the offer: a chart with its drawings in a TradingView
 //! window, the things to bring over travelling across, and the same chart building up in a
-//! DegenView window. Painter code and the app's own icon, so it follows the theme.
+//! Svechka window. Painter code and the app's own icon, so it follows the theme.
 
 use crate::ui::icons::{self, Icon};
 use crate::ui::kit::{self, MEDIUM, size};
@@ -45,7 +45,7 @@ const CANDLES: [[f32; 4]; 11] = [
     [0.32, 0.14, 0.36, 0.08],
 ];
 
-/// How much of the DegenView chart there is at `phase` (0 to 1) of a round: its candles, then
+/// How much of the Svechka chart there is at `phase` (0 to 1) of a round: its candles, then
 /// its drawings.
 fn built(phase: f32) -> (f32, f32) {
     let ramp = |from: f32, to: f32| ((phase - from) / (to - from)).clamp(0.0, 1.0);
@@ -67,7 +67,7 @@ pub fn paint(ui: &Ui, rect: Rect, time: f64) {
     window(ui, &painter, from, "TradingView", None);
     chart(&painter, body(from), 1.0, 1.0);
 
-    window(ui, &painter, to, "DegenView", Some(app_icon()));
+    window(ui, &painter, to, "Svechka", Some(app_icon()));
     let (candles, drawings) = built(phase);
     chart(&painter, body(to), candles, drawings);
 
@@ -86,7 +86,7 @@ pub fn paint(ui: &Ui, rect: Rect, time: f64) {
 /// How long the arrival takes to play.
 pub const ARRIVAL: f64 = 1.4;
 
-/// The end of the move, across `rect`: the DegenView window fills with what came over and a check
+/// The end of the move, across `rect`: the Svechka window fills with what came over and a check
 /// is drawn beside it, once. `since` is how long ago that began; `whole` is `false` when nothing
 /// arrived, and then the window stays empty and unmarked.
 pub fn arrived(ui: &Ui, rect: Rect, since: f64, whole: bool) {
@@ -99,7 +99,7 @@ pub fn arrived(ui: &Ui, rect: Rect, since: f64, whole: bool) {
     };
     let middle = rect.center() + vec2(0.0, 6.0);
     let to = Rect::from_center_size(middle, WINDOW);
-    window(ui, &painter, to, "DegenView", Some(app_icon()));
+    window(ui, &painter, to, "Svechka", Some(app_icon()));
     let ramp = |from: f32, until: f32| ((played - from) / (until - from)).clamp(0.0, 1.0);
     chart(&painter, body(to), ramp(0.0, 0.55), ramp(0.45, 0.75));
     check(&painter, pos2(to.right() + 44.0, middle.y), ramp(0.65, 1.0));

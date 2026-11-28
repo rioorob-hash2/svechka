@@ -59,15 +59,15 @@ pub fn look(view: &UpdateView) -> Option<Look> {
             tr!("Update").to_owned(),
             match (installable, note) {
                 (true, _) => tr!(
-                    "DegenView {version} is available. Click to see what changed.",
+                    "Svechka {version} is available. Click to see what changed.",
                     version = version
                 ),
                 (false, Some(note)) => tr!(
-                    "DegenView {version} is available. {note}",
+                    "Svechka {version} is available. {note}",
                     version = version,
                     note = note
                 ),
-                (false, None) => tr!("DegenView {version} is available.", version = version),
+                (false, None) => tr!("Svechka {version} is available.", version = version),
             },
             kit::ORANGE,
             Some(Icon::ArrowUp),
@@ -87,7 +87,7 @@ pub fn look(view: &UpdateView) -> Option<Look> {
         Phase::Ready { version } => (
             tr!("Restart").to_owned(),
             tr!(
-                "DegenView {version} is ready. Restart to finish updating.",
+                "Svechka {version} is ready. Restart to finish updating.",
                 version = version
             ),
             kit::ORANGE,

@@ -4983,6 +4983,7 @@ name = "svechka"
 version = "0.6.0-rc.38"
 dependencies = [
  "axum",
+ "base64 0.22.1",
  "block2 0.6.2",
  "brotli-decompressor",
  "degenview-brokers",

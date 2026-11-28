@@ -1,6 +1,6 @@
-//! One TradingView layout as a DegenView layout: its charts in their grid, each with its market,
+//! One TradingView layout as a Svechka layout: its charts in their grid, each with its market,
 //! look, comparisons, indicators and drawings. TradingView files drawings by layout and market,
-//! DegenView by chart and market: a market's drawings go to the first chart that shows it, and
+//! Svechka by chart and market: a market's drawings go to the first chart that shows it, and
 //! those of a market no chart shows to the first chart, where switching to that market finds them.
 
 use super::{LeftOut, Mappings, Market, Placements, PlannedLayout};
@@ -21,10 +21,10 @@ use crate::model::{
 };
 use std::collections::BTreeMap;
 
-/// TradingView's built-in indicators DegenView draws natively.
+/// TradingView's built-in indicators Svechka draws natively.
 const NATIVE: [(&str, BuiltIn); 2] = [("Volume", BuiltIn::Volume), ("BB", BuiltIn::Bollinger)];
 
-/// TradingView's built-in indicators DegenView ships as Pine.
+/// TradingView's built-in indicators Svechka ships as Pine.
 const BUNDLED: [(&str, &str); 19] = [
     ("RSI", "rsi"),
     ("MACD", "macd"),

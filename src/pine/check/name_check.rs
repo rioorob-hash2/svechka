@@ -30,7 +30,7 @@ use crate::pine::{
 
 pub const UNDEFINED_VARIABLE: &str = "PINE3050";
 pub const UNDEFINED_FUNCTION: &str = "PINE3051";
-/// A call to a function DegenView does not run, in a namespace whose functions are all known.
+/// A call to a function Svechka does not run, in a namespace whose functions are all known.
 pub const UNKNOWN_MEMBER: &str = "PINE3053";
 
 /// Reports each variable read and function call whose name nothing defines. `import_aliases` are
@@ -123,7 +123,7 @@ fn unknown_member(name: &str, declared: &HashSet<String>) -> Option<String> {
     {
         return None;
     }
-    let mut message = format!("'{name}' is not a function DegenView runs.");
+    let mut message = format!("'{name}' is not a function Svechka runs.");
     if let Some(close) = closest(name, registry::members(namespace)) {
         message.push_str(&format!(" Did you mean '{close}'?"));
     }
@@ -220,7 +220,7 @@ fn head_is_defined(name: &str, declared: &HashSet<String>) -> bool {
         || OTHER_BUILTIN_HEADS.contains(&head)
 }
 
-/// Pine namespaces and object types DegenView has no table for, or whose members are only named
+/// Pine namespaces and object types Svechka has no table for, or whose members are only named
 /// constants (`size.small`, `display.none`). Scripts using the unsupported ones are reported
 /// elsewhere (`PINE9003`, `PINE7001`–`PINE7006`), so this pass leaves their members alone.
 const OTHER_BUILTIN_HEADS: &[&str] = &[
@@ -283,7 +283,7 @@ fn function_is_defined(name: &str, declared: &HashSet<String>) -> bool {
         || misc::UNIMPLEMENTED_FUNCTIONS.contains(&name)
 }
 
-/// Whether `name` is a function DegenView runs. Not the functions it knows only by name (the
+/// Whether `name` is a function Svechka runs. Not the functions it knows only by name (the
 /// unimplemented and unavailable ones, the object types): a script that reads one of those may
 /// be reading a variable of a newer Pine release.
 fn is_builtin_function(name: &str) -> bool {

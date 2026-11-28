@@ -4,9 +4,9 @@ fn main() {
     // Embed the app icon in the Windows executable (Explorer, taskbar, shortcuts).
     #[cfg(windows)]
     {
-        println!("cargo:rerun-if-changed=assets/brand/DegenView.ico");
+        println!("cargo:rerun-if-changed=assets/brand/Svechka.ico");
         winresource::WindowsResource::new()
-            .set_icon("assets/brand/DegenView.ico")
+            .set_icon("assets/brand/Svechka.ico")
             .compile()
             .expect("embed Windows icon");
     }

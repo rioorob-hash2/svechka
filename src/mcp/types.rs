@@ -627,7 +627,7 @@ pub struct PineAlertInfo {
 pub struct PineAlertsResult {
     pub subscriptions: Vec<PineAlertInfo>,
     pub total: usize,
-    /// DegenView does not keep a log of fired script alerts, so none can be returned.
+    /// Svechka does not keep a log of fired script alerts, so none can be returned.
     pub event_history_available: bool,
     pub recent_events: Vec<String>,
 }
@@ -812,7 +812,7 @@ pub struct CandlesResult {
     pub summary: Option<CandleSummary>,
     /// Whether the chart holds bars older than the first returned. Page back with `before`.
     pub has_older_loaded: bool,
-    /// Whether the market can serve more history than the chart holds. DegenView loads it only
+    /// Whether the market can serve more history than the chart holds. Svechka loads it only
     /// as someone scrolls the chart back, so asking again will not fetch it.
     pub older_history_available: bool,
     /// Whether the newest returned bar is still forming (its period has not ended).
@@ -865,7 +865,7 @@ pub struct DrawingsResult {
     pub drawings: Vec<DrawingInfo>,
     pub total: usize,
     pub truncated: bool,
-    /// Rows this version of DegenView cannot read; they are kept, not shown.
+    /// Rows this version of Svechka cannot read; they are kept, not shown.
     pub unreadable: usize,
 }
 

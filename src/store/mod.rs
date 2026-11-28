@@ -40,7 +40,7 @@ pub fn open_default() -> Result<SharedStore, Box<dyn std::error::Error>> {
     let dir = crate::paths::data_dir().ok_or("cannot locate the application data directory")?;
     std::fs::create_dir_all(&dir)?;
     Ok(Arc::new(Mutex::new(Store::open(
-        &dir.join("degenview.sqlite"),
+        &dir.join("svechka.sqlite"),
     )?)))
 }
 

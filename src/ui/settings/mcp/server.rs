@@ -37,7 +37,7 @@ pub(super) fn server_section(
             Icon::CheckCircle,
             tr!("Ask before high-impact requests"),
             Some(tr!(
-                "Deleting alerts, charts, drawings or watchlists, saving over a script, and every paper order wait for your approval in DegenView. On unless you turn it off. A credential with remote access is asked about every change, whatever this says."
+                "Deleting alerts, charts, drawings or watchlists, saving over a script, and every paper order wait for your approval in Svechka. On unless you turn it off. A credential with remote access is asked about every change, whatever this says."
             )),
             |ui| {
                 let mut required = input.settings.require_confirmation;

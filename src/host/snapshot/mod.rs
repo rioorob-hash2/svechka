@@ -87,7 +87,7 @@ impl SnapshotHost {
         let Some(provider) = providers::provider(id) else {
             return Hosting::Unavailable(
                 tr!(
-                    "This snapshot host is not in this version of DegenView. Choose another in Settings ▸ Snapshots."
+                    "This snapshot host is not in this version of Svechka. Choose another in Settings ▸ Snapshots."
                 )
                 .to_owned(),
             );

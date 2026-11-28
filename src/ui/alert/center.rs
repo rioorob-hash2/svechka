@@ -353,13 +353,13 @@ pub fn runtime_badge(health: &AlertRuntimeHealth) -> (&'static str, Tone, &'stat
         (
             tr!("Background agent active"),
             Tone::Good,
-            tr!("Alerts keep being checked when DegenView is closed."),
+            tr!("Alerts keep being checked when Svechka is closed."),
         )
     } else {
         (
             tr!("Foreground evaluation only"),
             Tone::Warning,
-            tr!("Alerts are only checked while DegenView is open."),
+            tr!("Alerts are only checked while Svechka is open."),
         )
     }
 }
@@ -573,7 +573,7 @@ fn header(
                 kit::ORANGE,
                 tr!("Notifications are turned off"),
                 Some(tr!(
-                    "Alerts still fire and are logged here, but macOS will not show them. Allow DegenView in System Settings."
+                    "Alerts still fire and are logged here, but macOS will not show them. Allow Svechka in System Settings."
                 )),
                 Some(tr!("Open Settings")),
             ) {
@@ -1250,7 +1250,7 @@ fn history_row(
                     Sense::hover(),
                 )
                 .on_hover_text(tr!(
-                    "Seen late: the price crossed while DegenView was not watching."
+                    "Seen late: the price crossed while Svechka was not watching."
                 ));
             width + 6.0
         },

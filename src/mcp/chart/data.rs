@@ -458,7 +458,7 @@ pub fn plan_edit(
     })?;
     if current.locked() {
         return Err(McpError::Conflict(format!(
-            "Drawing {} is locked; unlock it in DegenView first",
+            "Drawing {} is locked; unlock it in Svechka first",
             edit.drawing_id
         )));
     }
@@ -527,7 +527,7 @@ pub fn plan_remove(existing: &[Drawing], ids: &[u64]) -> Result<Vec<DrawingComma
             })?;
         if drawing.locked() {
             return Err(McpError::Conflict(format!(
-                "Drawing {id} is locked; unlock it in DegenView first. Nothing was removed"
+                "Drawing {id} is locked; unlock it in Svechka first. Nothing was removed"
             )));
         }
         seen.push(*id);

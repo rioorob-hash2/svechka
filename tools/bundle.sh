@@ -62,14 +62,14 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 mkdir -p "$helper/Contents/MacOS" "$helper/Contents/Resources"
 cp target/release/degenview "$executable"
 cp target/release/degenview-alert-agent "$helper_executable"
-cp assets/brand/DegenView.icns "$app/Contents/Resources/DegenView.icns"
+cp assets/brand/Svechka.icns "$app/Contents/Resources/Svechka.icns"
 # The fonts compiled into the app are under the SIL OFL, which wants its text and the copyright
 # notice to travel with every copy of them.
 mkdir -p "$app/Contents/Resources/Licenses"
 cp assets/fonts/OFL-JetBrainsMono.txt assets/fonts/OFL-NotoSansSymbols2.txt assets/fonts/OFL-Inter.txt assets/fonts/OFL-NotoSansSC.txt "$app/Contents/Resources/Licenses/"
 cp assets/fonts/README.md "$app/Contents/Resources/Licenses/FONTS.md"
 # The helper shares the app icon: Login Items settings and its notifications show the bundle icon.
-cp assets/brand/DegenView.icns "$helper/Contents/Resources/DegenView.icns"
+cp assets/brand/Svechka.icns "$helper/Contents/Resources/Svechka.icns"
 
 cat > "$app/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -82,7 +82,7 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
   <key>CFBundleDisplayName</key><string>DegenView</string>
   <key>CFBundleIdentifier</key><string>es.nico.degenview</string>
   <key>CFBundleExecutable</key><string>DegenView</string>
-  <key>CFBundleIconFile</key><string>DegenView.icns</string>
+  <key>CFBundleIconFile</key><string>Svechka.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>__VERSION__</string>
   <key>CFBundleShortVersionString</key><string>__VERSION__</string>
@@ -103,7 +103,7 @@ cat > "$helper/Contents/Info.plist" <<'PLIST'
   <key>CFBundleDisplayName</key><string>DegenView Alert Agent</string>
   <key>CFBundleIdentifier</key><string>es.nico.degenview.alert-agent</string>
   <key>CFBundleExecutable</key><string>DegenViewAlertAgent</string>
-  <key>CFBundleIconFile</key><string>DegenView.icns</string>
+  <key>CFBundleIconFile</key><string>Svechka.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleVersion</key><string>__VERSION__</string>
   <key>CFBundleShortVersionString</key><string>__VERSION__</string>

@@ -425,7 +425,7 @@ pub fn plan_update_alert(
     );
     if existing.condition.target().is_none() {
         return Err(McpError::Unsupported(
-            "This alert uses a condition this version of DegenView does not support".into(),
+            "This alert uses a condition this version of Svechka does not support".into(),
         ));
     }
     if percentage
@@ -517,7 +517,7 @@ pub fn plan_pause_alert(
     let alert = find_alert(host, id)?;
     if alert.state == AlertState::Unsupported {
         return Err(McpError::Unsupported(
-            "This alert uses a condition this version of DegenView does not support".into(),
+            "This alert uses a condition this version of Svechka does not support".into(),
         ));
     }
     let already = if paused {

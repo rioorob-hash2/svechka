@@ -210,17 +210,17 @@ pub fn broker_key_removed() -> &'static str {
 pub fn broker_key_not_removed(error: impl std::fmt::Display) -> String {
     if cfg!(target_os = "macos") {
         tr!(
-            "Disconnected, but the key could NOT be removed from this Mac and will connect again when DegenView starts. Remove it in your keychain, or try again: {error}",
+            "Disconnected, but the key could NOT be removed from this Mac and will connect again when Svechka starts. Remove it in your keychain, or try again: {error}",
             error = error
         )
     } else if cfg!(windows) {
         tr!(
-            "Disconnected, but the key could NOT be removed from this computer and will connect again when DegenView starts. Remove it in Windows Credential Manager, or try again: {error}",
+            "Disconnected, but the key could NOT be removed from this computer and will connect again when Svechka starts. Remove it in Windows Credential Manager, or try again: {error}",
             error = error
         )
     } else {
         tr!(
-            "Disconnected, but the key could NOT be removed from this computer and will connect again when DegenView starts. Remove it in your keyring, or try again: {error}",
+            "Disconnected, but the key could NOT be removed from this computer and will connect again when Svechka starts. Remove it in your keyring, or try again: {error}",
             error = error
         )
     }
@@ -254,11 +254,11 @@ pub fn font_choice_hint() -> &'static str {
 pub fn mcp_page_hint() -> &'static str {
     if cfg!(target_os = "macos") {
         tr!(
-            "Let AI assistants and automation on this Mac inspect DegenView, with permissions you control."
+            "Let AI assistants and automation on this Mac inspect Svechka, with permissions you control."
         )
     } else {
         tr!(
-            "Let AI assistants and automation on this computer inspect DegenView, with permissions you control."
+            "Let AI assistants and automation on this computer inspect Svechka, with permissions you control."
         )
     }
 }
@@ -267,11 +267,11 @@ pub fn mcp_page_hint() -> &'static str {
 pub fn mcp_enable_hint() -> &'static str {
     if cfg!(target_os = "macos") {
         tr!(
-            "Lets AI assistants and automation on this Mac inspect DegenView, within the permissions below. Off until you turn it on."
+            "Lets AI assistants and automation on this Mac inspect Svechka, within the permissions below. Off until you turn it on."
         )
     } else {
         tr!(
-            "Lets AI assistants and automation on this computer inspect DegenView, within the permissions below. Off until you turn it on."
+            "Lets AI assistants and automation on this computer inspect Svechka, within the permissions below. Off until you turn it on."
         )
     }
 }
@@ -280,11 +280,11 @@ pub fn mcp_enable_hint() -> &'static str {
 pub fn mcp_recent_activity_hint() -> &'static str {
     if cfg!(target_os = "macos") {
         tr!(
-            "What connected clients asked DegenView to do, newest first. Kept on this Mac only, and holds ids and results, never what a request contained."
+            "What connected clients asked Svechka to do, newest first. Kept on this Mac only, and holds ids and results, never what a request contained."
         )
     } else {
         tr!(
-            "What connected clients asked DegenView to do, newest first. Kept on this computer only, and holds ids and results, never what a request contained."
+            "What connected clients asked Svechka to do, newest first. Kept on this computer only, and holds ids and results, never what a request contained."
         )
     }
 }
@@ -293,11 +293,11 @@ pub fn mcp_recent_activity_hint() -> &'static str {
 pub fn mcp_activity_log_hint() -> &'static str {
     if cfg!(target_os = "macos") {
         tr!(
-            "What connected clients asked DegenView to do. Kept on this Mac only; it holds ids and results, never what a request contained."
+            "What connected clients asked Svechka to do. Kept on this Mac only; it holds ids and results, never what a request contained."
         )
     } else {
         tr!(
-            "What connected clients asked DegenView to do. Kept on this computer only; it holds ids and results, never what a request contained."
+            "What connected clients asked Svechka to do. Kept on this computer only; it holds ids and results, never what a request contained."
         )
     }
 }
@@ -366,11 +366,11 @@ pub fn mcp_seal_not_created(error: impl std::fmt::Display) -> String {
 pub fn mcp_seal_mismatch() -> &'static str {
     if cfg!(target_os = "macos") {
         tr!(
-            "The saved MCP credentials do not match the seal kept in the Keychain, so they were changed outside DegenView. The server stays off."
+            "The saved MCP credentials do not match the seal kept in the Keychain, so they were changed outside Svechka. The server stays off."
         )
     } else {
         tr!(
-            "The saved MCP credentials do not match the seal kept in secure storage, so they were changed outside DegenView. The server stays off."
+            "The saved MCP credentials do not match the seal kept in secure storage, so they were changed outside Svechka. The server stays off."
         )
     }
 }
@@ -392,11 +392,11 @@ pub fn mcp_seal_key_missing() -> &'static str {
 pub fn mcp_seal_key_unreadable() -> &'static str {
     if cfg!(target_os = "macos") {
         tr!(
-            "The Keychain key that protects the saved MCP credentials could not be read, so the server stays off. Restart DegenView to try again."
+            "The Keychain key that protects the saved MCP credentials could not be read, so the server stays off. Restart Svechka to try again."
         )
     } else {
         tr!(
-            "The key in secure storage that protects the saved MCP credentials could not be read, so the server stays off. Restart DegenView to try again."
+            "The key in secure storage that protects the saved MCP credentials could not be read, so the server stays off. Restart Svechka to try again."
         )
     }
 }
@@ -408,19 +408,19 @@ pub fn mcp_seal_key_not_replaced(
 ) -> String {
     if cfg!(target_os = "macos") {
         tr!(
-            "Could not replace the Keychain key, so nothing was changed ({error}). Delete the “{item}” item in Keychain Access, then restart DegenView.",
+            "Could not replace the Keychain key, so nothing was changed ({error}). Delete the “{item}” item in Keychain Access, then restart Svechka.",
             error = error,
             item = item
         )
     } else if cfg!(windows) {
         tr!(
-            "Could not replace the key in Windows Credential Manager, so nothing was changed ({error}). Delete the “{item}” item there, then restart DegenView.",
+            "Could not replace the key in Windows Credential Manager, so nothing was changed ({error}). Delete the “{item}” item there, then restart Svechka.",
             error = error,
             item = item
         )
     } else {
         tr!(
-            "Could not replace the key in secure storage, so nothing was changed ({error}). Delete the “{item}” item in your keyring, then restart DegenView.",
+            "Could not replace the key in secure storage, so nothing was changed ({error}). Delete the “{item}” item in your keyring, then restart Svechka.",
             error = error,
             item = item
         )

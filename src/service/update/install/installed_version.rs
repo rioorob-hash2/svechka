@@ -12,7 +12,7 @@ use super::portable_binary::plain;
 
 /// The installer's `AppId` (`packaging/windows/degenview.iss`), which Inno Setup also uses to name
 /// the per-user uninstall entry. A test keeps the two in step.
-const INSTALLER_APP_ID: &str = "79717C79-2D1E-4206-B25A-F3E626438640";
+const INSTALLER_APP_ID: &str = "B4C1E9A2-7D53-4F08-9A61-15C2D8E34F77";
 
 /// Where Inno Setup records a per-user install, under `HKEY_CURRENT_USER`.
 fn uninstall_key_path() -> String {
@@ -201,8 +201,8 @@ mod tests {
 
     #[test]
     fn only_the_install_in_this_exes_folder_has_its_version_synced() {
-        let exe = Path::new(r"C:\Users\me\AppData\Local\Programs\DegenView\degenview.exe");
-        let installed = r"C:\Users\me\AppData\Local\Programs\DegenView";
+        let exe = Path::new(r"C:\Users\me\AppData\Local\Programs\Svechka\degenview.exe");
+        let installed = r"C:\Users\me\AppData\Local\Programs\Svechka";
         let sync = |app_path: &str, exe: &Path, shown: Option<&str>| {
             needs_version_sync(app_path, exe, shown, "0.6.1")
         };
@@ -225,7 +225,7 @@ mod tests {
     fn the_installed_version_follows_the_running_exe() {
         use std::process::Command;
 
-        let path = format!(r"Software\DegenViewTest-{}", std::process::id());
+        let path = format!(r"Software\SvechkaTest-{}", std::process::id());
         let full = format!(r"HKCU\{path}");
         let reg = |args: &[&str]| {
             let output = Command::new("reg").args(args).output().unwrap();
@@ -241,7 +241,7 @@ mod tests {
             "/v",
             "Inno Setup: App Path",
             "/d",
-            r"C:\Apps\DegenView",
+            r"C:\Apps\Svechka",
             "/f",
         ]);
         reg(&["add", &full, "/v", "DisplayVersion", "/d", "1.0.0", "/f"]);
@@ -250,11 +250,11 @@ mod tests {
         assert!(!sync(r"C:\Elsewhere\degenview.exe"));
         assert!(reg(&["query", &full, "/v", "DisplayVersion"]).contains("1.0.0"));
         // This folder's does, once.
-        assert!(sync(r"C:\Apps\DegenView\degenview.exe"));
+        assert!(sync(r"C:\Apps\Svechka\degenview.exe"));
         assert!(reg(&["query", &full, "/v", "DisplayVersion"]).contains("2.0.0"));
-        assert!(!sync(r"C:\Apps\DegenView\degenview.exe"));
+        assert!(!sync(r"C:\Apps\Svechka\degenview.exe"));
         // No key at all (a portable copy) is not an error.
         reg(&["delete", &full, "/f"]);
-        assert!(!sync(r"C:\Apps\DegenView\degenview.exe"));
+        assert!(!sync(r"C:\Apps\Svechka\degenview.exe"));
     }
 }

@@ -88,7 +88,7 @@ impl AtRest for Dpapi {
             pbData: input.0.as_mut_ptr(),
         };
         let entropy = entropy_blob();
-        let description = wide("DegenView MCP TLS identity");
+        let description = wide("Svechka MCP TLS identity");
         let mut out = CRYPT_INTEGER_BLOB {
             cbData: 0,
             pbData: null_mut(),

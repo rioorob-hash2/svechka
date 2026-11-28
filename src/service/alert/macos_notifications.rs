@@ -78,7 +78,7 @@ mod platform {
     define_class!(
         // SAFETY: NSObject has no subclassing requirements and this class owns no ivars.
         #[unsafe(super = NSObject)]
-        #[name = "DegenViewNotificationDelegate"]
+        #[name = "SvechkaNotificationDelegate"]
         #[ivars = ()]
         struct NotificationDelegate;
 

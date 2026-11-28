@@ -21,14 +21,14 @@ pub const MAX_DRAWINGS: usize = 500;
 /// Why a payload was refused, in words a toast can show.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, thiserror::Error)]
 pub enum ClipError {
-    /// Nothing DegenView wrote.
-    #[error("The clipboard holds no DegenView drawings.")]
+    /// Nothing Svechka wrote.
+    #[error("The clipboard holds no Svechka drawings.")]
     NotDrawings,
     /// Larger than [`MAX_BYTES`].
     #[error("The copied drawings are too large to paste.")]
     TooLarge,
-    /// A DegenView payload this version cannot read.
-    #[error("These drawings come from a different version of DegenView.")]
+    /// A Svechka payload this version cannot read.
+    #[error("These drawings come from a different version of Svechka.")]
     Unsupported,
     /// Readable but empty or holding a drawing that cannot be drawn.
     #[error("The copied drawings are damaged and were not pasted.")]

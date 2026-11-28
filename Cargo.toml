@@ -48,6 +48,8 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png"]
 # Oversize sync payloads (a long paper-trading history) are deflated to fit one CloudKit record.
 # Already in the tree through the image crates.
 flate2 = "1"
+# Sync payloads travel as base64 text in the shared Supabase table, beside a JSON body.
+base64 = "0.22"
 # TradingView import: the app's HTTP cache holds brotli and zstd bodies beside gzip.
 brotli-decompressor = "~6.3.1"
 ruzstd = "0.9.1"

@@ -170,7 +170,7 @@ fn a_version_this_build_does_not_read_is_refused_with_advice() {
     );
     let error = import(&text).unwrap_err();
     assert_eq!(error, ImportError::UnsupportedVersion(2));
-    assert!(error.message().contains("Update DegenView"));
+    assert!(error.message().contains("Update Svechka"));
     let zero = replace_in(
         &export(&theme_with_everything()),
         "\"version\": 1",

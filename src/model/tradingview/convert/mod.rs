@@ -1,5 +1,5 @@
-//! TradingView's drawings as DegenView's. One table says which tool each class is; the points are
-//! TradingView's placement points, which DegenView's tools are built from too, and the look is
+//! TradingView's drawings as Svechka's. One table says which tool each class is; the points are
+//! TradingView's placement points, which Svechka's tools are built from too, and the look is
 //! carried over where both have the setting.
 
 use super::drawing::RawDrawing;
@@ -18,7 +18,7 @@ use style::{has_percent_bands, style, words};
 /// Why a drawing is left out.
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub enum Unsupported {
-    /// DegenView has no such tool.
+    /// Svechka has no such tool.
     Tool,
     /// The picture lives on TradingView's servers.
     Picture,
@@ -27,7 +27,7 @@ pub enum Unsupported {
     PriceStep,
     /// The points do not make the shape.
     Points,
-    /// Pinned to a place on the screen, which DegenView's drawings are not.
+    /// Pinned to a place on the screen, which Svechka's drawings are not.
     Pinned,
     /// A drawing beside a bar whose price has not been worked out ([`RawDrawing::at_price`]).
     Unplaced,
@@ -36,15 +36,15 @@ pub enum Unsupported {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Converted {
     pub drawing: Drawing,
-    /// Text, or a table, was bigger than a DegenView drawing holds.
+    /// Text, or a table, was bigger than a Svechka drawing holds.
     pub cut_text: bool,
-    /// A Fibonacci or Gann drawing whose levels are DegenView's, not TradingView's.
+    /// A Fibonacci or Gann drawing whose levels are Svechka's, not TradingView's.
     pub default_levels: bool,
-    /// An anchored VWAP whose bands are percentages, which DegenView's are not: they are off.
+    /// An anchored VWAP whose bands are percentages, which Svechka's are not: they are off.
     pub percent_bands: bool,
 }
 
-/// TradingView's class name to the DegenView tool. Its Signpost and Three drives are not here:
+/// TradingView's class name to the Svechka tool. Its Signpost and Three drives are not here:
 /// how their stored points make ours is not known.
 const TOOLS: &[(&str, Tool)] = &[
     ("LineToolTrendLine", Tool::TrendLine),
@@ -163,12 +163,12 @@ fn variant(raw: &RawDrawing, tool: Tool) -> Tool {
     }
 }
 
-/// A name to show for a class DegenView has no tool for: `LineToolEmoji` is `Emoji`.
+/// A name to show for a class Svechka has no tool for: `LineToolEmoji` is `Emoji`.
 pub fn class_label(class: &str) -> &str {
     class.strip_prefix("LineTool").unwrap_or(class)
 }
 
-/// `raw` as a DegenView drawing with `id`. `tick` is the market's price step, when known.
+/// `raw` as a Svechka drawing with `id`. `tick` is the market's price step, when known.
 pub fn convert(raw: &RawDrawing, id: u64, tick: Option<f64>) -> Result<Converted, Unsupported> {
     if raw.tool == "LineToolImage" {
         return Err(Unsupported::Picture);
@@ -328,7 +328,7 @@ fn position(
     ])
 }
 
-/// The table within a DegenView table's limits, and whether anything did not fit.
+/// The table within a Svechka table's limits, and whether anything did not fit.
 fn table(raw: &RawDrawing, at: Anchor) -> (TableData, bool) {
     let mut table = TableData::new(at);
     let mut cut = false;

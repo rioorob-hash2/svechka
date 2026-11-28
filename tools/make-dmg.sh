@@ -39,7 +39,7 @@ tiffutil -cathidpicheck packaging/macos/dmg-background.png packaging/macos/dmg-b
 
 rm -f "$out"
 dmgbuild -s packaging/macos/dmg-settings.py \
-    -D "app=$app" -D "background=$work/background.tiff" -D "icon=$root/assets/brand/DegenView.icns" \
+    -D "app=$app" -D "background=$work/background.tiff" -D "icon=$root/assets/brand/Svechka.icns" \
     DegenView "$out"
 hdiutil verify "$out" >/dev/null
 echo "Built $out"

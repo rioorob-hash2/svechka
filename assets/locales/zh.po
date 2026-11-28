@@ -1,9 +1,9 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DegenView\n"
+"Project-Id-Version: Svechka\n"
 "Report-Msgid-Bugs-To: \n"
 "PO-Revision-Date: 2026-11-26 00:00+0000\n"
-"Last-Translator: DegenView\n"
+"Last-Translator: Svechka\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh\n"
 "MIME-Version: 1.0\n"
@@ -979,16 +979,16 @@ msgid "Alerts are not available for this chart."
 msgstr "此图表无法使用提醒。"
 
 #: src/ui/alert/center.rs
-msgid "Alerts are only checked while DegenView is open."
-msgstr "仅在 DegenView 打开时检查提醒。"
+msgid "Alerts are only checked while Svechka is open."
+msgstr "仅在 Svechka 打开时检查提醒。"
 
 #: src/ui/alert/pine_editor.rs
 msgid "Alerts in this script"
 msgstr "此脚本中的提醒"
 
 #: src/ui/alert/center.rs
-msgid "Alerts keep being checked when DegenView is closed."
-msgstr "DegenView 关闭后仍会继续检查提醒。"
+msgid "Alerts keep being checked when Svechka is closed."
+msgstr "Svechka 关闭后仍会继续检查提醒。"
 
 #: src/ui/webhook/editor.rs
 msgid "Alerts post their message here over HTTP."
@@ -1003,8 +1003,8 @@ msgid "Alerts send their final message as the request body."
 msgstr "提醒会把最终消息作为请求正文发送。"
 
 #: src/ui/alert/center.rs
-msgid "Alerts still fire and are logged here, but macOS will not show them. Allow DegenView in System Settings."
-msgstr "提醒仍会触发并记录在这里，但 macOS 不会显示它们。在“系统设置”中允许 DegenView 发送通知。"
+msgid "Alerts still fire and are logged here, but macOS will not show them. Allow Svechka in System Settings."
+msgstr "提醒仍会触发并记录在这里，但 macOS 不会显示它们。在“系统设置”中允许 Svechka 发送通知。"
 
 #: src/ui/webhook/editor.rs
 msgid "Alerts that use this webhook will post to it."
@@ -2368,8 +2368,8 @@ msgid "Can be used from other machines"
 msgstr "可从其他设备使用"
 
 #: src/ui/settings/mcp/permissions_sheet.rs
-msgid "Can change DegenView"
-msgstr "可更改 DegenView"
+msgid "Can change Svechka"
+msgstr "可更改 Svechka"
 
 #: src/ui/settings/brokers.rs
 msgid "Can place orders"
@@ -2697,8 +2697,8 @@ msgid "Changes apply immediately."
 msgstr "更改立即生效。"
 
 #: src/ui/webhook/settings.rs
-msgid "Changes are turned off so nothing is overwritten. Restart DegenView to try again."
-msgstr "为避免覆盖现有内容，已关闭更改。重新启动 DegenView 后再试。"
+msgid "Changes are turned off so nothing is overwritten. Restart Svechka to try again."
+msgstr "为避免覆盖现有内容，已关闭更改。重新启动 Svechka 后再试。"
 
 #: src/ui/drawing/properties/mod.rs
 msgid "Changes show on the chart; OK keeps them"
@@ -2909,12 +2909,12 @@ msgid "Choose file…"
 msgstr "选择文件…"
 
 #: src/ui/settings/window.rs
-msgid "Choose how DegenView delivers price alerts and check on background delivery."
-msgstr "选择 DegenView 推送价格提醒的方式，并查看后台推送状态。"
+msgid "Choose how Svechka delivers price alerts and check on background delivery."
+msgstr "选择 Svechka 推送价格提醒的方式，并查看后台推送状态。"
 
 #: src/ui/settings/window.rs
-msgid "Choose how DegenView looks across every window and chart."
-msgstr "选择 DegenView 在所有窗口和图表中的外观。"
+msgid "Choose how Svechka looks across every window and chart."
+msgstr "选择 Svechka 在所有窗口和图表中的外观。"
 
 #: src/ui/settings/sync.rs
 msgid "Choose how to combine data"
@@ -3279,8 +3279,8 @@ msgid "CoinMarketCap error: {error}"
 msgstr "CoinMarketCap 错误：{error}"
 
 #: src/ui/settings/api_keys.rs
-msgid "CoinMarketCap works without an API key. Adding one gives DegenView higher API rate limits."
-msgstr "CoinMarketCap 无需 API 密钥也能使用。添加后，DegenView 可获得更高的 API 速率限制。"
+msgid "CoinMarketCap works without an API key. Adding one gives Svechka higher API rate limits."
+msgstr "CoinMarketCap 无需 API 密钥也能使用。添加后，Svechka 可获得更高的 API 速率限制。"
 
 #: src/ui/watchlist/sidebar/menus.rs
 msgid "Collapse Section"
@@ -3475,12 +3475,12 @@ msgid "Connect"
 msgstr "连接"
 
 #: src/ui/settings/window.rs
-msgid "Connect Alpaca to chart US stocks and ETFs in DegenView."
-msgstr "连接 Alpaca，在 DegenView 中查看美股和 ETF 图表。"
+msgid "Connect Alpaca to chart US stocks and ETFs in Svechka."
+msgstr "连接 Alpaca，在 Svechka 中查看美股和 ETF 图表。"
 
 #: src/ui/settings/window.rs
-msgid "Connect Oanda to chart forex, metals and index CFDs in DegenView."
-msgstr "连接 Oanda，在 DegenView 中查看外汇、金属和指数差价合约的图表。"
+msgid "Connect Oanda to chart forex, metals and index CFDs in Svechka."
+msgstr "连接 Oanda，在 Svechka 中查看外汇、金属和指数差价合约的图表。"
 
 #: src/ui/settings/window.rs
 msgid "Connect a broker to trade for real from your charts. Paper trading is separate."
@@ -3507,8 +3507,8 @@ msgid "Connected, but the key could not be saved, so it will be forgotten when y
 msgstr "已连接，但密钥无法保存，退出后会被遗忘。之前保存的密钥可能仍然存在，下次启动时会再次连接：{error}"
 
 #: src/ui/settings/brokers.rs
-msgid "Connected. Nothing is saved: connect again after restarting DegenView."
-msgstr "已连接。未保存任何内容：重新启动 DegenView 后需再次连接。"
+msgid "Connected. Nothing is saved: connect again after restarting Svechka."
+msgstr "已连接。未保存任何内容：重新启动 Svechka 后需再次连接。"
 
 #: src/ui/settings/network/mod.rs
 msgid "Connecting directly"
@@ -3879,20 +3879,20 @@ msgstr "无法移除密钥：{error}"
 #: src/platform.rs
 msgid ""
 "Could not replace the Keychain key, so nothing was changed ({error}). Delete "
-"the “{item}” item in Keychain Access, then restart DegenView."
-msgstr "无法替换钥匙串密钥，因此未做任何改动（{error}）。请在“钥匙串访问”中删除“{item}”项目，然后重新启动 DegenView。"
+"the “{item}” item in Keychain Access, then restart Svechka."
+msgstr "无法替换钥匙串密钥，因此未做任何改动（{error}）。请在“钥匙串访问”中删除“{item}”项目，然后重新启动 Svechka。"
 
 #: src/platform.rs
 msgid ""
 "Could not replace the key in Windows Credential Manager, so nothing was "
-"changed ({error}). Delete the “{item}” item there, then restart DegenView."
-msgstr "无法替换 Windows 凭据管理器中的密钥，因此未做任何改动（{error}）。请在其中删除“{item}”项目，然后重新启动 DegenView。"
+"changed ({error}). Delete the “{item}” item there, then restart Svechka."
+msgstr "无法替换 Windows 凭据管理器中的密钥，因此未做任何改动（{error}）。请在其中删除“{item}”项目，然后重新启动 Svechka。"
 
 #: src/platform.rs
 msgid ""
 "Could not replace the key in secure storage, so nothing was changed ({error})."
-" Delete the “{item}” item in your keyring, then restart DegenView."
-msgstr "无法替换安全存储中的密钥，因此未做任何改动（{error}）。请在密钥环中删除“{item}”项目，然后重新启动 DegenView。"
+" Delete the “{item}” item in your keyring, then restart Svechka."
+msgstr "无法替换安全存储中的密钥，因此未做任何改动（{error}）。请在密钥环中删除“{item}”项目，然后重新启动 Svechka。"
 
 #: src/host/sync/mod.rs
 msgid "Could not save changes from iCloud: {error}"
@@ -3987,8 +3987,8 @@ msgid "Could not use this Apple Account: {error}"
 msgstr "无法使用此 Apple 账户：{error}"
 
 #: src/service/update/install/portable_binary.rs
-msgid "Could not wait for the previous DegenView to exit (wait returned {code})."
-msgstr "无法等待上一个 DegenView 退出（等待返回 {code}）。"
+msgid "Could not wait for the previous Svechka to exit (wait returned {code})."
+msgstr "无法等待上一个 Svechka 退出（等待返回 {code}）。"
 
 #: src/service/system/file_dialog.rs
 msgid "Could not write {path}: {error}"
@@ -4015,8 +4015,8 @@ msgid "Couldn't refresh · showing the last result ({error})"
 msgstr "无法刷新 · 显示上次结果（{error}）"
 
 #: src/ui/settings/about.rs
-msgid "Couldn't update to DegenView {version}"
-msgstr "无法更新到 DegenView {version}"
+msgid "Couldn't update to Svechka {version}"
+msgstr "无法更新到 Svechka {version}"
 
 #: src/model/watchlist/mod.rs src/workspace/watchlist.rs
 msgid "Couldn’t Save"
@@ -4467,96 +4467,96 @@ msgid "Default text"
 msgstr "默认文本"
 
 #: src/native_bridge.rs
-msgid "DegenView Documentation"
-msgstr "DegenView 文档"
+msgid "Svechka Documentation"
+msgstr "Svechka 文档"
 
 #: src/service/snapshot/providers/self_hosted.rs
-msgid "DegenView Snapshots on GitHub"
-msgstr "GitHub 上的 DegenView Snapshots"
+msgid "Svechka Snapshots on GitHub"
+msgstr "GitHub 上的 Svechka Snapshots"
 
 #: src/ui/settings/snapshots.rs
-msgid "DegenView asks before the first upload to a host, and never uploads on its own."
-msgstr "首次上传到某个主机之前，DegenView 会先询问，绝不会自行上传。"
+msgid "Svechka asks before the first upload to a host, and never uploads on its own."
+msgstr "首次上传到某个主机之前，Svechka 会先询问，绝不会自行上传。"
 
 #: src/ui/settings/storage.rs
-msgid "DegenView could not find a folder to cache in, so nothing is saved between launches."
-msgstr "DegenView 找不到可用于缓存的文件夹，因此两次启动之间不会保存任何内容。"
+msgid "Svechka could not find a folder to cache in, so nothing is saved between launches."
+msgstr "Svechka 找不到可用于缓存的文件夹，因此两次启动之间不会保存任何内容。"
 
 #: src/app/window.rs
-msgid "DegenView couldn’t save which tabs are open, so they may not reopen after a restart. It keeps trying in the background."
-msgstr "DegenView 无法保存当前打开的标签页，重新启动后它们可能不会重新打开。DegenView 会在后台继续尝试。"
+msgid "Svechka couldn’t save which tabs are open, so they may not reopen after a restart. It keeps trying in the background."
+msgstr "Svechka 无法保存当前打开的标签页，重新启动后它们可能不会重新打开。Svechka 会在后台继续尝试。"
 
 #: src/ui/tradingview/offer/mod.rs
-msgid "DegenView found it on this computer. You choose what comes over."
-msgstr "DegenView 在此电脑上找到了它。导入内容由您选择。"
+msgid "Svechka found it on this computer. You choose what comes over."
+msgstr "Svechka 在此电脑上找到了它。导入内容由您选择。"
 
 #: src/service/update/install/mod.rs
-msgid "DegenView is missing from {target} and the previous version is in {old}. Move it back, then try the update again."
-msgstr "{target} 中缺少 DegenView，上一个版本位于 {old}。把它移回去，然后重新尝试更新。"
+msgid "Svechka is missing from {target} and the previous version is in {old}. Move it back, then try the update again."
+msgstr "{target} 中缺少 Svechka，上一个版本位于 {old}。把它移回去，然后重新尝试更新。"
 
 #: src/ui/settings/sync.rs
-msgid "DegenView is not allowed to use iCloud"
-msgstr "DegenView 无权使用 iCloud"
+msgid "Svechka is not allowed to use iCloud"
+msgstr "Svechka 无权使用 iCloud"
 
 #: src/service/update/install/app_bundle.rs
-msgid "DegenView is not running from an app bundle."
-msgstr "DegenView 并非从应用包中运行。"
+msgid "Svechka is not running from an app bundle."
+msgstr "Svechka 并非从应用包中运行。"
 
 #: src/ui/settings/about.rs
-msgid "DegenView is up to date"
-msgstr "DegenView 已是最新版本"
+msgid "Svechka is up to date"
+msgstr "Svechka 已是最新版本"
 
 #: src/ui/snapshot_studio/window/toolbar.rs
-msgid "DegenView mark"
-msgstr "DegenView 标记"
+msgid "Svechka mark"
+msgstr "Svechka 标记"
 
 #: src/native_bridge.rs
-msgid "DegenView on GitHub"
-msgstr "GitHub 上的 DegenView"
+msgid "Svechka on GitHub"
+msgstr "GitHub 上的 Svechka"
 
 #: src/model/webhook/policy.rs
-msgid "DegenView sets this header itself."
-msgstr "此请求头由 DegenView 自动设置。"
+msgid "Svechka sets this header itself."
+msgstr "此请求头由 Svechka 自动设置。"
 
 #: src/ui/settings/window.rs
-msgid "DegenView will close and reopen."
-msgstr "DegenView 将关闭并重新打开。"
+msgid "Svechka will close and reopen."
+msgstr "Svechka 将关闭并重新打开。"
 
 #: src/ui/settings/about.rs
-msgid "DegenView {version} is available"
-msgstr "DegenView {version} 可用"
+msgid "Svechka {version} is available"
+msgstr "Svechka {version} 可用"
 
 #: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is available."
-msgstr "DegenView {version} 现已可用。"
+msgid "Svechka {version} is available."
+msgstr "Svechka {version} 现已可用。"
 
 #: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is available. Click to see what changed."
-msgstr "DegenView {version} 现已可用。点击查看更新内容。"
+msgid "Svechka {version} is available. Click to see what changed."
+msgstr "Svechka {version} 现已可用。点击查看更新内容。"
 
 #: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is available. {note}"
-msgstr "DegenView {version} 现已可用。{note}"
+msgid "Svechka {version} is available. {note}"
+msgstr "Svechka {version} 现已可用。{note}"
 
 #: src/ui/settings/about.rs
-msgid "DegenView {version} is ready"
-msgstr "DegenView {version} 已准备就绪"
+msgid "Svechka {version} is ready"
+msgstr "Svechka {version} 已准备就绪"
 
 #: src/app/window.rs
-msgid "DegenView {version} is ready. DegenView will close and reopen."
-msgstr "DegenView {version} 已准备就绪。DegenView 将关闭并重新打开。"
+msgid "Svechka {version} is ready. Svechka will close and reopen."
+msgstr "Svechka {version} 已准备就绪。Svechka 将关闭并重新打开。"
 
 #: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is ready. Restart to finish updating."
-msgstr "DegenView {version} 已准备就绪。重新启动以完成更新。"
+msgid "Svechka {version} is ready. Restart to finish updating."
+msgstr "Svechka {version} 已准备就绪。重新启动以完成更新。"
 
 #: src/ui/settings/sync.rs
-msgid "DegenView's data in iCloud was deleted"
-msgstr "iCloud 中的 DegenView 数据已被删除"
+msgid "Svechka's data in iCloud was deleted"
+msgstr "iCloud 中的 Svechka 数据已被删除"
 
 #: src/ui/settings/sync.rs
-msgid "DegenView's data was deleted from iCloud"
-msgstr "DegenView 数据已从 iCloud 删除"
+msgid "Svechka's data was deleted from iCloud"
+msgstr "Svechka 数据已从 iCloud 删除"
 
 #: src/ui/drawing/properties/levels.rs
 msgid "Degree"
@@ -4635,8 +4635,8 @@ msgid "Delete alert at {price}"
 msgstr "删除 {price} 处的提醒"
 
 #: src/ui/settings/sync.rs
-msgid "Delete all DegenView data from iCloud?"
-msgstr "从 iCloud 删除所有 DegenView 数据？"
+msgid "Delete all Svechka data from iCloud?"
+msgstr "从 iCloud 删除所有 Svechka 数据？"
 
 #: src/ui/drawing/layer/menu.rs
 msgid "Delete column"
@@ -4723,8 +4723,8 @@ msgid "Delete…"
 msgstr "删除…"
 
 #: src/ui/settings/mcp/server.rs
-msgid "Deleting alerts, charts, drawings or watchlists, saving over a script, and every paper order wait for your approval in DegenView. On unless you turn it off. A credential with remote access is asked about every change, whatever this says."
-msgstr "删除提醒、图表、绘图或自选列表，覆盖保存脚本，以及每一笔模拟订单，都会在 DegenView 中等待你批准。默认开启，除非你关闭。具有远程访问权限的凭据，每项更改都会询问，不受此设置影响。"
+msgid "Deleting alerts, charts, drawings or watchlists, saving over a script, and every paper order wait for your approval in Svechka. On unless you turn it off. A credential with remote access is asked about every change, whatever this says."
+msgstr "删除提醒、图表、绘图或自选列表，覆盖保存脚本，以及每一笔模拟订单，都会在 Svechka 中等待你批准。默认开启，除非你关闭。具有远程访问权限的凭据，每项更改都会询问，不受此设置影响。"
 
 #: src/ui/settings/sync.rs
 msgid "Deleting…"
@@ -4852,22 +4852,22 @@ msgid "Disconnected"
 msgstr "已断开连接"
 
 #: src/ui/settings/brokers.rs
-msgid "Disconnected, but the key could NOT be removed from this Mac and will connect again when DegenView starts. Remove it in your keychain, or try again: {error}"
-msgstr "已断开连接，但密钥未能从本机移除，DegenView 启动时会再次连接。到钥匙串中移除它，或重试：{error}"
+msgid "Disconnected, but the key could NOT be removed from this Mac and will connect again when Svechka starts. Remove it in your keychain, or try again: {error}"
+msgstr "已断开连接，但密钥未能从本机移除，Svechka 启动时会再次连接。到钥匙串中移除它，或重试：{error}"
 
 #: src/platform.rs
 msgid ""
 "Disconnected, but the key could NOT be removed from this computer and will "
-"connect again when DegenView starts. Remove it in Windows Credential Manager, "
+"connect again when Svechka starts. Remove it in Windows Credential Manager, "
 "or try again: {error}"
-msgstr "已断开连接，但密钥未能从本机移除，DegenView 启动时会再次连接。到 Windows 凭据管理器中移除它，或重试：{error}"
+msgstr "已断开连接，但密钥未能从本机移除，Svechka 启动时会再次连接。到 Windows 凭据管理器中移除它，或重试：{error}"
 
 #: src/platform.rs
 msgid ""
 "Disconnected, but the key could NOT be removed from this computer and will "
-"connect again when DegenView starts. Remove it in your keyring, or try again: "
+"connect again when Svechka starts. Remove it in your keyring, or try again: "
 "{error}"
-msgstr "已断开连接，但密钥未能从本机移除，DegenView 启动时会再次连接。到密钥环中移除它，或重试：{error}"
+msgstr "已断开连接，但密钥未能从本机移除，Svechka 启动时会再次连接。到密钥环中移除它，或重试：{error}"
 
 #: src/ui/settings/brokers.rs
 msgid "Disconnected."
@@ -4908,8 +4908,8 @@ msgid "Distance of the close below the recent high, 0 to -100."
 msgstr "收盘价低于近期高点的距离，范围 0 到 -100。"
 
 #: src/ui/settings/broker_words.rs
-msgid "Do not tick Transfer. DegenView never moves funds and does not need it."
-msgstr "不要勾选 Transfer。DegenView 从不转移资金，也不需要它。"
+msgid "Do not tick Transfer. Svechka never moves funds and does not need it."
+msgstr "不要勾选 Transfer。Svechka 从不转移资金，也不需要它。"
 
 #: src/ui/settings/about.rs
 msgid "Documentation"
@@ -5009,8 +5009,8 @@ msgid "Downloading the new version…"
 msgstr "正在下载新版本…"
 
 #: src/service/update/install/app_bundle.rs
-msgid "Drag DegenView from the disk image to the Applications folder first."
-msgstr "先把 DegenView 从磁盘映像拖到“应用程序”文件夹。"
+msgid "Drag Svechka from the disk image to the Applications folder first."
+msgstr "先把 Svechka 从磁盘映像拖到“应用程序”文件夹。"
 
 #: src/ui/pine/logs_view/mod.rs
 msgid "Drag across the bars on the chart (Esc cancels)"
@@ -7089,8 +7089,8 @@ msgid "Ichimoku Kinko Hyo draws a conversion and a base line and a cloud between
 msgstr "一目均衡表绘制转换线、基准线，以及位于两条前移先行线之间的云带。价格在云上为看涨，在云下为看跌，在云中则表示方向不明。滞后线不绘制。"
 
 #: src/ui/settings/window.rs
-msgid "If the background item is disabled or unavailable, alerts keep evaluating while DegenView is open."
-msgstr "如果后台项目被停用或不可用，提醒会在 DegenView 打开期间继续评估。"
+msgid "If the background item is disabled or unavailable, alerts keep evaluating while Svechka is open."
+msgstr "如果后台项目被停用或不可用，提醒会在 Svechka 打开期间继续评估。"
 
 #: src/model/drawings/tool.rs src/ui/drawing/properties/mod.rs
 msgid "Image"
@@ -7543,8 +7543,8 @@ msgid "Keep your watchlists, layouts, drawings, templates, scripts, portfolios a
 msgstr "让每台 Mac 上的自选列表、布局、绘图、模板、脚本、投资组合和模拟交易保持一致。"
 
 #: src/ui/settings/window.rs
-msgid "Keeps alerts evaluating while DegenView is closed."
-msgstr "DegenView 关闭时仍持续评估提醒。"
+msgid "Keeps alerts evaluating while Svechka is closed."
+msgstr "Svechka 关闭时仍持续评估提醒。"
 
 #: src/service/snapshot/providers/imgbb.rs
 msgid "Keeps images for ever"
@@ -7669,8 +7669,8 @@ msgid "Large"
 msgstr "大"
 
 #: src/model/chart/snapshot/studio.rs
-msgid "Larger labels, a title block and the DegenView mark"
-msgstr "更大的标签、标题栏和 DegenView 标记"
+msgid "Larger labels, a title block and the Svechka mark"
+msgstr "更大的标签、标题栏和 Svechka 标记"
 
 #: src/ui/portfolio/holdings.rs
 msgid "Largest · {name} {share}"
@@ -7801,24 +7801,24 @@ msgid "Left shoulder"
 msgstr "左肩"
 
 #: src/ui/settings/window.rs
-msgid "Let AI assistants and automation on this Mac inspect DegenView, with permissions you control."
-msgstr "允许本机上的 AI 助手和自动化工具在你控制的权限下查看 DegenView。"
+msgid "Let AI assistants and automation on this Mac inspect Svechka, with permissions you control."
+msgstr "允许本机上的 AI 助手和自动化工具在你控制的权限下查看 Svechka。"
 
 #: src/platform.rs
 msgid ""
-"Let AI assistants and automation on this computer inspect DegenView, with "
+"Let AI assistants and automation on this computer inspect Svechka, with "
 "permissions you control."
-msgstr "允许本机上的 AI 助手和自动化工具在你控制的权限下查看 DegenView。"
+msgstr "允许本机上的 AI 助手和自动化工具在你控制的权限下查看 Svechka。"
 
 #: src/ui/settings/mcp/server.rs
-msgid "Lets AI assistants and automation on this Mac inspect DegenView, within the permissions below. Off until you turn it on."
-msgstr "允许本机上的 AI 助手和自动化工具在下方权限范围内查看 DegenView。开启前保持关闭。"
+msgid "Lets AI assistants and automation on this Mac inspect Svechka, within the permissions below. Off until you turn it on."
+msgstr "允许本机上的 AI 助手和自动化工具在下方权限范围内查看 Svechka。开启前保持关闭。"
 
 #: src/platform.rs
 msgid ""
-"Lets AI assistants and automation on this computer inspect DegenView, within "
+"Lets AI assistants and automation on this computer inspect Svechka, within "
 "the permissions below. Off until you turn it on."
-msgstr "允许本机上的 AI 助手和自动化工具在下方权限范围内查看 DegenView。开启前保持关闭。"
+msgstr "允许本机上的 AI 助手和自动化工具在下方权限范围内查看 Svechka。开启前保持关闭。"
 
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Level"
@@ -8842,8 +8842,8 @@ msgid "More to explore"
 msgstr "更多内容"
 
 #: src/service/update/install/app_bundle.rs
-msgid "Move DegenView to the Applications folder first."
-msgstr "先把 DegenView 移到“应用程序”文件夹。"
+msgid "Move Svechka to the Applications folder first."
+msgstr "先把 Svechka 移到“应用程序”文件夹。"
 
 #: src/ui/chart/settings/scripts/rows.rs
 msgid "Move Down"
@@ -10141,8 +10141,8 @@ msgid "One order is being edited; try again in a moment."
 msgstr "有一个订单正在修改；稍后再试。"
 
 #: src/ui/watchlist/sidebar/modals.rs
-msgid "One symbol per line as SOURCE:SYMBOL, for example BINANCE:BTCUSDT or COINBASE:ETH-USD. Lines starting with ### become sections. A single comma-separated line from TradingView is read too; markets DegenView has no provider for are skipped."
-msgstr "每行一个标的，格式为 SOURCE:SYMBOL，例如 BINANCE:BTCUSDT 或 COINBASE:ETH-USD。以 ### 开头的行会成为分组。TradingView 导出的单行逗号分隔列表也能读取；DegenView 没有数据源的市场会被跳过。"
+msgid "One symbol per line as SOURCE:SYMBOL, for example BINANCE:BTCUSDT or COINBASE:ETH-USD. Lines starting with ### become sections. A single comma-separated line from TradingView is read too; markets Svechka has no provider for are skipped."
+msgstr "每行一个标的，格式为 SOURCE:SYMBOL，例如 BINANCE:BTCUSDT 或 COINBASE:ETH-USD。以 ### 开头的行会成为分组。TradingView 导出的单行逗号分隔列表也能读取；Svechka 没有数据源的市场会被跳过。"
 
 #: src/model/market/timeframe/mod.rs
 msgid "One-hour candles"
@@ -12000,8 +12000,8 @@ msgid "Removed from iCloud"
 msgstr "已从 iCloud 移除"
 
 #: src/ui/settings/sync.rs
-msgid "Removes everything DegenView stored in your iCloud and turns sync off. Your data on this Mac is kept."
-msgstr "移除 DegenView 存放在你 iCloud 中的所有内容并关闭同步。本机上的数据会保留。"
+msgid "Removes everything Svechka stored in your iCloud and turns sync off. Your data on this Mac is kept."
+msgstr "移除 Svechka 存放在你 iCloud 中的所有内容并关闭同步。本机上的数据会保留。"
 
 #: src/ui/settings/brokers.rs
 msgid "Removing the key…"
@@ -12325,8 +12325,8 @@ msgid "Restart"
 msgstr "重新启动"
 
 #: src/ui/settings/about.rs
-msgid "Restart DegenView to finish updating."
-msgstr "重新启动 DegenView 以完成更新。"
+msgid "Restart Svechka to finish updating."
+msgstr "重新启动 Svechka 以完成更新。"
 
 #: src/app/window.rs src/ui/settings/window.rs
 msgid "Restart Now"
@@ -12592,8 +12592,8 @@ msgid "Rotated rectangle"
 msgstr "旋转矩形"
 
 #: src/ui/settings/network/tests.rs src/ui/settings/window.rs
-msgid "Route DegenView's connections through a proxy, such as the one your VPN or network sets."
-msgstr "让 DegenView 的连接经过代理，例如 VPN 或网络设置的代理。"
+msgid "Route Svechka's connections through a proxy, such as the one your VPN or network sets."
+msgstr "让 Svechka 的连接经过代理，例如 VPN 或网络设置的代理。"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Row size"
@@ -12620,12 +12620,12 @@ msgid "Run"
 msgstr "走势"
 
 #: src/service/snapshot/providers/self_hosted.rs
-msgid "Run DegenView Snapshots on a server you control, or any host that implements the same protocol."
-msgstr "在你自己控制的服务器上运行 DegenView Snapshots，或使用任何实现了相同协议的主机。"
+msgid "Run Svechka Snapshots on a server you control, or any host that implements the same protocol."
+msgstr "在你自己控制的服务器上运行 Svechka Snapshots，或使用任何实现了相同协议的主机。"
 
 #: src/service/system/sandbox.rs
-msgid "Run flatpak update if you installed from the DegenView repository, or download the new .flatpak from the release page."
-msgstr "如果你是从 DegenView 软件源安装的，运行 flatpak update；也可以从发布页面下载新的 .flatpak。"
+msgid "Run flatpak update if you installed from the Svechka repository, or download the new .flatpak from the release page."
+msgstr "如果你是从 Svechka 软件源安装的，运行 flatpak update；也可以从发布页面下载新的 .flatpak。"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Run it on to the edge of the chart."
@@ -12869,8 +12869,8 @@ msgid "Saving or copying an image never uploads anything."
 msgstr "保存或复制图片绝不会上传任何内容。"
 
 #: src/ui/settings/snapshots.rs
-msgid "Saving or copying an image never uploads anything. Sharing uploads the image to the host that is on, and DegenView asks once before the first upload to each. A host's Test button sends a one-pixel image to check the settings."
-msgstr "保存或复制图片不会上传任何内容。分享会把图片上传到已开启的主机，对每个主机，DegenView 都会在首次上传前询问一次。主机的“测试”按钮会发送一张 1 像素的图片来检查设置。"
+msgid "Saving or copying an image never uploads anything. Sharing uploads the image to the host that is on, and Svechka asks once before the first upload to each. A host's Test button sends a one-pixel image to check the settings."
+msgstr "保存或复制图片不会上传任何内容。分享会把图片上传到已开启的主机，对每个主机，Svechka 都会在首次上传前询问一次。主机的“测试”按钮会发送一张 1 像素的图片来检查设置。"
 
 #: src/ui/settings/brokers.rs
 msgid "Saving the key…"
@@ -13155,8 +13155,8 @@ msgid "See where its time goes, line by line."
 msgstr "逐行查看时间花在哪里。"
 
 #: src/ui/alert/center.rs
-msgid "Seen late: the price crossed while DegenView was not watching."
-msgstr "延迟发现：价格穿越时 DegenView 没有在监控。"
+msgid "Seen late: the price crossed while Svechka was not watching."
+msgstr "延迟发现：价格穿越时 Svechka 没有在监控。"
 
 #: src/ui/replay/bar.rs
 msgid "Select"
@@ -13539,8 +13539,8 @@ msgid "Show Watchlists"
 msgstr "显示自选列表"
 
 #: src/ui/settings/window.rs
-msgid "Show alerts inside DegenView while the app is open."
-msgstr "应用打开时，在 DegenView 内显示提醒。"
+msgid "Show alerts inside Svechka while the app is open."
+msgstr "应用打开时，在 Svechka 内显示提醒。"
 
 #: src/ui/chart/settings/compare.rs
 msgid "Show all"
@@ -14365,8 +14365,8 @@ msgid "Supertrend flip"
 msgstr "超级趋势翻转"
 
 #: src/ui/settings/about.rs
-msgid "Support DegenView"
-msgstr "支持 DegenView"
+msgid "Support Svechka"
+msgstr "支持 Svechka"
 
 #: src/ui/window/tab_bar/mod.rs
 msgid "Support this project by buying me a coffee"
@@ -14416,8 +14416,8 @@ msgid "Symbol: {symbol}. Search for another"
 msgstr "标的：{symbol}。搜索其他标的"
 
 #: src/ui/settings/sync.rs
-msgid "Sync DegenView data with iCloud"
-msgstr "通过 iCloud 同步 DegenView 数据"
+msgid "Sync Svechka data with iCloud"
+msgstr "通过 iCloud 同步 Svechka 数据"
 
 #: src/ui/settings/sync.rs
 msgid "Sync Now"
@@ -14642,8 +14642,8 @@ msgid "That file is larger than {kilobytes} KB, which no theme is."
 msgstr "该文件超过 {kilobytes} KB，任何主题都不会这么大。"
 
 #: src/model/editor_theme/codec/mod.rs
-msgid "That file is not a DegenView editor theme."
-msgstr "该文件不是 DegenView 编辑器主题。"
+msgid "That file is not a Svechka editor theme."
+msgstr "该文件不是 Svechka 编辑器主题。"
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "That file is not valid JSON."
@@ -14743,8 +14743,8 @@ msgid "That theme has no name."
 msgstr "该主题没有名称。"
 
 #: src/model/editor_theme/codec/mod.rs
-msgid "That theme is version {version}; this version of DegenView reads version {current}. Update DegenView to import it."
-msgstr "该主题的版本为 {version}，而此版本的 DegenView 读取的是版本 {current}。更新 DegenView 后才能导入。"
+msgid "That theme is version {version}; this version of Svechka reads version {current}. Update Svechka to import it."
+msgstr "该主题的版本为 {version}，而此版本的 Svechka 读取的是版本 {current}。更新 Svechka 后才能导入。"
 
 #: src/model/editor_theme/theme/mod.rs
 msgid "That theme no longer exists."
@@ -14771,8 +14771,8 @@ msgid "The CoinMarketCap CSV is empty."
 msgstr "CoinMarketCap CSV 文件为空。"
 
 #: src/host/mcp/mod.rs
-msgid "The Keychain key that protects the saved MCP credentials could not be read, so the server stays off. Restart DegenView to try again."
-msgstr "无法读取保护已保存 MCP 凭据的钥匙串密钥，因此服务器保持关闭。重新启动 DegenView 后可重试。"
+msgid "The Keychain key that protects the saved MCP credentials could not be read, so the server stays off. Restart Svechka to try again."
+msgstr "无法读取保护已保存 MCP 凭据的钥匙串密钥，因此服务器保持关闭。重新启动 Svechka 后可重试。"
 
 #: src/host/mcp/mod.rs
 msgid "The Keychain key that protects the saved MCP credentials is missing, so they cannot be trusted. The server stays off."
@@ -15054,12 +15054,12 @@ msgid "The download is incomplete."
 msgstr "下载不完整。"
 
 #: src/service/update/archive.rs
-msgid "The download is not a DegenView app ({problem})."
-msgstr "下载的不是 DegenView 应用（{problem}）。"
+msgid "The download is not a Svechka app ({problem})."
+msgstr "下载的不是 Svechka 应用（{problem}）。"
 
 #: src/service/update/archive.rs
-msgid "The download is not a DegenView app."
-msgstr "下载的不是 DegenView 应用。"
+msgid "The download is not a Svechka app."
+msgstr "下载的不是 Svechka 应用。"
 
 #: src/service/update/archive.rs
 msgid "The download is not a valid archive."
@@ -15146,14 +15146,14 @@ msgid "The journal is empty"
 msgstr "日志为空"
 
 #: src/ui/settings/ai.rs
-msgid "The key could not be saved for later ({error}). It works until you quit DegenView."
-msgstr "密钥无法保存供以后使用（{error}）。在你退出 DegenView 之前仍然有效。"
+msgid "The key could not be saved for later ({error}). It works until you quit Svechka."
+msgstr "密钥无法保存供以后使用（{error}）。在你退出 Svechka 之前仍然有效。"
 
 #: src/platform.rs
 msgid ""
 "The key in secure storage that protects the saved MCP credentials could not be"
-" read, so the server stays off. Restart DegenView to try again."
-msgstr "无法读取安全存储中保护已保存 MCP 凭据的密钥，因此服务器保持关闭。重新启动 DegenView 后可重试。"
+" read, so the server stays off. Restart Svechka to try again."
+msgstr "无法读取安全存储中保护已保存 MCP 凭据的密钥，因此服务器保持关闭。重新启动 Svechka 后可重试。"
 
 #: src/platform.rs
 msgid ""
@@ -15328,8 +15328,8 @@ msgid "The paper account could not be read from this computer's database."
 msgstr "无法从这台电脑的数据库读取模拟账户。"
 
 #: src/host/settings/mod.rs
-msgid "The password could not be saved for later ({error}). It works until you quit DegenView."
-msgstr "密码无法保存供以后使用（{error}）。在你退出 DegenView 之前它仍然有效。"
+msgid "The password could not be saved for later ({error}). It works until you quit Svechka."
+msgstr "密码无法保存供以后使用（{error}）。在你退出 Svechka 之前它仍然有效。"
 
 #: src/workspace/drawing/content.rs
 msgid "The picture could not be read."
@@ -15372,8 +15372,8 @@ msgid "The preview is unavailable: the link may be deleted or private."
 msgstr "预览不可用：链接可能已被删除或设为私密。"
 
 #: src/service/update/install/portable_binary.rs
-msgid "The previous DegenView is still running. Close it, then open DegenView again."
-msgstr "上一个 DegenView 仍在运行。关闭它，然后重新打开 DegenView。"
+msgid "The previous Svechka is still running. Close it, then open Svechka again."
+msgstr "上一个 Svechka 仍在运行。关闭它，然后重新打开 Svechka。"
 
 #: src/ui/chart/settings/canvas.rs
 msgid "The price and time axes."
@@ -15458,12 +15458,12 @@ msgstr "大小相同，K线不同。"
 #: src/platform.rs
 msgid ""
 "The saved MCP credentials do not match the seal kept in secure storage, so "
-"they were changed outside DegenView. The server stays off."
-msgstr "已保存的 MCP 凭据与安全存储中保存的校验标记不符，说明它们在 DegenView 之外被改动过。服务器保持关闭。"
+"they were changed outside Svechka. The server stays off."
+msgstr "已保存的 MCP 凭据与安全存储中保存的校验标记不符，说明它们在 Svechka 之外被改动过。服务器保持关闭。"
 
 #: src/host/mcp/mod.rs
-msgid "The saved MCP credentials do not match the seal kept in the Keychain, so they were changed outside DegenView. The server stays off."
-msgstr "已保存的 MCP 凭据与钥匙串中保存的校验标记不符，说明它们在 DegenView 之外被改动过。服务器保持关闭。"
+msgid "The saved MCP credentials do not match the seal kept in the Keychain, so they were changed outside Svechka. The server stays off."
+msgstr "已保存的 MCP 凭据与钥匙串中保存的校验标记不符，说明它们在 Svechka 之外被改动过。服务器保持关闭。"
 
 #: src/host/mcp/confirmation.rs
 msgid "The saved source is overwritten and cannot be undone from here."
@@ -15870,12 +15870,12 @@ msgid "This chart's prices are constructed, not market prices. Use a candle or l
 msgstr "此图表的价格是构造生成的，不是市场价格。改用蜡烛图或折线图。"
 
 #: src/service/system/entitlements.rs
-msgid "This copy of DegenView is not signed for iCloud. Install a release downloaded from the DegenView website."
-msgstr "此 DegenView 副本未针对 iCloud 签名。安装从 DegenView 官网下载的正式版本。"
+msgid "This copy of Svechka is not signed for iCloud. Install a release downloaded from the Svechka website."
+msgstr "此 Svechka 副本未针对 iCloud 签名。安装从 Svechka 官网下载的正式版本。"
 
 #: src/service/update/code_signature.rs
-msgid "This copy of DegenView is not signed with a Developer ID, so it cannot update itself."
-msgstr "此 DegenView 副本未使用 Developer ID 签名，因此无法自行更新。"
+msgid "This copy of Svechka is not signed with a Developer ID, so it cannot update itself."
+msgstr "此 Svechka 副本未使用 Developer ID 签名，因此无法自行更新。"
 
 #: src/mcp/confirm.rs
 msgid "This credential can be used from another machine, so it asks first."
@@ -15914,8 +15914,8 @@ msgid "This is the editor itself. Click in it, select text or press ⌘F to see 
 msgstr "这就是编辑器本身。在其中点击、选择文本或按 ⌘F，可查看主题的更多效果。"
 
 #: src/ui/settings/brokers.rs
-msgid "This key can move funds. DegenView never moves funds and does not need that: create a key without the Transfer permission and use that instead."
-msgstr "此密钥可以转移资金。DegenView 从不转移资金，也不需要这项权限：创建一个不带转账权限的密钥，改用它。"
+msgid "This key can move funds. Svechka never moves funds and does not need that: create a key without the Transfer permission and use that instead."
+msgstr "此密钥可以转移资金。Svechka 从不转移资金，也不需要这项权限：创建一个不带转账权限的密钥，改用它。"
 
 #: src/model/broker/chart.rs
 msgid "This key can view but not trade."
@@ -15943,8 +15943,8 @@ msgid_plural "This permanently deletes the portfolio and its {count} transaction
 msgstr[0] "这会永久删除该投资组合及其 {count} 条交易记录，且无法撤销。"
 
 #: src/ui/settings/sync.rs
-msgid "This permanently removes what DegenView synced to your private iCloud storage."
-msgstr "这会永久移除 DegenView 同步到你私人 iCloud 存储中的内容。"
+msgid "This permanently removes what Svechka synced to your private iCloud storage."
+msgstr "这会永久移除 Svechka 同步到你私人 iCloud 存储中的内容。"
 
 #: src/pine_studio/profiler/ui.rs
 msgid "This profile is of earlier inputs or data. Its lines still match the editor."
@@ -16023,8 +16023,8 @@ msgid "This server does not accept tools, so the assistant answered without them
 msgstr "此服务器不支持工具，助手未使用工具直接作答。"
 
 #: src/host/snapshot/mod.rs
-msgid "This snapshot host is not in this version of DegenView. Choose another in Settings ▸ Snapshots."
-msgstr "此版本的 DegenView 不包含该快照托管服务。在设置 ▸ 快照中选择另一个。"
+msgid "This snapshot host is not in this version of Svechka. Choose another in Settings ▸ Snapshots."
+msgstr "此版本的 Svechka 不包含该快照托管服务。在设置 ▸ 快照中选择另一个。"
 
 #: src/model/chart/kind.rs
 msgid "This source reports no volume"
@@ -16064,8 +16064,8 @@ msgid "Three quarters by"
 msgstr "四分之三在"
 
 #: src/ui/settings/broker_words.rs
-msgid "Tick View, and Trade only if you want to place orders from DegenView."
-msgstr "勾选 View；只有想从 DegenView 下单时，才勾选 Trade。"
+msgid "Tick View, and Trade only if you want to place orders from Svechka."
+msgstr "勾选 View；只有想从 Svechka 下单时，才勾选 Trade。"
 
 #: src/ui/portfolio/asset_picker.rs
 msgid "Ticker symbol (e.g. BTC or PEPE)"
@@ -16150,12 +16150,12 @@ msgid "To"
 msgstr "至"
 
 #: src/workspace/chart/snapshot/mod.rs
-msgid "To share this chart, DegenView uploads its image to {destination}."
-msgstr "要分享此图表，DegenView 会把它的图片上传到 {destination}。"
+msgid "To share this chart, Svechka uploads its image to {destination}."
+msgstr "要分享此图表，Svechka 会把它的图片上传到 {destination}。"
 
 #: src/ui/drawing/content/sheet.rs
-msgid "To show its text and the author's picture, DegenView sends this post's link to {host}, asks X's embed service for the author's picture and downloads it from X's image server. The few lines and the picture it gets back are kept on the card. Nothing else is sent: no account, no cookies, nothing about your charts."
-msgstr "为了显示帖子文字和作者头像，DegenView 会把此帖子的链接发送到 {host}，向 X 的嵌入服务请求作者头像，并从 X 的图片服务器下载。获取到的几行文字和头像会保存在卡片上。除此之外不会发送任何内容：没有账户、没有 Cookie，也不涉及你的图表。"
+msgid "To show its text and the author's picture, Svechka sends this post's link to {host}, asks X's embed service for the author's picture and downloads it from X's image server. The few lines and the picture it gets back are kept on the card. Nothing else is sent: no account, no cookies, nothing about your charts."
+msgstr "为了显示帖子文字和作者头像，Svechka 会把此帖子的链接发送到 {host}，向 X 的嵌入服务请求作者头像，并从 X 的图片服务器下载。获取到的几行文字和头像会保存在卡片上。除此之外不会发送任何内容：没有账户、没有 Cookie，也不涉及你的图表。"
 
 #: src/model/alert/feed.rs src/model/mcp/activity.rs
 msgid "Today"
@@ -16692,8 +16692,8 @@ msgid "Update"
 msgstr "更新"
 
 #: src/model/chart/object_tree.rs
-msgid "Update DegenView to see it"
-msgstr "更新 DegenView 后可查看"
+msgid "Update Svechka to see it"
+msgstr "更新 Svechka 后可查看"
 
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Update Template"
@@ -16708,8 +16708,8 @@ msgid "Update from this chart"
 msgstr "用此图表更新"
 
 #: src/ui/window/update_sheet/mod.rs
-msgid "Update to DegenView {version}"
-msgstr "更新到 DegenView {version}"
+msgid "Update to Svechka {version}"
+msgstr "更新到 Svechka {version}"
 
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Update “{name}”?"
@@ -16729,8 +16729,8 @@ msgstr "已用此图表更新“{name}”。"
 
 #: src/service/update/install/app_bundle.rs
 #: src/service/update/install/portable_binary.rs
-msgid "Updated, but could not restart: {error}. Reopen DegenView."
-msgstr "已更新，但无法重新启动：{error}。重新打开 DegenView。"
+msgid "Updated, but could not restart: {error}. Reopen Svechka."
+msgstr "已更新，但无法重新启动：{error}。重新打开 Svechka。"
 
 #: src/ui/settings/about.rs
 msgid "Update…"
@@ -16741,8 +16741,8 @@ msgid "Updating"
 msgstr "正在更新"
 
 #: src/ui/settings/about.rs
-msgid "Updating DegenView…"
-msgstr "正在更新 DegenView…"
+msgid "Updating Svechka…"
+msgstr "正在更新 Svechka…"
 
 #: src/ui/window/update_indicator.rs
 msgid "Updating {percent}%"
@@ -17093,8 +17093,8 @@ msgid "View balances and orders"
 msgstr "查看余额和订单"
 
 #: src/ui/settings/broker_words.rs
-msgid "View lets DegenView read balances and orders. Trade lets it place and cancel orders. Transfer is never needed."
-msgstr "View 允许 DegenView 读取余额和订单。Trade 允许它下单和撤单。Transfer 永远不需要。"
+msgid "View lets Svechka read balances and orders. Trade lets it place and cancel orders. Transfer is never needed."
+msgstr "View 允许 Svechka 读取余额和订单。Trade 允许它下单和撤单。Transfer 永远不需要。"
 
 #: src/ui/settings/brokers.rs
 msgid "View only"
@@ -17409,24 +17409,24 @@ msgid "What a chart tab shows. The layout name and the price follow the tab's fo
 msgstr "图表标签页显示的内容。布局名称和价格跟随该标签页中当前聚焦的图表。"
 
 #: src/ui/mcp/activity.rs
-msgid "What connected clients asked DegenView to do, newest first. Kept on this Mac only, and holds ids and results, never what a request contained."
-msgstr "已连接的客户端请求 DegenView 执行的操作，最新的在前。仅保存在这台 Mac 上，只记录 ID 和结果，不含请求的具体内容。"
+msgid "What connected clients asked Svechka to do, newest first. Kept on this Mac only, and holds ids and results, never what a request contained."
+msgstr "已连接的客户端请求 Svechka 执行的操作，最新的在前。仅保存在这台 Mac 上，只记录 ID 和结果，不含请求的具体内容。"
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do, newest first. Kept on this "
+"What connected clients asked Svechka to do, newest first. Kept on this "
 "computer only, and holds ids and results, never what a request contained."
-msgstr "已连接的客户端请求 DegenView 执行的操作，最新的在前。仅保存在这台电脑 上，只记录 ID 和结果，不含请求的具体内容。"
+msgstr "已连接的客户端请求 Svechka 执行的操作，最新的在前。仅保存在这台电脑 上，只记录 ID 和结果，不含请求的具体内容。"
 
 #: src/ui/mcp/activity.rs
-msgid "What connected clients asked DegenView to do. Kept on this Mac only; it holds ids and results, never what a request contained."
-msgstr "已连接的客户端请求 DegenView 执行的操作。仅保存在这台 Mac 上，只记录 ID 和结果，不含请求的具体内容。"
+msgid "What connected clients asked Svechka to do. Kept on this Mac only; it holds ids and results, never what a request contained."
+msgstr "已连接的客户端请求 Svechka 执行的操作。仅保存在这台 Mac 上，只记录 ID 和结果，不含请求的具体内容。"
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do. Kept on this computer only; it "
+"What connected clients asked Svechka to do. Kept on this computer only; it "
 "holds ids and results, never what a request contained."
-msgstr "已连接的客户端请求 DegenView 执行的操作。仅保存在这台电脑 上，只记录 ID 和结果，不含请求的具体内容。"
+msgstr "已连接的客户端请求 Svechka 执行的操作。仅保存在这台电脑 上，只记录 ID 和结果，不含请求的具体内容。"
 
 #: src/pine_studio/ai/panel.rs
 msgid "What could go wrong with this logic?"
@@ -17473,8 +17473,8 @@ msgid "When it happens"
 msgstr "发生时间"
 
 #: src/ui/settings/ai.rs
-msgid "When you ask the assistant for a change, the open script and your message are sent to {provider} with your key. DegenView has no server in between, and you pay {provider} for the usage."
-msgstr "你向助手提出更改时，当前打开的脚本和你的消息会连同你的密钥发送给 {provider}。中间没有 DegenView 的服务器，用量费用由你向 {provider} 支付。"
+msgid "When you ask the assistant for a change, the open script and your message are sent to {provider} with your key. Svechka has no server in between, and you pay {provider} for the usage."
+msgstr "你向助手提出更改时，当前打开的脚本和你的消息会连同你的密钥发送给 {provider}。中间没有 Svechka 的服务器，用量费用由你向 {provider} 支付。"
 
 #: src/ui/settings/snapshots.rs
 msgid "Where Copy link, Open in new tab and Tweet image upload a snapshot. Turn one on to share; only one is used at a time."
@@ -17666,8 +17666,8 @@ msgid "You"
 msgstr "我"
 
 #: src/ui/settings/snapshots.rs
-msgid "You agreed to upload to {hosts}. DegenView asks again for any other host."
-msgstr "你已同意上传到 {hosts}。对于其他任何主机，DegenView 会再次询问。"
+msgid "You agreed to upload to {hosts}. Svechka asks again for any other host."
+msgstr "你已同意上传到 {hosts}。对于其他任何主机，Svechka 会再次询问。"
 
 #: src/model/editor_theme/theme/mod.rs
 msgid "You can keep at most {max} custom themes."
@@ -17702,16 +17702,16 @@ msgid "Your changes will be lost if you close this tab without saving."
 msgstr "如果不保存就关闭此标签页，你的更改将丢失。"
 
 #: src/pine_studio/library/unsaved.rs
-msgid "Your changes will be lost if you quit DegenView without saving."
-msgstr "如果不保存就退出 DegenView，你的更改将丢失。"
+msgid "Your changes will be lost if you quit Svechka without saving."
+msgstr "如果不保存就退出 Svechka，你的更改将丢失。"
 
 #: src/ui/workspace/layout_prompts.rs
 msgid "Your changes will be lost if you switch layouts without saving."
 msgstr "不保存就切换布局，你的更改将丢失。"
 
 #: src/ui/settings/sync.rs
-msgid "Your data is stored in your private iCloud storage for DegenView, tied to your Apple Account. Pine scripts are synced as written, so remove any secrets you pasted into them."
-msgstr "你的数据存放在你私人的 DegenView iCloud 存储中，与你的 Apple 账户绑定。Pine 脚本按原文同步，所以要先清除粘贴进脚本的任何密钥。"
+msgid "Your data is stored in your private iCloud storage for Svechka, tied to your Apple Account. Pine scripts are synced as written, so remove any secrets you pasted into them."
+msgstr "你的数据存放在你私人的 Svechka iCloud 存储中，与你的 Apple 账户绑定。Pine 脚本按原文同步，所以要先清除粘贴进脚本的任何密钥。"
 
 #: src/ui/settings/sync.rs
 msgid "Your other Macs"
@@ -17942,24 +17942,24 @@ msgid "iCloud Sync did not start: could not set up this Mac ({error})."
 msgstr "iCloud 同步未启动：无法设置这台 Mac（{error}）。"
 
 #: src/host/sync/mod.rs
-msgid "iCloud Sync is not included in this build of DegenView."
-msgstr "此版本的 DegenView 不包含 iCloud 同步。"
+msgid "iCloud Sync is not included in this build of Svechka."
+msgstr "此版本的 Svechka 不包含 iCloud 同步。"
 
 #: src/ui/settings/sync.rs
 msgid "iCloud Sync isn't available"
 msgstr "iCloud 同步不可用"
 
 #: src/ui/settings/sync.rs
-msgid "iCloud already has DegenView data"
-msgstr "iCloud 中已有 DegenView 数据"
+msgid "iCloud already has Svechka data"
+msgstr "iCloud 中已有 Svechka 数据"
 
 #: src/ui/settings/sync.rs
 msgid "iCloud environment"
 msgstr "iCloud 环境"
 
 #: src/ui/settings/sync.rs
-msgid "iCloud has no DegenView data yet"
-msgstr "iCloud 中还没有 DegenView 数据"
+msgid "iCloud has no Svechka data yet"
+msgstr "iCloud 中还没有 Svechka 数据"
 
 #: src/ui/settings/sync.rs
 msgid "iCloud has {cloud} from {count} Mac. This Mac has {local}."
@@ -19052,12 +19052,12 @@ msgid "{folder} is not writable."
 msgstr "{folder} 不可写入。"
 
 #: src/service/update/install/portable_binary.rs
-msgid "{folder} is not writable. Install DegenView in a folder you own, such as ~/.local/bin."
-msgstr "{folder} 不可写入。把 DegenView 安装到你自己的文件夹中，例如 ~/.local/bin。"
+msgid "{folder} is not writable. Install Svechka in a folder you own, such as ~/.local/bin."
+msgstr "{folder} 不可写入。把 Svechka 安装到你自己的文件夹中，例如 ~/.local/bin。"
 
 #: src/service/update/install/portable_binary.rs
-msgid "{folder} is not writable. Move DegenView to a folder you own, such as Documents."
-msgstr "{folder} 不可写入。把 DegenView 移到你自己的文件夹中，例如“文档”。"
+msgid "{folder} is not writable. Move Svechka to a folder you own, such as Documents."
+msgstr "{folder} 不可写入。把 Svechka 移到你自己的文件夹中，例如“文档”。"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "{from} to {to}"
@@ -20597,14 +20597,14 @@ msgctxt "what the image shows"
 msgid "Area"
 msgstr "范围"
 
-msgid "A chart type DegenView doesn’t draw: your usual one is used"
-msgstr "DegenView 不支持的图表类型：改用您的默认类型"
+msgid "A chart type Svechka doesn’t draw: your usual one is used"
+msgstr "Svechka 不支持的图表类型：改用您的默认类型"
 
-msgid "A symbol from an exchange DegenView doesn’t have is matched to the same pair elsewhere. Change or skip any of them."
-msgstr "DegenView 未接入的交易所的代码，会匹配到其他交易所的同一交易对。任何一项都可以更改或跳过。"
+msgid "A symbol from an exchange Svechka doesn’t have is matched to the same pair elsewhere. Change or skip any of them."
+msgstr "Svechka 未接入的交易所的代码，会匹配到其他交易所的同一交易对。任何一项都可以更改或跳过。"
 
-msgid "Added to DegenView"
-msgstr "已添加到 DegenView"
+msgid "Added to Svechka"
+msgstr "已添加到 Svechka"
 
 msgid "Charts"
 msgstr "图表"
@@ -20633,8 +20633,8 @@ msgstr "从 TradingView 导入…"
 msgid "Install the TradingView desktop app, sign in, and open the layouts and watchlists you want to bring over."
 msgstr "请安装 TradingView 桌面应用并登录，然后打开想要导入的布局和自选列表。"
 
-msgid "Its charts had different intervals. A DegenView layout has one:"
-msgstr "其中各图表的周期不同。DegenView 的一个布局只有一个周期："
+msgid "Its charts had different intervals. A Svechka layout has one:"
+msgstr "其中各图表的周期不同。Svechka 的一个布局只有一个周期："
 
 msgid "Layouts, drawings, watchlists and scripts the TradingView app has loaded."
 msgstr "TradingView 应用已加载的布局、绘图、自选列表和脚本。"
@@ -20789,9 +20789,9 @@ msgid "{count} symbol that doesn’t fit in one watchlist"
 msgid_plural "{count} symbols that don’t fit in one watchlist"
 msgstr[0] "{count} 个超出单个自选列表容量的代码"
 
-msgid "{count} Fibonacci or Gann drawing uses DegenView’s levels"
-msgid_plural "{count} Fibonacci or Gann drawings use DegenView’s levels"
-msgstr[0] "{count} 个斐波那契或江恩绘图使用 DegenView 的水平"
+msgid "{count} Fibonacci or Gann drawing uses Svechka’s levels"
+msgid_plural "{count} Fibonacci or Gann drawings use Svechka’s levels"
+msgstr[0] "{count} 个斐波那契或江恩绘图使用 Svechka 的水平"
 
 #: src/ui/window/chrome.rs
 msgctxt "window button"

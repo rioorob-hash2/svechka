@@ -149,7 +149,7 @@ fn body(
             ui,
             match (occasion, found) {
                 (Occasion::Offer, _) => {
-                    tr!("DegenView found it on this computer. You choose what comes over.")
+                    tr!("Svechka found it on this computer. You choose what comes over.")
                 }
                 (Occasion::Opened, Some(_)) => {
                     tr!("Layouts, drawings, watchlists and scripts the TradingView app has loaded.")

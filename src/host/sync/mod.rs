@@ -57,7 +57,7 @@ pub enum SyncAction {
     KeepHeldDeletes,
     /// Dismiss the open conflicts of one kind, or all of them.
     DismissConflicts(Option<String>),
-    /// Delete every DegenView record in iCloud for the account this Mac syncs with.
+    /// Delete every Svechka record in iCloud for the account this Mac syncs with.
     DeleteCloudData,
     /// Dismiss the note about something that finished (such as the deletion).
     DismissNotice,
@@ -76,7 +76,7 @@ pub enum SyncPrompt {
     Join(JoinSummary),
     /// A different Apple Account is signed in than the one this database syncs with.
     AccountChanged,
-    /// Another Mac deleted DegenView's data in iCloud.
+    /// Another Mac deleted Svechka's data in iCloud.
     RemoteDataDeleted,
 }
 
@@ -97,7 +97,7 @@ pub struct SyncView {
     pub prompt: Option<SyncPrompt>,
     pub categories: Vec<(Category, bool)>,
     pub conflicts: Vec<ConflictSummary>,
-    /// iCloud confirmed that all DegenView data there was deleted at this Mac's request.
+    /// iCloud confirmed that all Svechka data there was deleted at this Mac's request.
     pub cloud_deleted: bool,
     /// A deletion was asked for and iCloud has not answered yet.
     pub deleting: bool,
@@ -110,7 +110,7 @@ pub struct SyncView {
 /// A note shown on the page after something finished.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SyncNotice {
-    /// All DegenView data in iCloud was deleted at this Mac's request.
+    /// All Svechka data in iCloud was deleted at this Mac's request.
     CloudDeleted,
 }
 
@@ -368,7 +368,7 @@ impl SyncHost {
     ) -> Self {
         let unavailable = match &factory {
             None => {
-                Some(tr!("iCloud Sync is not included in this build of DegenView.").to_string())
+                Some(tr!("iCloud Sync is not included in this build of Svechka.").to_string())
             }
             Some(factory) => factory.environment().err(),
         };
@@ -1150,7 +1150,7 @@ pub fn adopt_this_mac(store: &SharedStore) {
         return;
     }
     if let Err(error) = account::check_device_identity(&store, hardware_id().as_deref()) {
-        eprintln!("DegenView: could not check which Mac this database belongs to: {error}");
+        eprintln!("Svechka: could not check which Mac this database belongs to: {error}");
     }
 }
 

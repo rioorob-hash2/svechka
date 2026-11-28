@@ -108,9 +108,9 @@ impl ImportError {
                 kilobytes = MAX_FILE_BYTES / 1024
             ),
             Self::NotJson => tr!("That file is not valid JSON.").to_owned(),
-            Self::NotAThemeFile => tr!("That file is not a DegenView editor theme.").to_owned(),
+            Self::NotAThemeFile => tr!("That file is not a Svechka editor theme.").to_owned(),
             Self::UnsupportedVersion(version) => tr!(
-                "That theme is version {version}; this version of DegenView reads version {current}. Update DegenView to import it.",
+                "That theme is version {version}; this version of Svechka reads version {current}. Update Svechka to import it.",
                 version = version,
                 current = VERSION
             ),

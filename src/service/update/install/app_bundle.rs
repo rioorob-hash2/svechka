@@ -10,7 +10,7 @@ use crate::service::update::{archive, code_signature, download, tag_signature};
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-const APP_NAME: &str = "DegenView.app";
+const APP_NAME: &str = "Svechka.app";
 /// How long the relaunch helper waits for this process to exit before giving up.
 const RELAUNCH_WAIT_TICKS: u32 = 300;
 
@@ -27,9 +27,9 @@ impl Prepared {
     /// A stand-in for tests of code that only passes a `Prepared` along.
     pub(crate) fn for_test() -> Self {
         Self {
-            app: PathBuf::from("/Applications/DegenView.app"),
-            staging: PathBuf::from("/Applications/.DegenView-update"),
-            new_app: PathBuf::from("/Applications/.DegenView-update/new/DegenView.app"),
+            app: PathBuf::from("/Applications/Svechka.app"),
+            staging: PathBuf::from("/Applications/.Svechka-update"),
+            new_app: PathBuf::from("/Applications/.Svechka-update/new/Svechka.app"),
         }
     }
 }
@@ -49,12 +49,12 @@ pub fn install_target() -> Result<PathBuf, String> {
         .and_then(|exe| exe.canonicalize())
         .map_err(|error| error.to_string())?;
     let app = bundle_for_executable(&exe)
-        .ok_or_else(|| tr!("DegenView is not running from an app bundle.").to_owned())?;
+        .ok_or_else(|| tr!("Svechka is not running from an app bundle.").to_owned())?;
     if app
         .components()
         .any(|part| part.as_os_str() == "AppTranslocation")
     {
-        return Err(tr!("Move DegenView to the Applications folder first.").to_owned());
+        return Err(tr!("Move Svechka to the Applications folder first.").to_owned());
     }
     let parent = app.parent().ok_or(tr!("The app has no parent folder."))?;
     if !is_writable(parent) {
@@ -70,13 +70,13 @@ pub fn install_target() -> Result<PathBuf, String> {
 /// disk image it was downloaded in, which the user fixes by dragging it to Applications.
 fn not_writable_message(app: &Path, parent: &Path) -> String {
     if app.starts_with("/Volumes") {
-        return tr!("Drag DegenView from the disk image to the Applications folder first.")
+        return tr!("Drag Svechka from the disk image to the Applications folder first.")
             .to_owned();
     }
     tr!("{folder} is not writable.", folder = parent.display())
 }
 
-/// `/…/DegenView.app` for `/…/DegenView.app/Contents/MacOS/DegenView`.
+/// `/…/Svechka.app` for `/…/Svechka.app/Contents/MacOS/Svechka`.
 fn bundle_for_executable(exe: &Path) -> Option<PathBuf> {
     let macos = exe.parent()?;
     let contents = macos.parent()?;
@@ -169,7 +169,7 @@ pub fn relaunch(prepared: &Prepared) -> Result<(), String> {
     spawn_relaunch(Relaunch::Bundle(&prepared.app)).map_err(|error| {
         // Without the helper nobody would reopen the app; the new bundle is in place regardless.
         tr!(
-            "Updated, but could not restart: {error}. Reopen DegenView.",
+            "Updated, but could not restart: {error}. Reopen Svechka.",
             error = error
         )
     })
@@ -352,10 +352,10 @@ mod tests {
 
     #[test]
     fn an_app_run_from_the_disk_image_is_told_to_move_to_applications() {
-        let on_image = Path::new("/Volumes/DegenView/DegenView.app");
+        let on_image = Path::new("/Volumes/Svechka/Svechka.app");
         let message = not_writable_message(on_image, on_image.parent().unwrap());
         assert!(message.contains("Applications"), "{message}");
-        let elsewhere = Path::new("/opt/apps/DegenView.app");
+        let elsewhere = Path::new("/opt/apps/Svechka.app");
         assert_eq!(
             not_writable_message(elsewhere, elsewhere.parent().unwrap()),
             "/opt/apps is not writable."
@@ -366,9 +366,9 @@ mod tests {
     fn the_bundle_is_found_from_its_executable() {
         assert_eq!(
             bundle_for_executable(Path::new(
-                "/Applications/DegenView.app/Contents/MacOS/DegenView"
+                "/Applications/Svechka.app/Contents/MacOS/Svechka"
             )),
-            Some(PathBuf::from("/Applications/DegenView.app"))
+            Some(PathBuf::from("/Applications/Svechka.app"))
         );
         assert_eq!(
             bundle_for_executable(Path::new("/repo/target/release/degenview")),
@@ -395,7 +395,7 @@ mod tests {
         };
         swap(&prepared).unwrap();
         assert_eq!(
-            fs::read_to_string(app.join("Contents/MacOS/DegenView")).unwrap(),
+            fs::read_to_string(app.join("Contents/MacOS/Svechka")).unwrap(),
             "new"
         );
         assert_eq!(
@@ -403,7 +403,7 @@ mod tests {
                 staging
                     .join("old")
                     .join(APP_NAME)
-                    .join("Contents/MacOS/DegenView")
+                    .join("Contents/MacOS/Svechka")
             )
             .unwrap(),
             "old"
@@ -424,7 +424,7 @@ mod tests {
         };
         assert!(swap(&prepared).is_err());
         assert_eq!(
-            fs::read_to_string(app.join("Contents/MacOS/DegenView")).unwrap(),
+            fs::read_to_string(app.join("Contents/MacOS/Svechka")).unwrap(),
             "old"
         );
         let _ = fs::remove_dir_all(root);
@@ -449,9 +449,9 @@ mod tests {
             "a macOS asset for this architecture"
         );
         // The download must be signed by the installed app's team, so this needs a signed install.
-        let installed = Path::new("/Applications/DegenView.app");
+        let installed = Path::new("/Applications/Svechka.app");
         let Ok(team_id) = code_signature::team_id(installed) else {
-            eprintln!("skipped: no Developer ID signed DegenView in /Applications");
+            eprintln!("skipped: no Developer ID signed Svechka in /Applications");
             return;
         };
         let root = scratch("live");
@@ -463,7 +463,7 @@ mod tests {
         assert!(archive::check_bundle(&prepared.new_app).is_ok());
         swap(&prepared).unwrap();
         assert_ne!(
-            fs::read(app.join("Contents/MacOS/DegenView")).unwrap(),
+            fs::read(app.join("Contents/MacOS/Svechka")).unwrap(),
             b"old"
         );
         let _ = fs::remove_dir_all(root);
@@ -517,7 +517,7 @@ mod tests {
             ("DEGENVIEW_CMC_API_KEY", "canary-cmc"),
         ]);
         let command = relaunch_command(
-            Relaunch::Bundle(Path::new("/Applications/DegenView.app")),
+            Relaunch::Bundle(Path::new("/Applications/Svechka.app")),
             4242,
             &forwarded_env(vars.clone().into_iter(), FORWARDED_ENV),
             forwarded_env(vars.into_iter(), HELPER_ENV),
@@ -533,7 +533,7 @@ mod tests {
             line.contains("--env DEGENVIEW_CACHE_DIR=/tmp/cache"),
             "{line}"
         );
-        assert!(line.ends_with("/Applications/DegenView.app"), "{line}");
+        assert!(line.ends_with("/Applications/Svechka.app"), "{line}");
         let envs: Vec<_> = command.get_envs().collect();
         assert!(envs.iter().all(|(name, _)| *name == "HOME"), "{envs:?}");
     }

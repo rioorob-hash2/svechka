@@ -1,4 +1,4 @@
-//! The app's one view of "is there a newer DegenView": checks GitHub on a schedule, downloads and
+//! The app's one view of "is there a newer Svechka": checks GitHub on a schedule, downloads and
 //! verifies a release when asked, and hands the result to the tab bar and Settings ▸ About.
 //!
 //! The network and install work is `service::update::check` / `service::update::install`; this is the
@@ -228,7 +228,7 @@ impl UpdateHost {
     #[cfg(test)]
     pub(crate) fn at_phase(phase: &Phase) -> Self {
         let host = Self::with_target(
-            Ok(PathBuf::from("/Applications/DegenView.app")),
+            Ok(PathBuf::from("/Applications/Svechka.app")),
             Channel::Stable,
         );
         host.stand_at(phase);
@@ -244,7 +244,7 @@ impl UpdateHost {
             version: "9.9.9".to_owned(),
             url: "https://example.test/release".to_owned(),
             asset: installable.then(|| check::ReleaseAsset {
-                name: "DegenView-9.9.9-macos-arm64.zip".to_owned(),
+                name: "Svechka-9.9.9-macos-arm64.zip".to_owned(),
                 url: "https://example.test/a.zip".to_owned(),
                 size: 10,
                 sha256: "00".repeat(32),
@@ -703,7 +703,7 @@ mod tests {
             version: "9.9.9".to_owned(),
             url: "https://example.test/release".to_owned(),
             asset: with_asset.then(|| ReleaseAsset {
-                name: "DegenView-9.9.9-macos-arm64.zip".to_owned(),
+                name: "Svechka-9.9.9-macos-arm64.zip".to_owned(),
                 url: "https://example.test/a.zip".to_owned(),
                 size: 10,
                 sha256: "00".repeat(32),
@@ -724,7 +724,7 @@ mod tests {
 
     fn host() -> UpdateHost {
         UpdateHost::with_target(
-            Ok(PathBuf::from("/Applications/DegenView.app")),
+            Ok(PathBuf::from("/Applications/Svechka.app")),
             Channel::Stable,
         )
     }
@@ -806,7 +806,7 @@ mod tests {
         assert_eq!(note.as_deref(), Some("Download it from the release page."));
 
         let blocked = UpdateHost::with_target(
-            Err("Move DegenView to Applications.".to_owned()),
+            Err("Move Svechka to Applications.".to_owned()),
             Channel::Stable,
         );
         blocked.finish_check(
@@ -820,7 +820,7 @@ mod tests {
             panic!("available");
         };
         assert!(!installable);
-        assert_eq!(note.as_deref(), Some("Move DegenView to Applications."));
+        assert_eq!(note.as_deref(), Some("Move Svechka to Applications."));
         // Nothing starts for a build that cannot install.
         assert!(!blocked.install(&ctx(), "9.9.9"));
         assert!(matches!(blocked.view().phase, Phase::Available { .. }));

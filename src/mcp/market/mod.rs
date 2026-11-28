@@ -181,7 +181,7 @@ pub struct QuoteInfo {
     pub volume: Option<f64>,
     /// What `volume` counts: `quote_currency`, `shares` or `base`.
     pub volume_unit: Option<String>,
-    /// When the provider priced it (or, failing that, when DegenView received it), ISO-8601 UTC.
+    /// When the provider priced it (or, failing that, when Svechka received it), ISO-8601 UTC.
     pub as_of: Option<String>,
     /// `live`, `stale`, `market_closed` (the last price is the close), `unavailable` (no answer
     /// yet or the provider refused the symbol) or `unsupported`.

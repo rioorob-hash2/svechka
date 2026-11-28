@@ -18,8 +18,8 @@ pub fn setup_steps(descriptor: &Descriptor) -> Vec<String> {
             tr!("Open the Coinbase Developer Platform (portal.cdp.coinbase.com) and sign in."),
             tr!("Go to API keys and create a Secret API key for the portfolio you want to trade."),
             tr!("Choose the ECDSA signature algorithm if you are offered one."),
-            tr!("Tick View, and Trade only if you want to place orders from DegenView."),
-            tr!("Do not tick Transfer. DegenView never moves funds and does not need it."),
+            tr!("Tick View, and Trade only if you want to place orders from Svechka."),
+            tr!("Do not tick Transfer. Svechka never moves funds and does not need it."),
             tr!("Copy the key name and the private key (shown once) into the fields below."),
         ]
     } else if descriptor.id == coinbase::SANDBOX_ID {
@@ -42,7 +42,7 @@ pub fn setup_steps(descriptor: &Descriptor) -> Vec<String> {
 pub fn permission_note(descriptor: &Descriptor) -> &'static str {
     if descriptor.id == coinbase::ID {
         tr!(
-            "View lets DegenView read balances and orders. Trade lets it place and cancel orders. Transfer is never needed."
+            "View lets Svechka read balances and orders. Trade lets it place and cancel orders. Transfer is never needed."
         )
     } else if descriptor.id == coinbase::SANDBOX_ID {
         tr!("No key is used, so there is nothing to grant. Press Connect.")

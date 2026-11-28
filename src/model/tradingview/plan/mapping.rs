@@ -5,7 +5,7 @@ use crate::model::DataSource;
 use crate::model::tradingview::TvSymbol;
 use std::collections::BTreeMap;
 
-/// A market of one of DegenView's providers.
+/// A market of one of Svechka's providers.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Market {
     pub source: DataSource,

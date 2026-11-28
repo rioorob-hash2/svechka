@@ -1,4 +1,4 @@
-//! Whether this copy of DegenView is signed to use iCloud. Creating a CloudKit container without
+//! Whether this copy of Svechka is signed to use iCloud. Creating a CloudKit container without
 //! the entitlement raises an Objective-C exception that Swift cannot catch, so the answer comes
 //! from the signature first and CloudKit is never touched when it is "no".
 
@@ -27,7 +27,7 @@ pub fn icloud_environment(
 ) -> Result<String, String> {
     let not_signed = || {
         tr!(
-            "This copy of DegenView is not signed for iCloud. Install a release downloaded from the DegenView website."
+            "This copy of Svechka is not signed for iCloud. Install a release downloaded from the Svechka website."
         )
         .to_string()
     };

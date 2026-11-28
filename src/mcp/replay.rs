@@ -7,7 +7,7 @@ use crate::mcp::chart::data::iso;
 use crate::mcp::chart::drawings::{TimeArg, parse_time};
 use crate::mcp::confirm::{Confirm, Gate, Operation};
 use crate::mcp::tools::{
-    Caller, DegenViewMcp, failure, invalid, parse_chart_id, parse_workspace_id, unexpected,
+    Caller, SvechkaMcp, failure, invalid, parse_chart_id, parse_workspace_id, unexpected,
 };
 use crate::model::mcp::Permission;
 use crate::model::{ReplayCommand, ReplayStart};
@@ -262,7 +262,7 @@ fn command_of(params: &ControlReplayParams) -> Result<ReplayCommand, CallToolRes
 }
 
 #[tool_router(router = replay_router, vis = "pub(super)")]
-impl DegenViewMcp {
+impl SvechkaMcp {
     #[tool(
         name = "degenview_get_replay",
         description = "Read a workspace's replay: whether charts are cut at a past position, where, on which market, how many bars there are and how many remain, and the playback speed. Replay is workspace-wide and runs on one chart's bars; while it runs, degenview_get_candles and degenview_get_indicator_values return only bars up to the position, as the charts show them.",

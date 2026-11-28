@@ -21,9 +21,9 @@ const POLL: Duration = Duration::from_millis(100);
 
 const BUNDLE_ID: &str = "es.nico.degenview";
 const HELPER_ID: &str = "es.nico.degenview.alert-agent";
-const MAIN_EXECUTABLE: &str = "Contents/MacOS/DegenView";
-pub(crate) const HELPER_APP: &str = "Contents/Library/LoginItems/DegenViewAlertAgent.app";
-const HELPER_EXECUTABLE: &str = "Contents/MacOS/DegenViewAlertAgent";
+const MAIN_EXECUTABLE: &str = "Contents/MacOS/Svechka";
+pub(crate) const HELPER_APP: &str = "Contents/Library/LoginItems/SvechkaAlertAgent.app";
+const HELPER_EXECUTABLE: &str = "Contents/MacOS/SvechkaAlertAgent";
 
 // MARK: Zip directory
 
@@ -201,9 +201,9 @@ pub fn extract_exe(bytes: &[u8], dest_dir: &Path) -> Result<std::path::PathBuf, 
     }
     let mut entry = archive
         .by_name(EXE_NAME)
-        .map_err(|_| tr!("The download is not a DegenView app.").to_owned())?;
+        .map_err(|_| tr!("The download is not a Svechka app.").to_owned())?;
     if !entry.is_file() || entry.size() > MAX_UNPACKED_BYTES {
-        return Err(tr!("The download is not a DegenView app.").to_owned());
+        return Err(tr!("The download is not a Svechka app.").to_owned());
     }
     std::fs::create_dir_all(dest_dir).map_err(|error| failed(&error))?;
     let dest = dest_dir.join(EXE_NAME);
@@ -232,7 +232,7 @@ const fn expected_machine() -> u16 {
 fn pe_machine(exe: &Path) -> Result<u16, String> {
     use std::io::{Read, Seek, SeekFrom};
 
-    let not_degenview = || tr!("The download is not a DegenView app.").to_owned();
+    let not_degenview = || tr!("The download is not a Svechka app.").to_owned();
     let mut file = std::fs::File::open(exe).map_err(|_| not_degenview())?;
     let mut dos = [0u8; 64];
     file.read_exact(&mut dos).map_err(|_| not_degenview())?;
@@ -289,7 +289,7 @@ fn extract_tar_gz_binary_within(
     let failed = |error: &dyn std::fmt::Display| {
         tr!("Could not unpack the download: {error}", error = error)
     };
-    let not_degenview = || tr!("The download is not a DegenView app.").to_owned();
+    let not_degenview = || tr!("The download is not a Svechka app.").to_owned();
     if bytes.get(..2) != Some(&[0x1f, 0x8b]) {
         return Err(tr!("The download is not a valid archive.").to_owned());
     }
@@ -346,7 +346,7 @@ const fn expected_elf_machine() -> u16 {
 fn elf_machine(path: &Path) -> Result<u16, String> {
     use std::io::Read;
 
-    let not_degenview = || tr!("The download is not a DegenView app.").to_owned();
+    let not_degenview = || tr!("The download is not a Svechka app.").to_owned();
     let mut header = [0u8; 20];
     std::fs::File::open(path)
         .and_then(|mut file| file.read_exact(&mut header))
@@ -372,10 +372,10 @@ pub fn check_elf(path: &Path) -> Result<(), String> {
 
 // MARK: Bundle layout
 
-/// The unpacked bundle must be exactly DegenView: both of its executables with our bundle ids, no
+/// The unpacked bundle must be exactly Svechka: both of its executables with our bundle ids, no
 /// other launchable file, and no link that leaves the bundle.
 pub fn check_bundle(app: &Path) -> Result<(), String> {
-    let not_degenview = || tr!("The download is not a DegenView app.").to_owned();
+    let not_degenview = || tr!("The download is not a Svechka app.").to_owned();
     let helper = app.join(HELPER_APP);
     let declares = |bundle: &Path, id: &str| {
         std::fs::read_to_string(bundle.join("Contents/Info.plist"))
@@ -394,7 +394,7 @@ pub fn check_bundle(app: &Path) -> Result<(), String> {
     let expected = [main_executable, helper_executable];
     inspect(app, app, &expected).map_err(|problem| {
         tr!(
-            "The download is not a DegenView app ({problem}).",
+            "The download is not a Svechka app ({problem}).",
             problem = problem
         )
     })
@@ -447,7 +447,7 @@ pub(crate) mod testing {
 
     /// A bundle with the layout `tools/bundle.sh` produces; both executables contain `marker`.
     pub fn fake_app(root: &Path, marker: &str) -> PathBuf {
-        let app = root.join("DegenView.app");
+        let app = root.join("Svechka.app");
         let helper = app.join(HELPER_APP);
         for (bundle, id, executable) in [
             (&app, BUNDLE_ID, MAIN_EXECUTABLE),
@@ -538,9 +538,9 @@ mod tests {
     #[test]
     fn an_ordinary_directory_passes_the_precheck() {
         let zip = directory_only_zip(&[
-            ("DegenView.app/", 0),
-            ("DegenView.app/Contents/MacOS/DegenView", 30_000_000),
-            ("__MACOSX/._DegenView.app", 100),
+            ("Svechka.app/", 0),
+            ("Svechka.app/Contents/MacOS/Svechka", 30_000_000),
+            ("__MACOSX/._Svechka.app", 100),
         ]);
         assert_eq!(precheck(&zip), Ok(()));
     }
@@ -619,9 +619,9 @@ mod tests {
         let app = fake_app(&root, "x");
         // Plain files (icon, plist) are fine, and so is a relative link inside the bundle.
         fs::create_dir_all(app.join("Contents/Resources")).unwrap();
-        fs::write(app.join("Contents/Resources/DegenView.icns"), "icon").unwrap();
+        fs::write(app.join("Contents/Resources/Svechka.icns"), "icon").unwrap();
         #[cfg(unix)]
-        std::os::unix::fs::symlink("DegenView.icns", app.join("Contents/Resources/alias")).unwrap();
+        std::os::unix::fs::symlink("Svechka.icns", app.join("Contents/Resources/alias")).unwrap();
         assert_eq!(check_bundle(&app), Ok(()));
         let _ = fs::remove_dir_all(root);
     }
@@ -774,7 +774,7 @@ mod tests {
         let method = zip::CompressionMethod::Stored;
         for entries in [
             vec![("README.md", &b"x"[..])],
-            vec![("DegenView/degenview.exe", &exe[..])],
+            vec![("Svechka/degenview.exe", &exe[..])],
             vec![("DEGENVIEW.EXE", &exe[..])],
         ] {
             let zip = make_zip(&entries, method);

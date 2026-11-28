@@ -13,9 +13,9 @@ pub enum NativeCommand {
     OpenPortfolio,
     /// File ▸ Import from TradingView….
     ImportTradingView,
-    /// Help ▸ DegenView Documentation.
+    /// Help ▸ Svechka Documentation.
     OpenDocs,
-    /// Help ▸ DegenView on GitHub.
+    /// Help ▸ Svechka on GitHub.
     OpenGitHub,
     /// Help ▸ Buy Me a Coffee.
     OpenCoffee,
@@ -106,7 +106,7 @@ mod menu_titles {
     use crate::i18n::{tr, tr_c};
 
     /// The product name, which is not translated.
-    const APP_NAME: &str = "DegenView";
+    const APP_NAME: &str = "Svechka";
 
     /// Tags of the top-level menus (the items of the menu bar), so a menu is found without its title.
     pub const FILE: isize = 9001;
@@ -159,8 +159,8 @@ mod menu_titles {
             "selectNextTab:" => tr!("Show Next Tab").to_string(),
             "selectPreviousTab:" => tr!("Show Previous Tab").to_string(),
             // Help.
-            "openDocs:" => tr!("DegenView Documentation").to_string(),
-            "openGitHub:" => tr!("DegenView on GitHub").to_string(),
+            "openDocs:" => tr!("Svechka Documentation").to_string(),
+            "openGitHub:" => tr!("Svechka on GitHub").to_string(),
             "openCoffee:" => tr!("Help supporting this project").to_string(),
             _ => return None,
         })
@@ -602,13 +602,13 @@ mod platform {
         let menubar = app.mainMenu().unwrap_or_else(|| NSMenu::new(mtm));
 
         // winit creates the standard application menu. Add Settings there instead of appending
-        // another top-level DegenView menu next to it.
+        // another top-level Svechka menu next to it.
         let app_menu =
             if let Some(existing) = menubar.itemAtIndex(0).and_then(|item| item.submenu()) {
                 existing
             } else {
                 let item = NSMenuItem::new(mtm);
-                let menu = NSMenu::initWithTitle(mtm.alloc(), ns_string!("DegenView"));
+                let menu = NSMenu::initWithTitle(mtm.alloc(), ns_string!("Svechka"));
                 item.setSubmenu(Some(&menu));
                 menubar.insertItem_atIndex(&item, 0);
                 menu
@@ -780,7 +780,7 @@ mod platform {
         item
     }
 
-    /// Drops winit's "About DegenView": the stock panel has nothing to show, About lives in
+    /// Drops winit's "About Svechka": the stock panel has nothing to show, About lives in
     /// Settings. It runs before the menus are titled, so the title is winit's English one.
     fn remove_about_item(menu: &NSMenu) {
         let about = (0..menu.numberOfItems()).find(|index| {
@@ -1256,11 +1256,11 @@ mod menu_title_tests {
         );
         assert_eq!(
             menu_titles::item("terminate:").as_deref(),
-            Some("Quit DegenView")
+            Some("Quit Svechka")
         );
         assert_eq!(
             menu_titles::item("hide:").as_deref(),
-            Some("Hide DegenView")
+            Some("Hide Svechka")
         );
         for action in ACTIONS {
             let title = menu_titles::item(action).unwrap_or_default();
@@ -1301,7 +1301,7 @@ mod menu_title_tests {
     fn the_product_name_is_a_value_and_stays_unchanged() {
         with_locale(Locale::PSEUDO, || {
             let title = menu_titles::item("terminate:").unwrap_or_default();
-            assert!(title.contains("DegenView"), "{title}");
+            assert!(title.contains("Svechka"), "{title}");
         });
     }
 }

@@ -184,7 +184,7 @@ pub fn of(locale: Locale) -> Option<&'static Catalog> {
             Ok(catalog) => Some(catalog),
             Err(error) => {
                 eprintln!(
-                    "DegenView: the {} catalog is unusable: {error}",
+                    "Svechka: the {} catalog is unusable: {error}",
                     locale.tag()
                 );
                 debug_assert!(false, "the {} catalog is unusable: {error}", locale.tag());

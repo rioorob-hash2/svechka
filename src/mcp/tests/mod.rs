@@ -1549,10 +1549,10 @@ fn a_bad_id_names_the_tool_that_lists_good_ones() {
 
 #[test]
 fn every_routed_tool_has_a_permission_and_an_unmapped_name_is_not_run() {
-    use crate::mcp::tools::{DegenViewMcp, required_permission};
+    use crate::mcp::tools::{SvechkaMcp, required_permission};
     let shared = McpShared::new();
     let (bridge, _inbox) = crate::mcp::bridge::channel(shared.clone(), Arc::new(|| {}));
-    let routed = DegenViewMcp::new(bridge, shared).routed_tool_names();
+    let routed = SvechkaMcp::new(bridge, shared).routed_tool_names();
     assert!(routed.len() >= 30, "{routed:?}");
     for name in &routed {
         assert!(
@@ -1584,7 +1584,7 @@ fn every_routed_tool_has_a_permission_and_an_unmapped_name_is_not_run() {
 /// credential can do, so it is made on purpose, never as a side effect of moving code.
 #[test]
 fn the_tool_list_and_its_permissions_are_pinned() {
-    use crate::mcp::tools::{DegenViewMcp, required_permission};
+    use crate::mcp::tools::{SvechkaMcp, required_permission};
     const TOOLS: [(&str, &str); 58] = [
         ("degenview_add_chart", "charts.create"),
         ("degenview_add_drawings", "drawings.write"),
@@ -1656,7 +1656,7 @@ fn the_tool_list_and_its_permissions_are_pinned() {
     ];
     let shared = McpShared::new();
     let (bridge, _inbox) = crate::mcp::bridge::channel(shared.clone(), Arc::new(|| {}));
-    let mut routed = DegenViewMcp::new(bridge, shared).routed_tool_names();
+    let mut routed = SvechkaMcp::new(bridge, shared).routed_tool_names();
     routed.sort();
     let found: Vec<(String, &str)> = routed
         .into_iter()

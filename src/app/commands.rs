@@ -1,5 +1,5 @@
 use super::AppAction;
-use super::DegenViewApp;
+use super::SvechkaApp;
 use super::now_ms;
 use super::tabs::TabContent;
 use crate::host::settings::SettingsHost;
@@ -16,7 +16,7 @@ use crate::store::scripts::hash_source;
 use crate::ui::window::tab_bar;
 use eframe::egui;
 
-impl DegenViewApp {
+impl SvechkaApp {
     pub(super) fn process_commands(&mut self, ctx: &egui::Context) {
         native_bridge::follow_language();
         native_bridge::set_edit_menu(

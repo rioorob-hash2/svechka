@@ -25,11 +25,12 @@ mod trading;
 mod ui;
 mod workspace;
 
-use app::DegenViewApp;
+use app::SvechkaApp;
 use eframe::egui;
 
 pub use crash_report::{install_panic_hook, note as note_startup};
 pub use sync::transport::native::{CloudKitFactory, NativeApi};
+pub use sync::transport::supabase::SupabaseFactory;
 pub use sync::transport::{EventSink, TransportFactory};
 
 pub fn run_gui() -> Result<(), Box<dyn std::error::Error>> {
@@ -71,7 +72,7 @@ pub fn run_gui_with(
     // drawn as it is, so it comes with its corners (`tools/round-icon.py`).
     #[cfg(target_os = "macos")]
     let icon = inset_macos_icon(eframe::icon_data::from_png_bytes(include_bytes!(
-        "../assets/brand/DegenView-512.png"
+        "../assets/brand/Svechka-512.png"
     ))?);
     #[cfg(not(target_os = "macos"))]
     let icon = ui::window::chrome::app_icon();
@@ -94,7 +95,7 @@ pub fn run_gui_with(
                 // The root is only the coordinator. Wayland cannot hide a window, so `degenview-eframe`
                 // (eframe with a Wayland fix) never presents a viewport asked to be hidden: the root
                 // stays unmapped.
-                // Elsewhere eframe still shows it for its first frame, and `DegenViewApp::ui` hides it.
+                // Elsewhere eframe still shows it for its first frame, and `SvechkaApp::ui` hides it.
                 .with_visible(false),
             ..Default::default()
         };
@@ -114,7 +115,7 @@ pub fn run_gui_with(
                     Some(state) => format!("graphics ready: {:?}", state.adapter.get_info()),
                     None => "graphics ready".to_owned(),
                 });
-                Ok(Box::new(DegenViewApp::new(creation, store, sync)))
+                Ok(Box::new(SvechkaApp::new(creation, store, sync)))
             }),
         );
         match result {
@@ -239,7 +240,7 @@ mod rounded_icon_tests {
     #[test]
     fn the_rounded_icon_has_clear_corners_and_a_solid_middle() {
         let icon = eframe::icon_data::from_png_bytes(include_bytes!(
-            "../assets/brand/DegenView-512-rounded.png"
+            "../assets/brand/Svechka-512-rounded.png"
         ))
         .unwrap();
         let (w, h) = (icon.width as usize, icon.height as usize);
@@ -272,7 +273,7 @@ mod icon_tests {
     #[test]
     fn dock_icon_keeps_standard_margin_and_rounded_corners() {
         let icon =
-            eframe::icon_data::from_png_bytes(include_bytes!("../assets/brand/DegenView-512.png"))
+            eframe::icon_data::from_png_bytes(include_bytes!("../assets/brand/Svechka-512.png"))
                 .unwrap();
         let (w, h) = (icon.width as usize, icon.height as usize);
         let icon = inset_macos_icon(icon);

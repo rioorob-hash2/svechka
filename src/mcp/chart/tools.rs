@@ -9,7 +9,7 @@ use crate::mcp::chart::drawings::{
     StylePatch, TimeArg, parse_drawing_id, parse_time,
 };
 use crate::mcp::tools::{
-    Caller, DegenViewMcp, McpIndicator, McpSource, alpaca_configured, failure, invalid,
+    Caller, SvechkaMcp, McpIndicator, McpSource, alpaca_configured, failure, invalid,
     oanda_configured, parse_chart_id, parse_workspace_id, unexpected,
 };
 use crate::mcp::types::{
@@ -156,10 +156,10 @@ pub struct DeleteDrawingsParams {
 }
 
 #[tool_router(router = chart_router, vis = "pub(in crate::mcp)")]
-impl DegenViewMcp {
+impl SvechkaMcp {
     #[tool(
         name = "degenview_list_workspaces",
-        description = "List DegenView chart workspaces (one per tab). Returns each workspace's stable id, title, chart count and timeframe, and which one is active. Use a workspace_id with the other chart tools.",
+        description = "List Svechka chart workspaces (one per tab). Returns each workspace's stable id, title, chart count and timeframe, and which one is active. Use a workspace_id with the other chart tools.",
         annotations(
             read_only_hint = true,
             destructive_hint = false,
@@ -221,7 +221,7 @@ impl DegenViewMcp {
 
     #[tool(
         name = "degenview_list_indicators",
-        description = "List the built-in chart indicators DegenView supports: id, where it draws, which chart types it works on, and its parameters with defaults and allowed values.",
+        description = "List the built-in chart indicators Svechka supports: id, where it draws, which chart types it works on, and its parameters with defaults and allowed values.",
         annotations(
             read_only_hint = true,
             destructive_hint = false,
@@ -311,12 +311,12 @@ impl DegenViewMcp {
         let instrument = validate_market(source, &params.symbol).map_err(invalid)?;
         if source == DataSource::Alpaca && !alpaca_configured().await {
             return Err(failure(&McpError::Unsupported(
-                "Alpaca needs API credentials: add them in DegenView Settings > API Keys".into(),
+                "Alpaca needs API credentials: add them in Svechka Settings > API Keys".into(),
             )));
         }
         if source == DataSource::Oanda && !oanda_configured().await {
             return Err(failure(&McpError::Unsupported(
-                "Oanda needs API credentials: add them in DegenView Settings > Oanda".into(),
+                "Oanda needs API credentials: add them in Svechka Settings > Oanda".into(),
             )));
         }
         match self
@@ -482,7 +482,7 @@ impl DegenViewMcp {
 
     #[tool(
         name = "degenview_update_drawing",
-        description = "Change a drawing degenview_add_drawings can draw: move its points (same time/price rules; a one-point drawing has only `a`), restyle it, relabel a rectangle or text, or hide/show it. Only what you give changes. Locked drawings are refused (CONFLICT): unlock them in DegenView first. The change is one undo step in the app.",
+        description = "Change a drawing degenview_add_drawings can draw: move its points (same time/price rules; a one-point drawing has only `a`), restyle it, relabel a rectangle or text, or hide/show it. Only what you give changes. Locked drawings are refused (CONFLICT): unlock them in Svechka first. The change is one undo step in the app.",
         annotations(
             read_only_hint = false,
             destructive_hint = false,
@@ -550,7 +550,7 @@ impl DegenViewMcp {
 
     #[tool(
         name = "degenview_delete_drawings",
-        description = "Remove drawings from a chart (up to 50). All or none: if any id is unknown or locked, nothing is removed. The user can undo the removal in the app. Asks the user to approve it in DegenView first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
+        description = "Remove drawings from a chart (up to 50). All or none: if any id is unknown or locked, nothing is removed. The user can undo the removal in the app. Asks the user to approve it in Svechka first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
         annotations(
             read_only_hint = false,
             destructive_hint = true,

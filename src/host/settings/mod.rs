@@ -339,7 +339,7 @@ impl SettingsHost {
         self.state.network.status = Some(match report {
             ApplyReport::PasswordSaved => StatusMessage::saved_securely(),
             ApplyReport::PasswordNotKept(error) => StatusMessage::error(tr!(
-                "The password could not be saved for later ({error}). It works until you quit DegenView.",
+                "The password could not be saved for later ({error}). It works until you quit Svechka.",
                 error = error.0
             )),
         });

@@ -1,5 +1,5 @@
 //! The Pine Studio window: file-backed Pine script library, editor, preview chart and drawer.
-//! A port of DegenView's `PineStudioView` and its view models.
+//! A port of Svechka's `PineStudioView` and its view models.
 //!
 //! Layout (see `workspace.rs`): the bar's script button opens the script picker, and for the
 //! open script the window is a split between the code editor and the preview chart, with the

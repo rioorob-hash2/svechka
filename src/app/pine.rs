@@ -1,4 +1,4 @@
-use super::DegenViewApp;
+use super::SvechkaApp;
 use super::now_ms;
 use super::tabs::TabContent;
 use super::tabs::TabSlot;
@@ -7,7 +7,7 @@ use crate::pine_studio::PineStudio;
 use eframe::egui;
 use std::collections::HashSet;
 
-impl DegenViewApp {
+impl SvechkaApp {
     /// The focused tab's Pine Studio, if that is what has the keyboard, for the Edit menu.
     pub(super) fn with_focused_pine_studio<R>(
         &self,

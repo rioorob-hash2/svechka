@@ -20,7 +20,7 @@ pub fn is_flatpak() -> bool {
 /// which it cannot. The notice is true for both. The repo can trail GitHub by hours.
 pub fn flatpak_update_note() -> &'static str {
     tr!(
-        "Run flatpak update if you installed from the DegenView repository, or download the new .flatpak from the release page."
+        "Run flatpak update if you installed from the Svechka repository, or download the new .flatpak from the release page."
     )
 }
 

@@ -8,7 +8,7 @@
 use crate::mcp::bridge::{McpError, McpReply, REQUEST_TIMEOUT};
 use crate::mcp::confirm::{Confirm, Gate};
 use crate::mcp::tools::{
-    Caller, DegenViewMcp, failure, parse_chart_id, parse_workspace_id, unexpected,
+    Caller, SvechkaMcp, failure, parse_chart_id, parse_workspace_id, unexpected,
 };
 use crate::model::chart::snapshot::SnapshotScale;
 use crate::model::encoding::base64_encode;
@@ -89,10 +89,10 @@ pub struct SnapshotParams {
 }
 
 #[tool_router(router = snapshot_router, vis = "pub(super)")]
-impl DegenViewMcp {
+impl SvechkaMcp {
     #[tool(
         name = "degenview_get_chart_snapshot",
-        description = "A picture (PNG) of a chart exactly as DegenView draws it: candles or the chart's type, built-in indicators, every applied script's plots and trades, drawings, the last-price line, both axes and the chart's alert lines, cut at the replay position when a replay runs. Left out: the crosshair, selection, menus and everything around the chart. Orders and positions from paper trading appear only if the user included them in Settings > Snapshots. The image is returned as an image block, followed by a text block with its size and what it shows. Nothing is saved, copied or uploaded. Use it to look at the chart you are drawing on, or to check a script's output. The chart must have been drawn on screen at least once (it has a size) and have candles.",
+        description = "A picture (PNG) of a chart exactly as Svechka draws it: candles or the chart's type, built-in indicators, every applied script's plots and trades, drawings, the last-price line, both axes and the chart's alert lines, cut at the replay position when a replay runs. Left out: the crosshair, selection, menus and everything around the chart. Orders and positions from paper trading appear only if the user included them in Settings > Snapshots. The image is returned as an image block, followed by a text block with its size and what it shows. Nothing is saved, copied or uploaded. Use it to look at the chart you are drawing on, or to check a script's output. The chart must have been drawn on screen at least once (it has a size) and have candles.",
         annotations(
             read_only_hint = true,
             destructive_hint = false,

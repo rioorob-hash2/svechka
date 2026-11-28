@@ -204,7 +204,7 @@ pub fn body(ui: &mut egui::Ui, state: &mut StorageState, actions: &mut Vec<Stora
             status_message(
                 ui,
                 tr!(
-                    "DegenView could not find a folder to cache in, so nothing is saved between launches."
+                    "Svechka could not find a folder to cache in, so nothing is saved between launches."
                 ),
                 true,
             );

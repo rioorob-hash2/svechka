@@ -726,13 +726,13 @@ impl ChartWorkspace {
         );
     }
 
-    /// A paste from the keyboard: DegenView's own copy lands under the pointer on the chart it
+    /// A paste from the keyboard: Svechka's own copy lands under the pointer on the chart it
     /// was last over; anything else on the clipboard is not ours and is ignored.
     fn paste_text(&mut self, ctx: &Context, text: &str) {
         use crate::model::chart::clipboard::ClipError;
         let clip = match DrawingClip::decode(text) {
             Ok(clip) => clip,
-            // Not DegenView's own copy: a link to an X post becomes a card;
+            // Not Svechka's own copy: a link to an X post becomes a card;
             // anything else on the clipboard is not ours.
             Err(ClipError::NotDrawings) => {
                 if let Ok(link) = crate::model::annotation::link_card::Link::parse(text) {

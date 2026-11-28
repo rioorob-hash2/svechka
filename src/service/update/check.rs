@@ -169,10 +169,10 @@ fn platform_suffix() -> Option<&'static str> {
     }
 }
 
-/// The platform's download for the release tagged `tag`: exactly `DegenView-<tag><suffix>`, as
+/// The platform's download for the release tagged `tag`: exactly `Svechka-<tag><suffix>`, as
 /// `release.yml` names it. A stale or misnamed file that merely ends in the suffix is not offered.
 fn select_asset(assets: Vec<AssetDto>, tag: &str, suffix: Option<&str>) -> Option<ReleaseAsset> {
-    let expected = format!("DegenView-{tag}{}", suffix?);
+    let expected = format!("Svechka-{tag}{}", suffix?);
     let asset = assets.into_iter().find(|asset| asset.name == expected)?;
     let sha256 = asset.digest?.strip_prefix("sha256:")?.to_ascii_lowercase();
     let valid = sha256.len() == 64 && sha256.bytes().all(|byte| byte.is_ascii_hexdigit());
@@ -202,7 +202,7 @@ pub fn github_headers() -> [(&'static str, &'static str); 3] {
 /// Blocking: up to `MAX_PAGES` GETs. Call it from a worker thread.
 ///
 /// Svechka publishes no releases of its own yet, so the check reports the running build as
-/// current instead of reading another product's channel: the DegenView releases this updater was
+/// current instead of reading another product's channel: the Svechka releases this updater was
 /// written for would install the very build Svechka forked from. Switching this back on means
 /// giving the fork a release workflow and a tag signature the installer accepts (see
 /// `tag_signature`), not only a URL.
@@ -388,7 +388,7 @@ mod tests {
         .iter()
         .map(|platform| {
             format!(
-                r#"{{"name":"DegenView-{tag}-{platform}","size":10,"digest":"{digest}","browser_download_url":"{DOWNLOAD_PREFIX}{tag}/DegenView-{tag}-{platform}"}}"#
+                r#"{{"name":"Svechka-{tag}-{platform}","size":10,"digest":"{digest}","browser_download_url":"{DOWNLOAD_PREFIX}{tag}/Svechka-{tag}-{platform}"}}"#
             )
         })
         .collect();
@@ -722,15 +722,15 @@ mod tests {
         let suffix = Some("-macos-arm64.zip");
         for name in [
             "old-macos-arm64.zip",
-            "DegenView-v0.9.9-macos-arm64.zip",
-            "DegenView-v1.0.0-extra-macos-arm64.zip",
-            "DegenView-1.0.0-macos-arm64.zip",
+            "Svechka-v0.9.9-macos-arm64.zip",
+            "Svechka-v1.0.0-extra-macos-arm64.zip",
+            "Svechka-1.0.0-macos-arm64.zip",
         ] {
             let assets = vec![asset(name, "v1.0.0/a", 5, Some(&digest))];
             assert!(select_asset(assets, "v1.0.0", suffix).is_none(), "{name}");
         }
         let exact = vec![asset(
-            "DegenView-v1.0.0-macos-arm64.zip",
+            "Svechka-v1.0.0-macos-arm64.zip",
             "v1.0.0/a",
             5,
             Some(&digest),
@@ -752,13 +752,13 @@ mod tests {
         let digest = format!("sha256:{}", "AB".repeat(32));
         let assets = vec![
             asset(
-                "DegenView-v1.0.0-macos-x64.zip",
+                "Svechka-v1.0.0-macos-x64.zip",
                 "v1.0.0/x64",
                 10,
                 Some(&digest),
             ),
             asset(
-                "DegenView-v1.0.0-macos-arm64.zip",
+                "Svechka-v1.0.0-macos-arm64.zip",
                 "v1.0.0/arm",
                 20,
                 Some(&digest),
@@ -777,18 +777,18 @@ mod tests {
         let digest = format!("sha256:{}", "ab".repeat(32));
         for order in [[0, 1], [1, 0]] {
             let files = [
-                ("DegenView-v1.0.0-windows-x64-setup.exe", "v1.0.0/setup", 30),
-                ("DegenView-v1.0.0-windows-x64.zip", "v1.0.0/zip", 20),
+                ("Svechka-v1.0.0-windows-x64-setup.exe", "v1.0.0/setup", 30),
+                ("Svechka-v1.0.0-windows-x64.zip", "v1.0.0/zip", 20),
             ];
             let assets = order
                 .map(|i| asset(files[i].0, files[i].1, files[i].2, Some(&digest)))
                 .into_iter()
                 .collect();
             let picked = select_asset(assets, "v1.0.0", Some("-windows-x64.zip")).unwrap();
-            assert_eq!(picked.name, "DegenView-v1.0.0-windows-x64.zip");
+            assert_eq!(picked.name, "Svechka-v1.0.0-windows-x64.zip");
         }
         let only_setup = vec![asset(
-            "DegenView-v1.0.0-windows-x64-setup.exe",
+            "Svechka-v1.0.0-windows-x64-setup.exe",
             "v1.0.0/setup",
             30,
             Some(&digest),
@@ -802,10 +802,10 @@ mod tests {
     fn each_windows_cpu_takes_only_its_own_zip() {
         let digest = format!("sha256:{}", "ab".repeat(32));
         let files = [
-            "DegenView-v1.0.0-windows-x64-setup.exe",
-            "DegenView-v1.0.0-windows-arm64-setup.exe",
-            "DegenView-v1.0.0-windows-x64.zip",
-            "DegenView-v1.0.0-windows-arm64.zip",
+            "Svechka-v1.0.0-windows-x64-setup.exe",
+            "Svechka-v1.0.0-windows-arm64-setup.exe",
+            "Svechka-v1.0.0-windows-x64.zip",
+            "Svechka-v1.0.0-windows-arm64.zip",
         ];
         for (suffix, expected) in [
             ("-windows-x64.zip", files[2]),
@@ -834,8 +834,8 @@ mod tests {
             let cpu = suffix.trim_end_matches(".tar.gz");
             for order in [[0, 1], [1, 0]] {
                 let files = [
-                    (format!("DegenView-v1.0.0{cpu}.flatpak"), "v1.0.0/flatpak"),
-                    (format!("DegenView-v1.0.0{cpu}.tar.gz"), "v1.0.0/tarball"),
+                    (format!("Svechka-v1.0.0{cpu}.flatpak"), "v1.0.0/flatpak"),
+                    (format!("Svechka-v1.0.0{cpu}.tar.gz"), "v1.0.0/tarball"),
                 ];
                 let assets = order
                     .map(|i| asset(&files[i].0, files[i].1, 40, Some(&digest)))
@@ -845,7 +845,7 @@ mod tests {
                 assert!(picked.name.ends_with(".tar.gz"), "{}", picked.name);
             }
             let only_flatpak = vec![asset(
-                &format!("DegenView-v1.0.0{cpu}.flatpak"),
+                &format!("Svechka-v1.0.0{cpu}.flatpak"),
                 "v1.0.0/flatpak",
                 40,
                 Some(&digest),
@@ -861,18 +861,18 @@ mod tests {
         let digest = format!("sha256:{}", "ab".repeat(32));
         for order in [[0, 1], [1, 0]] {
             let files = [
-                ("DegenView-v1.0.0-macos-arm64.dmg", "v1.0.0/dmg", 30),
-                ("DegenView-v1.0.0-macos-arm64.zip", "v1.0.0/zip", 20),
+                ("Svechka-v1.0.0-macos-arm64.dmg", "v1.0.0/dmg", 30),
+                ("Svechka-v1.0.0-macos-arm64.zip", "v1.0.0/zip", 20),
             ];
             let assets = order
                 .map(|i| asset(files[i].0, files[i].1, files[i].2, Some(&digest)))
                 .into_iter()
                 .collect();
             let picked = select_asset(assets, "v1.0.0", Some("-macos-arm64.zip")).unwrap();
-            assert_eq!(picked.name, "DegenView-v1.0.0-macos-arm64.zip");
+            assert_eq!(picked.name, "Svechka-v1.0.0-macos-arm64.zip");
         }
         let only_image = vec![asset(
-            "DegenView-v1.0.0-macos-arm64.dmg",
+            "Svechka-v1.0.0-macos-arm64.dmg",
             "v1.0.0/dmg",
             30,
             Some(&digest),
@@ -884,7 +884,7 @@ mod tests {
     fn assets_without_a_trustworthy_digest_or_url_are_not_installable() {
         let digest = format!("sha256:{}", "ab".repeat(32));
         let pick = |asset| select_asset(vec![asset], "v1.0.0", Some("-macos-arm64.zip"));
-        let name = "DegenView-v1.0.0-macos-arm64.zip";
+        let name = "Svechka-v1.0.0-macos-arm64.zip";
         assert!(pick(asset(name, "v1.0.0/a", 5, None)).is_none());
         assert!(pick(asset(name, "v1.0.0/a", 5, Some("sha256:abc"))).is_none());
         assert!(pick(asset(name, "v1.0.0/a", 5, Some("md5:00"))).is_none());

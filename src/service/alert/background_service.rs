@@ -83,7 +83,7 @@ mod platform {
         Some(
             contents
                 .join("Library/LoginItems")
-                .join("DegenViewAlertAgent.app/Contents/Info.plist"),
+                .join("SvechkaAlertAgent.app/Contents/Info.plist"),
         )
     }
 

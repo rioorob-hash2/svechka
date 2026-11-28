@@ -147,7 +147,7 @@ pub fn after_cloud_delete(store: &Store) -> Result<(), SyncError> {
     })?)
 }
 
-/// Another Mac deleted DegenView's data in iCloud. Either upload this Mac's data again as a fresh
+/// Another Mac deleted Svechka's data in iCloud. Either upload this Mac's data again as a fresh
 /// start (`reupload`), or stop syncing. Nothing local is removed either way.
 pub fn resolve_remote_deletion(store: &Store, reupload: bool) -> Result<(), SyncError> {
     store.in_savepoint("resolve_remote_deletion", || {
@@ -168,7 +168,7 @@ pub fn resolve_remote_deletion(store: &Store, reupload: bool) -> Result<(), Sync
     })
 }
 
-/// A copy of the whole database, named by time, that opens as an ordinary DegenView database.
+/// A copy of the whole database, named by time, that opens as an ordinary Svechka database.
 pub fn stash(store: &Store, backups_dir: &Path, now_ms: i64) -> Result<PathBuf, SyncError> {
     std::fs::create_dir_all(backups_dir)?;
     let mut path = backups_dir.join(format!("degenview-before-icloud-{now_ms}.sqlite"));

@@ -322,7 +322,7 @@ impl Vault for Oo7Vault {
         self.unlock().await?;
         self.keyring
             .create_item(
-                "DegenView",
+                "Svechka",
                 &Self::attributes(id),
                 oo7::Secret::text(value),
                 true,

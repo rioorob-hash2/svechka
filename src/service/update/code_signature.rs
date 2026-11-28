@@ -28,7 +28,7 @@ pub fn team_id(bundle: &Path) -> Result<String, String> {
         )
     })?;
     parse_team_id(&output.text).ok_or_else(|| {
-        tr!("This copy of DegenView is not signed with a Developer ID, so it cannot update itself.")
+        tr!("This copy of Svechka is not signed with a Developer ID, so it cannot update itself.")
             .to_owned()
     })
 }

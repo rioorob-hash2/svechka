@@ -5,7 +5,7 @@
 use crate::mcp::bridge::{McpReply, REQUEST_TIMEOUT};
 use crate::mcp::chart::ChartCommand;
 use crate::mcp::tools::{
-    Caller, DegenViewMcp, failure, invalid, parse_chart_id, parse_workspace_id, unexpected,
+    Caller, SvechkaMcp, failure, invalid, parse_chart_id, parse_workspace_id, unexpected,
 };
 use crate::mcp::types::ChartInfo;
 use crate::model::mcp::Permission;
@@ -103,7 +103,7 @@ pub fn chart_type_named(slug: &str) -> Option<ChartType> {
 }
 
 #[tool_router(router = chart_control_router, vis = "pub(in crate::mcp)")]
-impl DegenViewMcp {
+impl SvechkaMcp {
     #[tool(
         name = "degenview_set_timeframe",
         description = "Move a workspace to another timeframe (a count and unit: s seconds, m minutes, h hours, D days, W weeks, M months, or 1Y; e.g. 30s, 15m, 4h, 1D, 2W, 3M). A source that has no such candle builds it from finer ones, or refuses the chart with its reason. The timeframe belongs to the workspace, so every chart in it reloads its candles for the new bar length and goes back to the newest bars; replay re-bases. Candles and indicators read right after may still be loading: check the charts' `status` in degenview_list_charts. Answers `unchanged` when the workspace already uses it.",
@@ -186,7 +186,7 @@ impl DegenViewMcp {
 
     #[tool(
         name = "degenview_remove_chart",
-        description = "Remove a market chart from a workspace, as the chart's Remove button does. The drawings on it go with it and cannot be brought back from here; alerts and watchlists are not touched, and degenview_add_chart can chart the market again (with a clean chart). Portfolio cards cannot be removed this way. Asks the user to approve it in DegenView first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
+        description = "Remove a market chart from a workspace, as the chart's Remove button does. The drawings on it go with it and cannot be brought back from here; alerts and watchlists are not touched, and degenview_add_chart can chart the market again (with a clean chart). Portfolio cards cannot be removed this way. Asks the user to approve it in Svechka first: the first call answers CONFIRMATION_REQUIRED with a confirmation_id and changes nothing; once the user has approved, repeat the exact same call (any change to the arguments is a new question). If the user declines you get CONFIRMATION_DENIED: do not retry it.",
         annotations(
             read_only_hint = false,
             destructive_hint = true,

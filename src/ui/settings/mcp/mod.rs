@@ -138,7 +138,7 @@ struct AccessOverview {
     headline: &'static str,
     /// The areas, a few by name and then a count; empty when there is nothing to name.
     detail: String,
-    /// It can change DegenView, not only look.
+    /// It can change Svechka, not only look.
     writes: bool,
     /// It can do nothing at all.
     none: bool,

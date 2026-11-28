@@ -293,7 +293,7 @@ fn tradable_account(host: &PaperHost, account_id: u64) -> Result<(), McpError> {
     paper_account(host, account_id)?;
     if let Some(elsewhere) = host.owned_elsewhere(account_id) {
         return Err(McpError::Conflict(format!(
-            "{} Change it in DegenView to take it over; it is not changed over MCP.",
+            "{} Change it in Svechka to take it over; it is not changed over MCP.",
             owner_text(elsewhere)
         )));
     }

@@ -27,7 +27,7 @@ impl ExitReason {
             Self::CloseTab => {
                 tr!("Your changes will be lost if you close this tab without saving.")
             }
-            Self::Quit => tr!("Your changes will be lost if you quit DegenView without saving."),
+            Self::Quit => tr!("Your changes will be lost if you quit Svechka without saving."),
         }
     }
 }

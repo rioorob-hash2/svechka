@@ -149,7 +149,7 @@ pub fn left_out(entry: &LeftOut) -> String {
             "{count} charts TradingView keeps but doesn\u{2019}t show"
         ),
         LeftOut::ChartStyle(_) => {
-            tr!("A chart type DegenView doesn\u{2019}t draw: your usual one is used").to_owned()
+            tr!("A chart type Svechka doesn\u{2019}t draw: your usual one is used").to_owned()
         }
         LeftOut::Interval(interval) => tr!(
             "The {interval} interval isn\u{2019}t a timeframe here",
@@ -203,8 +203,8 @@ pub fn left_out(entry: &LeftOut) -> String {
         ),
         LeftOut::DefaultLevels(count) => tr_n!(
             *count,
-            "{count} Fibonacci or Gann drawing uses DegenView\u{2019}s levels",
-            "{count} Fibonacci or Gann drawings use DegenView\u{2019}s levels"
+            "{count} Fibonacci or Gann drawing uses Svechka\u{2019}s levels",
+            "{count} Fibonacci or Gann drawings use Svechka\u{2019}s levels"
         ),
         LeftOut::NoMarket => {
             tr!("None of its symbols has a market, so it isn\u{2019}t imported").to_owned()

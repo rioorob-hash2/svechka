@@ -11,7 +11,7 @@ use crate::store::scripts::{ScriptStore, ScriptStoreError, hash_source};
 
 fn changed_on_disk() -> McpError {
     McpError::Conflict(
-        "The script's file was changed outside DegenView after it was opened, so nothing was saved. Resolve it in Pine Studio (keep the file's text or your editor's), then read the script again and retry".into(),
+        "The script's file was changed outside Svechka after it was opened, so nothing was saved. Resolve it in Pine Studio (keep the file's text or your editor's), then read the script again and retry".into(),
     )
 }
 

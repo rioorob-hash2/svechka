@@ -16,7 +16,7 @@ use crate::ui::{kit, theme};
 use eframe::egui::{self, Rect, Sense, Vec2};
 use std::collections::HashMap;
 
-pub const DEFAULT_TEST_PAYLOAD: &str = r#"{"event":"DegenView webhook test"}"#;
+pub const DEFAULT_TEST_PAYLOAD: &str = r#"{"event":"Svechka webhook test"}"#;
 
 /// What the last Test button press found out.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -250,7 +250,7 @@ pub fn body(
             kit::ORANGE,
             tr!("Saved webhooks could not be read"),
             Some(tr!(
-                "Changes are turned off so nothing is overwritten. Restart DegenView to try again."
+                "Changes are turned off so nothing is overwritten. Restart Svechka to try again."
             )),
             None,
         );

@@ -11,7 +11,7 @@
 //! ```
 //!
 //! A single line of comma-separated entries, as TradingView exports, is read too.
-//! TradingView compatibility is best effort: exchange prefixes DegenView has no
+//! TradingView compatibility is best effort: exchange prefixes Svechka has no
 //! provider for are reported as skipped, never guessed at.
 
 use crate::i18n::{tr, tr_n};

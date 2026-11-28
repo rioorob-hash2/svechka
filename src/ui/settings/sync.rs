@@ -50,7 +50,7 @@ pub fn phase_label(phase: Phase) -> (String, Tone) {
 fn error_label(kind: ErrorKind) -> &'static str {
     match kind {
         ErrorKind::Quota => tr!("iCloud storage is full"),
-        ErrorKind::Permission => tr!("DegenView is not allowed to use iCloud"),
+        ErrorKind::Permission => tr!("Svechka is not allowed to use iCloud"),
         ErrorKind::AccountUnavailable => tr!("iCloud is unavailable"),
         ErrorKind::Storage => tr!("This Mac could not save sync data"),
         _ => tr!("Something went wrong syncing"),
@@ -201,7 +201,7 @@ fn show(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView, now_ms: i64) {
         card::card(
             ui,
             Icon::Cycle,
-            tr!("Sync DegenView data with iCloud"),
+            tr!("Sync Svechka data with iCloud"),
             Some(tr!(
                 "Keeps your watchlists, layouts, drawings, templates, scripts, portfolios and paper-trading accounts the same on every Mac signed in to your Apple Account. Everything also stays on this Mac."
             )),
@@ -246,7 +246,7 @@ fn notice(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView) {
         ui,
         Icon::CheckCircleFill,
         kit::GREEN,
-        tr!("DegenView's data was deleted from iCloud"),
+        tr!("Svechka's data was deleted from iCloud"),
         Some(tr!(
             "Sync is off. Everything on this Mac is still here, and your other Macs will ask what to do with their copies."
         )),
@@ -309,7 +309,7 @@ fn not_synced() -> &'static str {
 
 fn privacy() -> &'static str {
     tr!(
-        "Your data is stored in your private iCloud storage for DegenView, tied to \
+        "Your data is stored in your private iCloud storage for Svechka, tied to \
          your Apple Account. Pine scripts are synced as written, so remove any secrets you pasted into them."
     )
 }
@@ -354,7 +354,7 @@ fn delete_section(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView) {
                         ));
                         ui.add(
                             egui::Label::new(kit::text(
-                                tr!("Removes everything DegenView stored in your iCloud and turns sync off. Your data on this Mac is kept."),
+                                tr!("Removes everything Svechka stored in your iCloud and turns sync off. Your data on this Mac is kept."),
                                 10.5,
                                 kit::REGULAR,
                                 theme::text_secondary(),
@@ -433,8 +433,8 @@ fn delete_dialog(ctx: &egui::Context) -> Option<DialogOutcome> {
     let mut spec = Dialog::new(
         Icon::Trash,
         kit::RED,
-        tr!("Delete all DegenView data from iCloud?"),
-        tr!("This permanently removes what DegenView synced to your private iCloud storage."),
+        tr!("Delete all Svechka data from iCloud?"),
+        tr!("This permanently removes what Svechka synced to your private iCloud storage."),
         tr!("Delete iCloud Data"),
     );
     spec.destructive = true;
@@ -664,7 +664,7 @@ fn prompts(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView) {
                 ui,
                 Icon::TriangleFill,
                 kit::ORANGE,
-                tr!("DegenView's data in iCloud was deleted"),
+                tr!("Svechka's data in iCloud was deleted"),
                 Some(tr!(
                     "Another Mac deleted it. Everything on this Mac is still here."
                 )),
@@ -725,7 +725,7 @@ fn join_prompt(ui: &mut egui::Ui, sync: &SyncHost, summary: &JoinSummary) {
             ui,
             Icon::Cycle,
             kit::ACCENT,
-            tr!("iCloud has no DegenView data yet"),
+            tr!("iCloud has no Svechka data yet"),
             Some(&tr!(
                 "This Mac's data ({data}) will be uploaded so your other Macs can have it.",
                 data = counts_text(&summary.local)
@@ -748,7 +748,7 @@ fn join_prompt(ui: &mut egui::Ui, sync: &SyncHost, summary: &JoinSummary) {
         ui,
         Icon::Cycle,
         kit::ACCENT,
-        tr!("iCloud already has DegenView data"),
+        tr!("iCloud already has Svechka data"),
         Some(&if macs > 0 {
             tr_n!(
                 macs,
@@ -1171,7 +1171,7 @@ mod tests {
         deleting.deleting = true;
         draw_view(&deleting);
         let mut failed = ready_view();
-        failed.delete_error = Some("DegenView couldn't reach iCloud.".into());
+        failed.delete_error = Some("Svechka couldn't reach iCloud.".into());
         draw_view(&failed);
         let mut offline = ready_view();
         offline.phase = Phase::WaitingForNetwork;

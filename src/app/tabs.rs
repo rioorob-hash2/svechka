@@ -1,5 +1,5 @@
 use super::AppAction;
-use super::DegenViewApp;
+use super::SvechkaApp;
 use super::window::WindowEnv;
 use crate::host::tab::link::TabLinkHost;
 use crate::host::tab::title::TabTitleHost;
@@ -616,7 +616,7 @@ impl TabState {
     }
 }
 
-impl DegenViewApp {
+impl SvechkaApp {
     /// A tab with no chart: it opens on the empty page, as a new Swift tab does.
     /// Adds an empty chart tab and returns its id.
     pub(super) fn add_tab(&mut self, window: Option<WindowId>) -> u64 {

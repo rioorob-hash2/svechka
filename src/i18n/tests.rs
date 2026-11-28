@@ -271,7 +271,7 @@ fn template(source: &[(String, Use)]) -> String {
     let mut file = PoFile {
         headers: vec![
             // No version: a release bump would make the template stale without a message changing.
-            header("Project-Id-Version", "DegenView"),
+            header("Project-Id-Version", "Svechka"),
             header("Content-Type", "text/plain; charset=UTF-8"),
             // English's forms: a translator's tool replaces them with the language's own.
             header("Plural-Forms", "nplurals=2; plural=(n != 1);"),

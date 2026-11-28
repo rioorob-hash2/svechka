@@ -1,4 +1,4 @@
-//! Checks that a release's git tag was signed by the DegenView maintainer before the updater
+//! Checks that a release's git tag was signed by the Svechka maintainer before the updater
 //! downloads anything.
 //!
 //! Tags are SSH-signed (`git tag -s`) and GitHub verifies the signature when the tag is pushed,
@@ -35,7 +35,7 @@ pub enum TagError {
     #[error("This release's tag is not signed.")]
     Unsigned,
     /// Signed, but GitHub does not accept the signature or the tagger is not the maintainer.
-    #[error("This release's tag is not signed by the DegenView maintainer.")]
+    #[error("This release's tag is not signed by the Svechka maintainer.")]
     NotTrusted,
     /// Signed, but for a different tag or a non-commit target.
     #[error("This release's tag signature belongs to another tag.")]

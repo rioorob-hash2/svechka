@@ -1,4 +1,4 @@
-//! Settings ▸ Brokers: connect a broker to trade for real from DegenView.
+//! Settings ▸ Brokers: connect a broker to trade for real from Svechka.
 //!
 //! One card per broker the build knows, drawn from the broker's own descriptor (its fields, its
 //! setup steps, its permission wording), so a new broker needs no change here. A card shows:
@@ -85,7 +85,7 @@ pub fn can_connect(descriptor: &Descriptor, values: &BTreeMap<String, String>) -
 pub struct PermissionRow {
     pub label: &'static str,
     pub granted: bool,
-    /// Granted, and DegenView would rather it were not.
+    /// Granted, and Svechka would rather it were not.
     pub warn: bool,
 }
 
@@ -113,7 +113,7 @@ pub fn permission_rows(permissions: &Permissions) -> Vec<PermissionRow> {
 pub fn permission_advice(permissions: &Permissions) -> Option<&'static str> {
     if permissions.can_transfer {
         Some(tr!(
-            "This key can move funds. DegenView never moves funds and does not need that: create a key without the Transfer permission and use that instead."
+            "This key can move funds. Svechka never moves funds and does not need that: create a key without the Transfer permission and use that instead."
         ))
     } else if !permissions.can_trade {
         Some(tr!(
@@ -842,7 +842,7 @@ fn poll_operation(descriptor: &'static Descriptor, form: &mut BrokerForm) {
         // A broker that takes no key has nothing to keep: say so instead of "saved".
         (KeyOperation::Saving, Ok(())) if descriptor.credential_fields.is_empty() => {
             StatusMessage::ok(tr!(
-                "Connected. Nothing is saved: connect again after restarting DegenView."
+                "Connected. Nothing is saved: connect again after restarting Svechka."
             ))
         }
         (KeyOperation::Saving, Ok(())) => StatusMessage::saved_securely(),

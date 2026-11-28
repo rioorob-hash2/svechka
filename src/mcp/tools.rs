@@ -268,18 +268,18 @@ fn identity(context: &RequestContext<RoleServer>) -> Option<&ClientIdentity> {
 
 pub(super) fn unexpected() -> CallToolResult {
     failure(&McpError::AppUnavailable(
-        "Unexpected response from DegenView".into(),
+        "Unexpected response from Svechka".into(),
     ))
 }
 
 #[derive(Clone)]
-pub struct DegenViewMcp {
+pub struct SvechkaMcp {
     pub(super) bridge: BridgeClient,
     pub(super) shared: Arc<McpShared>,
     tool_router: ToolRouter<Self>,
 }
 
-impl DegenViewMcp {
+impl SvechkaMcp {
     /// Each domain routes its own tools; this is where they are put together.
     pub fn new(bridge: BridgeClient, shared: Arc<McpShared>) -> Self {
         Self {
@@ -341,7 +341,7 @@ impl Stop {
     }
 }
 
-impl DegenViewMcp {
+impl SvechkaMcp {
     /// Checks a call's permission and runs it, stopping it if the client leaves or cancels.
     async fn run_tool(
         &self,
@@ -437,10 +437,10 @@ fn with_standard_formats(mut tool: Tool) -> Tool {
 
 #[tool_handler(
     router = self.tool_router,
-    name = "DegenView",
-    instructions = "Inspect and change DegenView, a market dashboard, within what this credential is allowed. Charts: list workspaces first, then list or add charts and built-in indicators by workspace_id; read candles and indicator values (RSI, EMA, Bollinger, trend flips), add or remove built-in indicators, change a workspace's timeframe and a chart's type, control a workspace's replay, take a picture of a chart, remove charts, and add, edit or delete drawings. Pine scripts: list, read, compile and edit scripts (an edit is a draft until saved, and every edit needs the revision you last read), and apply a saved script to a chart. Price alerts: list, create, edit, pause and delete. Markets: search the providers for symbols, read quotes, and read candles of any market. Watchlists: list and read them (optionally with quotes), create, edit and delete. Paper trading (simulated money): read accounts, positions, orders, fills and closed trades; place, change and cancel orders and close positions with their own permissions. Some changes wait for the user's approval in DegenView: deleting alerts, charts, drawings, watchlists or script instances, saving over a script, and paper orders, changes and closes. Such a call answers CONFIRMATION_REQUIRED (with a confirmation_id and what it would do) and changes nothing; ask the user to approve it, then repeat the exact same call. CONFIRMATION_DENIED means the user said no: do not repeat it unless they ask. Only the tools this credential may use are listed."
+    name = "Svechka",
+    instructions = "Inspect and change Svechka, a market dashboard, within what this credential is allowed. Charts: list workspaces first, then list or add charts and built-in indicators by workspace_id; read candles and indicator values (RSI, EMA, Bollinger, trend flips), add or remove built-in indicators, change a workspace's timeframe and a chart's type, control a workspace's replay, take a picture of a chart, remove charts, and add, edit or delete drawings. Pine scripts: list, read, compile and edit scripts (an edit is a draft until saved, and every edit needs the revision you last read), and apply a saved script to a chart. Price alerts: list, create, edit, pause and delete. Markets: search the providers for symbols, read quotes, and read candles of any market. Watchlists: list and read them (optionally with quotes), create, edit and delete. Paper trading (simulated money): read accounts, positions, orders, fills and closed trades; place, change and cancel orders and close positions with their own permissions. Some changes wait for the user's approval in Svechka: deleting alerts, charts, drawings, watchlists or script instances, saving over a script, and paper orders, changes and closes. Such a call answers CONFIRMATION_REQUIRED (with a confirmation_id and what it would do) and changes nothing; ask the user to approve it, then repeat the exact same call. CONFIRMATION_DENIED means the user said no: do not repeat it unless they ask. Only the tools this credential may use are listed."
 )]
-impl ServerHandler for DegenViewMcp {
+impl ServerHandler for SvechkaMcp {
     async fn call_tool(
         &self,
         request: CallToolRequestParams,

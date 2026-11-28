@@ -1,4 +1,4 @@
-//! Finds the DegenView market for a TradingView symbol: the same market on its own exchange, or
+//! Finds the Svechka market for a TradingView symbol: the same market on its own exchange, or
 //! the same pair on another. Only an exact name counts; nothing that merely looks alike is taken.
 
 use crate::model::DataSource;
@@ -46,7 +46,7 @@ pub struct Resolution {
     requests: VecDeque<Request>,
     asked: usize,
     failed: usize,
-    /// TradingView's exchange is one DegenView has no provider for.
+    /// TradingView's exchange is one Svechka has no provider for.
     venue_unserved: bool,
     found: Option<Match>,
 }

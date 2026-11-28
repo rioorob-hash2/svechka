@@ -73,11 +73,11 @@ pub(super) fn layout(ui: &mut Ui, layout: &PlannedLayout, actions: &mut Vec<Acti
     });
 }
 
-/// TradingView gives each chart its own interval; a DegenView layout has one.
+/// TradingView gives each chart its own interval; a Svechka layout has one.
 fn timeframe_choice(ui: &mut Ui, layout: &PlannedLayout, actions: &mut Vec<Action>) {
     ui.add(
         egui::Label::new(kit::text(
-            tr!("Its charts had different intervals. A DegenView layout has one:"),
+            tr!("Its charts had different intervals. A Svechka layout has one:"),
             kit::size::CAPTION + 0.5,
             kit::REGULAR,
             theme::text_secondary(),

@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DegenView\n"
+"Project-Id-Version: Svechka\n"
 "Report-Msgid-Bugs-To: \n"
-"Last-Translator: DegenView\n"
+"Last-Translator: Svechka\n"
 "Language-Team: Russian\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
@@ -1101,16 +1101,16 @@ msgid "Alerts are not available for this chart."
 msgstr "Оповещения недоступны для этого графика."
 
 #: src/ui/alert/center.rs
-msgid "Alerts are only checked while DegenView is open."
-msgstr "Оповещения проверяются, только пока DegenView открыт."
+msgid "Alerts are only checked while Svechka is open."
+msgstr "Оповещения проверяются, только пока Svechka открыт."
 
 #: src/ui/alert/pine_editor.rs
 msgid "Alerts in this script"
 msgstr "Оповещения в этом скрипте"
 
 #: src/ui/alert/center.rs
-msgid "Alerts keep being checked when DegenView is closed."
-msgstr "Оповещения продолжают проверяться при закрытом DegenView."
+msgid "Alerts keep being checked when Svechka is closed."
+msgstr "Оповещения продолжают проверяться при закрытом Svechka."
 
 #: src/ui/webhook/editor.rs
 msgid "Alerts post their message here over HTTP."
@@ -1127,10 +1127,10 @@ msgstr "Оповещения отправляют итоговое сообще�
 #: src/ui/alert/center.rs
 msgid ""
 "Alerts still fire and are logged here, but macOS will not show them. Allow "
-"DegenView in System Settings."
+"Svechka in System Settings."
 msgstr ""
 "Оповещения всё равно срабатывают и записываются здесь, но macOS их не "
-"покажет. Разрешите DegenView в Системных настройках."
+"покажет. Разрешите Svechka в Системных настройках."
 
 #: src/ui/webhook/editor.rs
 msgid "Alerts that use this webhook will post to it."
@@ -2599,8 +2599,8 @@ msgid "Can be used from other machines"
 msgstr "Может использоваться с других устройств"
 
 #: src/ui/settings/mcp/permissions_sheet.rs
-msgid "Can change DegenView"
-msgstr "Может изменять DegenView"
+msgid "Can change Svechka"
+msgstr "Может изменять Svechka"
 
 #: src/ui/settings/brokers.rs
 msgid "Can place orders"
@@ -2964,10 +2964,10 @@ msgstr "Изменения применяются сразу."
 
 #: src/ui/webhook/settings.rs
 msgid ""
-"Changes are turned off so nothing is overwritten. Restart DegenView to try "
+"Changes are turned off so nothing is overwritten. Restart Svechka to try "
 "again."
 msgstr ""
-"Изменения отключены, чтобы ничего не перезаписать. Перезапустите DegenView и "
+"Изменения отключены, чтобы ничего не перезаписать. Перезапустите Svechka и "
 "попробуйте снова."
 
 #: src/ui/drawing/properties/mod.rs
@@ -3188,12 +3188,12 @@ msgstr "Выбрать файл…"
 
 #: src/ui/settings/window.rs
 msgid ""
-"Choose how DegenView delivers price alerts and check on background delivery."
+"Choose how Svechka delivers price alerts and check on background delivery."
 msgstr "Выберите способ доставки ценовых оповещений и проверьте работу в фоне."
 
 #: src/ui/settings/window.rs
-msgid "Choose how DegenView looks across every window and chart."
-msgstr "Настройте внешний вид DegenView во всех окнах и графиках."
+msgid "Choose how Svechka looks across every window and chart."
+msgstr "Настройте внешний вид Svechka во всех окнах и графиках."
 
 #: src/ui/settings/sync.rs
 msgid "Choose how to combine data"
@@ -3584,11 +3584,11 @@ msgstr "Ошибка CoinMarketCap: {error}"
 
 #: src/ui/settings/api_keys.rs
 msgid ""
-"CoinMarketCap works without an API key. Adding one gives DegenView higher "
+"CoinMarketCap works without an API key. Adding one gives Svechka higher "
 "API rate limits."
 msgstr ""
 "CoinMarketCap работает и без API-ключа. Добавление ключа увеличивает лимиты "
-"API в DegenView."
+"API в Svechka."
 
 #: src/ui/watchlist/sidebar/menus.rs
 msgid "Collapse Section"
@@ -3796,12 +3796,12 @@ msgid "Connect"
 msgstr "Подключить"
 
 #: src/ui/settings/window.rs
-msgid "Connect Alpaca to chart US stocks and ETFs in DegenView."
-msgstr "Подключите Alpaca для просмотра графиков акций и ETF США в DegenView."
+msgid "Connect Alpaca to chart US stocks and ETFs in Svechka."
+msgstr "Подключите Alpaca для просмотра графиков акций и ETF США в Svechka."
 
 #: src/ui/settings/window.rs
-msgid "Connect Oanda to chart forex, metals and index CFDs in DegenView."
-msgstr "Подключите Oanda для просмотра графиков форекса, металлов и индексных CFD в DegenView."
+msgid "Connect Oanda to chart forex, metals and index CFDs in Svechka."
+msgstr "Подключите Oanda для просмотра графиков форекса, металлов и индексных CFD в Svechka."
 
 #: src/ui/settings/window.rs
 msgid ""
@@ -3838,10 +3838,10 @@ msgstr ""
 "{error}"
 
 #: src/ui/settings/brokers.rs
-msgid "Connected. Nothing is saved: connect again after restarting DegenView."
+msgid "Connected. Nothing is saved: connect again after restarting Svechka."
 msgstr ""
 "Подключено. Данные не сохранены: подключитесь заново после перезапуска "
-"DegenView."
+"Svechka."
 
 #: src/ui/settings/network/mod.rs
 msgid "Connecting directly"
@@ -4228,20 +4228,20 @@ msgstr "Не удалось удалить ключи: {error}"
 #: src/platform.rs
 msgid ""
 "Could not replace the Keychain key, so nothing was changed ({error}). Delete "
-"the “{item}” item in Keychain Access, then restart DegenView."
-msgstr "Не удалось заменить ключ в Keychain, поэтому ничего не изменилось ({error}). Удалите запись «{item}» в Связке ключей и перезапустите DegenView."
+"the “{item}” item in Keychain Access, then restart Svechka."
+msgstr "Не удалось заменить ключ в Keychain, поэтому ничего не изменилось ({error}). Удалите запись «{item}» в Связке ключей и перезапустите Svechka."
 
 #: src/platform.rs
 msgid ""
 "Could not replace the key in Windows Credential Manager, so nothing was "
-"changed ({error}). Delete the “{item}” item there, then restart DegenView."
-msgstr "Не удалось заменить ключ в Диспетчере учётных данных Windows, поэтому ничего не изменилось ({error}). Удалите запись «{item}» там и перезапустите DegenView."
+"changed ({error}). Delete the “{item}” item there, then restart Svechka."
+msgstr "Не удалось заменить ключ в Диспетчере учётных данных Windows, поэтому ничего не изменилось ({error}). Удалите запись «{item}» там и перезапустите Svechka."
 
 #: src/platform.rs
 msgid ""
 "Could not replace the key in secure storage, so nothing was changed "
-"({error}). Delete the “{item}” item in your keyring, then restart DegenView."
-msgstr "Не удалось заменить ключ в защищённом хранилище, поэтому ничего не изменилось ({error}). Удалите запись «{item}» в связке ключей и перезапустите DegenView."
+"({error}). Delete the “{item}” item in your keyring, then restart Svechka."
+msgstr "Не удалось заменить ключ в защищённом хранилище, поэтому ничего не изменилось ({error}). Удалите запись «{item}» в связке ключей и перезапустите Svechka."
 
 #: src/host/sync/mod.rs
 msgid "Could not save changes from iCloud: {error}"
@@ -4337,9 +4337,9 @@ msgstr "Не удалось использовать этот Apple Account: {er
 
 #: src/service/update/install/portable_binary.rs
 msgid ""
-"Could not wait for the previous DegenView to exit (wait returned {code})."
+"Could not wait for the previous Svechka to exit (wait returned {code})."
 msgstr ""
-"Не удалось дождаться завершения предыдущего процесса DegenView (код возврата "
+"Не удалось дождаться завершения предыдущего процесса Svechka (код возврата "
 "{code})."
 
 #: src/service/system/file_dialog.rs
@@ -4367,8 +4367,8 @@ msgid "Couldn't refresh · showing the last result ({error})"
 msgstr "Не удалось обновить · показан последний результат ({error})"
 
 #: src/ui/settings/about.rs
-msgid "Couldn't update to DegenView {version}"
-msgstr "Не удалось обновить до DegenView {version}"
+msgid "Couldn't update to Svechka {version}"
+msgstr "Не удалось обновить до Svechka {version}"
 
 #: src/model/watchlist/mod.rs src/workspace/watchlist.rs
 msgid "Couldn’t Save"
@@ -4830,116 +4830,116 @@ msgid "Default text"
 msgstr "Текст по умолчанию"
 
 #: src/native_bridge.rs
-msgid "DegenView Documentation"
-msgstr "Документация DegenView"
+msgid "Svechka Documentation"
+msgstr "Документация Svechka"
 
 #: src/service/snapshot/providers/self_hosted.rs
-msgid "DegenView Snapshots on GitHub"
-msgstr "DegenView Snapshots на GitHub"
+msgid "Svechka Snapshots on GitHub"
+msgstr "Svechka Snapshots на GitHub"
 
 #: src/ui/settings/snapshots.rs
 msgid ""
-"DegenView asks before the first upload to a host, and never uploads on its "
+"Svechka asks before the first upload to a host, and never uploads on its "
 "own."
 msgstr ""
-"DegenView запрашивает подтверждение перед первой загрузкой на хост и никогда "
+"Svechka запрашивает подтверждение перед первой загрузкой на хост и никогда "
 "не загружает самостоятельно."
 
 #: src/ui/settings/storage.rs
 msgid ""
-"DegenView could not find a folder to cache in, so nothing is saved between "
+"Svechka could not find a folder to cache in, so nothing is saved between "
 "launches."
 msgstr ""
-"DegenView не удалось найти папку для кэша, поэтому данные между запусками не "
+"Svechka не удалось найти папку для кэша, поэтому данные между запусками не "
 "сохраняются."
 
 #: src/app/window.rs
 msgid ""
-"DegenView couldn’t save which tabs are open, so they may not reopen after a "
+"Svechka couldn’t save which tabs are open, so they may not reopen after a "
 "restart. It keeps trying in the background."
 msgstr ""
-"DegenView не удалось сохранить открытые вкладки, поэтому они могут не "
+"Svechka не удалось сохранить открытые вкладки, поэтому они могут не "
 "восстановиться после перезапуска. Попытки продолжаются в фоне."
 
 #: src/ui/tradingview/offer/mod.rs
-msgid "DegenView found it on this computer. You choose what comes over."
-msgstr "DegenView нашёл их на этом компьютере. Что переносить, решаете вы."
+msgid "Svechka found it on this computer. You choose what comes over."
+msgstr "Svechka нашёл их на этом компьютере. Что переносить, решаете вы."
 
 #: src/service/update/install/mod.rs
 msgid ""
-"DegenView is missing from {target} and the previous version is in {old}. "
+"Svechka is missing from {target} and the previous version is in {old}. "
 "Move it back, then try the update again."
 msgstr ""
-"DegenView отсутствует в {target}, а предыдущая версия находится в {old}. "
+"Svechka отсутствует в {target}, а предыдущая версия находится в {old}. "
 "Переместите её обратно и повторите обновление."
 
 #: src/ui/settings/sync.rs
-msgid "DegenView is not allowed to use iCloud"
-msgstr "Приложению DegenView запрещено использовать iCloud"
+msgid "Svechka is not allowed to use iCloud"
+msgstr "Приложению Svechka запрещено использовать iCloud"
 
 #: src/service/update/install/app_bundle.rs
-msgid "DegenView is not running from an app bundle."
-msgstr "DegenView запущен не из пакета приложения."
+msgid "Svechka is not running from an app bundle."
+msgstr "Svechka запущен не из пакета приложения."
 
 #: src/ui/settings/about.rs
-msgid "DegenView is up to date"
-msgstr "Установлена последняя версия DegenView"
+msgid "Svechka is up to date"
+msgstr "Установлена последняя версия Svechka"
 
 #: src/ui/snapshot_studio/window/toolbar.rs
-msgid "DegenView mark"
-msgstr "Значок DegenView"
+msgid "Svechka mark"
+msgstr "Значок Svechka"
 
 #: src/native_bridge.rs
-msgid "DegenView on GitHub"
-msgstr "DegenView на GitHub"
+msgid "Svechka on GitHub"
+msgstr "Svechka на GitHub"
 
 #: src/model/webhook/policy.rs
-msgid "DegenView sets this header itself."
-msgstr "DegenView устанавливает этот заголовок самостоятельно."
+msgid "Svechka sets this header itself."
+msgstr "Svechka устанавливает этот заголовок самостоятельно."
 
 #: src/ui/settings/window.rs
-msgid "DegenView will close and reopen."
-msgstr "DegenView закроется и откроется снова."
+msgid "Svechka will close and reopen."
+msgstr "Svechka закроется и откроется снова."
 
 #: src/ui/settings/about.rs
-msgid "DegenView {version} is available"
-msgstr "Доступна версия DegenView {version}"
+msgid "Svechka {version} is available"
+msgstr "Доступна версия Svechka {version}"
 
 #: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is available."
-msgstr "Доступна версия DegenView {version}."
+msgid "Svechka {version} is available."
+msgstr "Доступна версия Svechka {version}."
 
 #: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is available. Click to see what changed."
+msgid "Svechka {version} is available. Click to see what changed."
 msgstr ""
-"Доступна версия DegenView {version}. Нажмите, чтобы узнать, что изменилось."
+"Доступна версия Svechka {version}. Нажмите, чтобы узнать, что изменилось."
 
 #: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is available. {note}"
-msgstr "Доступна версия DegenView {version}. {note}"
+msgid "Svechka {version} is available. {note}"
+msgstr "Доступна версия Svechka {version}. {note}"
 
 #: src/ui/settings/about.rs
-msgid "DegenView {version} is ready"
-msgstr "Версия DegenView {version} готова"
+msgid "Svechka {version} is ready"
+msgstr "Версия Svechka {version} готова"
 
 #: src/app/window.rs
-msgid "DegenView {version} is ready. DegenView will close and reopen."
+msgid "Svechka {version} is ready. Svechka will close and reopen."
 msgstr ""
-"Версия DegenView {version} готова. DegenView закроется и откроется снова."
+"Версия Svechka {version} готова. Svechka закроется и откроется снова."
 
 #: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is ready. Restart to finish updating."
+msgid "Svechka {version} is ready. Restart to finish updating."
 msgstr ""
-"Версия DegenView {version} готова. Перезапустите приложение для завершения "
+"Версия Svechka {version} готова. Перезапустите приложение для завершения "
 "обновления."
 
 #: src/ui/settings/sync.rs
-msgid "DegenView's data in iCloud was deleted"
-msgstr "Данные DegenView в iCloud были удалены"
+msgid "Svechka's data in iCloud was deleted"
+msgstr "Данные Svechka в iCloud были удалены"
 
 #: src/ui/settings/sync.rs
-msgid "DegenView's data was deleted from iCloud"
-msgstr "Данные DegenView удалены из iCloud"
+msgid "Svechka's data was deleted from iCloud"
+msgstr "Данные Svechka удалены из iCloud"
 
 #: src/ui/drawing/properties/levels.rs
 msgid "Degree"
@@ -5018,8 +5018,8 @@ msgid "Delete alert at {price}"
 msgstr "Удалить оповещение на уровне {price}"
 
 #: src/ui/settings/sync.rs
-msgid "Delete all DegenView data from iCloud?"
-msgstr "Удалить все данные DegenView из iCloud?"
+msgid "Delete all Svechka data from iCloud?"
+msgstr "Удалить все данные Svechka из iCloud?"
 
 #: src/ui/drawing/layer/menu.rs
 msgid "Delete column"
@@ -5116,12 +5116,12 @@ msgstr "Удалить…"
 #: src/ui/settings/mcp/server.rs
 msgid ""
 "Deleting alerts, charts, drawings or watchlists, saving over a script, and "
-"every paper order wait for your approval in DegenView. On unless you turn it "
+"every paper order wait for your approval in Svechka. On unless you turn it "
 "off. A credential with remote access is asked about every change, whatever "
 "this says."
 msgstr ""
 "Удаление оповещений, графиков, рисунков или списков наблюдения, перезапись "
-"скрипта и каждый демо-ордер требуют вашего подтверждения в DegenView. "
+"скрипта и каждый демо-ордер требуют вашего подтверждения в Svechka. "
 "Включено по умолчанию. При удалённом доступе подтверждение запрашивается для "
 "каждого изменения."
 
@@ -5257,25 +5257,25 @@ msgstr "Отключено"
 #: src/platform.rs
 msgid ""
 "Disconnected, but the key could NOT be removed from this Mac and will "
-"connect again when DegenView starts. Remove it in your keychain, or try "
+"connect again when Svechka starts. Remove it in your keychain, or try "
 "again: {error}"
 msgstr ""
 "Отключено, но НЕ удалось удалить ключ с этого Mac — он подключится снова при "
-"запуске DegenView. Удалите его в Keychain или повторите попытку: {error}"
+"запуске Svechka. Удалите его в Keychain или повторите попытку: {error}"
 
 #: src/platform.rs
 msgid ""
 "Disconnected, but the key could NOT be removed from this computer and will "
-"connect again when DegenView starts. Remove it in Windows Credential "
+"connect again when Svechka starts. Remove it in Windows Credential "
 "Manager, or try again: {error}"
-msgstr "Отключено, но ключ НЕ удалось удалить с этого компьютера — при следующем запуске DegenView подключится снова. Удалите его в Диспетчере учётных данных Windows или повторите попытку: {error}"
+msgstr "Отключено, но ключ НЕ удалось удалить с этого компьютера — при следующем запуске Svechka подключится снова. Удалите его в Диспетчере учётных данных Windows или повторите попытку: {error}"
 
 #: src/platform.rs
 msgid ""
 "Disconnected, but the key could NOT be removed from this computer and will "
-"connect again when DegenView starts. Remove it in your keyring, or try "
+"connect again when Svechka starts. Remove it in your keyring, or try "
 "again: {error}"
-msgstr "Отключено, но ключ НЕ удалось удалить с этого компьютера — при следующем запуске DegenView подключится снова. Удалите его в связке ключей или повторите попытку: {error}"
+msgstr "Отключено, но ключ НЕ удалось удалить с этого компьютера — при следующем запуске Svechka подключится снова. Удалите его в связке ключей или повторите попытку: {error}"
 
 #: src/ui/settings/brokers.rs
 msgid "Disconnected."
@@ -5316,9 +5316,9 @@ msgid "Distance of the close below the recent high, 0 to -100."
 msgstr "Расстояние цены закрытия ниже недавнего максимума, от 0 до -100."
 
 #: src/ui/settings/broker_words.rs
-msgid "Do not tick Transfer. DegenView never moves funds and does not need it."
+msgid "Do not tick Transfer. Svechka never moves funds and does not need it."
 msgstr ""
-"Не отмечайте Transfer (перевод средств). DegenView никогда не переводит "
+"Не отмечайте Transfer (перевод средств). Svechka никогда не переводит "
 "средства и не требует этого разрешения."
 
 #: src/ui/settings/about.rs
@@ -5424,8 +5424,8 @@ msgid "Downloading the new version…"
 msgstr "Загрузка новой версии…"
 
 #: src/service/update/install/app_bundle.rs
-msgid "Drag DegenView from the disk image to the Applications folder first."
-msgstr "Сначала перетащите DegenView из образа диска в папку «Программы»."
+msgid "Drag Svechka from the disk image to the Applications folder first."
+msgstr "Сначала перетащите Svechka из образа диска в папку «Программы»."
 
 #: src/ui/pine/logs_view/mod.rs
 msgid "Drag across the bars on the chart (Esc cancels)"
@@ -7659,10 +7659,10 @@ msgstr ""
 #: src/ui/settings/window.rs
 msgid ""
 "If the background item is disabled or unavailable, alerts keep evaluating "
-"while DegenView is open."
+"while Svechka is open."
 msgstr ""
 "Если фоновый процесс отключён или недоступен, оповещения проверяются, пока "
-"открыт DegenView."
+"открыт Svechka."
 
 #: src/model/drawings/tool.rs src/ui/drawing/properties/mod.rs
 msgid "Image"
@@ -8167,8 +8167,8 @@ msgstr ""
 "портфели и демо-торговлю на каждом Mac."
 
 #: src/ui/settings/window.rs
-msgid "Keeps alerts evaluating while DegenView is closed."
-msgstr "Продолжает проверять оповещения, когда DegenView закрыт."
+msgid "Keeps alerts evaluating while Svechka is closed."
+msgstr "Продолжает проверять оповещения, когда Svechka закрыт."
 
 #: src/service/snapshot/providers/imgbb.rs
 msgid "Keeps images for ever"
@@ -8313,8 +8313,8 @@ msgid "Large"
 msgstr "Крупные"
 
 #: src/model/chart/snapshot/studio.rs
-msgid "Larger labels, a title block and the DegenView mark"
-msgstr "Крупные подписи, заголовок и водяной знак DegenView"
+msgid "Larger labels, a title block and the Svechka mark"
+msgstr "Крупные подписи, заголовок и водяной знак Svechka"
 
 #: src/ui/portfolio/holdings.rs
 msgid "Largest · {name} {share}"
@@ -8446,32 +8446,32 @@ msgstr "Левое плечо"
 
 #: src/platform.rs
 msgid ""
-"Let AI assistants and automation on this Mac inspect DegenView, with "
+"Let AI assistants and automation on this Mac inspect Svechka, with "
 "permissions you control."
 msgstr ""
 "Позволяет ИИ-ассистентам и средствам автоматизации на этом Mac анализировать "
-"данные DegenView с управляемыми вами правами."
+"данные Svechka с управляемыми вами правами."
 
 #: src/platform.rs
 msgid ""
-"Let AI assistants and automation on this computer inspect DegenView, with "
+"Let AI assistants and automation on this computer inspect Svechka, with "
 "permissions you control."
-msgstr "Позвольте ИИ-ассистентам и средствам автоматизации на этом компьютере просматривать DegenView с выбранными вами правами."
+msgstr "Позвольте ИИ-ассистентам и средствам автоматизации на этом компьютере просматривать Svechka с выбранными вами правами."
 
 #: src/platform.rs
 msgid ""
-"Lets AI assistants and automation on this Mac inspect DegenView, within the "
+"Lets AI assistants and automation on this Mac inspect Svechka, within the "
 "permissions below. Off until you turn it on."
 msgstr ""
 "Позволяет ИИ-ассистентам и средствам автоматизации на этом Mac анализировать "
-"данные DegenView в рамках указанных ниже прав. Отключено, пока вы не "
+"данные Svechka в рамках указанных ниже прав. Отключено, пока вы не "
 "включите."
 
 #: src/platform.rs
 msgid ""
-"Lets AI assistants and automation on this computer inspect DegenView, within "
+"Lets AI assistants and automation on this computer inspect Svechka, within "
 "the permissions below. Off until you turn it on."
-msgstr "Позволяет ИИ-ассистентам и средствам автоматизации на этом компьютере просматривать DegenView в рамках указанных ниже прав. Отключено, пока вы не включите."
+msgstr "Позволяет ИИ-ассистентам и средствам автоматизации на этом компьютере просматривать Svechka в рамках указанных ниже прав. Отключено, пока вы не включите."
 
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Level"
@@ -9557,8 +9557,8 @@ msgid "More to explore"
 msgstr "Ещё интересное"
 
 #: src/service/update/install/app_bundle.rs
-msgid "Move DegenView to the Applications folder first."
-msgstr "Сначала переместите DegenView в папку «Программы»."
+msgid "Move Svechka to the Applications folder first."
+msgstr "Сначала переместите Svechka в папку «Программы»."
 
 #: src/ui/chart/settings/scripts/rows.rs
 msgid "Move Down"
@@ -10937,13 +10937,13 @@ msgstr "Один ордер сейчас редактируется; повто�
 msgid ""
 "One symbol per line as SOURCE:SYMBOL, for example BINANCE:BTCUSDT or "
 "COINBASE:ETH-USD. Lines starting with ### become sections. A single comma-"
-"separated line from TradingView is read too; markets DegenView has no "
+"separated line from TradingView is read too; markets Svechka has no "
 "provider for are skipped."
 msgstr ""
 "По одному символу на строку в формате SOURCE:SYMBOL, например BINANCE:"
 "BTCUSDT или COINBASE:ETH-USD. Строки, начинающиеся с ###, становятся "
 "разделами. Также поддерживается одна строка через запятую из TradingView; "
-"рынки без провайдера в DegenView пропускаются."
+"рынки без провайдера в Svechka пропускаются."
 
 #: src/model/market/timeframe/mod.rs
 msgid "One-hour candles"
@@ -12897,10 +12897,10 @@ msgstr "Удалено из iCloud"
 
 #: src/ui/settings/sync.rs
 msgid ""
-"Removes everything DegenView stored in your iCloud and turns sync off. Your "
+"Removes everything Svechka stored in your iCloud and turns sync off. Your "
 "data on this Mac is kept."
 msgstr ""
-"Удаляет всё, что DegenView сохранил в вашем iCloud, и отключает "
+"Удаляет всё, что Svechka сохранил в вашем iCloud, и отключает "
 "синхронизацию. Данные на этом Mac сохраняются."
 
 #: src/ui/settings/brokers.rs
@@ -13236,8 +13236,8 @@ msgid "Restart"
 msgstr "Перезапустить"
 
 #: src/ui/settings/about.rs
-msgid "Restart DegenView to finish updating."
-msgstr "Перезапустите DegenView для завершения обновления."
+msgid "Restart Svechka to finish updating."
+msgstr "Перезапустите Svechka для завершения обновления."
 
 #: src/app/window.rs src/ui/settings/window.rs
 msgid "Restart Now"
@@ -13510,10 +13510,10 @@ msgstr "Повёрнутый прямоугольник"
 
 #: src/ui/settings/network/tests.rs src/ui/settings/window.rs
 msgid ""
-"Route DegenView's connections through a proxy, such as the one your VPN or "
+"Route Svechka's connections through a proxy, such as the one your VPN or "
 "network sets."
 msgstr ""
-"Направлять подключения DegenView через прокси, например заданный вашим VPN "
+"Направлять подключения Svechka через прокси, например заданный вашим VPN "
 "или сетью."
 
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -13542,18 +13542,18 @@ msgstr "Запустить"
 
 #: src/service/snapshot/providers/self_hosted.rs
 msgid ""
-"Run DegenView Snapshots on a server you control, or any host that implements "
+"Run Svechka Snapshots on a server you control, or any host that implements "
 "the same protocol."
 msgstr ""
-"Запускайте снимки DegenView на собственном сервере или на любом хосте с тем "
+"Запускайте снимки Svechka на собственном сервере или на любом хосте с тем "
 "же протоколом."
 
 #: src/service/system/sandbox.rs
 msgid ""
-"Run flatpak update if you installed from the DegenView repository, or "
+"Run flatpak update if you installed from the Svechka repository, or "
 "download the new .flatpak from the release page."
 msgstr ""
-"Выполните flatpak update, если устанавливали из репозитория DegenView, или "
+"Выполните flatpak update, если устанавливали из репозитория Svechka, или "
 "скачайте новый .flatpak со страницы релизов."
 
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -13833,11 +13833,11 @@ msgstr "Сохранение или копирование изображени�
 #: src/ui/settings/snapshots.rs
 msgid ""
 "Saving or copying an image never uploads anything. Sharing uploads the image "
-"to the host that is on, and DegenView asks once before the first upload to "
+"to the host that is on, and Svechka asks once before the first upload to "
 "each. A host's Test button sends a one-pixel image to check the settings."
 msgstr ""
 "Сохранение или копирование изображения ничего не загружает в сеть. "
-"Публикация загружает изображение на включённый хост, и DegenView спрашивает "
+"Публикация загружает изображение на включённый хост, и Svechka спрашивает "
 "подтверждение перед первой загрузкой на каждый из них. Кнопка «Тест» "
 "отправляет однопиксельное изображение для проверки настроек."
 
@@ -14124,9 +14124,9 @@ msgid "See where its time goes, line by line."
 msgstr "Посмотрите, куда уходит время выполнения, строка за строкой."
 
 #: src/ui/alert/center.rs
-msgid "Seen late: the price crossed while DegenView was not watching."
+msgid "Seen late: the price crossed while Svechka was not watching."
 msgstr ""
-"Обнаружено с опозданием: цена пересекла уровень, пока DegenView не "
+"Обнаружено с опозданием: цена пересекла уровень, пока Svechka не "
 "отслеживал её."
 
 #: src/ui/replay/bar.rs
@@ -14533,8 +14533,8 @@ msgid "Show Watchlists"
 msgstr "Список наблюдения"
 
 #: src/ui/settings/window.rs
-msgid "Show alerts inside DegenView while the app is open."
-msgstr "Показывать всплывающие уведомления внутри DegenView при открытом окне."
+msgid "Show alerts inside Svechka while the app is open."
+msgstr "Показывать всплывающие уведомления внутри Svechka при открытом окне."
 
 #: src/ui/chart/settings/compare.rs
 msgid "Show all"
@@ -15405,8 +15405,8 @@ msgid "Supertrend flip"
 msgstr "Разворот Supertrend"
 
 #: src/ui/settings/about.rs
-msgid "Support DegenView"
-msgstr "Поддержать DegenView"
+msgid "Support Svechka"
+msgstr "Поддержать Svechka"
 
 #: src/ui/window/tab_bar/mod.rs
 msgid "Support this project by buying me a coffee"
@@ -15456,8 +15456,8 @@ msgid "Symbol: {symbol}. Search for another"
 msgstr "Символ: {symbol}. Искать другой"
 
 #: src/ui/settings/sync.rs
-msgid "Sync DegenView data with iCloud"
-msgstr "Синхронизировать данные DegenView с iCloud"
+msgid "Sync Svechka data with iCloud"
+msgstr "Синхронизировать данные Svechka с iCloud"
 
 #: src/ui/settings/sync.rs
 msgid "Sync Now"
@@ -15693,8 +15693,8 @@ msgid "That file is larger than {kilobytes} KB, which no theme is."
 msgstr "Размер этого файла превышает {kilobytes} КБ, чего не бывает у тем."
 
 #: src/model/editor_theme/codec/mod.rs
-msgid "That file is not a DegenView editor theme."
-msgstr "Этот файл не является темой редактора DegenView."
+msgid "That file is not a Svechka editor theme."
+msgstr "Этот файл не является темой редактора Svechka."
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "That file is not valid JSON."
@@ -15797,11 +15797,11 @@ msgstr "У этой темы нет названия."
 
 #: src/model/editor_theme/codec/mod.rs
 msgid ""
-"That theme is version {version}; this version of DegenView reads version "
-"{current}. Update DegenView to import it."
+"That theme is version {version}; this version of Svechka reads version "
+"{current}. Update Svechka to import it."
 msgstr ""
-"Эта тема версии {version}; текущая версия DegenView поддерживает версию "
-"{current}. Обновите DegenView для импорта."
+"Эта тема версии {version}; текущая версия Svechka поддерживает версию "
+"{current}. Обновите Svechka для импорта."
 
 #: src/model/editor_theme/theme/mod.rs
 msgid "That theme no longer exists."
@@ -15830,10 +15830,10 @@ msgstr "CSV-файл CoinMarketCap пуст."
 #: src/platform.rs
 msgid ""
 "The Keychain key that protects the saved MCP credentials could not be read, "
-"so the server stays off. Restart DegenView to try again."
+"so the server stays off. Restart Svechka to try again."
 msgstr ""
 "Не удалось прочитать ключ Keychain, защищающий сохранённые учётные данные "
-"MCP, поэтому сервер остаётся выключенным. Перезапустите DegenView, чтобы "
+"MCP, поэтому сервер остаётся выключенным. Перезапустите Svechka, чтобы "
 "повторить попытку."
 
 #: src/platform.rs
@@ -16177,12 +16177,12 @@ msgid "The download is incomplete."
 msgstr "Загрузка неполная."
 
 #: src/service/update/archive.rs
-msgid "The download is not a DegenView app ({problem})."
-msgstr "Загруженный файл не является приложением DegenView ({problem})."
+msgid "The download is not a Svechka app ({problem})."
+msgstr "Загруженный файл не является приложением Svechka ({problem})."
 
 #: src/service/update/archive.rs
-msgid "The download is not a DegenView app."
-msgstr "Загруженный файл не является приложением DegenView."
+msgid "The download is not a Svechka app."
+msgstr "Загруженный файл не является приложением Svechka."
 
 #: src/service/update/archive.rs
 msgid "The download is not a valid archive."
@@ -16283,16 +16283,16 @@ msgstr "Журнал пуст"
 #: src/ui/settings/ai.rs
 msgid ""
 "The key could not be saved for later ({error}). It works until you quit "
-"DegenView."
+"Svechka."
 msgstr ""
 "Не удалось сохранить ключ на будущее ({error}). Он будет работать до "
-"закрытия DegenView."
+"закрытия Svechka."
 
 #: src/platform.rs
 msgid ""
 "The key in secure storage that protects the saved MCP credentials could not "
-"be read, so the server stays off. Restart DegenView to try again."
-msgstr "Не удалось прочитать ключ в защищённом хранилище, защищающий учётные данные MCP, поэтому сервер остаётся выключенным. Перезапустите DegenView, чтобы повторить попытку."
+"be read, so the server stays off. Restart Svechka to try again."
+msgstr "Не удалось прочитать ключ в защищённом хранилище, защищающий учётные данные MCP, поэтому сервер остаётся выключенным. Перезапустите Svechka, чтобы повторить попытку."
 
 #: src/platform.rs
 msgid ""
@@ -16489,10 +16489,10 @@ msgstr "Не удалось прочитать демо-счёт из базы �
 #: src/host/settings/mod.rs
 msgid ""
 "The password could not be saved for later ({error}). It works until you quit "
-"DegenView."
+"Svechka."
 msgstr ""
 "Не удалось сохранить пароль на будущее ({error}). Он будет работать до "
-"закрытия DegenView."
+"закрытия Svechka."
 
 #: src/workspace/drawing/content.rs
 msgid "The picture could not be read."
@@ -16536,10 +16536,10 @@ msgstr "Предпросмотр недоступен: возможно, ссы�
 
 #: src/service/update/install/portable_binary.rs
 msgid ""
-"The previous DegenView is still running. Close it, then open DegenView again."
+"The previous Svechka is still running. Close it, then open Svechka again."
 msgstr ""
-"Предыдущий экземпляр DegenView всё ещё запущен. Закройте его, затем откройте "
-"DegenView снова."
+"Предыдущий экземпляр Svechka всё ещё запущен. Закройте его, затем откройте "
+"Svechka снова."
 
 #: src/ui/chart/settings/canvas.rs
 msgid "The price and time axes."
@@ -16632,16 +16632,16 @@ msgstr "Тот же размер, другие свечи."
 #: src/platform.rs
 msgid ""
 "The saved MCP credentials do not match the seal kept in secure storage, so "
-"they were changed outside DegenView. The server stays off."
-msgstr "Сохранённые учётные данные MCP не совпадают с подписью в защищённом хранилище — они были изменены вне DegenView. Сервер остаётся выключенным."
+"they were changed outside Svechka. The server stays off."
+msgstr "Сохранённые учётные данные MCP не совпадают с подписью в защищённом хранилище — они были изменены вне Svechka. Сервер остаётся выключенным."
 
 #: src/platform.rs
 msgid ""
 "The saved MCP credentials do not match the seal kept in the Keychain, so "
-"they were changed outside DegenView. The server stays off."
+"they were changed outside Svechka. The server stays off."
 msgstr ""
 "Сохранённые учётные данные MCP не совпадают с печатью в Keychain, значит они "
-"были изменены вне DegenView. Сервер остаётся выключенным."
+"были изменены вне Svechka. Сервер остаётся выключенным."
 
 #: src/host/mcp/confirmation.rs
 msgid "The saved source is overwritten and cannot be undone from here."
@@ -17109,18 +17109,18 @@ msgstr ""
 
 #: src/service/system/entitlements.rs
 msgid ""
-"This copy of DegenView is not signed for iCloud. Install a release "
-"downloaded from the DegenView website."
+"This copy of Svechka is not signed for iCloud. Install a release "
+"downloaded from the Svechka website."
 msgstr ""
-"Эта копия DegenView не подписана для iCloud. Установите релиз, загруженный с "
-"сайта DegenView."
+"Эта копия Svechka не подписана для iCloud. Установите релиз, загруженный с "
+"сайта Svechka."
 
 #: src/service/update/code_signature.rs
 msgid ""
-"This copy of DegenView is not signed with a Developer ID, so it cannot "
+"This copy of Svechka is not signed with a Developer ID, so it cannot "
 "update itself."
 msgstr ""
-"Эта копия DegenView не подписана Developer ID, поэтому не может обновляться "
+"Эта копия Svechka не подписана Developer ID, поэтому не может обновляться "
 "автоматически."
 
 #: src/mcp/confirm.rs
@@ -17169,10 +17169,10 @@ msgstr ""
 
 #: src/ui/settings/brokers.rs
 msgid ""
-"This key can move funds. DegenView never moves funds and does not need that: "
+"This key can move funds. Svechka never moves funds and does not need that: "
 "create a key without the Transfer permission and use that instead."
 msgstr ""
-"Этот ключ может переводить средства. DegenView никогда не переводит средства "
+"Этот ключ может переводить средства. Svechka никогда не переводит средства "
 "и не нуждается в этом праве: создайте ключ без разрешения Transfer и "
 "используйте его."
 
@@ -17224,10 +17224,10 @@ msgstr[2] ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"This permanently removes what DegenView synced to your private iCloud "
+"This permanently removes what Svechka synced to your private iCloud "
 "storage."
 msgstr ""
-"Это безвозвратно удалит данные, синхронизированные DegenView в вашем личном "
+"Это безвозвратно удалит данные, синхронизированные Svechka в вашем личном "
 "хранилище iCloud."
 
 #: src/pine_studio/profiler/ui.rs
@@ -17335,10 +17335,10 @@ msgstr ""
 
 #: src/host/snapshot/mod.rs
 msgid ""
-"This snapshot host is not in this version of DegenView. Choose another in "
+"This snapshot host is not in this version of Svechka. Choose another in "
 "Settings ▸ Snapshots."
 msgstr ""
-"Этот хост снимков отсутствует в данной версии DegenView. Выберите другой в "
+"Этот хост снимков отсутствует в данной версии Svechka. Выберите другой в "
 "Настройках ▸ Снимки."
 
 #: src/model/chart/kind.rs
@@ -17391,9 +17391,9 @@ msgid "Three quarters by"
 msgstr "Три четверти к"
 
 #: src/ui/settings/broker_words.rs
-msgid "Tick View, and Trade only if you want to place orders from DegenView."
+msgid "Tick View, and Trade only if you want to place orders from Svechka."
 msgstr ""
-"Отметьте View, а Trade — только если хотите выставлять ордера из DegenView."
+"Отметьте View, а Trade — только если хотите выставлять ордера из Svechka."
 
 #: src/ui/portfolio/asset_picker.rs
 msgid "Ticker symbol (e.g. BTC or PEPE)"
@@ -17478,20 +17478,20 @@ msgid "To"
 msgstr "До"
 
 #: src/workspace/chart/snapshot/mod.rs
-msgid "To share this chart, DegenView uploads its image to {destination}."
+msgid "To share this chart, Svechka uploads its image to {destination}."
 msgstr ""
-"Чтобы поделиться этим графиком, DegenView загрузит его изображение на "
+"Чтобы поделиться этим графиком, Svechka загрузит его изображение на "
 "{destination}."
 
 #: src/ui/drawing/content/sheet.rs
 msgid ""
-"To show its text and the author's picture, DegenView sends this post's link "
+"To show its text and the author's picture, Svechka sends this post's link "
 "to {host}, asks X's embed service for the author's picture and downloads it "
 "from X's image server. The few lines and the picture it gets back are kept "
 "on the card. Nothing else is sent: no account, no cookies, nothing about "
 "your charts."
 msgstr ""
-"Чтобы показать текст и аватар автора, DegenView отправляет ссылку на этот "
+"Чтобы показать текст и аватар автора, Svechka отправляет ссылку на этот "
 "пост на {host}, запрашивает аватар через сервис встраивания X и скачивает "
 "его с сервера изображений X. Эти несколько строк и полученное изображение "
 "сохраняются на карточке. Больше ничего не отправляется: ни аккаунт, ни "
@@ -18035,8 +18035,8 @@ msgid "Update"
 msgstr "Обновить"
 
 #: src/model/chart/object_tree.rs
-msgid "Update DegenView to see it"
-msgstr "Обновите DegenView, чтобы увидеть это"
+msgid "Update Svechka to see it"
+msgstr "Обновите Svechka, чтобы увидеть это"
 
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Update Template"
@@ -18051,8 +18051,8 @@ msgid "Update from this chart"
 msgstr "Обновить с этого графика"
 
 #: src/ui/window/update_sheet/mod.rs
-msgid "Update to DegenView {version}"
-msgstr "Обновить до DegenView {version}"
+msgid "Update to Svechka {version}"
+msgstr "Обновить до Svechka {version}"
 
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Update “{name}”?"
@@ -18072,9 +18072,9 @@ msgstr "«{name}» обновлён с этого графика."
 
 #: src/service/update/install/app_bundle.rs
 #: src/service/update/install/portable_binary.rs
-msgid "Updated, but could not restart: {error}. Reopen DegenView."
+msgid "Updated, but could not restart: {error}. Reopen Svechka."
 msgstr ""
-"Обновлено, но не удалось перезапустить: {error}. Откройте DegenView заново."
+"Обновлено, но не удалось перезапустить: {error}. Откройте Svechka заново."
 
 #: src/ui/settings/about.rs
 msgid "Update…"
@@ -18085,8 +18085,8 @@ msgid "Updating"
 msgstr "Обновление"
 
 #: src/ui/settings/about.rs
-msgid "Updating DegenView…"
-msgstr "Обновление DegenView…"
+msgid "Updating Svechka…"
+msgstr "Обновление Svechka…"
 
 #: src/ui/window/update_indicator.rs
 msgid "Updating {percent}%"
@@ -18461,10 +18461,10 @@ msgstr "Просмотр балансов и ордеров"
 
 #: src/ui/settings/broker_words.rs
 msgid ""
-"View lets DegenView read balances and orders. Trade lets it place and cancel "
+"View lets Svechka read balances and orders. Trade lets it place and cancel "
 "orders. Transfer is never needed."
 msgstr ""
-"View позволяет DegenView читать балансы и ордера. Trade позволяет размещать "
+"View позволяет Svechka читать балансы и ордера. Trade позволяет размещать "
 "и отменять ордера. Transfer никогда не требуется."
 
 #: src/ui/settings/brokers.rs
@@ -18799,7 +18799,7 @@ msgstr ""
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do, newest first. Kept on this Mac "
+"What connected clients asked Svechka to do, newest first. Kept on this Mac "
 "only, and holds ids and results, never what a request contained."
 msgstr ""
 "Действия подключённых клиентов, сначала новые. Хранится только на этом "
@@ -18807,23 +18807,23 @@ msgstr ""
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do, newest first. Kept on this "
+"What connected clients asked Svechka to do, newest first. Kept on this "
 "computer only, and holds ids and results, never what a request contained."
-msgstr "Что подключённые клиенты запрашивали у DegenView (сначала новые). Хранится только на этом компьютере и содержит только ID и результаты, без содержимого запросов."
+msgstr "Что подключённые клиенты запрашивали у Svechka (сначала новые). Хранится только на этом компьютере и содержит только ID и результаты, без содержимого запросов."
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do. Kept on this Mac only; it "
+"What connected clients asked Svechka to do. Kept on this Mac only; it "
 "holds ids and results, never what a request contained."
 msgstr ""
-"Что подключённые клиенты запрашивали у DegenView. Хранится только на этом "
+"Что подключённые клиенты запрашивали у Svechka. Хранится только на этом "
 "Mac; содержит идентификаторы и результаты, но не содержимое запросов."
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do. Kept on this computer only; it "
+"What connected clients asked Svechka to do. Kept on this computer only; it "
 "holds ids and results, never what a request contained."
-msgstr "Что подключённые клиенты запрашивали у DegenView. Хранится только на этом компьютере и содержит только ID и результаты, без содержимого запросов."
+msgstr "Что подключённые клиенты запрашивали у Svechka. Хранится только на этом компьютере и содержит только ID и результаты, без содержимого запросов."
 
 #: src/pine_studio/ai/panel.rs
 msgid "What could go wrong with this logic?"
@@ -18876,11 +18876,11 @@ msgstr "Когда это происходит"
 #: src/ui/settings/ai.rs
 msgid ""
 "When you ask the assistant for a change, the open script and your message "
-"are sent to {provider} with your key. DegenView has no server in between, "
+"are sent to {provider} with your key. Svechka has no server in between, "
 "and you pay {provider} for the usage."
 msgstr ""
 "Когда вы просите ассистента внести правку, открытый скрипт и ваше сообщение "
-"отправляются в {provider} с вашим ключом. У DegenView нет промежуточного "
+"отправляются в {provider} с вашим ключом. У Svechka нет промежуточного "
 "сервера, и вы оплачиваете использование напрямую {provider}."
 
 #: src/ui/settings/snapshots.rs
@@ -19103,9 +19103,9 @@ msgstr "Вы"
 
 #: src/ui/settings/snapshots.rs
 msgid ""
-"You agreed to upload to {hosts}. DegenView asks again for any other host."
+"You agreed to upload to {hosts}. Svechka asks again for any other host."
 msgstr ""
-"Вы разрешили загрузку на {hosts}. Для любых других хостов DegenView спросит "
+"Вы разрешили загрузку на {hosts}. Для любых других хостов Svechka спросит "
 "снова."
 
 #: src/model/editor_theme/theme/mod.rs
@@ -19145,9 +19145,9 @@ msgstr ""
 "Ваши изменения будут потеряны, если вы закроете эту вкладку без сохранения."
 
 #: src/pine_studio/library/unsaved.rs
-msgid "Your changes will be lost if you quit DegenView without saving."
+msgid "Your changes will be lost if you quit Svechka without saving."
 msgstr ""
-"Ваши изменения будут потеряны, если вы выйдете из DegenView без сохранения."
+"Ваши изменения будут потеряны, если вы выйдете из Svechka без сохранения."
 
 #: src/ui/workspace/layout_prompts.rs
 msgid "Your changes will be lost if you switch layouts without saving."
@@ -19156,11 +19156,11 @@ msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"Your data is stored in your private iCloud storage for DegenView, tied to "
+"Your data is stored in your private iCloud storage for Svechka, tied to "
 "your Apple Account. Pine scripts are synced as written, so remove any "
 "secrets you pasted into them."
 msgstr ""
-"Ваши данные хранятся в личном хранилище iCloud для DegenView, привязанном к "
+"Ваши данные хранятся в личном хранилище iCloud для Svechka, привязанном к "
 "вашему Apple Account. Скрипты Pine синхронизируются как есть, поэтому "
 "удалите из них все вставленные секреты."
 
@@ -19402,24 +19402,24 @@ msgstr ""
 "Синхронизация iCloud не запустилась: не удалось настроить этот Mac ({error})."
 
 #: src/host/sync/mod.rs
-msgid "iCloud Sync is not included in this build of DegenView."
-msgstr "Синхронизация iCloud не включена в эту сборку DegenView."
+msgid "iCloud Sync is not included in this build of Svechka."
+msgstr "Синхронизация iCloud не включена в эту сборку Svechka."
 
 #: src/ui/settings/sync.rs
 msgid "iCloud Sync isn't available"
 msgstr "Синхронизация iCloud недоступна"
 
 #: src/ui/settings/sync.rs
-msgid "iCloud already has DegenView data"
-msgstr "В iCloud уже есть данные DegenView"
+msgid "iCloud already has Svechka data"
+msgstr "В iCloud уже есть данные Svechka"
 
 #: src/ui/settings/sync.rs
 msgid "iCloud environment"
 msgstr "Среда iCloud"
 
 #: src/ui/settings/sync.rs
-msgid "iCloud has no DegenView data yet"
-msgstr "В iCloud пока нет данных DegenView"
+msgid "iCloud has no Svechka data yet"
+msgstr "В iCloud пока нет данных Svechka"
 
 #: src/ui/settings/sync.rs
 msgid "iCloud has {cloud} from {count} Mac. This Mac has {local}."
@@ -20808,18 +20808,18 @@ msgstr "Папка {folder} недоступна для записи."
 
 #: src/service/update/install/portable_binary.rs
 msgid ""
-"{folder} is not writable. Install DegenView in a folder you own, such as ~/."
+"{folder} is not writable. Install Svechka in a folder you own, such as ~/."
 "local/bin."
 msgstr ""
-"Папка {folder} недоступна для записи. Установите DegenView в каталог, "
+"Папка {folder} недоступна для записи. Установите Svechka в каталог, "
 "которым владеете, например ~/.local/bin."
 
 #: src/service/update/install/portable_binary.rs
 msgid ""
-"{folder} is not writable. Move DegenView to a folder you own, such as "
+"{folder} is not writable. Move Svechka to a folder you own, such as "
 "Documents."
 msgstr ""
-"Папка {folder} недоступна для записи. Переместите DegenView в папку, которой "
+"Папка {folder} недоступна для записи. Переместите Svechka в папку, которой "
 "владеете, например в «Документы»."
 
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -22430,20 +22430,20 @@ msgid "Minimize"
 msgstr "Свернуть"
 
 #: src/ui/tradingview/words.rs
-msgid "A chart type DegenView doesn’t draw: your usual one is used"
-msgstr "Тип графика, который DegenView не рисует: используется ваш обычный"
+msgid "A chart type Svechka doesn’t draw: your usual one is used"
+msgstr "Тип графика, который Svechka не рисует: используется ваш обычный"
 
 #: src/ui/tradingview/words.rs
 msgid "A formula, not a single market"
 msgstr "Формула, а не отдельный рынок"
 
 #: src/ui/tradingview/choose.rs
-msgid "A symbol from an exchange DegenView doesn’t have is matched to the same pair elsewhere. Change or skip any of them."
-msgstr "Символу с биржи, которой нет в DegenView, подбирается та же пара на другой бирже. Любое сопоставление можно изменить или пропустить."
+msgid "A symbol from an exchange Svechka doesn’t have is matched to the same pair elsewhere. Change or skip any of them."
+msgstr "Символу с биржи, которой нет в Svechka, подбирается та же пара на другой бирже. Любое сопоставление можно изменить или пропустить."
 
 #: src/ui/tradingview/result.rs
-msgid "Added to DegenView"
-msgstr "Добавлено в DegenView"
+msgid "Added to Svechka"
+msgstr "Добавлено в Svechka"
 
 #: src/ui/tradingview/preview.rs
 msgid "Charts"
@@ -22487,8 +22487,8 @@ msgid "Install the TradingView desktop app, sign in, and open the layouts and wa
 msgstr "Установите настольное приложение TradingView, войдите в аккаунт и откройте макеты и списки наблюдения, которые хотите перенести."
 
 #: src/ui/tradingview/preview.rs
-msgid "Its charts had different intervals. A DegenView layout has one:"
-msgstr "У его графиков были разные интервалы. У макета DegenView он один:"
+msgid "Its charts had different intervals. A Svechka layout has one:"
+msgstr "У его графиков были разные интервалы. У макета Svechka он один:"
 
 #: src/ui/tradingview/mod.rs
 msgid "Layouts, drawings, watchlists and scripts the TradingView app has loaded."
@@ -22649,11 +22649,11 @@ msgid "the read stopped unexpectedly"
 msgstr "чтение неожиданно прервалось"
 
 #: src/ui/tradingview/words.rs
-msgid "{count} Fibonacci or Gann drawing uses DegenView’s levels"
-msgid_plural "{count} Fibonacci or Gann drawings use DegenView’s levels"
-msgstr[0] "{count} рисунок Фибоначчи или Ганна использует уровни DegenView"
-msgstr[1] "{count} рисунка Фибоначчи или Ганна используют уровни DegenView"
-msgstr[2] "{count} рисунков Фибоначчи или Ганна используют уровни DegenView"
+msgid "{count} Fibonacci or Gann drawing uses Svechka’s levels"
+msgid_plural "{count} Fibonacci or Gann drawings use Svechka’s levels"
+msgstr[0] "{count} рисунок Фибоначчи или Ганна использует уровни Svechka"
+msgstr[1] "{count} рисунка Фибоначчи или Ганна используют уровни Svechka"
+msgstr[2] "{count} рисунков Фибоначчи или Ганна используют уровни Svechka"
 
 #: src/ui/tradingview/words.rs
 msgid "{count} anchored VWAP loses its percentage bands"

@@ -47,8 +47,8 @@ impl Prepared {
     pub(crate) fn for_test() -> Self {
         Self {
             exe: PathBuf::from("/home/me/.local/bin/degenview"),
-            staging: PathBuf::from("/home/me/.local/bin/.DegenView-update"),
-            new_exe: PathBuf::from("/home/me/.local/bin/.DegenView-update/new/degenview"),
+            staging: PathBuf::from("/home/me/.local/bin/.Svechka-update"),
+            new_exe: PathBuf::from("/home/me/.local/bin/.Svechka-update/new/degenview"),
         }
     }
 }
@@ -89,12 +89,12 @@ fn target_for(exe: &Path, source_root: &Path) -> Result<PathBuf, String> {
     if !is_writable(parent) {
         return Err(if cfg!(windows) {
             tr!(
-                "{folder} is not writable. Move DegenView to a folder you own, such as Documents.",
+                "{folder} is not writable. Move Svechka to a folder you own, such as Documents.",
                 folder = parent.display()
             )
         } else {
             tr!(
-                "{folder} is not writable. Install DegenView in a folder you own, such as ~/.local/bin.",
+                "{folder} is not writable. Install Svechka in a folder you own, such as ~/.local/bin.",
                 folder = parent.display()
             )
         });
@@ -189,7 +189,7 @@ pub fn apply(prepared: &Prepared) -> Result<(), String> {
 pub fn relaunch(prepared: &Prepared) -> Result<(), String> {
     spawn_relaunch(&prepared.exe).map_err(|error| {
         tr!(
-            "Updated, but could not restart: {error}. Reopen DegenView.",
+            "Updated, but could not restart: {error}. Reopen Svechka.",
             error = error
         )
     })
@@ -324,7 +324,7 @@ fn predecessor_pid(args: impl Iterator<Item = OsString>) -> Option<u32> {
 
 /// What the new process says when the one it replaces never exited.
 fn predecessor_running() -> &'static str {
-    tr!("The previous DegenView is still running. Close it, then open DegenView again.")
+    tr!("The previous Svechka is still running. Close it, then open Svechka again.")
 }
 
 /// Run first thing at startup: when an update started this process, waits (at most
@@ -363,7 +363,7 @@ fn wait_for_pid(pid: u32, millis: u32) -> Result<(), String> {
         WAIT_OBJECT_0 => Ok(()),
         WAIT_TIMEOUT => Err(predecessor_running().to_owned()),
         other => Err(tr!(
-            "Could not wait for the previous DegenView to exit (wait returned {code}).",
+            "Could not wait for the previous Svechka to exit (wait returned {code}).",
             code = format!("{other:#x}")
         )),
     }

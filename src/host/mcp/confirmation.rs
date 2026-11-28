@@ -175,10 +175,10 @@ pub fn gate_command(
                 Err(McpError::ConfirmationRequired(info))
             }
             Err(OpenError::ClientFull) => Err(McpError::ResourceLimit(
-                "Too many approvals from this client are waiting. Ask the user to answer them in DegenView first".into(),
+                "Too many approvals from this client are waiting. Ask the user to answer them in Svechka first".into(),
             )),
             Err(OpenError::Full) => Err(McpError::ResourceLimit(
-                "Too many approvals are waiting in DegenView. Ask the user to answer them first".into(),
+                "Too many approvals are waiting in Svechka. Ask the user to answer them first".into(),
             )),
         }
     };

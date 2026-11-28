@@ -72,7 +72,7 @@ pub(super) fn show(
     ui.add(
         egui::Label::new(kit::text(
             tr!(
-                "A symbol from an exchange DegenView doesn\u{2019}t have is matched to the same \
+                "A symbol from an exchange Svechka doesn\u{2019}t have is matched to the same \
                  pair elsewhere. Change or skip any of them."
             ),
             kit::size::SUBHEADLINE,

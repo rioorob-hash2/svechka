@@ -533,7 +533,7 @@ impl ChartWorkspace {
         if let Some(waiting) = &self.snapshot.consent {
             let message = crate::i18n::join_sentences(&[
                 tr!(
-                    "To share this chart, DegenView uploads its image to {destination}.",
+                    "To share this chart, Svechka uploads its image to {destination}.",
                     destination = waiting.destination.label()
                 ),
                 waiting.destination.notice().to_owned(),

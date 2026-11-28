@@ -1,4 +1,4 @@
-//! A host of the user's own, speaking DegenView's protocol: one `POST` of the PNG as `image/png`,
+//! A host of the user's own, speaking Svechka's protocol: one `POST` of the PNG as `image/png`,
 //! an optional bearer token, and `{"url": "https://…"}` back. `docs/snapshots.md` writes the
 //! protocol down, and <https://github.com/degenview/snapshots> is a server that speaks it.
 
@@ -39,12 +39,12 @@ static DESCRIPTOR: ProviderDescriptor = ProviderDescriptor {
     logo: Logo::Glyph(Glyph::Server),
     setup_steps: &[
         tr_noop!(
-            "Run DegenView Snapshots on a server you control, or any host that implements the same protocol."
+            "Run Svechka Snapshots on a server you control, or any host that implements the same protocol."
         ),
         tr_noop!("Enter its upload address below. Add the access token if the host asks for one."),
     ],
     links: &[Link {
-        label: tr_noop!("DegenView Snapshots on GitHub"),
+        label: tr_noop!("Svechka Snapshots on GitHub"),
         url: "https://github.com/degenview/snapshots",
     }],
     notice: tr_noop!(

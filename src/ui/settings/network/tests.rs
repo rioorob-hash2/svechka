@@ -264,7 +264,7 @@ fn the_network_page_draws_in_every_mode_and_both_themes() {
                     page_shell(
                         &mut page,
                         SettingsSection::Network,
-                        "Route DegenView's connections through a proxy.",
+                        "Route Svechka's connections through a proxy.",
                         |ui| {
                             body(
                                 ui,
@@ -327,7 +327,7 @@ fn the_network_page_draws_in_the_pseudo_locale() {
                         &mut page,
                         SettingsSection::Network,
                         crate::i18n::tr!(
-                            "Route DegenView's connections through a proxy, such as the one your VPN or network sets."
+                            "Route Svechka's connections through a proxy, such as the one your VPN or network sets."
                         ),
                         |ui| {
                             body(

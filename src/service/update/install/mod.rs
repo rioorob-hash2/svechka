@@ -57,7 +57,7 @@ pub fn sync_installed_version() {}
 
 /// The folder next to the app where an update is downloaded, unpacked and kept until the new
 /// version has started.
-const STAGING_NAME: &str = ".DegenView-update";
+const STAGING_NAME: &str = ".Svechka-update";
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Stage {
@@ -119,7 +119,7 @@ fn is_writable(dir: &Path) -> bool {
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos());
     let probe = dir.join(format!(
-        ".DegenView-write-test-{}-{nanos}",
+        ".Svechka-write-test-{}-{nanos}",
         std::process::id()
     ));
     if std::fs::create_dir(&probe).is_err() {
@@ -178,7 +178,7 @@ fn keep_only_copy(staging: &Path, target: &Path) -> Result<(), String> {
     let old = staging.join("old");
     if std::fs::symlink_metadata(target).is_err() && std::fs::symlink_metadata(&old).is_ok() {
         return Err(tr!(
-            "DegenView is missing from {target} and the previous version is in {old}. Move it back, then try the update again.",
+            "Svechka is missing from {target} and the previous version is in {old}. Move it back, then try the update again.",
             target = target.display(),
             old = old.display()
         ));
@@ -335,7 +335,7 @@ mod tests {
     #[test]
     fn the_write_probe_leaves_no_trace_and_touches_nothing_else() {
         let root = scratch("probe");
-        let bystander = root.join(".DegenView-write-test-keep");
+        let bystander = root.join(".Svechka-write-test-keep");
         fs::create_dir(&bystander).unwrap();
         assert!(is_writable(&root));
         assert!(bystander.is_dir());
