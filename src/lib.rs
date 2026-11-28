@@ -30,7 +30,7 @@ use eframe::egui;
 
 pub use crash_report::{install_panic_hook, note as note_startup};
 pub use sync::transport::native::{CloudKitFactory, NativeApi};
-pub use sync::transport::supabase::{SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, SupabaseFactory};
+pub use sync::transport::supabase::{SUPABASE_ANON_KEY, SUPABASE_URL, SupabaseFactory};
 pub use sync::transport::{EventSink, TransportFactory};
 
 pub fn run_gui() -> Result<(), Box<dyn std::error::Error>> {

@@ -44,7 +44,7 @@ fn icloud() -> Option<std::sync::Arc<dyn svechka::TransportFactory>> {
     // Svechka Sync: the same engine, carried by the shared Supabase project instead of CloudKit.
     Some(std::sync::Arc::new(svechka::SupabaseFactory::new(
         svechka::SUPABASE_URL,
-        svechka::SUPABASE_PUBLISHABLE_KEY,
+        svechka::SUPABASE_ANON_KEY,
     )))
 }
 

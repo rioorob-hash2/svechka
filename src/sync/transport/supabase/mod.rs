@@ -5,10 +5,10 @@
 //! `public.svechka_records`, one row per entity, guarded by the row's `revision` column, which is
 //! this cloud's equivalent of CloudKit's change tag.
 
-/// The shared Supabase project Svechka Sync lives in. The publishable key is public by design:
+/// The shared Supabase project Svechka Sync lives in. The anon key is public by design:
 /// row level security is what keeps one account's rows away from another's.
 pub const SUPABASE_URL: &str = "https://rnurpckejuppegwanzzi.supabase.co";
-pub const SUPABASE_PUBLISHABLE_KEY: &str = "sb_publishable_jR5EZQOzARnogDX78DBrSg_B00OmPm6";
+pub const SUPABASE_ANON_KEY: &str = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJudXJwY2tlanVwcGVnd2FuenppIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3OTAyNzEsImV4cCI6MjExMTM2NjI3MX0.xtURObF6_IY3OVOTz9pCf7KsXXKeraFX9MoqOZpcSOQ";
 
 pub mod auth;
 pub mod client;
@@ -101,10 +101,9 @@ impl SupabaseTransport {
     }
 
     fn error(&self, kind: ErrorKind, message: impl Into<String>) {
-        self.emit(TransportEvent::Error {
-            kind,
-            message: message.into(),
-        });
+        let message = message.into();
+        log_line(&format!("error {kind:?}: {message}"));
+        self.emit(TransportEvent::Error { kind, message });
     }
 
     fn on_start(&mut self, zone: String, engine_state: Option<Vec<u8>>) {
@@ -180,6 +179,16 @@ impl SupabaseTransport {
                 }),
             }
         }
+        log_line(&format!(
+            "send: saved={} deleted={} failed={}{}",
+            saved.len(),
+            deleted.len(),
+            failed.len(),
+            failed
+                .first()
+                .map(|failure| format!(" first: {} {} {:?}", failure.name, failure.message, failure.kind))
+                .unwrap_or_default()
+        ));
         self.emit(TransportEvent::Sent {
             saved,
             deleted,
@@ -248,6 +257,26 @@ impl SyncTransport for SupabaseTransport {
             TransportCommand::DeleteZone => self.on_delete_zone(),
             TransportCommand::Stop => {}
         }
+    }
+}
+
+/// Appends one line to `sync.log` in the app's data folder. Sync failures otherwise leave no trace
+/// a user can send us, and the network is exactly where they happen.
+pub(crate) fn log_line(text: &str) {
+    use std::io::Write;
+    let Some(dir) = crate::paths::data_dir() else {
+        return;
+    };
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|since| since.as_secs())
+        .unwrap_or(0);
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("sync.log"))
+    {
+        let _ = writeln!(file, "[{stamp}] {text}");
     }
 }
 
