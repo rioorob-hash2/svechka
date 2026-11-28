@@ -9,7 +9,7 @@
   #error Pass /DTag=<release tag>, for example v0.6.0-rc.12
 #endif
 #ifndef ExePath
-  #error Pass /DExePath=<path to degenview.exe>
+  #error Pass /DExePath=<path to svechka.exe>
 #endif
 ; The CPU the exe in ExePath is built for. One script makes both installers; they share the AppId below,
 ; so installing the arm64 one over an x64 install is an in-place move to the native build.
@@ -47,11 +47,11 @@ ArchitecturesAllowed={#ArchAllowed}
 ArchitecturesInstallIn64BitMode={#ArchAllowed}
 LicenseFile=..\..\LICENSE.md
 SetupIconFile=..\..\assets\brand\Svechka.ico
-UninstallDisplayIcon={app}\degenview.exe
+UninstallDisplayIcon={app}\svechka.exe
 WizardStyle=modern
 Compression=lzma2
 SolidCompression=yes
-; Ask a running DegenView to close before its exe is replaced; nothing needs reopening afterwards.
+; Ask running Svechka to close before its exe is replaced; nothing needs reopening afterwards.
 CloseApplications=yes
 RestartApplications=no
 OutputDir=..\..\dist
@@ -74,7 +74,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 ; The exe carries no version resource, so Inno cannot compare versions: install what this setup holds.
-Source: "{#ExePath}"; DestDir: "{app}"; DestName: "degenview.exe"; Flags: ignoreversion
+Source: "{#ExePath}"; DestDir: "{app}"; DestName: "svechka.exe"; Flags: ignoreversion
 ; The fonts built into the app are under the SIL OFL, which wants its text to come with them.
 Source: "..\..\assets\fonts\OFL-JetBrainsMono.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "..\..\assets\fonts\OFL-NotoSansSymbols2.txt"; DestDir: "{app}\licenses"; Flags: ignoreversion
@@ -83,13 +83,13 @@ Source: "..\..\assets\fonts\OFL-NotoSansSC.txt"; DestDir: "{app}\licenses"; Flag
 Source: "..\..\assets\fonts\README.md"; DestDir: "{app}\licenses"; DestName: "FONTS.md"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\DegenView"; Filename: "{app}\degenview.exe"
-Name: "{autodesktop}\DegenView"; Filename: "{app}\degenview.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Svechka"; Filename: "{app}\svechka.exe"
+Name: "{autodesktop}\Svechka"; Filename: "{app}\svechka.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\degenview.exe"; Description: "{cm:LaunchProgram,DegenView}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\svechka.exe"; Description: "{cm:LaunchProgram,Svechka}"; Flags: nowait postinstall skipifsilent
 
 [UninstallDelete]
-; What the self-updater leaves next to the exe. The user's data (%APPDATA%\es.nico.degenview) and
+; What the self-updater leaves next to the exe. The user's data (%APPDATA%\ru.svechka.app) and
 ; cache are not the installer's and are kept.
-Type: filesandordirs; Name: "{app}\.DegenView-update"
+Type: filesandordirs; Name: "{app}\.Svechka-update"
