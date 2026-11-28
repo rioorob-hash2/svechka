@@ -216,6 +216,8 @@ impl RestClient {
         }
     }
 
+    /// Removes one row. A row that was already gone counts as removed — the wanted state is the
+    /// same — but the call says so in the log instead of claiming it deleted something.
     pub fn delete(&self, name: &str) -> Result<(), RestError> {
         let session = self.session().ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
         let query = format!(
@@ -223,12 +225,21 @@ impl RestClient {
             session.user_id,
             encode(name)
         );
-        let (status, text) = self.request("DELETE", &self.rest_url(&query), "", true)?;
-        if status < 300 {
-            Ok(())
-        } else {
-            Err(RestError::Status(status, text))
+        let (status, text) = self.request_prefer(
+            "DELETE",
+            &self.rest_url(&query),
+            "",
+            true,
+            "return=representation",
+        )?;
+        if status >= 300 {
+            return Err(RestError::Status(status, text));
         }
+        let removed: Vec<serde_json::Value> = serde_json::from_str(&text).unwrap_or_default();
+        if removed.is_empty() {
+            super::log_line(&format!("delete {name}: already absent"));
+        }
+        Ok(())
     }
 
     pub fn delete_all(&self) -> Result<(), RestError> {
