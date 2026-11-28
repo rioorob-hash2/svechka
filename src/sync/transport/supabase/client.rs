@@ -189,16 +189,21 @@ impl RestClient {
             encode(&name),
             record.revision.saturating_sub(1).max(0)
         );
-        let (status, text) = self.request("PATCH", &self.rest_url(&query), &body.to_string(), true)?;
-        if status < 300 {
-            return Ok(());
+        // `return=representation` is what tells us whether the guarded update matched: an update
+        // that matched nothing answers 204 with an empty array, and that is a row to insert.
+        let (status, text) = self.request_prefer(
+            "PATCH",
+            &self.rest_url(&query),
+            &body.to_string(),
+            true,
+            "return=representation",
+        )?;
+        if status >= 300 {
+            return Err(RestError::Status(status, text));
         }
-        if status != 404 {
-            // A guarded update matches no row as a 204 with an empty body, not a 404; anything else
-            // here is a real failure.
-            if status >= 400 {
-                return Err(RestError::Status(status, text));
-            }
+        let matched: Vec<serde_json::Value> = serde_json::from_str(&text).unwrap_or_default();
+        if !matched.is_empty() {
+            return Ok(());
         }
 
         // No row yet (or the guarded update matched none): insert, which fails loudly on a race.
@@ -291,6 +296,18 @@ impl RestClient {
         body: &str,
         retry_after_refresh: bool,
     ) -> Result<(u16, String), RestError> {
+        self.request_prefer(method, url, body, retry_after_refresh, "return=minimal")
+    }
+
+    /// The same call with the `Prefer` header the caller needs (a save asks for the written row).
+    fn request_prefer(
+        &self,
+        method: &str,
+        url: &str,
+        body: &str,
+        retry_after_refresh: bool,
+        prefer: &str,
+    ) -> Result<(u16, String), RestError> {
         let session = self
             .session()
             .ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
@@ -302,14 +319,14 @@ impl RestClient {
                     .get(url)
                     .header("apikey", &self.key)
                     .header("authorization", &bearer)
-                    .header("prefer", "return=minimal")
+                    .header("prefer", prefer)
                     .call(),
                 "DELETE" => self
                     .agent
                     .delete(url)
                     .header("apikey", &self.key)
                     .header("authorization", &bearer)
-                    .header("prefer", "return=minimal")
+                    .header("prefer", prefer)
                     .call(),
                 "POST" => self
                     .agent
@@ -317,7 +334,7 @@ impl RestClient {
                     .header("apikey", &self.key)
                     .header("authorization", &bearer)
                     .header("content-type", "application/json")
-                    .header("prefer", "return=minimal")
+                    .header("prefer", prefer)
                     .send(body),
                 "PATCH" => self
                     .agent
@@ -325,7 +342,7 @@ impl RestClient {
                     .header("apikey", &self.key)
                     .header("authorization", &bearer)
                     .header("content-type", "application/json")
-                    .header("prefer", "return=minimal")
+                    .header("prefer", prefer)
                     .send(body),
                 other => return Err(RestError::Network(format!("unsupported method {other}"))),
             };
