@@ -8,5 +8,6 @@ pub mod mcp_seal;
 pub mod proxy_password;
 pub mod secret_service;
 pub mod snapshot_secrets;
+pub mod sync_session;
 pub mod webhook_secrets;
 pub mod windows_credentials;

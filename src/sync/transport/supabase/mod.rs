@@ -113,6 +113,12 @@ impl SupabaseTransport {
     }
 
     fn on_account_check(&self) {
+        // A stored refresh token signs the user back in without a password.
+        if self.client.session().is_none()
+            && let Some(service) = auth::service()
+        {
+            service.restore();
+        }
         match self.client.session() {
             Some(session) => self.emit(TransportEvent::Account(AccountStatus::Available {
                 user_hash: session.user_id,
