@@ -475,6 +475,12 @@ pub const fn has_icloud_sync() -> bool {
     cfg!(all(target_os = "macos", feature = "icloud"))
 }
 
+/// Whether this build carries a sync transport at all: CloudKit on macOS, Svechka Sync (Supabase)
+/// everywhere else. The Settings page is shown where either exists.
+pub const fn has_sync() -> bool {
+    has_icloud_sync() || !cfg!(target_os = "macos")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

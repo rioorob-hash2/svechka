@@ -17993,8 +17993,8 @@ msgid "hit #{n}"
 msgstr "ocurrencia #{n}"
 
 #: src/ui/settings/sync.rs src/ui/settings/window.rs
-msgid "iCloud Sync"
-msgstr "Sincronización con iCloud"
+msgid "Svechka Sync"
+msgstr "Svechka Sync"
 
 #: src/host/sync/mod.rs
 msgid "iCloud Sync did not start: could not set up this Mac ({error})."

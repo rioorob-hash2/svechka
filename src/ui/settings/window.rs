@@ -77,7 +77,7 @@ impl SettingsSection {
     pub fn visible() -> impl Iterator<Item = Self> {
         Self::ALL
             .into_iter()
-            .filter(|section| *section != Self::Sync || crate::platform::has_icloud_sync())
+            .filter(|section| *section != Self::Sync || crate::platform::has_sync())
     }
 
     pub fn title(self) -> &'static str {
@@ -96,7 +96,7 @@ impl SettingsSection {
             Self::Network => tr!("Network"),
             Self::Storage => tr!("Storage"),
             Self::Mcp => tr!("MCP Server"),
-            Self::Sync => tr!("iCloud Sync"),
+            Self::Sync => tr!("Svechka Sync"),
             Self::About => tr!("About"),
         }
     }

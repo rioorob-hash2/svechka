@@ -5,6 +5,11 @@
 //! `public.svechka_records`, one row per entity, guarded by the row's `revision` column, which is
 //! this cloud's equivalent of CloudKit's change tag.
 
+/// The shared Supabase project Svechka Sync lives in. The publishable key is public by design:
+/// row level security is what keeps one account's rows away from another's.
+pub const SUPABASE_URL: &str = "https://rnurpckejuppegwanzzi.supabase.co";
+pub const SUPABASE_PUBLISHABLE_KEY: &str = "sb_publishable_jR5EZQOzARnogDX78DBrSg_B00OmPm6";
+
 pub mod client;
 pub mod session;
 
@@ -52,11 +57,7 @@ impl SupabaseFactory {
     }
 
     fn client(&self) -> RestClient {
-        RestClient::new(
-            &self.base_url,
-            &self.publishable_key,
-            self.sessions.clone(),
-        )
+        RestClient::new(&self.base_url, &self.publishable_key, self.sessions.clone())
     }
 }
 
@@ -124,9 +125,7 @@ impl SupabaseTransport {
         for (change, system_fields) in staged {
             let name = change.name.render();
             let result = match &change.op {
-                StagedOp::Save { record, .. } => {
-                    self.client.save(record, system_fields.as_deref())
-                }
+                StagedOp::Save { record, .. } => self.client.save(record, system_fields.as_deref()),
                 StagedOp::Delete => self.client.delete(&name),
             };
             match result {
@@ -265,4 +264,3 @@ fn kind_of(error: &RestError) -> ErrorKind {
         RestError::Conflict(_) => ErrorKind::ServerRecordChanged,
     }
 }
-

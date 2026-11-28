@@ -41,7 +41,11 @@ fn icloud() -> Option<std::sync::Arc<dyn svechka::TransportFactory>> {
 
 #[cfg(not(all(target_os = "macos", feature = "icloud")))]
 fn icloud() -> Option<std::sync::Arc<dyn svechka::TransportFactory>> {
-    None
+    // Svechka Sync: the same engine, carried by the shared Supabase project instead of CloudKit.
+    Some(std::sync::Arc::new(svechka::SupabaseFactory::new(
+        svechka::SUPABASE_URL,
+        svechka::SUPABASE_PUBLISHABLE_KEY,
+    )))
 }
 
 /// A GUI-subsystem build has no console, so a startup failure or a panic would vanish; show it in a dialog.
