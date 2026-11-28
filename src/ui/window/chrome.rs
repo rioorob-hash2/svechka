@@ -28,7 +28,7 @@ pub enum Control {
 
 /// The window's application id (Wayland `app_id`, X11 class): what a Linux launcher or taskbar
 /// matches to the `.desktop` file, and so to its icon. Permanent; see `docs/flatpak.md`.
-pub const APP_ID: &str = "es.nico.degenview";
+pub const APP_ID: &str = "ru.svechka.app";
 
 /// Effective application id (`DEGENVIEW_APP_ID` if set and non-empty, otherwise [`APP_ID`]).
 pub fn app_id() -> &'static str {

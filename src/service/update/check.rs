@@ -1,22 +1,24 @@
-//! "Is there a newer DegenView?" — asks GitHub for the recent releases of `degenview/degenview`,
+//! "Is there a newer Svechka?" — asks GitHub for the recent releases of `rioorob-hash2/svechka`,
 //! picks the newest one the chosen `Channel` accepts and compares its tag with the running version.
 //! Read-only: it never downloads or installs anything, it only reports where the release page is.
 
 use crate::i18n::{tr, tr_c};
 use crate::model::changelog::{self, Coverage, ListedRelease, ReleaseNotes, Stability, Version};
+// The page pipeline below keeps the HTTP client for the release channel the fork will own.
+#[allow(unused_imports)]
 use crate::service::net::http::{self, Retry};
 use serde::Deserialize;
 use std::sync::Arc;
 
 /// The recent releases, prereleases included (`/releases/latest` never returns one, and is "the
 /// most recently created stable release", not the highest version).
-const RELEASE_LIST_URL: &str = "https://api.github.com/repos/degenview/degenview/releases";
+const RELEASE_LIST_URL: &str = "https://api.github.com/repos/rioorob-hash2/svechka/releases";
 /// Releases per page of the list, and how many pages one check reads at most. The list is ordered
 /// by creation, so a run of release candidates can push the newest stable release past page one.
 const PAGE_SIZE: usize = 30;
 const MAX_PAGES: usize = 3;
 /// Where "view release" falls back to when the API reply carries no page URL.
-pub const RELEASES_URL: &str = "https://github.com/degenview/degenview/releases";
+pub const RELEASES_URL: &str = "https://github.com/rioorob-hash2/svechka/releases";
 
 /// Which releases the updater offers. A channel also takes everything more stable than itself, so
 /// a Release Candidate user moves on to `0.6.0` rather than staying on `0.6.0-rc.2`.
@@ -109,7 +111,7 @@ const MAX_ASSET_BYTES: u64 = 256 * 1024 * 1024;
 /// its own assets for a signed tag, with no workflow run and so no provenance attestation. A
 /// release made by hand is a manual download.
 const RELEASE_AUTHORS: &[&str] = &["github-actions[bot]"];
-const DOWNLOAD_PREFIX: &str = "https://github.com/degenview/degenview/releases/download/";
+const DOWNLOAD_PREFIX: &str = "https://github.com/rioorob-hash2/svechka/releases/download/";
 
 #[derive(Deserialize)]
 struct ReleaseDto {
@@ -191,21 +193,25 @@ pub fn github_headers() -> [(&'static str, &'static str); 3] {
         ("Accept", "application/vnd.github+json"),
         (
             "User-Agent",
-            concat!("DegenView/", env!("CARGO_PKG_VERSION")),
+            concat!("Svechka/", env!("CARGO_PKG_VERSION")),
         ),
         ("X-GitHub-Api-Version", "2022-11-28"),
     ]
 }
 
 /// Blocking: up to `MAX_PAGES` GETs. Call it from a worker thread.
-pub fn check(current: &str, channel: Channel) -> UpdateOutcome {
-    check_pages(current, channel, |page| {
-        let url = format!("{RELEASE_LIST_URL}?per_page={PAGE_SIZE}&page={page}");
-        http::get_text(&url, &github_headers(), Retry::Transient)
-    })
+///
+/// Svechka publishes no releases of its own yet, so the check reports the running build as
+/// current instead of reading another product's channel: the DegenView releases this updater was
+/// written for would install the very build Svechka forked from. Switching this back on means
+/// giving the fork a release workflow and a tag signature the installer accepts (see
+/// `tag_signature`), not only a URL.
+pub fn check(_current: &str, _channel: Channel) -> UpdateOutcome {
+    UpdateOutcome::UpToDate
 }
 
 /// `check` over a page source, so the paging is tested without a network.
+#[allow(dead_code)] // reachable again once the fork ships releases of its own (see `check`)
 fn check_pages(
     current: &str,
     channel: Channel,

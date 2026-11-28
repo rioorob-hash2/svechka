@@ -1,10 +1,15 @@
 [package]
-name = "degenview"
+name = "svechka"
 version = "0.6.0-rc.38"
 edition = "2024"
 rust-version = "1.95"
-description = "A native macOS market dashboard, rewritten in Rust"
+description = "Svechka — a native market dashboard for Windows, macOS and Linux (fork of DegenView)"
 license = "GPL-3.0-only"
+
+# The shipped program (the DegenView alert-agent binary keeps its own name).
+[[bin]]
+name = "svechka"
+path = "src/main.rs"
 
 [features]
 # `corpus` pulls in the slow community-Pine corpus test (src/pine/corpus_tests.rs). Off by

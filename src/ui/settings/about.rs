@@ -15,7 +15,7 @@ use std::time::{Duration, UNIX_EPOCH};
 
 pub const NAME: &str = "DegenView";
 pub const LICENSE: &str = "GPL-3.0-only";
-pub const REPOSITORY_URL: &str = "https://github.com/degenview/degenview";
+pub const REPOSITORY_URL: &str = "https://github.com/rioorob-hash2/svechka";
 pub const DONATION_URL: &str = crate::ui::window::tab_bar::COFFEE_URL;
 pub const DOCS_URL: &str = crate::ui::window::tab_bar::DOCS_URL;
 
