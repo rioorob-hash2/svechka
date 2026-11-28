@@ -22870,3 +22870,51 @@ msgstr "Без лицензии индикатор [Surfer] RSI работает
 
 msgid "[Surfer] RSI v1"
 msgstr "[Surfer] RSI v1"
+
+msgid "Svechka Sync is not configured"
+msgstr "Svechka Sync не настроен"
+
+msgid "Wrong email or password"
+msgstr "Неверная почта или пароль"
+
+msgid "That email is not valid"
+msgstr "Такой адрес почты не подходит"
+
+msgid "Too many attempts. Try again in a minute."
+msgstr "Слишком много попыток. Повторите через минуту."
+
+msgid "Not signed in"
+msgstr "Нет входа"
+
+msgid "Unexpected reply from Supabase"
+msgstr "Неожиданный ответ Supabase"
+
+msgid "This item is too large to sync"
+msgstr "Этот объект слишком велик для синхронизации"
+
+msgid "The record changed in another copy"
+msgstr "Запись изменилась в другой копии"
+
+msgid "The record no longer exists"
+msgstr "Записи больше нет"
+
+msgid "Signed in as"
+msgstr "Вы вошли как"
+
+msgid "Signed in"
+msgstr "Вы вошли"
+
+msgid "Sign out"
+msgstr "Выйти"
+
+msgid "Sign in to sync"
+msgstr "Войдите, чтобы синхронизировать"
+
+msgid "The account you already use in Trade APP works here."
+msgstr "Аккаунт, которым вы пользуетесь в Trade APP, подойдёт и здесь."
+
+msgid "Signing in…"
+msgstr "Входим…"
+
+msgid "Email"
+msgstr "Почта"

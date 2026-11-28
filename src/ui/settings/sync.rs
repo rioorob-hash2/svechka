@@ -180,7 +180,138 @@ pub fn conflict_detail(kind: &str) -> &'static str {
 
 pub fn body(ui: &mut egui::Ui, sync: &SyncHost, now_ms: i64) {
     let view = sync.view();
+    account(ui);
     show(ui, sync, &view, now_ms);
+}
+
+/// Who Svechka Sync runs as, and the form that signs in. Shown above the iCloud switch because
+/// nothing syncs before there is an account.
+fn account(ui: &mut egui::Ui) {
+    let Some(auth) = crate::sync::transport::supabase::auth::service() else {
+        return;
+    };
+    if let Some(result) = take_sign_in_result() {
+        let message = match result {
+            Ok(email) => format!("{} {email}", tr!("Signed in as")),
+            Err(error) => error,
+        };
+        remember_message(ui, message);
+    }
+    if auth.is_signed_in() {
+        section(ui, tr!("Svechka Sync"), None, |ui| {
+            card::card(
+                ui,
+                Icon::Cycle,
+                tr!("Signed in"),
+                Some(&auth.email().unwrap_or_default()),
+                |ui| {
+                    if auth_card_button(ui, tr!("Sign out")).clicked() {
+                        auth.sign_out();
+                        forget_message(ui);
+                    }
+                },
+            );
+        });
+        ui.add_space(12.0);
+        return;
+    }
+
+    section(ui, tr!("Svechka Sync"), None, |ui| {
+        card::card(ui, Icon::Cycle, tr!("Sign in to sync"), None, |_ui| {});
+        let email_id = ui.id().with("svechka-sync-email");
+        let password_id = ui.id().with("svechka-sync-password");
+        let mut email: String = ui.data(|data| data.get_temp(email_id)).unwrap_or_default();
+        let mut password: String = ui.data(|data| data.get_temp(password_id)).unwrap_or_default();
+        let busy = sign_in_pending();
+
+        small(
+            ui,
+            tr!("The account you already use in Trade APP works here."),
+        );
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.add(
+                egui::TextEdit::singleline(&mut email)
+                    .hint_text(tr!("Email"))
+                    .desired_width(240.0),
+            );
+            ui.add(
+                egui::TextEdit::singleline(&mut password)
+                    .hint_text(tr!("Password"))
+                    .password(true)
+                    .desired_width(200.0),
+            );
+            let ready = !busy && email.contains('@') && !password.is_empty();
+            if auth_card_button(ui, if busy { tr!("Signing in…") } else { tr!("Sign in") }).clicked()
+                && ready
+            {
+                start_sign_in(&auth, email.clone(), password.clone());
+                password.clear();
+            }
+        });
+        ui.data_mut(|data| {
+            data.insert_temp(email_id, email);
+            data.insert_temp(password_id, password);
+        });
+        if let Some(message) = ui.data(|data| data.get_temp::<String>(message_id(ui))) {
+            small(ui, &message);
+        }
+    });
+    ui.add_space(12.0);
+}
+
+fn message_id(ui: &egui::Ui) -> egui::Id {
+    ui.id().with("svechka-sync-message")
+}
+
+fn remember_message(ui: &mut egui::Ui, message: String) {
+    let id = message_id(ui);
+    ui.data_mut(|data| data.insert_temp(id, message));
+}
+
+fn forget_message(ui: &mut egui::Ui) {
+    let id = message_id(ui);
+    ui.data_mut(|data| data.remove::<String>(id));
+}
+
+/// A button shaped like the cards' own: flat, with a faint fill.
+fn auth_card_button(ui: &mut egui::Ui, label: &str) -> egui::Response {
+    ui.add(egui::Button::new(egui::RichText::new(label).size(13.0)).min_size(egui::vec2(90.0, 26.0)))
+}
+
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+static SIGN_IN_PENDING: AtomicBool = AtomicBool::new(false);
+static SIGN_IN_RESULT: Mutex<Option<Result<String, String>>> = Mutex::new(None);
+
+fn sign_in_pending() -> bool {
+    SIGN_IN_PENDING.load(Ordering::Relaxed)
+}
+
+fn take_sign_in_result() -> Option<Result<String, String>> {
+    SIGN_IN_RESULT
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+        .take()
+}
+
+fn start_sign_in(
+    auth: &std::sync::Arc<crate::sync::transport::supabase::auth::AuthService>,
+    email: String,
+    password: String,
+) {
+    if SIGN_IN_PENDING.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    let auth = auth.clone();
+    crate::service::work_queue::submit(move || {
+        let result = auth.sign_in(&email, &password);
+        *SIGN_IN_RESULT
+            .lock()
+            .unwrap_or_else(|error| error.into_inner()) = Some(result);
+        SIGN_IN_PENDING.store(false, Ordering::Relaxed);
+    });
 }
 
 fn show(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView, now_ms: i64) {

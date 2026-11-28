@@ -10,6 +10,7 @@
 pub const SUPABASE_URL: &str = "https://rnurpckejuppegwanzzi.supabase.co";
 pub const SUPABASE_PUBLISHABLE_KEY: &str = "sb_publishable_jR5EZQOzARnogDX78DBrSg_B00OmPm6";
 
+pub mod auth;
 pub mod client;
 pub mod session;
 
@@ -44,10 +45,14 @@ pub struct SupabaseFactory {
 
 impl SupabaseFactory {
     pub fn new(base_url: impl Into<String>, publishable_key: impl Into<String>) -> Self {
+        let base_url = base_url.into();
+        let publishable_key = publishable_key.into();
+        let sessions = Arc::new(SessionStore::default());
+        auth::install(&base_url, &publishable_key, sessions.clone());
         Self {
-            base_url: base_url.into(),
-            publishable_key: publishable_key.into(),
-            sessions: Arc::new(SessionStore::default()),
+            base_url,
+            publishable_key,
+            sessions,
         }
     }
 

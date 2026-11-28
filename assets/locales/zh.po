@@ -20929,3 +20929,51 @@ msgstr "没有许可证时，[Surfer] RSI 指标以基础模式（RSI + 随机�
 
 msgid "[Surfer] RSI v1"
 msgstr "[Surfer] RSI v1"
+
+msgid "Svechka Sync is not configured"
+msgstr "Svechka Sync is not configured"
+
+msgid "Wrong email or password"
+msgstr "Wrong email or password"
+
+msgid "That email is not valid"
+msgstr "That email is not valid"
+
+msgid "Too many attempts. Try again in a minute."
+msgstr "Too many attempts. Try again in a minute."
+
+msgid "Not signed in"
+msgstr "Not signed in"
+
+msgid "Unexpected reply from Supabase"
+msgstr "Unexpected reply from Supabase"
+
+msgid "This item is too large to sync"
+msgstr "This item is too large to sync"
+
+msgid "The record changed in another copy"
+msgstr "The record changed in another copy"
+
+msgid "The record no longer exists"
+msgstr "The record no longer exists"
+
+msgid "Signed in as"
+msgstr "Signed in as"
+
+msgid "Signed in"
+msgstr "Signed in"
+
+msgid "Sign out"
+msgstr "Sign out"
+
+msgid "Sign in to sync"
+msgstr "Sign in to sync"
+
+msgid "The account you already use in Trade APP works here."
+msgstr "The account you already use in Trade APP works here."
+
+msgid "Signing in…"
+msgstr "Signing in…"
+
+msgid "Email"
+msgstr "Email"
