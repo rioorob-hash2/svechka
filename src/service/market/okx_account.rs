@@ -497,7 +497,7 @@ impl OkxAccount {
     /// The account for the key saved for OKX, or [`AccountError::NoKeys`] when nothing is saved.
     /// This is the only way the interface makes one, so a request cannot be sent with an empty key.
     pub fn from_saved(network: Network) -> Result<Self, AccountError> {
-        let credentials = exchange_keys::credentials(Venue::Okx).ok_or(AccountError::NoKeys)?;
+        let credentials = exchange_keys::credentials(Venue::Okx, network).ok_or(AccountError::NoKeys)?;
         Self::from_credentials(network, credentials)
     }
 

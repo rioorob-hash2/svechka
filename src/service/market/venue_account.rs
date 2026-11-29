@@ -390,8 +390,8 @@ pub fn client(venue: Venue, network: Network) -> Result<Box<dyn ReadOnlyAccount>
 
 /// Whether a key is saved for this exchange, for anything that only needs to know (the panel's
 /// empty state): attributes only, so it never prompts.
-pub fn configured(venue: Venue) -> bool {
-    crate::service::keychain::exchange_keys::store(venue).is_configured()
+pub fn configured(venue: Venue, network: Network) -> bool {
+    crate::service::keychain::exchange_keys::configured(venue, network)
 }
 
 // MARK: Cache

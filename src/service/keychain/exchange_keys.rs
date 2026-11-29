@@ -1,8 +1,9 @@
-//! The read-only API key of each exchange: a key id, its secret, and (OKX) the passphrase that goes
-//! with them, saved together as one item of the platform's secret store — the Windows Credential
-//! Manager, the macOS Keychain or the Linux Secret Service, whichever `keychain::api_keys` already
-//! talks to. One item per exchange (`es.nico.degenview.<venue>/credentials-v1`), so a key is the
-//! same kind of thing as Alpaca's or Oanda's beside it.
+//! The API key of each exchange: a key id, its secret, and (OKX) the passphrase that goes with them,
+//! saved together as one item of the platform's secret store — the Windows Credential Manager, the
+//! macOS Keychain or the Linux Secret Service, whichever `keychain::api_keys` already talks to. One
+//! item per exchange *and network* (`es.nico.degenview.<venue>.<network>/credentials-v1`): a
+//! mainnet key and a testnet key are different keys of different accounts, and neither may replace
+//! the other when a person switches network to try an order.
 //!
 //! Nothing else holds the secret: not the store's SQLite file, not a log line, not a snapshot. A
 //! panel and Settings show [`mask_key`], never the key. The item is read only when a request needs
@@ -12,7 +13,7 @@
 use super::api_keys::KeyBackend;
 use super::api_keys::{CredentialPair, CredentialsStore, default_backend};
 use super::webhook_secrets::Scope;
-use crate::service::market::venue_account::Venue;
+use crate::service::market::venue_account::{Network, Venue};
 use serde::{Deserialize, Serialize};
 use std::sync::OnceLock;
 
@@ -47,10 +48,26 @@ impl CredentialPair for ExchangeCredentials {
 
 pub type ExchangeKeyStore = CredentialsStore<ExchangeCredentials>;
 
-/// The scope of one exchange's item. The Credential Manager and the Secret Service identify an item
-/// by its service and account alone, and an app group would be a Keychain-only idea for a key no
-/// other app reads.
-const fn scope(venue: Venue) -> Scope {
+/// The scope of one exchange's item on one network. The Credential Manager and the Secret Service
+/// identify an item by its service and account alone, and an app group would be a Keychain-only idea
+/// for a key no other app reads.
+const fn scope(venue: Venue, network: Network) -> Scope {
+    let service = match (venue, network) {
+        (Venue::Bybit, Network::Mainnet) => "es.nico.degenview.bybit.mainnet",
+        (Venue::Bybit, Network::Testnet) => "es.nico.degenview.bybit.testnet",
+        (Venue::Binance, Network::Mainnet) => "es.nico.degenview.binance.mainnet",
+        (Venue::Binance, Network::Testnet) => "es.nico.degenview.binance.testnet",
+        (Venue::Okx, Network::Mainnet) => "es.nico.degenview.okx.mainnet",
+        (Venue::Okx, Network::Testnet) => "es.nico.degenview.okx.testnet",
+    };
+    Scope {
+        service,
+        shared_group: false,
+    }
+}
+
+/// The scope a key was saved under before each network had its own item: the mainnet one.
+const fn scope_before_networks(venue: Venue) -> Scope {
     Scope {
         service: match venue {
             Venue::Bybit => "es.nico.degenview.bybit",
@@ -61,8 +78,29 @@ const fn scope(venue: Venue) -> Scope {
     }
 }
 
-/// The store of `venue`'s key, one per exchange and made once.
-pub fn store(venue: Venue) -> &'static ExchangeKeyStore {
+/// The store of `venue`'s key on `network`, one per slot and made once.
+pub fn store(venue: Venue, network: Network) -> &'static ExchangeKeyStore {
+    static BYBIT_MAINNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static BYBIT_TESTNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static BINANCE_MAINNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static BINANCE_TESTNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static OKX_MAINNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static OKX_TESTNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    let store = match (venue, network) {
+        (Venue::Bybit, Network::Mainnet) => &BYBIT_MAINNET,
+        (Venue::Bybit, Network::Testnet) => &BYBIT_TESTNET,
+        (Venue::Binance, Network::Mainnet) => &BINANCE_MAINNET,
+        (Venue::Binance, Network::Testnet) => &BINANCE_TESTNET,
+        (Venue::Okx, Network::Mainnet) => &OKX_MAINNET,
+        (Venue::Okx, Network::Testnet) => &OKX_TESTNET,
+    };
+    store.get_or_init(|| {
+        ExchangeKeyStore::new(default_backend(), scope(venue, network), ACCOUNT, None)
+    })
+}
+
+/// The store a key was saved in before each network had its own item: Bybit's, on mainnet.
+fn legacy_store(venue: Venue) -> &'static ExchangeKeyStore {
     static BYBIT: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static BINANCE: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static OKX: OnceLock<ExchangeKeyStore> = OnceLock::new();
@@ -71,18 +109,37 @@ pub fn store(venue: Venue) -> &'static ExchangeKeyStore {
         Venue::Binance => &BINANCE,
         Venue::Okx => &OKX,
     };
-    store.get_or_init(|| ExchangeKeyStore::new(default_backend(), scope(venue), ACCOUNT, None))
+    store.get_or_init(|| {
+        ExchangeKeyStore::new(
+            default_backend(),
+            scope_before_networks(venue),
+            ACCOUNT,
+            None,
+        )
+    })
 }
 
 /// A store over `backend`, for the tests and for a caller that brings its own.
 #[cfg(test)]
-fn with_backend(venue: Venue, backend: Box<dyn KeyBackend>) -> ExchangeKeyStore {
-    ExchangeKeyStore::new(backend, scope(venue), ACCOUNT, None)
+fn with_backend(venue: Venue, network: Network, backend: Box<dyn KeyBackend>) -> ExchangeKeyStore {
+    ExchangeKeyStore::new(backend, scope(venue, network), ACCOUNT, None)
 }
 
-/// The saved key, or `None` when its halves are not there.
-pub fn credentials(venue: Venue) -> Option<ExchangeCredentials> {
-    let store = store(venue);
+/// The saved key, or `None` when its halves are not there. A key saved before the networks had
+/// their own items is read as the mainnet one, so an update keeps the key a person already saved.
+pub fn credentials(venue: Venue, network: Network) -> Option<ExchangeCredentials> {
+    saved_from(store(venue, network))
+        .or_else(|| (network == Network::Mainnet).then(|| saved_from(legacy_store(venue)))?)
+}
+
+/// Whether a key is saved for this exchange and network, for anything that only needs to know (the
+/// panel's empty state): attributes only, so it never prompts.
+pub fn configured(venue: Venue, network: Network) -> bool {
+    store(venue, network).is_configured()
+        || (network == Network::Mainnet && legacy_store(venue).is_configured())
+}
+
+fn saved_from(store: &ExchangeKeyStore) -> Option<ExchangeCredentials> {
     if !store.is_configured() {
         return None;
     }
@@ -135,7 +192,11 @@ mod tests {
 
     #[test]
     fn the_key_saves_trimmed_under_its_own_service_and_reads_back() {
-        let store = with_backend(Venue::Bybit, Box::new(MemoryBackend::default()));
+        let store = with_backend(
+            Venue::Bybit,
+            Network::Mainnet,
+            Box::new(MemoryBackend::default()),
+        );
         assert!(!store.is_configured());
         store.save(&key("  KEY123 ", " s3cret\n")).unwrap();
         assert!(store.is_configured());
@@ -145,14 +206,82 @@ mod tests {
     }
 
     #[test]
-    fn each_exchange_has_its_own_item() {
-        assert_eq!(scope(Venue::Bybit).service, "es.nico.degenview.bybit");
-        assert_eq!(scope(Venue::Binance).service, "es.nico.degenview.binance");
-        assert_eq!(scope(Venue::Okx).service, "es.nico.degenview.okx");
+    fn each_exchange_and_network_has_its_own_item() {
+        assert_eq!(
+            scope(Venue::Bybit, Network::Mainnet).service,
+            "es.nico.degenview.bybit.mainnet"
+        );
+        assert_eq!(
+            scope(Venue::Bybit, Network::Testnet).service,
+            "es.nico.degenview.bybit.testnet"
+        );
+        assert_eq!(
+            scope(Venue::Binance, Network::Mainnet).service,
+            "es.nico.degenview.binance.mainnet"
+        );
+        assert_eq!(
+            scope(Venue::Okx, Network::Testnet).service,
+            "es.nico.degenview.okx.testnet"
+        );
+        // Six slots, six services: no two keys can ever replace each other.
+        let mut services = std::collections::BTreeSet::new();
         for venue in Venue::ALL {
-            assert!(!scope(venue).shared_group);
+            for network in [Network::Mainnet, Network::Testnet] {
+                let scope = scope(venue, network);
+                assert!(!scope.shared_group);
+                assert!(services.insert(scope.service), "{venue:?} {network:?}");
+            }
         }
+        assert_eq!(services.len(), 6);
+        // The item of a key saved before the networks had their own: read as mainnet's.
+        assert_eq!(
+            scope_before_networks(Venue::Bybit).service,
+            "es.nico.degenview.bybit"
+        );
         assert_eq!(ACCOUNT, "credentials-v1");
+    }
+
+    #[test]
+    fn a_mainnet_key_and_a_testnet_key_live_in_different_items() {
+        let memory = std::sync::Arc::new(MemoryBackend::default());
+        MemoryBackend::default();
+        let shared = |store: std::sync::Arc<MemoryBackend>| {
+            struct Shared(std::sync::Arc<MemoryBackend>);
+            impl KeyBackend for Shared {
+                fn read(&self, scope: Scope, account: &str) -> Option<String> {
+                    self.0.read(scope, account)
+                }
+                fn exists(&self, scope: Scope, account: &str) -> bool {
+                    self.0.exists(scope, account)
+                }
+                fn write(
+                    &self,
+                    scope: Scope,
+                    account: &str,
+                    value: &str,
+                ) -> Result<(), SecretStoreError> {
+                    self.0.write(scope, account, value)
+                }
+                fn delete(&self, scope: Scope, account: &str) -> Result<(), SecretStoreError> {
+                    self.0.delete(scope, account)
+                }
+            }
+            Box::new(Shared(store))
+        };
+        with_backend(Venue::Bybit, Network::Mainnet, shared(memory.clone()))
+            .save(&key("MAIN", "m"))
+            .unwrap();
+        with_backend(Venue::Bybit, Network::Testnet, shared(memory.clone()))
+            .save(&key("TEST", "t"))
+            .unwrap();
+        assert_eq!(
+            with_backend(Venue::Bybit, Network::Mainnet, shared(memory.clone())).credentials(),
+            key("MAIN", "m")
+        );
+        assert_eq!(
+            with_backend(Venue::Bybit, Network::Testnet, shared(memory)).credentials(),
+            key("TEST", "t")
+        );
     }
 
     #[test]
@@ -164,7 +293,11 @@ mod tests {
         assert_eq!(read.passphrase, "");
 
         // OKX's three fields are kept whole, trimmed.
-        let store = with_backend(Venue::Okx, Box::new(MemoryBackend::default()));
+        let store = with_backend(
+            Venue::Okx,
+            Network::Mainnet,
+            Box::new(MemoryBackend::default()),
+        );
         store
             .save(&ExchangeCredentials {
                 api_key: " K ".into(),
@@ -221,10 +354,14 @@ mod tests {
                 self.0.delete(scope, account)
             }
         }
-        with_backend(Venue::Binance, Box::new(Shared(memory.clone())))
-            .save(&key("K1", "S1"))
-            .unwrap();
-        let second = with_backend(Venue::Binance, Box::new(Shared(memory)));
+        with_backend(
+            Venue::Binance,
+            Network::Testnet,
+            Box::new(Shared(memory.clone())),
+        )
+        .save(&key("K1", "S1"))
+        .unwrap();
+        let second = with_backend(Venue::Binance, Network::Testnet, Box::new(Shared(memory)));
         assert!(second.is_configured());
         assert_eq!(second.credentials(), key("K1", "S1"));
     }

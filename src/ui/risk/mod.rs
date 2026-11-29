@@ -70,6 +70,8 @@ pub struct RiskTab {
     chart: ChartLink,
     /// The exchange whose wallet the equity buttons read: the account panel's choice.
     venue: Venue,
+    /// And the network: a testnet key belongs to a testnet account.
+    environment: Network,
     deposit: String,
     risk_pct: String,
     entry: String,
@@ -92,11 +94,19 @@ impl RiskTab {
             .as_deref()
             .and_then(Venue::parse)
             .unwrap_or_default();
+        let environment = store
+            .lock()
+            .ok()
+            .and_then(|store| store.setting::<String>(NETWORK_SETTING))
+            .as_deref()
+            .and_then(Network::parse)
+            .unwrap_or_default();
         Self {
             id,
             store,
             chart,
             venue,
+            environment,
             deposit: "1000".to_owned(),
             risk_pct: "1".to_owned(),
             entry: String::new(),
@@ -153,7 +163,7 @@ impl RiskTab {
             kit::status_badge(ui, tr!("Read-only"), kit::Tone::Neutral);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(12.0);
-                if !venue_account::configured(self.venue)
+                if !venue_account::configured(self.venue, self.environment)
                     && kit::push_button(ui, Some(Icon::Key), tr!("Add an API key…"), true).clicked()
                 {
                     self.actions.push(RiskAction::OpenBybitSettings);
@@ -293,7 +303,8 @@ impl RiskTab {
                 self.entry = number_text(price);
             }
             let equity_busy = self.equity.as_ref().is_some_and(Pending::is_pending);
-            let equity_enabled = venue_account::configured(self.venue) && !equity_busy;
+            let equity_enabled =
+                venue_account::configured(self.venue, self.environment) && !equity_busy;
             let label = if equity_busy {
                 tr!("Reading the balance…")
             } else {
@@ -576,14 +587,8 @@ impl RiskTab {
     }
 
     fn start_equity(&mut self, ctx: &egui::Context) {
-        let environment = self
-            .store
-            .lock()
-            .ok()
-            .and_then(|store| store.setting::<String>(NETWORK_SETTING))
-            .and_then(|name| Network::parse(&name))
-            .unwrap_or_default();
         let venue = self.venue;
+        let environment = self.environment;
         self.equity_error = None;
         self.equity = Some(work_queue::start(Some(ctx), move || {
             venue_account::client(venue, environment)

@@ -201,7 +201,8 @@ impl BybitTrader {
 
     /// The trader for the key saved for Bybit, or [`AccountError::NoKeys`] when nothing is saved.
     pub fn from_saved(network: Network) -> Result<Self, AccountError> {
-        let credentials = exchange_keys::credentials(Venue::Bybit).ok_or(AccountError::NoKeys)?;
+        let credentials =
+            exchange_keys::credentials(Venue::Bybit, network).ok_or(AccountError::NoKeys)?;
         Ok(Self::new(
             network,
             credentials.api_key,

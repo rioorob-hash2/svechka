@@ -27,8 +27,8 @@ mod order_card;
 use std::time::{Duration, Instant};
 
 /// Whether a key is saved for an exchange: the page's empty state asks before a request can.
-fn key_saved(venue: Venue) -> bool {
-    venue_account::configured(venue)
+fn key_saved(venue: Venue, network: Network) -> bool {
+    venue_account::configured(venue, network)
 }
 
 /// How often the tab asks Bybit on its own.
@@ -282,7 +282,7 @@ impl BybitTab {
                     theme::text_secondary(),
                 ));
                 ui.add_space(12.0);
-                let can_refresh = self.pending.is_none() && key_saved(self.venue);
+                let can_refresh = self.pending.is_none() && key_saved(self.venue, self.environment);
                 if kit::sheet_button(ui, tr!("Refresh"), false, can_refresh).clicked() {
                     self.refresh = true;
                 }
@@ -321,7 +321,7 @@ impl BybitTab {
     }
 
     fn show_content(&mut self, ui: &mut egui::Ui) {
-        if !key_saved(self.venue) {
+        if !key_saved(self.venue, self.environment) {
             self.show_no_key(ui);
             return;
         }

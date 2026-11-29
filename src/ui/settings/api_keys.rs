@@ -14,7 +14,7 @@ use crate::service::keychain::api_keys::{
 };
 use crate::service::keychain::exchange_keys;
 use crate::service::keychain::exchange_keys::{ExchangeCredentials, mask_key};
-use crate::service::market::venue_account::Venue;
+use crate::service::market::venue_account::{Network, Venue};
 use crate::service::surfer::{self, SurferKeyStore, SurferLicenseState};
 use crate::service::work_queue::{self, Pending};
 use crate::ui::icons::{self, Icon};
@@ -75,7 +75,8 @@ pub struct ApiKeysState {
 }
 
 impl ApiKeysState {
-    /// The card of one exchange, made the first time it is drawn.
+    /// The card of one exchange, made the first time it is drawn. Its own switch says which
+    /// network's key it edits, so one card holds both keys of an exchange without mixing them.
     pub fn exchange_form(&mut self, venue: Venue) -> &mut ExchangeForm {
         let index = match self.exchanges.iter().position(|form| form.venue == venue) {
             Some(index) => index,
@@ -708,6 +709,8 @@ pub fn coinmarketcap_body(
 /// same exchange it belongs to.
 pub struct ExchangeForm {
     venue: Venue,
+    /// The network whose item this card reads and writes.
+    network: Network,
     pub api_key: String,
     pub api_secret: String,
     pub passphrase: String,
@@ -722,6 +725,7 @@ impl ExchangeForm {
     fn new(venue: Venue) -> Self {
         Self {
             venue,
+            network: Network::default(),
             api_key: String::new(),
             api_secret: String::new(),
             passphrase: String::new(),
@@ -732,12 +736,27 @@ impl ExchangeForm {
         }
     }
 
+    /// Reads the key saved for the network this card shows, once per network.
     pub fn load(&mut self) {
         if self.loaded {
             return;
         }
         self.loaded = true;
-        let store = exchange_keys::store(self.venue);
+        self.read_saved();
+    }
+
+    /// The card's network switch was used: the other network is another account, another key.
+    pub fn set_network(&mut self, network: Network) {
+        if self.network == network {
+            return;
+        }
+        self.network = network;
+        self.status = None;
+        self.read_saved();
+    }
+
+    fn read_saved(&mut self) {
+        let store = exchange_keys::store(self.venue, self.network);
         self.configured = store.is_configured();
         if self.configured {
             // Reading the saved key can raise the platform's own prompt; asking only when one
@@ -771,7 +790,7 @@ impl ExchangeForm {
     }
 
     pub fn save(&mut self) {
-        let store = exchange_keys::store(self.venue);
+        let store = exchange_keys::store(self.venue, self.network);
         let key = ExchangeCredentials {
             api_key: self.api_key.clone(),
             api_secret: self.api_secret.clone(),
@@ -794,7 +813,7 @@ impl ExchangeForm {
     }
 
     pub fn remove(&mut self) {
-        let store = exchange_keys::store(self.venue);
+        let store = exchange_keys::store(self.venue, self.network);
         self.status = Some(match store.save(&ExchangeCredentials::default()) {
             Ok(()) => {
                 crate::service::market::venue_account::forget_cache();
@@ -816,6 +835,21 @@ impl ExchangeForm {
 pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) {
     let form = state.exchange_form(venue);
     form.load();
+    // A switch of its own: the mainnet key and the testnet key are two keys of two accounts.
+    let mut network = form.network;
+    ui.horizontal(|ui| {
+        kit::segmented(
+            ui,
+            egui::Id::new(("exchange-network", venue.name())),
+            &[
+                (Network::Mainnet, Network::Mainnet.label()),
+                (Network::Testnet, Network::Testnet.label()),
+            ],
+            &mut network,
+        );
+    });
+    form.set_network(network);
+    ui.add_space(8.0);
     let (text, tone) = form.badge();
     kit::status_badge(ui, text, tone);
     ui.add_space(6.0);
@@ -827,7 +861,8 @@ pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) 
     ));
     ui.add_space(14.0);
     // The card's title is the exchange's own name, and the section it sits in is drawn by the page.
-    let title = format!("{} API key", venue.label());
+    // The card says which account's key it holds: a testnet key is not the mainnet one.
+    let title = format!("{} · {}", venue.label(), form.network.label());
     section(ui, &title, None, |ui| {
         card(ui, |ui| {
             ui.vertical(|ui| {

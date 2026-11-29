@@ -488,7 +488,7 @@ impl BybitAccount {
     /// This is the only way the interface makes one, so a request cannot be sent with an empty
     /// key.
     pub fn from_saved(network: Network) -> Result<Self, AccountError> {
-        let credentials = exchange_keys::credentials(Venue::Bybit).ok_or(AccountError::NoKeys)?;
+        let credentials = exchange_keys::credentials(Venue::Bybit, network).ok_or(AccountError::NoKeys)?;
         Ok(Self::new(
             network,
             credentials.api_key,
