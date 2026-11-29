@@ -21562,3 +21562,35 @@ msgstr "无法读取交易所余额"
 msgid "Add an API key…"
 msgstr "添加 API 密钥…"
 
+#: src/service/market/bybit_trading.rs
+msgid "This key may not trade: give it the {permission} permission (Trade) at {venue} first."
+msgstr "该密钥不能交易：请先为它在 {venue} 授予 {permission}（Trade）权限。"
+
+#: src/service/market/bybit_trading.rs
+msgid "This key can also withdraw funds, so Svechka will not trade with it. Make a key with the trade permission only."
+msgstr "该密钥还可以提现，因此 Svechka 不会用它交易。请创建一个只有交易权限的密钥。"
+
+#: src/service/market/bybit_trading.rs
+msgid "Choose the market this order is for."
+msgstr "请选择该订单的市场。"
+
+#: src/service/market/bybit_trading.rs
+msgid "The quantity must be greater than zero."
+msgstr "数量必须大于零。"
+
+#: src/service/market/bybit_trading.rs
+msgid "A limit order needs its price."
+msgstr "限价单需要价格。"
+
+#: src/service/market/bybit_trading.rs
+msgid "Post-only needs a limit order."
+msgstr "Post-only 需要限价单。"
+
+#: src/service/market/bybit_trading.rs
+msgid "A trigger, a take profit and a stop cannot be negative."
+msgstr "触发价、止盈和止损不能为负数。"
+
+#: src/service/market/bybit_trading.rs
+msgid "That order cannot be cancelled: it has no market or no id."
+msgstr "该订单无法撤单：缺少市场或编号。"
+

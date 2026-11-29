@@ -4,6 +4,7 @@ pub mod binance_account;
 pub(in crate::service) mod bybit;
 pub mod account_levels;
 pub mod bybit_account;
+pub mod bybit_trading;
 pub(in crate::service) mod candles;
 pub mod catalog;
 pub mod cmc;

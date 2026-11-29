@@ -317,6 +317,9 @@ pub enum AccountError {
     Data(String),
     /// A trading call: the layer exists, the trading does not.
     NotImplemented,
+    /// A write this app will not send, and why: a key without the right permission, or
+    /// numbers that could not make an order. Nothing left the machine.
+    Refused(String),
 }
 
 impl std::fmt::Display for AccountError {
@@ -340,6 +343,7 @@ impl std::fmt::Display for AccountError {
                 error = error
             )),
             Self::NotImplemented => f.write_str(tr!("Sending orders is not available yet.")),
+            Self::Refused(reason) => f.write_str(reason),
         }
     }
 }

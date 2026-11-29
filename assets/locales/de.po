@@ -21826,3 +21826,35 @@ msgstr "Der Kontostand der Börse konnte nicht gelesen werden"
 msgid "Add an API key…"
 msgstr "API-Schlüssel hinzufügen…"
 
+#: src/service/market/bybit_trading.rs
+msgid "This key may not trade: give it the {permission} permission (Trade) at {venue} first."
+msgstr "Dieser Schlüssel darf nicht handeln: gib ihm zuerst die Berechtigung {permission} (Trade) auf {venue}."
+
+#: src/service/market/bybit_trading.rs
+msgid "This key can also withdraw funds, so Svechka will not trade with it. Make a key with the trade permission only."
+msgstr "Dieser Schlüssel kann auch Geld auszahlen, deshalb handelt Svechka mit ihm nicht. Erstelle einen Schlüssel nur mit Handelsrecht."
+
+#: src/service/market/bybit_trading.rs
+msgid "Choose the market this order is for."
+msgstr "Wähle den Markt für diese Order."
+
+#: src/service/market/bybit_trading.rs
+msgid "The quantity must be greater than zero."
+msgstr "Die Menge muss größer als null sein."
+
+#: src/service/market/bybit_trading.rs
+msgid "A limit order needs its price."
+msgstr "Eine Limit-Order braucht ihren Preis."
+
+#: src/service/market/bybit_trading.rs
+msgid "Post-only needs a limit order."
+msgstr "Post-only braucht eine Limit-Order."
+
+#: src/service/market/bybit_trading.rs
+msgid "A trigger, a take profit and a stop cannot be negative."
+msgstr "Trigger, Take-Profit und Stop dürfen nicht negativ sein."
+
+#: src/service/market/bybit_trading.rs
+msgid "That order cannot be cancelled: it has no market or no id."
+msgstr "Diese Order lässt sich nicht stornieren: Markt oder Id fehlen."
+

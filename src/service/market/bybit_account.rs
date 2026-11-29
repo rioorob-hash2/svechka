@@ -33,7 +33,7 @@ use sha2::Sha256;
 pub const RECV_WINDOW_MS: u64 = 5_000;
 
 /// Where Bybit publishes its own time; public, and signed by nobody.
-const TIME_PATH: &str = "/v5/market/time";
+pub(crate) const TIME_PATH: &str = "/v5/market/time";
 
 const WALLET_PATH: &str = "/v5/account/wallet-balance";
 const POSITIONS_PATH: &str = "/v5/position/list";
@@ -47,7 +47,7 @@ const LINEAR_QUERY: &str = "category=linear&settleCoin=USDT";
 
 // MARK: Environment
 
-fn host(network: Network) -> &'static str {
+pub(crate) fn host(network: Network) -> &'static str {
     match network {
         Network::Mainnet => "https://api.bybit.com",
         Network::Testnet => "https://api-testnet.bybit.com",

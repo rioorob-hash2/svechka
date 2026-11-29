@@ -52,6 +52,48 @@ impl Get for ureq::Agent {
     }
 }
 
+/// Something that sends a POST with a body. A signed write goes to the host it is addressed to and
+/// follows no redirect: a key signed for one service must not be handed to wherever it points.
+trait Post {
+    fn post_url(
+        &self,
+        url: &str,
+        headers: &[(&str, &str)],
+        body: &str,
+    ) -> Result<Response<ureq::Body>, ureq::Error>;
+}
+
+impl Post for FollowingAgent {
+    fn post_url(
+        &self,
+        url: &str,
+        headers: &[(&str, &str)],
+        body: &str,
+    ) -> Result<Response<ureq::Body>, ureq::Error> {
+        let agent = self.get_for(url);
+        let mut request = agent.post(url);
+        for &(name, value) in headers {
+            request = request.header(name, value);
+        }
+        request.send(body)
+    }
+}
+
+impl Post for ureq::Agent {
+    fn post_url(
+        &self,
+        url: &str,
+        headers: &[(&str, &str)],
+        body: &str,
+    ) -> Result<Response<ureq::Body>, ureq::Error> {
+        let mut request = self.post(url);
+        for &(name, value) in headers {
+            request = request.header(name, value);
+        }
+        request.send(body)
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Retry {
     /// The caller owns backoff, or another request would exceed a provider's limit.
@@ -154,8 +196,8 @@ pub fn get_bytes(url: &str, max_body_bytes: u64) -> Result<Vec<u8>, Error> {
     )
 }
 
-/// The request loop shared by every GET: retry classification and `Retry-After` live here, the
-/// caller only says how to read a successful body.
+/// The request loop shared by every request: retry classification and `Retry-After` live here, the
+/// caller only says how to send once and how to read a successful body.
 fn fetch<T>(
     agent: &impl Get,
     url: &str,
@@ -164,9 +206,31 @@ fn fetch<T>(
     sleep: impl Fn(Duration),
     read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
 ) -> Result<T, Error> {
+    attempt(retry, sleep, || agent.get_url(url, headers), read)
+}
+
+/// [`fetch`] for a POST with a JSON body: the same attempts, the same retry classification.
+fn fetch_post<T>(
+    agent: &impl Post,
+    url: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+    retry: Retry,
+    sleep: impl Fn(Duration),
+    read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
+) -> Result<T, Error> {
+    attempt(retry, sleep, || agent.post_url(url, headers, body), read)
+}
+
+fn attempt<T>(
+    retry: Retry,
+    sleep: impl Fn(Duration),
+    mut send: impl FnMut() -> Result<Response<ureq::Body>, ureq::Error>,
+    read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
+) -> Result<T, Error> {
     let attempts = if retry == Retry::Transient { 2 } else { 1 };
-    for attempt in 0..attempts {
-        let (result, retry_after) = match agent.get_url(url, headers) {
+    for attempt_index in 0..attempts {
+        let (result, retry_after) = match send() {
             Ok(mut response) => {
                 let status = response.status().as_u16();
                 if status >= 400 {
@@ -188,12 +252,43 @@ fn fetch<T>(
             Err(error) => (Err(Error::Network(error.to_string())), None),
         };
         let should_retry = result.as_ref().err().is_some_and(Error::is_transient);
-        if attempt + 1 == attempts || !should_retry {
+        if attempt_index + 1 == attempts || !should_retry {
             return result;
         }
-        sleep(retry_delay(retry_after.as_deref(), attempt, jitter_seed()));
+        sleep(retry_delay(
+            retry_after.as_deref(),
+            attempt_index,
+            jitter_seed(),
+        ));
     }
     unreachable!("at least one attempt")
+}
+
+/// A POST of a JSON body, for a signed write (an order, its cancellation). The caller owns the
+/// headers, the signature among them; `body` is sent exactly as given, because that is what the
+/// signature covers. The answer comes back as text whatever its `retCode` says: the exchange
+/// reports a refusal with HTTP 200, and the caller reads its own code.
+pub fn post_json(
+    url: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+    retry: Retry,
+) -> Result<String, Error> {
+    post_json_with(url, headers, body, retry, std::thread::sleep)
+}
+
+fn post_json_with(
+    url: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+    retry: Retry,
+    sleep: impl Fn(Duration),
+) -> Result<String, Error> {
+    let mut headers = headers.to_vec();
+    headers.push(("content-type", "application/json"));
+    fetch_post(&*AGENT, url, &headers, body, retry, sleep, |body| {
+        body.with_config().limit(MAX_BODY_BYTES).read_to_string()
+    })
 }
 
 #[cfg(test)]
@@ -341,5 +436,117 @@ mod tests {
         assert_eq!(retry_delay(Some("999"), 0, 0), Duration::from_secs(5));
         assert_eq!(retry_delay(None, 0, 0), Duration::from_millis(187));
         assert_eq!(retry_delay(None, 0, 50), Duration::from_millis(312));
+    }
+
+    /// A server that keeps every request's head and body, so a POST can be read back exactly.
+    fn serve_posts(
+        replies: &'static [(u16, &'static str)],
+    ) -> (String, Arc<Mutex<Vec<String>>>, std::thread::JoinHandle<()>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = Arc::clone(&seen);
+        let thread = std::thread::spawn(move || {
+            for &(status, _) in replies {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut request = Vec::new();
+                let mut buffer = [0_u8; 1024];
+                // Read until the body's own length has arrived, then answer.
+                loop {
+                    let read = stream.read(&mut buffer).unwrap_or(0);
+                    if read == 0 {
+                        break;
+                    }
+                    request.extend_from_slice(&buffer[..read]);
+                    let text = String::from_utf8_lossy(&request).to_string();
+                    if let Some((head, body)) = text.split_once("\r\n\r\n") {
+                        let length: usize = head
+                            .lines()
+                            .find_map(|line| {
+                                line.strip_prefix("content-length: ")
+                                    .or_else(|| line.strip_prefix("Content-Length: "))
+                            })
+                            .and_then(|value| value.trim().parse().ok())
+                            .unwrap_or(0);
+                        if body.len() >= length {
+                            break;
+                        }
+                    }
+                }
+                log.lock()
+                    .unwrap()
+                    .push(String::from_utf8_lossy(&request).to_string());
+                write!(
+                    stream,
+                    "HTTP/1.1 {status} test\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+                )
+                .unwrap();
+            }
+        });
+        (url, seen, thread)
+    }
+
+    #[test]
+    fn a_post_sends_the_body_it_is_given_and_the_json_type() {
+        let (url, seen, thread) = serve_posts(&[(200, "")]);
+        let agent = ureq::Agent::new_with_config(
+            ureq::Agent::config_builder()
+                .http_status_as_error(false)
+                .build(),
+        );
+        let body = r#"{"category":"linear","symbol":"BTCUSDT"}"#;
+        let mut headers = vec![("X-BAPI-API-KEY", "KEY")];
+        headers.push(("content-type", "application/json"));
+        let answer = fetch_post(
+            &agent,
+            &format!("{url}/v5/order/create"),
+            &headers,
+            body,
+            Retry::Never,
+            |_| {},
+            |body| body.with_config().limit(MAX_BODY_BYTES).read_to_string(),
+        )
+        .unwrap();
+        assert_eq!(answer, "ok");
+        thread.join().unwrap();
+        let requests = seen.lock().unwrap();
+        let request = requests.first().expect("one request");
+        assert!(
+            request.starts_with("POST /v5/order/create HTTP/1.1"),
+            "{request}"
+        );
+        // HTTP header names are not case sensitive, and the transport writes them in lower case.
+        let lower = request.to_ascii_lowercase();
+        assert!(lower.contains("x-bapi-api-key: key"), "{request}");
+        assert!(
+            lower.contains("content-type: application/json"),
+            "{request}"
+        );
+        assert!(
+            request.ends_with(body),
+            "the body is sent exactly: {request}"
+        );
+    }
+
+    #[test]
+    fn a_busy_server_gets_one_more_post() {
+        let (url, seen, thread) = serve_posts(&[(503, ""), (200, "")]);
+        let agent = ureq::Agent::new_with_config(
+            ureq::Agent::config_builder()
+                .http_status_as_error(false)
+                .build(),
+        );
+        let answer = fetch_post(
+            &agent,
+            &url,
+            &[("content-type", "application/json")],
+            "{}",
+            Retry::Transient,
+            |_| {},
+            |body| body.with_config().limit(MAX_BODY_BYTES).read_to_string(),
+        );
+        assert_eq!(answer.unwrap(), "ok");
+        thread.join().unwrap();
+        assert_eq!(seen.lock().unwrap().len(), 2);
     }
 }

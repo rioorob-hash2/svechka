@@ -23536,3 +23536,35 @@ msgstr "Не удалось прочитать баланс биржи"
 msgid "Add an API key…"
 msgstr "Добавить API-ключ…"
 
+#: src/service/market/bybit_trading.rs
+msgid "This key may not trade: give it the {permission} permission (Trade) at {venue} first."
+msgstr "Этот ключ не может торговать: сначала дайте ему право {permission} (Trade) на {venue}."
+
+#: src/service/market/bybit_trading.rs
+msgid "This key can also withdraw funds, so Svechka will not trade with it. Make a key with the trade permission only."
+msgstr "Этот ключ может и выводить средства, поэтому Svechka не будет с ним торговать. Сделайте ключ только с правом торговли."
+
+#: src/service/market/bybit_trading.rs
+msgid "Choose the market this order is for."
+msgstr "Выберите рынок для этого ордера."
+
+#: src/service/market/bybit_trading.rs
+msgid "The quantity must be greater than zero."
+msgstr "Количество должно быть больше нуля."
+
+#: src/service/market/bybit_trading.rs
+msgid "A limit order needs its price."
+msgstr "Лимитному ордеру нужна цена."
+
+#: src/service/market/bybit_trading.rs
+msgid "Post-only needs a limit order."
+msgstr "Post-only требует лимитного ордера."
+
+#: src/service/market/bybit_trading.rs
+msgid "A trigger, a take profit and a stop cannot be negative."
+msgstr "Триггер, тейк-профит и стоп не могут быть отрицательными."
+
+#: src/service/market/bybit_trading.rs
+msgid "That order cannot be cancelled: it has no market or no id."
+msgstr "Этот ордер нельзя отменить: у него нет рынка или номера."
+

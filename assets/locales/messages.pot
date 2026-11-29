@@ -373,6 +373,10 @@ msgstr ""
 msgid "A library function: it is stepped over, not into."
 msgstr ""
 
+#: src/service/market/bybit_trading.rs
+msgid "A limit order needs its price."
+msgstr ""
+
 #: src/model/editor_theme/roles.rs
 msgid "A line between the gutter and the code. Fully transparent draws none."
 msgstr ""
@@ -496,6 +500,10 @@ msgstr ""
 
 #: src/model/pine/bundled/mod.rs
 msgid "A trailing stop that accelerates toward price."
+msgstr ""
+
+#: src/service/market/bybit_trading.rs
+msgid "A trigger, a take profit and a stop cannot be negative."
 msgstr ""
 
 #: src/model/pine/bundled/mod.rs
@@ -3289,6 +3297,10 @@ msgstr ""
 
 #: src/ui/portfolio/tab/mod.rs
 msgid "Choose the asset this transaction is for."
+msgstr ""
+
+#: src/service/market/bybit_trading.rs
+msgid "Choose the market this order is for."
 msgstr ""
 
 #: src/pine_studio/bar.rs
@@ -12347,6 +12359,10 @@ msgstr ""
 msgid "Post {id}"
 msgstr ""
 
+#: src/service/market/bybit_trading.rs
+msgid "Post-only needs a limit order."
+msgstr ""
+
 #: src/ui/alert/center.rs
 msgid "Posts to {count} webhook"
 msgid_plural "Posts to {count} webhooks"
@@ -16564,6 +16580,10 @@ msgstr ""
 msgid "That name would clash with another name in scope."
 msgstr ""
 
+#: src/service/market/bybit_trading.rs
+msgid "That order cannot be cancelled: it has no market or no id."
+msgstr ""
+
 #: src/workspace/trade/broker.rs
 msgid "That order is no longer working."
 msgstr ""
@@ -17437,6 +17457,10 @@ msgstr ""
 msgid "The provider returned no quote"
 msgstr ""
 
+#: src/service/market/bybit_trading.rs
+msgid "The quantity must be greater than zero."
+msgstr ""
+
 #: src/sync/transport/supabase/client.rs
 #: src/sync/transport/supabase/mod.rs
 msgid "The record changed in another copy"
@@ -18032,6 +18056,12 @@ msgstr ""
 msgid "This item is too large to sync"
 msgstr ""
 
+#: src/service/market/bybit_trading.rs
+msgid ""
+"This key can also withdraw funds, so Svechka will not trade with it. Make a "
+"key with the trade permission only."
+msgstr ""
+
 #: src/ui/settings/brokers.rs
 msgid ""
 "This key can move funds. Svechka never moves funds and does not need that: "
@@ -18046,6 +18076,12 @@ msgstr ""
 msgid ""
 "This key can view but not trade. You can watch balances and orders; to place "
 "orders, create a key with the Trade permission."
+msgstr ""
+
+#: src/service/market/bybit_trading.rs
+msgid ""
+"This key may not trade: give it the {permission} permission (Trade) at {venue}"
+" first."
 msgstr ""
 
 #: src/ui/bybit/mod.rs
