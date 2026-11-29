@@ -22986,8 +22986,6 @@ msgstr "Тейк-профит не может совпадать со входо
 msgid "A take-profit must be greater than zero."
 msgstr "Тейк-профит должен быть больше нуля."
 
-#: src/ui/risk/mod.rs
-msgid "Add a Bybit key…"
 msgstr "Добавить ключ Bybit…"
 
 #: src/ui/risk/mod.rs
@@ -23102,8 +23100,6 @@ msgstr "Взять текущую цену {symbol}"
 msgid "Take-profits"
 msgstr "Тейк-профиты"
 
-#: src/ui/risk/mod.rs
-msgid "The Bybit balance could not be read"
 msgstr "Не удалось прочитать баланс Bybit"
 
 #: src/ui/risk/mod.rs
@@ -23154,8 +23150,6 @@ msgstr "Стоп должен быть не ближе 0,01 % ко входу."
 msgid "Type a number, for example 1000."
 msgstr "Введи число, например 1000."
 
-#: src/ui/risk/mod.rs
-msgid "Use Bybit equity"
 msgstr "Взять капитал Bybit"
 
 #: src/ui/risk/mod.rs
@@ -23529,3 +23523,16 @@ msgstr "Ключ {venue} удалён. Страница счёта пуста, �
 #: src/ui/settings/window.rs
 msgid "API keys"
 msgstr "API-ключи"
+
+#: src/ui/risk/mod.rs
+msgid "Use the exchange equity"
+msgstr "Взять капитал биржи"
+
+#: src/ui/risk/mod.rs
+msgid "The exchange balance could not be read"
+msgstr "Не удалось прочитать баланс биржи"
+
+#: src/ui/risk/mod.rs
+msgid "Add an API key…"
+msgstr "Добавить API-ключ…"
+

@@ -21338,8 +21338,6 @@ msgstr "Ein Take-Profit darf nicht auf dem Einstieg liegen."
 msgid "A take-profit must be greater than zero."
 msgstr "Ein Take-Profit muss größer als null sein."
 
-#: src/ui/risk/mod.rs
-msgid "Add a Bybit key…"
 msgstr "Bybit-Schlüssel hinzufügen…"
 
 #: src/ui/risk/mod.rs
@@ -21454,8 +21452,6 @@ msgstr "Den Live-Preis von {symbol} übernehmen"
 msgid "Take-profits"
 msgstr "Take-Profits"
 
-#: src/ui/risk/mod.rs
-msgid "The Bybit balance could not be read"
 msgstr "Der Bybit-Kontostand konnte nicht gelesen werden"
 
 #: src/ui/risk/mod.rs
@@ -21506,8 +21502,6 @@ msgstr "Der Stop muss mindestens 0,01 % vom Einstieg entfernt sein."
 msgid "Type a number, for example 1000."
 msgstr "Gib eine Zahl ein, zum Beispiel 1000."
 
-#: src/ui/risk/mod.rs
-msgid "Use Bybit equity"
 msgstr "Bybit-Gesamtkapital übernehmen"
 
 #: src/ui/risk/mod.rs
@@ -21819,3 +21813,16 @@ msgstr "{venue}-Schlüssel entfernt. Die Kontoseite bleibt leer, bis ein Schlüs
 #: src/ui/settings/window.rs
 msgid "API keys"
 msgstr "API-Schlüssel"
+
+#: src/ui/risk/mod.rs
+msgid "Use the exchange equity"
+msgstr "Gesamtkapital der Börse übernehmen"
+
+#: src/ui/risk/mod.rs
+msgid "The exchange balance could not be read"
+msgstr "Der Kontostand der Börse konnte nicht gelesen werden"
+
+#: src/ui/risk/mod.rs
+msgid "Add an API key…"
+msgstr "API-Schlüssel hinzufügen…"
+

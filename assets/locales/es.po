@@ -21276,8 +21276,6 @@ msgstr "Un take profit no puede ser igual a la entrada."
 msgid "A take-profit must be greater than zero."
 msgstr "Un take profit debe ser mayor que cero."
 
-#: src/ui/risk/mod.rs
-msgid "Add a Bybit key…"
 msgstr "Añadir una clave de Bybit…"
 
 #: src/ui/risk/mod.rs
@@ -21392,8 +21390,6 @@ msgstr "Usar el precio en vivo de {symbol}"
 msgid "Take-profits"
 msgstr "Take profits"
 
-#: src/ui/risk/mod.rs
-msgid "The Bybit balance could not be read"
 msgstr "No se pudo leer el saldo de Bybit"
 
 #: src/ui/risk/mod.rs
@@ -21444,8 +21440,6 @@ msgstr "El stop debe estar al menos a un 0,01 % de la entrada."
 msgid "Type a number, for example 1000."
 msgstr "Escribe un número, por ejemplo 1000."
 
-#: src/ui/risk/mod.rs
-msgid "Use Bybit equity"
 msgstr "Usar el patrimonio de Bybit"
 
 #: src/ui/risk/mod.rs
@@ -21757,3 +21751,16 @@ msgstr "Clave de {venue} eliminada. Su página de cuenta queda vacía hasta que 
 #: src/ui/settings/window.rs
 msgid "API keys"
 msgstr "Claves de API"
+
+#: src/ui/risk/mod.rs
+msgid "Use the exchange equity"
+msgstr "Usar el patrimonio del exchange"
+
+#: src/ui/risk/mod.rs
+msgid "The exchange balance could not be read"
+msgstr "No se pudo leer el saldo del exchange"
+
+#: src/ui/risk/mod.rs
+msgid "Add an API key…"
+msgstr "Añadir una clave de API…"
+

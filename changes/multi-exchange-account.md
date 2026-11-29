@@ -1,1 +1,1 @@
-new: The account tab reads Bybit, Binance or OKX: choose the exchange, save its read-only API key in Settings ▸ API keys, and the balance, the positions, the working orders, the chart levels and the key's permissions all come from it.
+new: The account tab reads Bybit, Binance or OKX: choose the exchange, save its read-only API key in Settings ▸ API keys, and the balance, the positions, the working orders, the chart levels and the key's permissions all come from it — the risk calculator's equity button included.

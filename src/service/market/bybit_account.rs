@@ -592,6 +592,11 @@ impl ReadOnlyAccount for BybitAccount {
             fetched_at_ms: crate::clock::now_ms(),
         })
     }
+
+    /// One number costs one request: Bybit's wallet carries the account's equity.
+    fn equity(&self) -> Result<f64, AccountError> {
+        Ok(self.wallet_balance()?.total_equity)
+    }
 }
 
 // MARK: The order layer to come

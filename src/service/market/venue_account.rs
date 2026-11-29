@@ -359,6 +359,12 @@ pub trait ReadOnlyAccount: Send {
 
     /// Every read, or the first failure: a panel with half an account is worse than one error.
     fn snapshot(&self) -> Result<AccountSnapshot, AccountError>;
+
+    /// The account's equity, for a page that needs one number rather than the whole account. The
+    /// default reads the whole answer; an adapter that can ask for the wallet alone says so.
+    fn equity(&self) -> Result<f64, AccountError> {
+        Ok(self.snapshot()?.wallet.total_equity)
+    }
 }
 
 /// The client for the key saved for this exchange, or [`AccountError::NoKeys`] when nothing is
@@ -520,5 +526,53 @@ mod tests {
         let start = Instant::now();
         assert!(is_fresh(start, start));
         assert!(!is_fresh(start, start + CACHE_TTL));
+    }
+
+    /// An account that answers with one fixed snapshot, and counts what it was asked for.
+    struct Fixed {
+        snapshot: AccountSnapshot,
+    }
+
+    impl ReadOnlyAccount for Fixed {
+        fn venue(&self) -> Venue {
+            self.snapshot.venue
+        }
+
+        fn network(&self) -> Network {
+            self.snapshot.network
+        }
+
+        fn key_mask(&self) -> String {
+            "ABCD\u{2026}WXYZ".to_owned()
+        }
+
+        fn snapshot(&self) -> Result<AccountSnapshot, AccountError> {
+            Ok(self.snapshot.clone())
+        }
+    }
+
+    #[test]
+    fn an_account_reports_the_equity_of_its_own_answer() {
+        let snapshot = AccountSnapshot {
+            venue: Venue::Okx,
+            network: Network::Testnet,
+            wallet: WalletBalance {
+                total_equity: 1_234.5,
+                ..WalletBalance::default()
+            },
+            positions: Vec::new(),
+            orders: Vec::new(),
+            api_key: ApiKeyInfo::default(),
+            fetched_at_ms: 0,
+        };
+        let account = Fixed {
+            snapshot: snapshot.clone(),
+        };
+        assert_eq!(account.equity(), Ok(1_234.5));
+        // The panel's own reading is the same answer.
+        assert_eq!(
+            snapshot_cached(&account, Instant::now(), true),
+            Ok(snapshot)
+        );
     }
 }

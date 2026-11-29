@@ -21076,8 +21076,6 @@ msgstr "止盈不能等于入场价。"
 msgid "A take-profit must be greater than zero."
 msgstr "止盈必须大于 0。"
 
-#: src/ui/risk/mod.rs
-msgid "Add a Bybit key…"
 msgstr "添加 Bybit 密钥…"
 
 #: src/ui/risk/mod.rs
@@ -21192,8 +21190,6 @@ msgstr "使用 {symbol} 的实时价格"
 msgid "Take-profits"
 msgstr "止盈"
 
-#: src/ui/risk/mod.rs
-msgid "The Bybit balance could not be read"
 msgstr "无法读取 Bybit 余额"
 
 #: src/ui/risk/mod.rs
@@ -21244,8 +21240,6 @@ msgstr "止损必须距入场价至少 0.01%。"
 msgid "Type a number, for example 1000."
 msgstr "输入一个数字，例如 1000。"
 
-#: src/ui/risk/mod.rs
-msgid "Use Bybit equity"
 msgstr "使用 Bybit 权益"
 
 #: src/ui/risk/mod.rs
@@ -21555,3 +21549,16 @@ msgstr "{venue} 密钥已删除。在添加密钥之前，该账户页为空。"
 #: src/ui/settings/window.rs
 msgid "API keys"
 msgstr "API 密钥"
+
+#: src/ui/risk/mod.rs
+msgid "Use the exchange equity"
+msgstr "使用交易所权益"
+
+#: src/ui/risk/mod.rs
+msgid "The exchange balance could not be read"
+msgstr "无法读取交易所余额"
+
+#: src/ui/risk/mod.rs
+msgid "Add an API key…"
+msgstr "添加 API 密钥…"
+

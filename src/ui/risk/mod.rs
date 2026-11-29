@@ -2,9 +2,9 @@
 //! bot's formulas (`model::risk`) and nothing sent anywhere.
 //!
 //! It reads two things from the app: the market of the last chart tab in focus (for "use the chart
-//! price") and the Bybit wallet through the saved read-only key (for "use the Bybit equity"). The
-//! key's trading calls are refused by `service::market::bybit_account`; this page has no control
-//! that would send one.
+//! price") and the account panel's exchange wallet through the saved read-only key (for "use the
+//! exchange equity"). The key's trading calls are refused by `service::market::bybit_account`; this
+//! page has no control that would send one.
 
 #[cfg(test)]
 mod tests;
@@ -12,9 +12,7 @@ mod tests;
 use crate::host::risk::ChartLink;
 use crate::i18n::tr;
 use crate::model::risk::{self, Direction, Instrument, RiskError, TradeResult};
-use crate::service::keychain::exchange_keys;
-use crate::service::market::bybit_account::BybitAccount;
-use crate::service::market::venue_account::{NETWORK_SETTING, Network, Venue};
+use crate::service::market::venue_account::{self, NETWORK_SETTING, Network, VENUE_SETTING, Venue};
 use crate::service::watchlist_quotes::WatchlistQuoteBook;
 use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
@@ -61,7 +59,7 @@ impl RiskPreset {
 /// What a press on the page asks the app for.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RiskAction {
-    /// Open Settings on the Bybit page, where the key is saved.
+    /// Open Settings on the API keys page, where the exchange keys are saved.
     OpenBybitSettings,
 }
 
@@ -70,6 +68,8 @@ pub struct RiskTab {
     id: u64,
     store: SharedStore,
     chart: ChartLink,
+    /// The exchange whose wallet the equity buttons read: the account panel's choice.
+    venue: Venue,
     deposit: String,
     risk_pct: String,
     entry: String,
@@ -77,7 +77,7 @@ pub struct RiskTab {
     leverage: String,
     tps: [String; 3],
     instrument: Instrument,
-    /// The Bybit wallet read in flight, and why the last read failed.
+    /// The exchange wallet read in flight, and why the last read failed.
     equity: Option<Pending<Result<f64, String>>>,
     equity_error: Option<String>,
     actions: Vec<RiskAction>,
@@ -85,10 +85,18 @@ pub struct RiskTab {
 
 impl RiskTab {
     pub fn new(id: u64, store: SharedStore, chart: ChartLink) -> Self {
+        let venue = store
+            .lock()
+            .ok()
+            .and_then(|store| store.setting::<String>(VENUE_SETTING))
+            .as_deref()
+            .and_then(Venue::parse)
+            .unwrap_or_default();
         Self {
             id,
             store,
             chart,
+            venue,
             deposit: "1000".to_owned(),
             risk_pct: "1".to_owned(),
             entry: String::new(),
@@ -145,9 +153,8 @@ impl RiskTab {
             kit::status_badge(ui, tr!("Read-only"), kit::Tone::Neutral);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(12.0);
-                if !exchange_keys::configured(Venue::Bybit)
-                    && kit::push_button(ui, Some(Icon::Key), tr!("Add a Bybit key…"), true)
-                        .clicked()
+                if !venue_account::configured(self.venue)
+                    && kit::push_button(ui, Some(Icon::Key), tr!("Add an API key…"), true).clicked()
                 {
                     self.actions.push(RiskAction::OpenBybitSettings);
                     ui.ctx().request_repaint();
@@ -286,11 +293,11 @@ impl RiskTab {
                 self.entry = number_text(price);
             }
             let equity_busy = self.equity.as_ref().is_some_and(Pending::is_pending);
-            let equity_enabled = exchange_keys::configured(Venue::Bybit) && !equity_busy;
+            let equity_enabled = venue_account::configured(self.venue) && !equity_busy;
             let label = if equity_busy {
                 tr!("Reading the balance…")
             } else {
-                tr!("Use Bybit equity")
+                tr!("Use the exchange equity")
             };
             if kit::sheet_button(ui, label, false, equity_enabled).clicked() {
                 self.start_equity(ui.ctx());
@@ -309,7 +316,7 @@ impl RiskTab {
             }
             if let Some(error) = self.equity_error.as_deref() {
                 ui.label(kit::text(
-                    tr!("The Bybit balance could not be read"),
+                    tr!("The exchange balance could not be read"),
                     kit::size::CAPTION + 0.5,
                     kit::REGULAR,
                     theme::ORANGE,
@@ -576,11 +583,11 @@ impl RiskTab {
             .and_then(|store| store.setting::<String>(NETWORK_SETTING))
             .and_then(|name| Network::parse(&name))
             .unwrap_or_default();
+        let venue = self.venue;
         self.equity_error = None;
         self.equity = Some(work_queue::start(Some(ctx), move || {
-            BybitAccount::from_saved(environment)
-                .and_then(|client| client.wallet_balance())
-                .map(|wallet| wallet.total_equity)
+            venue_account::client(venue, environment)
+                .and_then(|client| client.equity())
                 .map_err(|error| error.to_string())
         }));
     }

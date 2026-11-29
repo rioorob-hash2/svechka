@@ -737,10 +737,6 @@ msgstr ""
 msgid "Add Webhook"
 msgstr ""
 
-#: src/ui/risk/mod.rs
-msgid "Add a Bybit key…"
-msgstr ""
-
 #: src/ui/pine/logs_view/mod.rs
 msgid ""
 "Add a Pine script that calls the log functions and its messages appear here."
@@ -812,6 +808,10 @@ msgstr ""
 
 #: src/ui/settings/brokers.rs
 msgid "Add an API key to trade"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Add an API key…"
 msgstr ""
 
 #: src/model/mcp/operation.rs
@@ -16623,10 +16623,6 @@ msgstr ""
 msgid "That word is reserved."
 msgstr ""
 
-#: src/ui/risk/mod.rs
-msgid "The Bybit balance could not be read"
-msgstr ""
-
 #: src/model/portfolio/csv.rs
 msgid "The CSV is empty."
 msgstr ""
@@ -17020,6 +17016,10 @@ msgstr ""
 
 #: src/ui/risk/mod.rs
 msgid "The entry and the stop must differ."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "The exchange balance could not be read"
 msgstr ""
 
 #: src/ui/risk/mod.rs
@@ -19025,10 +19025,6 @@ msgstr ""
 msgid "Use BUY or SELL in a chart's header to open one."
 msgstr ""
 
-#: src/ui/risk/mod.rs
-msgid "Use Bybit equity"
-msgstr ""
-
 #: src/host/tradingview/mod.rs
 msgid "Use Market"
 msgstr ""
@@ -19122,6 +19118,10 @@ msgstr ""
 
 #: src/ui/settings/pine_studio/mod.rs
 msgid "Use the editor's own size"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Use the exchange equity"
 msgstr ""
 
 #: src/ui/settings/provider_card.rs
