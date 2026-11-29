@@ -10,6 +10,11 @@
 //! A key is read from the Windows Credential Manager (`keychain::bybit_keys`) and never written
 //! anywhere: it is not logged, not stored with the snapshot and not part of an error message.
 //!
+//! Requests are stamped with Bybit's clock rather than this machine's ([`server_now_ms`]): Bybit
+//! refuses a timestamp ahead of its server, so a computer whose clock runs a second fast cannot
+//! sign a read at all. The offset is learned from the public time endpoint and trusted for
+//! [`SERVER_CLOCK_TTL`], and a machine that cannot be told still signs with its own clock.
+//!
 //! Answers come back with HTTP 200 and a `retCode`; a region that Bybit refuses answers HTTP 403.
 //! The snapshot is cached for [`CACHE_TTL`], since a panel that repaints every frame must not ask
 //! Bybit every frame.
@@ -151,7 +156,10 @@ pub enum BybitAccountError {
     /// HTTP 403: Bybit refuses the region (and a client that asks too often).
     Forbidden,
     /// `retCode` other than 0: the request was understood and refused.
-    Rejected { code: i64, message: String },
+    Rejected {
+        code: i64,
+        message: String,
+    },
     Network(String),
     /// An answer this app cannot read: a body that is not JSON, or one without a `result`.
     Data(String),
@@ -412,7 +420,9 @@ impl ApiKeyInfo {
 
     /// Whether the key is limited to some addresses (`["*"]` is every address).
     pub fn has_ip_whitelist(&self) -> bool {
-        self.ips.iter().any(|address| address.trim() != "*" && !address.trim().is_empty())
+        self.ips
+            .iter()
+            .any(|address| address.trim() != "*" && !address.trim().is_empty())
     }
 
     /// The expiry as the panel shows it: the date part of the RFC 3339 stamp, or nothing.
@@ -467,8 +477,8 @@ impl AccountSnapshot {
 // MARK: Answers
 
 fn result_of(body: &str) -> Result<Value, BybitAccountError> {
-    let mut value: Value = serde_json::from_str(body)
-        .map_err(|error| BybitAccountError::Data(error.to_string()))?;
+    let mut value: Value =
+        serde_json::from_str(body).map_err(|error| BybitAccountError::Data(error.to_string()))?;
     let code = value
         .get("retCode")
         .and_then(Value::as_i64)
@@ -543,6 +553,113 @@ pub fn parse_api_key(body: &str) -> Result<ApiKeyInfo, BybitAccountError> {
     parse_result(body)
 }
 
+// MARK: The server's clock
+
+/// Where Bybit publishes its own time; public, and signed by nobody.
+const TIME_PATH: &str = "/v5/market/time";
+
+/// How long an offset learned from [`TIME_PATH`] is trusted before it is learned again.
+pub const SERVER_CLOCK_TTL: Duration = Duration::from_secs(600);
+
+/// How far behind the learned server time a request is stamped. Bybit refuses a timestamp that is
+/// ahead of its clock — even by a millisecond, and whatever `recv_window` says (answered as
+/// `retCode` 10002), so a machine whose clock runs a second fast cannot sign with its own clock at
+/// all. A stamp behind the server by this much is always accepted; the receive window allows far
+/// more.
+const TIMESTAMP_GUARD_MS: i64 = 1_000;
+
+/// How far this machine's clock may move without the learned offset being learned again: a clock
+/// set by hand or corrected by the network while an offset is trusted would otherwise put every
+/// request in Bybit's future for the rest of the offset's life. Kept below [`TIMESTAMP_GUARD_MS`],
+/// so a tolerated jump still leaves the stamp behind the server instead of ahead of it.
+const CLOCK_JUMP_MS: i64 = 500;
+
+/// The offset between this machine's clock and Bybit's, and the environment it was learned on
+/// (the two networks have their own servers).
+struct LearntOffset {
+    environment: BybitEnvironment,
+    offset_ms: i64,
+    at: Instant,
+    /// This machine's clock when the offset was learned, so a clock that is set by hand or by the
+    /// network under a trusted offset is noticed.
+    local_ms: i64,
+}
+
+static OFFSET: Mutex<Option<LearntOffset>> = Mutex::new(None);
+
+/// The milliseconds since the epoch Bybit's clock reads, or `None` when this machine has not been
+/// told yet and could not ask. `None` means the request signs with the local clock, which is what
+/// a machine with a correct clock wants anyway.
+fn server_now_ms(environment: BybitEnvironment, now: Instant) -> Option<i64> {
+    let offset = fresh_offset(environment, now).or_else(|| learn_offset(environment))?;
+    Some(crate::clock::now_ms() + offset)
+}
+
+fn fresh_offset(environment: BybitEnvironment, now: Instant) -> Option<i64> {
+    let learned = OFFSET.lock().ok()?;
+    let learned = learned.as_ref()?;
+    if learned.environment != environment
+        || now.saturating_duration_since(learned.at) >= SERVER_CLOCK_TTL
+    {
+        return None;
+    }
+    let elapsed = now.saturating_duration_since(learned.at).as_millis() as i64;
+    offset_still_describes(crate::clock::now_ms(), learned.local_ms, elapsed)
+        .then_some(learned.offset_ms)
+}
+
+/// Whether a learned offset still describes this machine's clock: the clock must have moved by the
+/// time that passed since it was learned, no more and no less.
+fn offset_still_describes(local_now: i64, learned_local: i64, elapsed_ms: i64) -> bool {
+    (local_now - learned_local - elapsed_ms).abs() <= CLOCK_JUMP_MS
+}
+
+/// Asks Bybit what its clock says and keeps the difference from this machine's. A failure is not
+/// an error of the request that asked: the caller then signs with the local clock, as it always
+/// did, and Bybit's own answer says what went wrong.
+fn learn_offset(environment: BybitEnvironment) -> Option<i64> {
+    let url = format!("{}{TIME_PATH}", environment.base_url());
+    let body = http::get_text(&url, &[], http::Retry::Transient).ok()?;
+    let server_ms = parse_server_time(&body)?;
+    let local_ms = crate::clock::now_ms();
+    let offset_ms = server_ms - local_ms;
+    if let Ok(mut learned) = OFFSET.lock() {
+        *learned = Some(LearntOffset {
+            environment,
+            offset_ms,
+            at: Instant::now(),
+            local_ms,
+        });
+    }
+    Some(offset_ms)
+}
+
+/// The timestamp a request is signed with: the server's clock less the guard, or this machine's
+/// own clock when Bybit's has not been read.
+fn request_timestamp(server_ms: Option<i64>, local_ms: i64) -> i64 {
+    server_ms.map_or(local_ms, |server| server - TIMESTAMP_GUARD_MS)
+}
+
+/// Bybit's own time out of a [`TIME_PATH`] answer: the top-level `time` in milliseconds, or the
+/// whole seconds of `result.timeSecond` when that field is not there.
+pub fn parse_server_time(body: &str) -> Option<i64> {
+    let value: Value = serde_json::from_str(body).ok()?;
+    if value.get("retCode").and_then(Value::as_i64) != Some(0) {
+        return None;
+    }
+    if let Some(millis) = value.get("time").and_then(Value::as_i64) {
+        return Some(millis);
+    }
+    let seconds = value
+        .get("result")?
+        .get("timeSecond")?
+        .as_str()?
+        .trim()
+        .parse::<i64>()
+        .ok()?;
+    Some(seconds * 1_000)
+}
+
 // MARK: The client
 
 /// A signed read of one account. Holds the key for the requests it makes and for nothing else.
@@ -571,8 +688,8 @@ impl BybitReadClient {
     ///
     /// [`NoKeys`]: BybitAccountError::NoKeys
     pub fn from_saved(environment: BybitEnvironment) -> Result<Self, BybitAccountError> {
-        let credentials = crate::service::keychain::bybit_keys::credentials()
-            .ok_or(BybitAccountError::NoKeys)?;
+        let credentials =
+            crate::service::keychain::bybit_keys::credentials().ok_or(BybitAccountError::NoKeys)?;
         Ok(Self::new(
             environment,
             credentials.api_key,
@@ -609,8 +726,17 @@ impl BybitReadClient {
     }
 
     /// A signed GET. This is the only request this module makes.
+    ///
+    /// It is stamped with Bybit's clock, not this machine's: the API refuses a timestamp ahead of
+    /// its own server (error 10002), so a computer whose clock runs a second fast could not sign a
+    /// read at all. The offset comes from [`TIME_PATH`], learned once and trusted for
+    /// [`SERVER_CLOCK_TTL`]; a machine that cannot be told (no answer from the time endpoint) still
+    /// signs with its own clock.
     fn get(&self, path: &str, query: &str) -> Result<String, BybitAccountError> {
-        let headers = self.signed_headers(crate::clock::now_ms(), Payload::Query(query));
+        let local_ms = crate::clock::now_ms();
+        let timestamp =
+            request_timestamp(server_now_ms(self.environment, Instant::now()), local_ms);
+        let headers = self.signed_headers(timestamp, Payload::Query(query));
         let headers: Vec<(&str, &str)> = headers
             .iter()
             .map(|(name, value)| (*name, value.as_str()))
@@ -694,12 +820,7 @@ fn cached(environment: BybitEnvironment, api_key: &str, now: Instant) -> Option<
         .then(|| entry.snapshot.clone())
 }
 
-fn store(
-    environment: BybitEnvironment,
-    api_key: &str,
-    now: Instant,
-    snapshot: &AccountSnapshot,
-) {
+fn store(environment: BybitEnvironment, api_key: &str, now: Instant, snapshot: &AccountSnapshot) {
     if let Ok(mut cache) = CACHE.lock() {
         *cache = Some(Cached {
             environment,
@@ -710,7 +831,9 @@ fn store(
     }
 }
 
-/// Drops the cached answer, so the next read asks Bybit (a key was saved or removed).
+/// Drops the cached answer, so the next read asks Bybit (a key was saved or removed). The offset
+/// learned from the time endpoint stays: it is a property of this machine and a network, not of
+/// the account.
 pub fn forget_cache() {
     if let Ok(mut cache) = CACHE.lock() {
         *cache = None;
@@ -908,7 +1031,10 @@ mod tests {
                 BybitEnvironment::parse(environment.name()),
                 Some(environment)
             );
-            assert_eq!(BybitEnvironment::parse(" TESTNET "), Some(BybitEnvironment::Testnet));
+            assert_eq!(
+                BybitEnvironment::parse(" TESTNET "),
+                Some(BybitEnvironment::Testnet)
+            );
         }
         assert_eq!(BybitEnvironment::parse("demo"), None);
     }
@@ -936,7 +1062,10 @@ mod tests {
         assert_eq!(wallet.coins[0].coin, "USDT");
         assert_eq!(wallet.coins[0].equity, 10_100.5);
         assert_eq!(wallet.coins[0].available_to_withdraw, 9_000.0);
-        assert_eq!(wallet.coins[1].available_to_withdraw, 0.0, "the field is absent");
+        assert_eq!(
+            wallet.coins[1].available_to_withdraw, 0.0,
+            "the field is absent"
+        );
     }
 
     use super::fixtures::{ORDERS, POSITIONS};
@@ -1075,12 +1204,93 @@ mod tests {
         assert!(!is_fresh(start, start + Duration::from_secs(60)));
     }
 
-    // MARK: The boundary
+    // MARK: The server's clock
 
+    /// The answer the time endpoint gives, as Bybit sends it.
+    const TIME: &str = r#"{"retCode":0,"retMsg":"OK","result":{"timeSecond":"1795964292",
+        "timeNano":"1795964292930921417"},"retExtInfo":{},"time":1795964292930}"#;
+
+    #[test]
+    fn the_server_time_is_read_from_the_answer() {
+        assert_eq!(parse_server_time(TIME), Some(1_795_964_292_930));
+        // Without the millisecond field, the whole seconds are what there is.
+        let seconds_only = r#"{"retCode":0,"result":{"timeSecond":"1795964292"}}"#;
+        assert_eq!(parse_server_time(seconds_only), Some(1_795_964_292_000));
+        // A refusal, or something that is not the time at all, teaches nothing.
+        assert_eq!(
+            parse_server_time(r#"{"retCode":10002,"retMsg":"no","result":{}}"#),
+            None
+        );
+        assert_eq!(parse_server_time("not json"), None);
+        assert_eq!(parse_server_time(r#"{"retCode":0,"result":{}}"#), None);
+        assert_eq!(
+            parse_server_time(r#"{"retCode":0,"result":{"timeSecond":"soon"}}"#),
+            None
+        );
+    }
+
+    #[test]
+    fn a_request_is_stamped_behind_the_server_and_never_in_its_future() {
+        // Bybit's own clock, less the guard: accepted even when this machine runs fast.
+        assert_eq!(
+            request_timestamp(Some(1_795_964_292_930), 1_795_964_293_500),
+            1_795_964_292_930 - TIMESTAMP_GUARD_MS
+        );
+        // Never told: this machine's clock, as before.
+        assert_eq!(
+            request_timestamp(None, 1_795_964_293_500),
+            1_795_964_293_500
+        );
+        assert!(TIMESTAMP_GUARD_MS < RECV_WINDOW_MS as i64);
+    }
+
+    #[test]
+    fn a_clock_set_under_a_learned_offset_means_the_offset_is_learned_again() {
+        // A clock that kept time describes the offset still.
+        assert!(offset_still_describes(1_000_000, 1_000_000, 0));
+        assert!(offset_still_describes(1_060_000, 1_000_000, 60_000));
+        // Set by hand, or corrected by the network: the offset no longer fits this clock.
+        assert!(!offset_still_describes(1_000_000 + 3_600_000, 1_000_000, 0));
+        assert!(!offset_still_describes(1_000_000 - 5_500_000, 1_000_000, 0));
+        // The machine's own small error is not a setting, but the guard has to cover every jump
+        // that is tolerated, or a tolerated one puts the stamp in the server's future.
+        assert!(offset_still_describes(1_000_000 + 100, 1_000_000, 0));
+        assert!(!offset_still_describes(
+            1_000_000 + CLOCK_JUMP_MS + 1,
+            1_000_000,
+            0
+        ));
+        assert!(CLOCK_JUMP_MS < TIMESTAMP_GUARD_MS);
+    }
+
+    // MARK: The live account
+
+    #[test]
+    #[ignore = "asks Bybit with the saved key"]
+    fn probe_the_live_account() {
+        let client = BybitReadClient::from_saved(BybitEnvironment::Mainnet).expect("a key");
+        let local = crate::clock::now_ms();
+        let server = server_now_ms(BybitEnvironment::Mainnet, Instant::now());
+        println!("local clock {local}, server clock {server:?}");
+        match client.snapshot() {
+            Ok(snapshot) => println!(
+                "ok: equity {}, positions {}, orders {}",
+                snapshot.wallet.total_equity,
+                snapshot.positions.len(),
+                snapshot.orders.len()
+            ),
+            Err(error) => println!("failed: {error}"),
+        }
+    }
+
+    // MARK: The boundary
     fn production(path: &str) -> String {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let text = std::fs::read_to_string(root.join(path)).expect("a source file");
-        text.split("\n#[cfg(test)]\nmod ").next().unwrap_or(&text).to_owned()
+        text.split("\n#[cfg(test)]\nmod ")
+            .next()
+            .unwrap_or(&text)
+            .to_owned()
     }
 
     /// This panel reads. Nothing in its files may name a write: an order, a transfer, a
@@ -1118,17 +1328,24 @@ mod tests {
         }
     }
 
-    /// Every request this panel makes is a GET, and every GET is one of the four reads.
+    /// Every request this panel makes is a GET, and every GET is one of the four account reads or
+    /// the clock's public time.
     #[test]
-    fn the_panel_asks_only_the_four_reads() {
+    fn the_panel_asks_only_the_four_reads_and_the_clock() {
         let text = production("src/service/market/bybit_account.rs");
-        for path in [WALLET_PATH, POSITIONS_PATH, ORDERS_PATH, API_KEY_PATH] {
+        for path in [
+            WALLET_PATH,
+            POSITIONS_PATH,
+            ORDERS_PATH,
+            API_KEY_PATH,
+            TIME_PATH,
+        ] {
             assert!(text.contains(path), "{path} is missing");
         }
         let paths: Vec<&str> = text
             .match_indices("\"/v5/")
             .map(|(at, _)| &text[at + 1..at + 40])
             .collect();
-        assert_eq!(paths.len(), 4, "{paths:?}");
+        assert_eq!(paths.len(), 5, "{paths:?}");
     }
 }
