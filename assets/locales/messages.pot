@@ -271,6 +271,10 @@ msgstr ""
 msgid "A chart type Svechka doesn’t draw: your usual one is used"
 msgstr ""
 
+#: src/ui/bybit/order_card.rs
+msgid "A check first, then the send: nothing leaves this page in one press."
+msgstr ""
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "A copy kept in the drawing: later changes to the chart do not move it."
 msgstr ""
@@ -388,6 +392,10 @@ msgstr ""
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid ""
 "A made-up run between the two points: not a forecast, and never real candles."
+msgstr ""
+
+#: src/ui/bybit/order_card.rs
+msgid "A market order has no price."
 msgstr ""
 
 #: src/model/indicators/catalog.rs
@@ -2538,6 +2546,7 @@ msgid "Buttons"
 msgstr ""
 
 #: src/service/market/venue_account.rs
+#: src/ui/bybit/order_card.rs
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr ""
@@ -2682,6 +2691,7 @@ msgstr ""
 #: src/ui/alert/editor.rs
 #: src/ui/alert/pine_editor.rs
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/chart/settings/compare.rs
 #: src/ui/chart/settings/templates/mod.rs
 #: src/ui/drawing/content/sheet.rs
@@ -3133,6 +3143,7 @@ msgstr ""
 msgid "Charts that already use it keep their look."
 msgstr ""
 
+#: src/ui/bybit/order_card.rs
 #: src/ui/trade/tables.rs
 msgid "Check"
 msgstr ""
@@ -7934,6 +7945,10 @@ msgstr ""
 msgid "In profit"
 msgstr ""
 
+#: src/ui/bybit/order_card.rs
+msgid "In the market's base coin, for example 0.001 BTC."
+msgstr ""
+
 #: src/ui/chart/settings/compare.rs
 msgid ""
 "In the symbol search (⌘K), ⌥↵ adds the highlighted market to this chart."
@@ -8692,6 +8707,7 @@ msgid ""
 msgstr ""
 
 #: src/model/broker/ticket.rs
+#: src/ui/bybit/order_card.rs
 msgid "Limit"
 msgstr ""
 
@@ -9414,6 +9430,7 @@ msgstr ""
 #: src/trading/edit/mod.rs
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/mod.rs
+#: src/ui/bybit/order_card.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/trade/tables.rs
 msgid "Market"
@@ -11515,6 +11532,7 @@ msgid "Orange"
 msgstr ""
 
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/order_card.rs
 msgid "Order"
 msgstr ""
 
@@ -11560,6 +11578,10 @@ msgid ""
 "available funds: {available}."
 msgstr ""
 
+#: src/ui/bybit/order_card.rs
+msgid "Order sent: {id}"
+msgstr ""
+
 #: src/ui/trade/order_sheet/form.rs
 msgid "Order value"
 msgstr ""
@@ -11571,6 +11593,10 @@ msgstr ""
 
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Orders are available as soon as it is connected."
+msgstr ""
+
+#: src/ui/bybit/order_card.rs
+msgid "Orders are sent to Bybit only for now."
 msgstr ""
 
 #: src/trading/broker/backend.rs
@@ -12351,6 +12377,7 @@ msgid "Post"
 msgstr ""
 
 #: src/trading/confirm.rs
+#: src/ui/bybit/order_card.rs
 #: src/ui/trade/order_sheet/form.rs
 msgid "Post only"
 msgstr ""
@@ -12466,6 +12493,7 @@ msgstr ""
 #: src/trading/edit/mod.rs
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/mod.rs
+#: src/ui/bybit/order_card.rs
 #: src/ui/chart/settings/overlay.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -12748,6 +12776,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/bybit/mod.rs
+#: src/ui/bybit/order_card.rs
 #: src/ui/portfolio/asset_detail.rs
 #: src/ui/portfolio/holdings.rs
 #: src/ui/portfolio/import_preview.rs
@@ -13048,6 +13077,7 @@ msgstr ""
 msgid "Redo ({shortcut})"
 msgstr ""
 
+#: src/ui/bybit/order_card.rs
 #: src/ui/trade/order_sheet/form.rs
 msgid "Reduce only"
 msgstr ""
@@ -14701,6 +14731,7 @@ msgid ""
 msgstr ""
 
 #: src/service/market/venue_account.rs
+#: src/ui/bybit/order_card.rs
 #: src/ui/trade/fields.rs
 msgid "Sell"
 msgstr ""
@@ -14768,6 +14799,10 @@ msgstr ""
 
 #: src/ui/webhook/editor.rs
 msgid "Send in a custom header…"
+msgstr ""
+
+#: src/ui/bybit/order_card.rs
+msgid "Send the order"
 msgstr ""
 
 #: src/ui/webhook/settings.rs
@@ -16383,6 +16418,10 @@ msgid ""
 "Takes the chart type and its settings too. Another type redraws the chart."
 msgstr ""
 
+#: src/ui/bybit/order_card.rs
+msgid "Talking to Bybit…"
+msgstr ""
+
 #: src/model/chart/snapshot/studio.rs
 msgid "Tall portrait"
 msgstr ""
@@ -17070,6 +17109,10 @@ msgstr ""
 msgid "The exchange sent an answer Svechka could not read: {error}"
 msgstr ""
 
+#: src/ui/bybit/order_card.rs
+msgid "The exchange's own name, such as BTCUSDT."
+msgstr ""
+
 #: src/pine_studio/debug/panel/lists.rs
 msgid ""
 "The expression of a request.security() runs on its own bars, in its own state."
@@ -17260,6 +17303,10 @@ msgstr ""
 msgid "The model list stopped unexpectedly."
 msgstr ""
 
+#: src/ui/bybit/order_card.rs
+msgid "The most a buy pays, or the least a sell takes."
+msgstr ""
+
 #: src/platform.rs
 msgid "The most a credential with remote access can do, even on this Mac."
 msgstr ""
@@ -17307,6 +17354,14 @@ msgid ""
 "again."
 msgstr ""
 
+#: src/ui/bybit/order_card.rs
+msgid "The order checks out."
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "The order could not be cancelled: {error}"
+msgstr ""
+
 #: src/ui/trade/order_sheet/status.rs
 msgid "The order could not be checked."
 msgstr ""
@@ -17330,6 +17385,10 @@ msgstr ""
 
 #: src/ui/broker/panel.rs
 msgid "The order was found and is placed."
+msgstr ""
+
+#: src/ui/bybit/order_card.rs
+msgid "The order was not sent: {error}"
 msgstr ""
 
 #: src/ui/chart/settings/canvas.rs
@@ -18032,6 +18091,10 @@ msgstr ""
 
 #: src/model/alert/pine.rs
 msgid "This indicator is no longer applied to the chart."
+msgstr ""
+
+#: src/ui/bybit/order_card.rs
+msgid "This is Bybit mainnet: the order spends real money."
 msgstr ""
 
 #: src/model/portfolio/cloud/mod.rs
@@ -22255,6 +22318,14 @@ msgstr ""
 
 #: src/ui/paper/chart_trading.rs
 msgid "{side} at {price}"
+msgstr ""
+
+#: src/ui/bybit/order_card.rs
+msgid "{side} {amount} at the market · {network}"
+msgstr ""
+
+#: src/ui/bybit/order_card.rs
+msgid "{side} {amount} at {price} · limit · {network}"
 msgstr ""
 
 #: src/ui/paper/chart_trading.rs

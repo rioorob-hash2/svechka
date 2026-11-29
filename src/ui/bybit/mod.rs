@@ -9,6 +9,7 @@
 
 use crate::i18n::tr;
 use crate::service::market::account_levels::SHOW_ON_CHART_SETTING;
+use crate::service::market::bybit_trading::BybitTrader;
 use crate::service::market::venue_account::{
     self, AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, NETWORK_SETTING, Network,
     OpenOrder, Position, VENUE_SETTING, Venue,
@@ -20,6 +21,9 @@ use crate::ui::kit;
 use crate::ui::kit::time_text;
 use crate::ui::theme;
 use eframe::egui;
+use order_card::OrderCard;
+
+mod order_card;
 use std::time::{Duration, Instant};
 
 /// Whether a key is saved for an exchange: the page's empty state asks before a request can.
@@ -59,6 +63,10 @@ pub struct BybitTab {
     last_started: Option<Instant>,
     /// The Refresh button was pressed: ask again even inside the fifteen seconds.
     refresh: bool,
+    /// The order card at the foot of the page, and a cancellation in flight.
+    order: OrderCard,
+    cancelling: Option<Pending<Result<(), String>>>,
+    cancel_error: Option<String>,
     actions: Vec<BybitAction>,
 }
 
@@ -94,6 +102,9 @@ impl BybitTab {
             pending: None,
             last_started: None,
             refresh: false,
+            order: OrderCard::default(),
+            cancelling: None,
+            cancel_error: None,
             actions: Vec::new(),
         }
     }
@@ -167,6 +178,7 @@ impl BybitTab {
     }
 
     fn poll(&mut self) {
+        self.poll_cancel();
         let Some(pending) = &mut self.pending else {
             return;
         };
@@ -184,6 +196,22 @@ impl BybitTab {
                 self.error = None;
             }
             Err(error) => self.error = Some(error.to_string()),
+        }
+    }
+
+    /// The cancellation's answer: the account is read again either way, because an order
+    /// that vanished is news too.
+    fn poll_cancel(&mut self) {
+        let Some(answer) = self.cancelling.as_mut().and_then(|pending| pending.poll()) else {
+            return;
+        };
+        self.cancelling = None;
+        match answer {
+            Ok(()) => {
+                self.cancel_error = None;
+                self.refresh = true;
+            }
+            Err(error) => self.cancel_error = Some(error),
         }
     }
 
@@ -329,6 +357,14 @@ impl BybitTab {
         self.show_positions(ui, &snapshot);
         ui.add_space(12.0);
         self.show_orders(ui, &snapshot);
+        // The market defaults to what the account already holds: closing a position is
+        // the order most people place from here.
+        if let Some(symbol) = default_symbol(&snapshot) {
+            self.order.suggest_symbol(&symbol);
+        }
+        if self.order.show(ui, self.venue, self.environment) {
+            self.refresh = true;
+        }
     }
 
     /// No key saved: the page is one call to action, and the way to it.
@@ -579,7 +615,7 @@ impl BybitTab {
         });
     }
 
-    fn show_orders(&self, ui: &mut egui::Ui, snapshot: &AccountSnapshot) {
+    fn show_orders(&mut self, ui: &mut egui::Ui, snapshot: &AccountSnapshot) {
         kit::card_frame(false).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(kit::text(
@@ -594,7 +630,7 @@ impl BybitTab {
                 return;
             }
             egui::Grid::new(("bybit-orders", self.id))
-                .num_columns(7)
+                .num_columns(8)
                 .striped(true)
                 .spacing([18.0, 6.0])
                 .show(ui, |ui| {
@@ -606,6 +642,7 @@ impl BybitTab {
                         tr!("Price"),
                         tr!("Status"),
                         tr!("Placed"),
+                        "",
                     ] {
                         ui.label(kit::text(
                             title,
@@ -615,11 +652,36 @@ impl BybitTab {
                         ));
                     }
                     ui.end_row();
+                    let ctx = ui.ctx().clone();
                     for order in &snapshot.orders {
                         order_row(ui, order);
+                        let busy = self.cancelling.is_some();
+                        let id = order.order_id.clone();
+                        if kit::destructive_button(ui, tr!("Cancel")).clicked() && !busy {
+                            let network = self.environment;
+                            let symbol = order.symbol.clone();
+                            self.cancel_error = None;
+                            self.cancelling = Some(work_queue::start(Some(&ctx), move || {
+                                BybitTrader::from_saved(network)
+                                    .and_then(|trader| trader.cancel(&symbol, &id))
+                                    .map_err(|error| error.to_string())
+                            }));
+                        }
                         ui.end_row();
                     }
                 });
+            if let Some(error) = &self.cancel_error {
+                ui.add_space(6.0);
+                ui.label(kit::text(
+                    tr!(
+                        "The order could not be cancelled: {error}",
+                        error = error.clone()
+                    ),
+                    kit::size::CAPTION + 0.5,
+                    kit::REGULAR,
+                    theme::ORANGE,
+                ));
+            }
         });
     }
 }
@@ -708,6 +770,17 @@ fn position_row(ui: &mut egui::Ui, position: &Position) {
         crate::format::price(position.liq_price),
         theme::text_secondary(),
     );
+}
+
+/// The market the order card opens with: the first open position's, else the first working
+/// order's, else nothing (the field keeps its placeholder).
+fn default_symbol(snapshot: &AccountSnapshot) -> Option<String> {
+    snapshot
+        .positions
+        .iter()
+        .find(|position| position.is_open())
+        .map(|position| position.symbol.clone())
+        .or_else(|| snapshot.orders.first().map(|order| order.symbol.clone()))
 }
 
 fn order_row(ui: &mut egui::Ui, order: &OpenOrder) {

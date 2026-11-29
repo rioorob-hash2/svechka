@@ -503,16 +503,21 @@ mod tests {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         let text = std::fs::read_to_string(root.join("src/service/market/bybit_trading.rs"))
             .expect("a source file");
-        let production = text
-            .split("\n#[cfg(test)]\nmod ")
-            .next()
-            .unwrap_or(&text)
-            .to_owned();
-        let paths: Vec<&str> = production
+        // A checkout's line endings are not the code's: Windows writes CRLF.
+        let (production, _) = text.split_once("\n#[cfg(test)]").unwrap_or((&text, ""));
+        let paths: Vec<String> = production
             .match_indices("\"/v5/order/")
-            .map(|(at, _)| &production[at + 1..at + 30])
+            .map(|(at, _)| {
+                production[at + 1..]
+                    .split('"')
+                    .next()
+                    .unwrap_or_default()
+                    .to_owned()
+            })
             .collect();
         assert_eq!(paths.len(), 2, "{paths:?}");
+        assert!(paths.iter().any(|path| path == CREATE_PATH), "{paths:?}");
+        assert!(paths.iter().any(|path| path == CANCEL_PATH), "{paths:?}");
         assert!(!production.contains("withdraw\""), "no withdrawal is sent");
         assert!(!production.contains("transfer"), "no transfer is sent");
     }

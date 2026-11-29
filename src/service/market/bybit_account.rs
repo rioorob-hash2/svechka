@@ -985,10 +985,22 @@ mod tests {
     fn production(path: &str) -> String {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let text = std::fs::read_to_string(root.join(path)).expect("a source file");
-        text.split("\n#[cfg(test)]\nmod ")
-            .next()
-            .unwrap_or(&text)
-            .to_owned()
+        // A checkout's line endings are not the code's: Windows writes CRLF.
+        let (production, _) = text.split_once("\n#[cfg(test)]").unwrap_or((&text, ""));
+        production.to_owned()
+    }
+
+    /// The `/v5/…` literals a production part names, exactly as written.
+    fn paths_in(text: &str) -> Vec<String> {
+        text.match_indices("\"/v5/")
+            .map(|(at, _)| {
+                text[at + 1..]
+                    .split('"')
+                    .next()
+                    .unwrap_or_default()
+                    .to_owned()
+            })
+            .collect()
     }
 
     /// This panel reads. Nothing in its files may name a write: an order, a transfer, a
@@ -1038,10 +1050,20 @@ mod tests {
         ] {
             assert!(text.contains(path), "{path} is missing");
         }
-        let paths: Vec<&str> = text
-            .match_indices("\"/v5/")
-            .map(|(at, _)| &text[at + 1..at + 40])
-            .collect();
-        assert_eq!(paths.len(), 5, "{paths:?}");
+        let paths = paths_in(&text);
+        let expected = [
+            WALLET_PATH,
+            POSITIONS_PATH,
+            ORDERS_PATH,
+            API_KEY_PATH,
+            TIME_PATH,
+        ];
+        for path in expected {
+            assert!(
+                paths.iter().any(|found| found == path),
+                "{path} is not a literal in this file: {paths:?}"
+            );
+        }
+        assert_eq!(paths.len(), expected.len(), "{paths:?}");
     }
 }

@@ -80,12 +80,6 @@ fn with_backend(venue: Venue, backend: Box<dyn KeyBackend>) -> ExchangeKeyStore 
     ExchangeKeyStore::new(backend, scope(venue), ACCOUNT, None)
 }
 
-/// Whether a key is saved for this exchange, for anything that only needs to know (the panel's
-/// empty state): attributes only, so it never prompts.
-pub fn configured(venue: Venue) -> bool {
-    store(venue).is_configured()
-}
-
 /// The saved key, or `None` when its halves are not there.
 pub fn credentials(venue: Venue) -> Option<ExchangeCredentials> {
     let store = store(venue);

@@ -23568,3 +23568,64 @@ msgstr "Триггер, тейк-профит и стоп не могут быт
 msgid "That order cannot be cancelled: it has no market or no id."
 msgstr "Этот ордер нельзя отменить: у него нет рынка или номера."
 
+
+#: src/ui/bybit/order_card.rs
+msgid "A check first, then the send: nothing leaves this page in one press."
+msgstr "Сначала проверка, потом отправка: одним нажатием отсюда ничего не уходит."
+
+#: src/ui/bybit/order_card.rs
+msgid "A market order has no price."
+msgstr "У рыночного ордера нет цены."
+
+#: src/ui/bybit/order_card.rs
+msgid "In the market's base coin, for example 0.001 BTC."
+msgstr "В базовой монете рынка, например 0.001 BTC."
+
+#: src/ui/bybit/order_card.rs
+msgid "Order sent: {id}"
+msgstr "Ордер отправлен: {id}"
+
+#: src/ui/bybit/order_card.rs
+msgid "Orders are sent to Bybit only for now."
+msgstr "Ордера пока отправляются только на Bybit."
+
+#: src/ui/bybit/order_card.rs
+msgid "{side} {amount} at {price} · limit · {network}"
+msgstr "{side} {amount} по {price} · лимит · {network}"
+
+#: src/ui/bybit/order_card.rs
+msgid "{side} {amount} at the market · {network}"
+msgstr "{side} {amount} по рынку · {network}"
+
+#: src/ui/bybit/order_card.rs
+msgid "Send the order"
+msgstr "Отправить ордер"
+
+#: src/ui/bybit/order_card.rs
+msgid "Talking to Bybit…"
+msgstr "Разговор с Bybit…"
+
+#: src/ui/bybit/order_card.rs
+msgid "The exchange's own name, such as BTCUSDT."
+msgstr "Имя рынка так, как его пишет биржа, например BTCUSDT."
+
+#: src/ui/bybit/order_card.rs
+msgid "The most a buy pays, or the least a sell takes."
+msgstr "Больше всего, что заплатит покупка, или меньше всего, что возьмёт продажа."
+
+#: src/ui/bybit/order_card.rs
+msgid "The order checks out."
+msgstr "Ордер прошёл проверку."
+
+#: src/ui/bybit/order_card.rs
+msgid "The order could not be cancelled: {error}"
+msgstr "Ордер не удалось отменить: {error}"
+
+#: src/ui/bybit/order_card.rs
+msgid "The order was not sent: {error}"
+msgstr "Ордер не отправлен: {error}"
+
+#: src/ui/bybit/order_card.rs
+msgid "This is Bybit mainnet: the order spends real money."
+msgstr "Это Bybit mainnet: ордер тратит настоящие деньги."
+

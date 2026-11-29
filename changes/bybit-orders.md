@@ -1,0 +1,1 @@
+new: An order card at the foot of the account tab places a limit or a market order on Bybit for the market you type (the first open position when you have one), and cancels a working order from its row — after a check that the key may trade and a confirmation that says what will be sent; testnet or mainnet is written on the confirmation.

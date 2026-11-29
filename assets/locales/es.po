@@ -21796,3 +21796,64 @@ msgstr "El disparador, el take profit y el stop no pueden ser negativos."
 msgid "That order cannot be cancelled: it has no market or no id."
 msgstr "Esa orden no se puede cancelar: le falta mercado o id."
 
+
+#: src/ui/bybit/order_card.rs
+msgid "A check first, then the send: nothing leaves this page in one press."
+msgstr "Primero la comprobación, después el envío: nada sale de esta página con una sola pulsación."
+
+#: src/ui/bybit/order_card.rs
+msgid "A market order has no price."
+msgstr "Una orden a mercado no tiene precio."
+
+#: src/ui/bybit/order_card.rs
+msgid "In the market's base coin, for example 0.001 BTC."
+msgstr "En la moneda base del mercado, por ejemplo 0,001 BTC."
+
+#: src/ui/bybit/order_card.rs
+msgid "Order sent: {id}"
+msgstr "Orden enviada: {id}"
+
+#: src/ui/bybit/order_card.rs
+msgid "Orders are sent to Bybit only for now."
+msgstr "Por ahora las órdenes solo se envían a Bybit."
+
+#: src/ui/bybit/order_card.rs
+msgid "{side} {amount} at {price} · limit · {network}"
+msgstr "{side} {amount} a {price} · límite · {network}"
+
+#: src/ui/bybit/order_card.rs
+msgid "{side} {amount} at the market · {network}"
+msgstr "{side} {amount} a mercado · {network}"
+
+#: src/ui/bybit/order_card.rs
+msgid "Send the order"
+msgstr "Enviar la orden"
+
+#: src/ui/bybit/order_card.rs
+msgid "Talking to Bybit…"
+msgstr "Hablando con Bybit…"
+
+#: src/ui/bybit/order_card.rs
+msgid "The exchange's own name, such as BTCUSDT."
+msgstr "El nombre propio del exchange, por ejemplo BTCUSDT."
+
+#: src/ui/bybit/order_card.rs
+msgid "The most a buy pays, or the least a sell takes."
+msgstr "Lo máximo que paga una compra, o lo mínimo que toma una venta."
+
+#: src/ui/bybit/order_card.rs
+msgid "The order checks out."
+msgstr "La orden pasa la comprobación."
+
+#: src/ui/bybit/order_card.rs
+msgid "The order could not be cancelled: {error}"
+msgstr "No se pudo cancelar la orden: {error}"
+
+#: src/ui/bybit/order_card.rs
+msgid "The order was not sent: {error}"
+msgstr "La orden no se envió: {error}"
+
+#: src/ui/bybit/order_card.rs
+msgid "This is Bybit mainnet: the order spends real money."
+msgstr "Esto es Bybit mainnet: la orden gasta dinero real."
+

@@ -672,6 +672,14 @@ pub(crate) mod fixtures {
     pub(crate) const EMPTY: &str = r#"{"code":"0","msg":"","data":[]}"#;
 }
 
+/// The file as written, without the module of its own tests; the split ignores
+/// the checkout's line endings, because Windows writes CRLF.
+#[cfg(test)]
+fn split_at_tests(text: &str) -> String {
+    let (production, _) = text.split_once("\n#[cfg(test)]").unwrap_or((text, ""));
+    production.to_owned()
+}
+
 #[cfg(test)]
 mod tests {
     use super::fixtures;
@@ -1057,10 +1065,7 @@ mod tests {
     fn production(path: &str) -> String {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"));
         let text = std::fs::read_to_string(root.join(path)).expect("a source file");
-        text.split("\n#[cfg(test)]\nmod ")
-            .next()
-            .unwrap_or(&text)
-            .to_owned()
+        split_at_tests(&text)
     }
 
     /// This panel reads. Nothing here may name a write, and every read goes through the one signed
