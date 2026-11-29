@@ -432,7 +432,7 @@ fn fetched_data_that_cannot_be_set_aside_holds_the_checkpoint_until_it_arrives_a
         before,
         "moved past a record that was never kept"
     );
-    assert!(last_error(&b).is_some_and(|m| m.contains("keep what iCloud sent")));
+    assert!(last_error(&b).is_some_and(|m| m.contains("keep what Svechka Sync sent")));
 
     // The next launch, with a working disk, gets the record again and keeps it.
     b.store

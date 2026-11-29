@@ -6,10 +6,11 @@ pub mod merge;
 pub mod outbox;
 pub mod scripts;
 
+use crate::i18n::tr;
 use crate::store::sync::RawDataError;
 
-/// Why a sync step could not read or change this Mac's data. The messages are what the iCloud
-/// Sync page shows after "Could not …:".
+/// Why a sync step could not read or change this computer's data. The messages are what the
+/// Svechka Sync page shows after "Could not …:".
 #[derive(Debug, thiserror::Error)]
 pub enum SyncError {
     #[error(transparent)]
@@ -19,7 +20,7 @@ pub enum SyncError {
     #[error(transparent)]
     RawData(#[from] RawDataError),
     /// An account was bound before this database had a sync identity (`account::enable`).
-    #[error("this Mac has not been set up for iCloud Sync")]
+    #[error("{}", tr!("this computer has not been set up for Svechka Sync"))]
     NoSyncState,
     /// A file beside the database, such as the backup made before an account change.
     #[error(transparent)]

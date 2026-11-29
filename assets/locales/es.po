@@ -2848,10 +2848,6 @@ msgstr "Comprobando"
 msgid "Checking for updates…"
 msgstr "Buscando actualizaciones…"
 
-#: src/ui/settings/sync.rs
-msgid "Checking iCloud…"
-msgstr "Comprobando iCloud…"
-
 #: src/ui/settings/brokers.rs
 msgid "Checking the key…"
 msgstr "Comprobando la clave…"
@@ -3818,10 +3814,6 @@ msgstr "No se ha podido aplicar esa elección: {error}"
 msgid "Could not clear them: {error}"
 msgstr "No se han podido borrar: {error}"
 
-#: src/host/sync/mod.rs
-msgid "Could not combine this Mac's data with iCloud's: {error}"
-msgstr "No se han podido combinar los datos de este Mac con los de iCloud: {error}"
-
 #: src/service/update/check.rs
 msgid "Could not compare version {current}."
 msgstr "No se ha podido comparar la versión {current}."
@@ -3847,10 +3839,6 @@ msgstr "No se ha podido dibujar la imagen."
 msgid "Could not find a folder to save the image in."
 msgstr "No se ha encontrado una carpeta donde guardar la imagen."
 
-#: src/host/sync/mod.rs
-msgid "Could not finish deleting iCloud data: {error}"
-msgstr "No se ha podido terminar de eliminar los datos de iCloud: {error}"
-
 #: src/service/update/install/mod.rs
 msgid "Could not install the new app: {error}"
 msgstr "No se ha podido instalar la nueva app: {error}"
@@ -3858,10 +3846,6 @@ msgstr "No se ha podido instalar la nueva app: {error}"
 #: src/service/update/install/mod.rs
 msgid "Could not install the new app: {error}. Putting the old one back failed too ({restore}). It is at {old}: move it to {current} to get it back."
 msgstr "No se ha podido instalar la nueva app: {error}. Tampoco se ha podido restaurar la anterior ({restore}). Está en {old}: muévela a {current} para recuperarla."
-
-#: src/host/sync/mod.rs
-msgid "Could not keep those items in iCloud: {error}"
-msgstr "No se han podido conservar esos elementos en iCloud: {error}"
 
 #: src/host/sync/mod.rs
 msgid "Could not look for changes made on this Mac: {error}"
@@ -3882,10 +3866,6 @@ msgstr "No se ha podido abrir el diálogo de archivos: {error}"
 #: src/model/chart/snapshot/mod.rs
 msgid "Could not reach {label}. Check your connection."
 msgstr "No se ha podido contactar con {label}. Comprueba tu conexión."
-
-#: src/host/sync/mod.rs
-msgid "Could not read the sync state to save iCloud's changes."
-msgstr "No se ha podido leer el estado de sincronización para guardar los cambios de iCloud."
 
 #: src/service/update/code_signature.rs
 msgid "Could not read this app's signature: {error}"
@@ -3928,10 +3908,6 @@ msgid ""
 "Could not replace the key in secure storage, so nothing was changed ({error})."
 " Delete the “{item}” item in your keyring, then restart Svechka."
 msgstr "No se ha podido sustituir la clave en el almacenamiento seguro, así que no se ha cambiado nada ({error}). Elimina el elemento “{item}” de tu llavero y reinicia Svechka."
-
-#: src/host/sync/mod.rs
-msgid "Could not save changes from iCloud: {error}"
-msgstr "No se han podido guardar los cambios de iCloud: {error}"
 
 #: src/host/snapshot/mod.rs
 msgid "Could not save it: {error}"
@@ -3989,10 +3965,6 @@ msgstr "No se ha podido guardar: {error}"
 msgid "Could not send those deletions: {error}"
 msgstr "No se han podido enviar esas eliminaciones: {error}"
 
-#: src/host/sync/mod.rs
-msgid "Could not set up this Mac for iCloud Sync: {error}"
-msgstr "No se ha podido configurar este Mac para la sincronización con iCloud: {error}"
-
 #: src/pine_studio/ai/mod.rs
 msgid "Could not start the request."
 msgstr "No se ha podido iniciar la solicitud."
@@ -4000,14 +3972,6 @@ msgstr "No se ha podido iniciar la solicitud."
 #: src/host/sync/mod.rs
 msgid "Could not switch to that Apple Account: {error}"
 msgstr "No se ha podido cambiar a esa cuenta de Apple: {error}"
-
-#: src/host/sync/mod.rs
-msgid "Could not turn iCloud Sync off: {error}"
-msgstr "No se ha podido desactivar la sincronización con iCloud: {error}"
-
-#: src/host/sync/mod.rs
-msgid "Could not turn iCloud Sync on: {error}"
-msgstr "No se ha podido activar la sincronización con iCloud: {error}"
 
 #: src/service/update/archive.rs
 msgid "Could not unpack the download: {error}"
@@ -4530,10 +4494,6 @@ msgstr "Svechka la ha encontrado en este ordenador. Tú eliges qué se importa."
 msgid "Svechka is missing from {target} and the previous version is in {old}. Move it back, then try the update again."
 msgstr "Falta Svechka en {target} y la versión anterior está en {old}. Devuélvela a su sitio y vuelve a intentar la actualización."
 
-#: src/ui/settings/sync.rs
-msgid "Svechka is not allowed to use iCloud"
-msgstr "Svechka no tiene permiso para usar iCloud"
-
 #: src/service/update/install/app_bundle.rs
 msgid "Svechka is not running from an app bundle."
 msgstr "Svechka no se está ejecutando desde un paquete de app."
@@ -4585,14 +4545,6 @@ msgstr "Svechka {version} está listo. Svechka se cerrará y se volverá a abrir
 #: src/ui/window/update_indicator.rs
 msgid "Svechka {version} is ready. Restart to finish updating."
 msgstr "Svechka {version} está listo. Reinicia para terminar de actualizar."
-
-#: src/ui/settings/sync.rs
-msgid "Svechka's data in iCloud was deleted"
-msgstr "Los datos de Svechka en iCloud se eliminaron"
-
-#: src/ui/settings/sync.rs
-msgid "Svechka's data was deleted from iCloud"
-msgstr "Los datos de Svechka se eliminaron de iCloud"
 
 #: src/ui/drawing/properties/levels.rs
 msgid "Degree"
@@ -4670,21 +4622,9 @@ msgstr "Eliminar alerta"
 msgid "Delete alert at {price}"
 msgstr "Eliminar alerta en {price}"
 
-#: src/ui/settings/sync.rs
-msgid "Delete all Svechka data from iCloud?"
-msgstr "¿Eliminar todos los datos de Svechka de iCloud?"
-
 #: src/ui/drawing/layer/menu.rs
 msgid "Delete column"
 msgstr "Eliminar columna"
-
-#: src/ui/settings/sync.rs
-msgid "Delete iCloud Data"
-msgstr "Eliminar datos de iCloud"
-
-#: src/ui/settings/sync.rs
-msgid "Delete iCloud data"
-msgstr "Eliminar datos de iCloud"
 
 #: src/ui/portfolio/sheets.rs
 msgid "Delete portfolio"
@@ -4697,10 +4637,6 @@ msgstr "Eliminar fila"
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Delete template"
 msgstr "Eliminar plantilla"
-
-#: src/ui/settings/sync.rs
-msgid "Delete them from iCloud and your other Macs too?"
-msgstr "¿Eliminarlos también de iCloud y de tus otros Mac?"
 
 #: src/ui/alert/center.rs
 msgid "Delete this alert?"
@@ -7602,10 +7538,6 @@ msgstr "Conserva el tipo de este gráfico y cómo se construyen sus barras."
 msgid "Keeps what you typed. Saving will overwrite the file."
 msgstr "Conserva lo que has escrito. Al guardar se sobrescribirá el archivo."
 
-#: src/ui/settings/sync.rs
-msgid "Keeps your watchlists, layouts, drawings, templates, scripts, portfolios and paper-trading accounts the same on every Mac signed in to your Apple Account. Everything also stays on this Mac."
-msgstr "Mantiene iguales tus listas de seguimiento, diseños, dibujos, plantillas, scripts, carteras y cuentas de trading simulado en todos los Mac con tu cuenta de Apple. Todo se queda también en este Mac."
-
 #: src/model/pine/bundled/mod.rs
 msgid "Keltner Channels"
 msgstr "Canales de Keltner"
@@ -8715,10 +8647,6 @@ msgstr "Combinar todas las ventanas"
 #: src/ui/settings/sync.rs
 msgid "Merge Into This Account"
 msgstr "Combinar con esta cuenta"
-
-#: src/ui/settings/sync.rs
-msgid "Merge keeps everything from both. Using iCloud's data replaces this Mac's watchlists, layouts and templates after saving a copy you can restore; scripts, alerts, portfolios and paper accounts are always merged."
-msgstr "Combinar conserva todo de ambos. Usar los datos de iCloud reemplaza las listas de seguimiento, los diseños y las plantillas de este Mac tras guardar una copia que puedes restaurar; los scripts, las alertas, las carteras y las cuentas simuladas siempre se combinan."
 
 #: src/ui/webhook/picker.rs
 msgid "Message"
@@ -9875,10 +9803,6 @@ msgstr "No se conecta nada hasta que elijas. Puedes añadir o quitar plataformas
 msgid "Nothing is contacted: the card shows what the link says."
 msgstr "No se contacta con nada: la tarjeta muestra lo que dice el enlace."
 
-#: src/ui/settings/sync.rs
-msgid "Nothing is read from or sent to iCloud until you agree. You will choose how to combine data next."
-msgstr "No se lee ni se envía nada a iCloud hasta que aceptes. A continuación elegirás cómo combinar los datos."
-
 #: src/ui/settings/snapshots.rs
 msgid "Nothing is uploaded until you turn a host on"
 msgstr "No se sube nada hasta que actives un host"
@@ -10803,10 +10727,6 @@ msgstr "En pausa: otra cuenta de Apple"
 #: src/ui/webhook/editor.rs
 msgid "Paused: alerts skip this webhook."
 msgstr "En pausa: las alertas omiten este webhook."
-
-#: src/ui/settings/sync.rs
-msgid "Paused: iCloud data was removed"
-msgstr "En pausa: se eliminaron los datos de iCloud"
 
 #: src/host/paper/mod.rs
 msgid "Paused: two Macs changed this account. Placing an order here takes it over."
@@ -12041,14 +11961,6 @@ msgstr "Quitar {title}"
 #: src/ui/settings/card.rs
 msgid "Removed"
 msgstr "Eliminado"
-
-#: src/ui/settings/sync.rs
-msgid "Removed from iCloud"
-msgstr "Eliminado de iCloud"
-
-#: src/ui/settings/sync.rs
-msgid "Removes everything Svechka stored in your iCloud and turns sync off. Your data on this Mac is kept."
-msgstr "Elimina todo lo que Svechka guardó en tu iCloud y desactiva la sincronización. Tus datos en este Mac se conservan."
 
 #: src/ui/settings/brokers.rs
 msgid "Removing the key…"
@@ -13785,14 +13697,6 @@ msgstr "Inicio de sesión"
 msgid "Sign in to ImgBB, or create a free account."
 msgstr "Inicia sesión en ImgBB o crea una cuenta gratuita."
 
-#: src/ui/settings/sync.rs
-msgid "Sign in to iCloud to delete."
-msgstr "Inicia sesión en iCloud para eliminar."
-
-#: src/ui/settings/sync.rs
-msgid "Sign in to iCloud to sync"
-msgstr "Inicia sesión en iCloud para sincronizar"
-
 #: src/ui/mcp/activity.rs
 msgid "Sign-in refused"
 msgstr "Inicio de sesión rechazado"
@@ -14469,10 +14373,6 @@ msgstr "Símbolo, precio y diseño"
 #: src/ui/workspace/toolbar.rs
 msgid "Symbol: {symbol}. Search for another"
 msgstr "Símbolo: {symbol}. Buscar otro"
-
-#: src/ui/settings/sync.rs
-msgid "Sync Svechka data with iCloud"
-msgstr "Sincronizar datos de Svechka con iCloud"
 
 #: src/ui/settings/sync.rs
 msgid "Sync Now"
@@ -15995,10 +15895,6 @@ msgid_plural "This permanently deletes the portfolio and its {count} transaction
 msgstr[0] "Esto elimina definitivamente la cartera y su {count} transacción. No se puede deshacer."
 msgstr[1] "Esto elimina definitivamente la cartera y sus {count} transacciones. No se puede deshacer."
 
-#: src/ui/settings/sync.rs
-msgid "This permanently removes what Svechka synced to your private iCloud storage."
-msgstr "Esto elimina de forma permanente lo que Svechka sincronizó con tu almacenamiento privado de iCloud."
-
 #: src/pine_studio/profiler/ui.rs
 msgid "This profile is of earlier inputs or data. Its lines still match the editor."
 msgstr "Este perfil es de entradas o datos anteriores. Sus líneas siguen coincidiendo con el editor."
@@ -16534,10 +16430,6 @@ msgstr "Activar {what}"
 msgid "Turned off in Settings: skipped until you turn it back on"
 msgstr "Desactivado en Ajustes: se omite hasta que lo vuelvas a activar"
 
-#: src/ui/settings/sync.rs
-msgid "Turning sync off keeps all your data here and removes nothing from iCloud."
-msgstr "Desactivar la sincronización conserva todos tus datos aquí y no elimina nada de iCloud."
-
 #: src/ui/chart/settings/indicators.rs
 msgid "Turnover per candle, drawn along the bottom of the chart."
 msgstr "Volumen negociado por vela, dibujado en la parte inferior del gráfico."
@@ -16881,10 +16773,6 @@ msgstr "Usa https://, o http:// solo para un servidor en este Mac."
 #: src/platform.rs
 msgid "Use https://, or http:// only for a server on this computer."
 msgstr "Usa https://, o http:// solo para un servidor en este ordenador."
-
-#: src/ui/settings/sync.rs
-msgid "Use iCloud's Data"
-msgstr "Usar los datos de iCloud"
 
 #: src/ui/settings/broker_words.rs
 msgid "Use it to try the order ticket and its previews without a real account. Nothing here reaches your Coinbase account."
@@ -17769,10 +17657,6 @@ msgid "Your changes will be lost if you switch layouts without saving."
 msgstr "Perderás los cambios si cambias de diseño sin guardar."
 
 #: src/ui/settings/sync.rs
-msgid "Your data is stored in your private iCloud storage for Svechka, tied to your Apple Account. Pine scripts are synced as written, so remove any secrets you pasted into them."
-msgstr "Tus datos se guardan en tu almacenamiento privado de iCloud para Svechka, vinculado a tu cuenta de Apple. Los scripts de Pine se sincronizan tal cual están escritos, así que quita cualquier secreto que hayas pegado en ellos."
-
-#: src/ui/settings/sync.rs
 msgid "Your other Macs"
 msgstr "Tus otros Mac"
 
@@ -17999,56 +17883,6 @@ msgstr "ocurrencia #{n}"
 #: src/ui/settings/sync.rs src/ui/settings/window.rs
 msgid "Svechka Sync"
 msgstr "Svechka Sync"
-
-#: src/host/sync/mod.rs
-msgid "iCloud Sync did not start: could not set up this Mac ({error})."
-msgstr "La sincronización con iCloud no se ha iniciado: no se ha podido configurar este Mac ({error})."
-
-#: src/host/sync/mod.rs
-msgid "iCloud Sync is not included in this build of Svechka."
-msgstr "La sincronización con iCloud no está incluida en esta compilación de Svechka."
-
-#: src/ui/settings/sync.rs
-msgid "iCloud Sync isn't available"
-msgstr "La sincronización con iCloud no está disponible"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud already has Svechka data"
-msgstr "iCloud ya tiene datos de Svechka"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud environment"
-msgstr "Entorno de iCloud"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud has no Svechka data yet"
-msgstr "iCloud aún no tiene datos de Svechka"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud has {cloud} from {count} Mac. This Mac has {local}."
-msgid_plural "iCloud has {cloud} from {count} Macs. This Mac has {local}."
-msgstr[0] "iCloud tiene {cloud} de {count} Mac. Este Mac tiene {local}."
-msgstr[1] "iCloud tiene {cloud} de {count} Mac. Este Mac tiene {local}."
-
-#: src/ui/settings/sync.rs
-msgid "iCloud has {cloud}. This Mac has {local}."
-msgstr "iCloud tiene {cloud}. Este Mac tiene {local}."
-
-#: src/ui/settings/sync.rs
-msgid "iCloud is unavailable"
-msgstr "iCloud no está disponible"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud isn't set up for this release yet"
-msgstr "iCloud aún no está configurado para esta versión"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud refused the upload because this release's iCloud database has not been deployed to production yet. Nothing is lost: your changes keep waiting here and upload on their own once it is."
-msgstr "iCloud rechazó la subida porque la base de datos de iCloud de esta versión aún no se ha desplegado en producción. No se pierde nada: tus cambios siguen esperando aquí y se suben solos cuando lo esté."
-
-#: src/ui/settings/sync.rs
-msgid "iCloud storage is full"
-msgstr "El almacenamiento de iCloud está lleno"
 
 #: src/model/editor_theme/roles.rs
 msgid "if, else, for, while, switch, break, continue, in, to, once."
@@ -21474,10 +21308,6 @@ msgstr "Saldo de la cartera"
 msgid "API key"
 msgstr "Clave de API"
 
-#: src/host/sync/mod.rs
-msgid "iCloud Sync"
-msgstr "Sincronización de iCloud"
-
 #: src/ui/risk/mod.rs
 msgid "1 to 125"
 msgstr "1 a 125"
@@ -21709,4 +21539,212 @@ msgstr "TP {price}"
 #: src/ui/bybit/mod.rs
 msgid "Show the account on the chart"
 msgstr "Mostrar la cuenta en el gráfico"
+
+#: src/ui/settings/sync.rs
+msgid "Checking Svechka Sync…"
+msgstr "Comprobando Svechka Sync…"
+
+#: src/host/sync/mod.rs
+msgid "Could not combine this computer's data with Svechka Sync's: {error}"
+msgstr "No se han podido combinar los datos de este ordenador con los de Svechka Sync: {error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not finish deleting Svechka Sync data: {error}"
+msgstr "No se ha podido terminar de eliminar los datos de Svechka Sync: {error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not keep those items in Svechka Sync: {error}"
+msgstr "No se han podido conservar esos elementos en Svechka Sync: {error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not read the sync state to save Svechka Sync's changes."
+msgstr "No se ha podido leer el estado de sincronización para guardar los cambios de Svechka Sync."
+
+#: src/host/sync/mod.rs
+msgid "Could not save changes from Svechka Sync: {error}"
+msgstr "No se han podido guardar los cambios de Svechka Sync: {error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not set up this computer for Svechka Sync: {error}"
+msgstr "No se ha podido configurar este ordenador para Svechka Sync: {error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not turn Svechka Sync off: {error}"
+msgstr "No se ha podido desactivar Svechka Sync: {error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not turn Svechka Sync on: {error}"
+msgstr "No se ha podido activar Svechka Sync: {error}"
+
+#: src/ui/settings/sync.rs
+msgid "Delete Svechka Sync Data"
+msgstr "Eliminar datos de Svechka Sync"
+
+#: src/ui/settings/sync.rs
+msgid "Delete Svechka Sync data"
+msgstr "Eliminar datos de Svechka Sync"
+
+#: src/ui/settings/sync.rs
+msgid "Delete all Svechka data from Svechka Sync?"
+msgstr "¿Eliminar todos los datos de Svechka de Svechka Sync?"
+
+#: src/ui/settings/sync.rs
+msgid "Delete them from Svechka Sync and your other computers too?"
+msgstr "¿Eliminarlos también de Svechka Sync y de tus otros ordenadores?"
+
+#: src/ui/settings/sync.rs
+msgid "Keeps your watchlists, layouts, drawings, templates, scripts, portfolios and paper-trading accounts the same on every computer signed in to the same Svechka Sync account. Everything also stays on this computer."
+msgstr "Mantiene iguales tus listas de seguimiento, diseños, dibujos, plantillas, scripts, carteras y cuentas de trading simulado en todos los ordenadores con la misma cuenta de Svechka Sync. Todo se queda también en este ordenador."
+
+#: src/ui/settings/sync.rs
+msgid "Merge keeps everything from both. Using Svechka Sync's data replaces this computer's watchlists, layouts and templates after saving a copy you can restore; scripts, alerts, portfolios and paper accounts are always merged."
+msgstr "Combinar conserva todo de ambos. Usar los datos de Svechka Sync reemplaza las listas de seguimiento, los diseños y las plantillas de este ordenador tras guardar una copia que puedes restaurar; los scripts, las alertas, las carteras y las cuentas simuladas siempre se combinan."
+
+#: src/ui/settings/sync.rs
+msgid "Nothing is read from or sent to Svechka Sync until you agree. You will choose how to combine data next."
+msgstr "No se lee ni se envía nada a Svechka Sync hasta que aceptes. A continuación elegirás cómo combinar los datos."
+
+#: src/ui/settings/sync.rs
+msgid "Paused: Svechka Sync data was removed"
+msgstr "En pausa: se eliminaron los datos de Svechka Sync"
+
+#: src/ui/settings/sync.rs
+msgid "Removed from Svechka Sync"
+msgstr "Eliminado de Svechka Sync"
+
+#: src/ui/settings/sync.rs
+msgid "Removes everything Svechka stored in Svechka Sync and turns sync off. Your data on this computer is kept."
+msgstr "Elimina todo lo que Svechka guardó en Svechka Sync y desactiva la sincronización. Tus datos en este ordenador se conservan."
+
+#: src/ui/settings/sync.rs
+msgid "Sign in to Svechka Sync to delete."
+msgstr "Inicia sesión en Svechka Sync para eliminar."
+
+#: src/ui/settings/sync.rs
+msgid "Sign in to Svechka Sync to sync"
+msgstr "Inicia sesión en Svechka Sync para sincronizar"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync already has data"
+msgstr "Svechka Sync ya tiene datos"
+
+#: src/sync/transport/supabase/portfolio.rs
+msgid "Svechka Sync could not be reached."
+msgstr "No se ha podido contactar con Svechka Sync."
+
+#: src/host/sync/mod.rs
+msgid "Svechka Sync did not start: could not set up this computer ({error})."
+msgstr "La sincronización con Svechka Sync no se ha iniciado: no se ha podido configurar este ordenador ({error})."
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync didn't confirm the deletion ({message})."
+msgstr "Svechka Sync no ha confirmado la eliminación ({message})."
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync didn't confirm the deletion."
+msgstr "Svechka Sync no ha confirmado la eliminación."
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync environment"
+msgstr "Entorno de Svechka Sync"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync has no data yet"
+msgstr "Svechka Sync aún no tiene datos"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync has {cloud} from {count} computer. This computer has {local}."
+msgid_plural "Svechka Sync has {cloud} from {count} computers. This computer has {local}."
+msgstr[0] "Svechka Sync tiene {cloud} de {count} ordenador. Este ordenador tiene {local}."
+msgstr[1] "Svechka Sync tiene {cloud} de {count} ordenadores. Este ordenador tiene {local}."
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync has {cloud}. This computer has {local}."
+msgstr "Svechka Sync tiene {cloud}. Este ordenador tiene {local}."
+
+#: src/host/sync/mod.rs
+msgid "Svechka Sync is not included in this build of Svechka."
+msgstr "Svechka Sync no está incluida en esta compilación de Svechka."
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync is unavailable"
+msgstr "Svechka Sync no está disponible"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync isn't available"
+msgstr "Svechka Sync no está disponible"
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync isn't available right now."
+msgstr "Svechka Sync no está disponible ahora mismo."
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync isn't set up for this release yet"
+msgstr "Svechka Sync aún no está configurado para esta versión"
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync no longer has {count} item that is still on this computer. It was kept."
+msgid_plural "Svechka Sync no longer has {count} items that are still on this computer. They were kept."
+msgstr[0] "Svechka Sync ya no tiene {count} elemento que aún está en este ordenador. Se ha conservado."
+msgstr[1] "Svechka Sync ya no tiene {count} elementos que aún están en este ordenador. Se han conservado."
+
+#: src/sync/transport/supabase/portfolio.rs
+msgid "Svechka Sync refused the request (HTTP {status})."
+msgstr "Svechka Sync ha rechazado la solicitud (HTTP {status})."
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync refused the upload because this release's database has not been prepared yet. Nothing is lost: your changes keep waiting here and upload on their own once it is."
+msgstr "Svechka Sync ha rechazado la subida porque la base de datos de esta versión aún no está preparada. No se pierde nada: tus cambios siguen esperando aquí y se suben solos cuando lo esté."
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync storage is full"
+msgstr "El almacenamiento de Svechka Sync está lleno"
+
+#: src/sync/engine/core.rs
+msgid "Svechka couldn't reach Svechka Sync."
+msgstr "Svechka no ha podido contactar con Svechka Sync."
+
+#: src/sync/engine/core.rs
+msgid "Svechka isn't allowed to change this Svechka Sync data."
+msgstr "Svechka no tiene permiso para cambiar estos datos de Svechka Sync."
+
+#: src/ui/settings/sync.rs
+msgid "Svechka's data in Svechka Sync was deleted"
+msgstr "Los datos de Svechka en Svechka Sync se eliminaron"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka's data was deleted from Svechka Sync"
+msgstr "Los datos de Svechka se eliminaron de Svechka Sync"
+
+#: src/ui/settings/sync.rs
+msgid "Sync your data between your computers"
+msgstr "Tus datos, iguales en todos tus ordenadores"
+
+#: src/ui/settings/sync.rs
+msgid "This account is not allowed to use Svechka Sync"
+msgstr "Esta cuenta no tiene permiso para usar Svechka Sync"
+
+#: src/ui/settings/sync.rs
+msgid "This permanently removes what Svechka synced to Svechka Sync."
+msgstr "Esto elimina de forma permanente lo que Svechka sincronizó con Svechka Sync."
+
+#: src/ui/settings/sync.rs
+msgid "Turning sync off keeps all your data here and removes nothing from Svechka Sync."
+msgstr "Desactivar la sincronización conserva todos tus datos aquí y no elimina nada de Svechka Sync."
+
+#: src/ui/settings/sync.rs
+msgid "Use Svechka Sync's Data"
+msgstr "Usar los datos de Svechka Sync"
+
+#: src/ui/settings/sync.rs
+msgid "Your data is stored in Svechka Sync, under the account you signed in with. Pine scripts are synced as written, so remove any secrets you pasted into them."
+msgstr "Tus datos se guardan en Svechka Sync, con la cuenta con la que has iniciado sesión. Los scripts de Pine se sincronizan tal cual están escritos, así que quita cualquier secreto que hayas pegado en ellos."
+
+#: src/sync/engine/core.rs
+msgid "keep what Svechka Sync sent"
+msgstr "conservar lo que ha enviado Svechka Sync"
+
+#: src/sync/engine/mod.rs
+msgid "this computer has not been set up for Svechka Sync"
+msgstr "este ordenador no se ha configurado para Svechka Sync"
 

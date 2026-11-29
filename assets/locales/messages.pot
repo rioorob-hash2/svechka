@@ -3175,12 +3175,12 @@ msgstr ""
 msgid "Checking"
 msgstr ""
 
-#: src/ui/settings/about.rs
-msgid "Checking for updates…"
+#: src/ui/settings/sync.rs
+msgid "Checking Svechka Sync…"
 msgstr ""
 
-#: src/ui/settings/sync.rs
-msgid "Checking iCloud…"
+#: src/ui/settings/about.rs
+msgid "Checking for updates…"
 msgstr ""
 
 #: src/ui/settings/brokers.rs
@@ -4254,7 +4254,7 @@ msgid "Could not clear them: {error}"
 msgstr ""
 
 #: src/host/sync/mod.rs
-msgid "Could not combine this Mac's data with iCloud's: {error}"
+msgid "Could not combine this computer's data with Svechka Sync's: {error}"
 msgstr ""
 
 #: src/service/update/check.rs
@@ -4283,7 +4283,7 @@ msgid "Could not find a folder to save the image in."
 msgstr ""
 
 #: src/host/sync/mod.rs
-msgid "Could not finish deleting iCloud data: {error}"
+msgid "Could not finish deleting Svechka Sync data: {error}"
 msgstr ""
 
 #: src/service/update/install/mod.rs
@@ -4297,7 +4297,7 @@ msgid ""
 msgstr ""
 
 #: src/host/sync/mod.rs
-msgid "Could not keep those items in iCloud: {error}"
+msgid "Could not keep those items in Svechka Sync: {error}"
 msgstr ""
 
 #: src/host/sync/mod.rs
@@ -4321,7 +4321,7 @@ msgid "Could not reach {label}. Check your connection."
 msgstr ""
 
 #: src/host/sync/mod.rs
-msgid "Could not read the sync state to save iCloud's changes."
+msgid "Could not read the sync state to save Svechka Sync's changes."
 msgstr ""
 
 #: src/service/update/code_signature.rs
@@ -4371,7 +4371,7 @@ msgid ""
 msgstr ""
 
 #: src/host/sync/mod.rs
-msgid "Could not save changes from iCloud: {error}"
+msgid "Could not save changes from Svechka Sync: {error}"
 msgstr ""
 
 #: src/host/snapshot/mod.rs
@@ -4431,7 +4431,7 @@ msgid "Could not send those deletions: {error}"
 msgstr ""
 
 #: src/host/sync/mod.rs
-msgid "Could not set up this Mac for iCloud Sync: {error}"
+msgid "Could not set up this computer for Svechka Sync: {error}"
 msgstr ""
 
 #: src/pine_studio/ai/mod.rs
@@ -4443,11 +4443,11 @@ msgid "Could not switch to that Apple Account: {error}"
 msgstr ""
 
 #: src/host/sync/mod.rs
-msgid "Could not turn iCloud Sync off: {error}"
+msgid "Could not turn Svechka Sync off: {error}"
 msgstr ""
 
 #: src/host/sync/mod.rs
-msgid "Could not turn iCloud Sync on: {error}"
+msgid "Could not turn Svechka Sync on: {error}"
 msgstr ""
 
 #: src/service/update/archive.rs
@@ -5022,6 +5022,14 @@ msgstr ""
 msgid "Delete Section"
 msgstr ""
 
+#: src/ui/settings/sync.rs
+msgid "Delete Svechka Sync Data"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Delete Svechka Sync data"
+msgstr ""
+
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Delete Template"
 msgstr ""
@@ -5052,19 +5060,11 @@ msgid "Delete alert at {price}"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "Delete all Svechka data from iCloud?"
+msgid "Delete all Svechka data from Svechka Sync?"
 msgstr ""
 
 #: src/ui/drawing/layer/menu.rs
 msgid "Delete column"
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "Delete iCloud Data"
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "Delete iCloud data"
 msgstr ""
 
 #: src/ui/portfolio/sheets.rs
@@ -5080,7 +5080,7 @@ msgid "Delete template"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "Delete them from iCloud and your other Macs too?"
+msgid "Delete them from Svechka Sync and your other computers too?"
 msgstr ""
 
 #: src/ui/alert/center.rs
@@ -6109,6 +6109,14 @@ msgstr ""
 
 #: src/ui/risk/mod.rs
 msgid "Entry price"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price}"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price} · {pnl}"
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
@@ -8314,8 +8322,8 @@ msgstr ""
 #: src/ui/settings/sync.rs
 msgid ""
 "Keeps your watchlists, layouts, drawings, templates, scripts, portfolios and "
-"paper-trading accounts the same on every Mac signed in to your Apple Account. "
-"Everything also stays on this Mac."
+"paper-trading accounts the same on every computer signed in to the same "
+"Svechka Sync account. Everything also stays on this computer."
 msgstr ""
 
 #: src/model/pine/bundled/mod.rs
@@ -8703,6 +8711,10 @@ msgstr ""
 msgid "Limit price"
 msgstr ""
 
+#: src/ui/chart/card/account_levels.rs
+msgid "Limit {price} ({qty} {coin})"
+msgstr ""
+
 #: src/model/broker/ticket.rs
 msgid "Limit, post-only"
 msgstr ""
@@ -8949,6 +8961,10 @@ msgstr ""
 
 #: src/model/annotation/link_card.rs
 msgid "Links with a user name or port are not supported."
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Liq. {price}"
 msgstr ""
 
 #: src/ui/bybit/mod.rs
@@ -9595,9 +9611,9 @@ msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"Merge keeps everything from both. Using iCloud's data replaces this Mac's "
-"watchlists, layouts and templates after saving a copy you can restore; "
-"scripts, alerts, portfolios and paper accounts are always merged."
+"Merge keeps everything from both. Using Svechka Sync's data replaces this "
+"computer's watchlists, layouts and templates after saving a copy you can "
+"restore; scripts, alerts, portfolios and paper accounts are always merged."
 msgstr ""
 
 #: src/ui/webhook/picker.rs
@@ -10886,8 +10902,8 @@ msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"Nothing is read from or sent to iCloud until you agree. You will choose how to"
-" combine data next."
+"Nothing is read from or sent to Svechka Sync until you agree. You will choose "
+"how to combine data next."
 msgstr ""
 
 #: src/ui/settings/snapshots.rs
@@ -11921,15 +11937,15 @@ msgid "Paused. It will not fire until resumed."
 msgstr ""
 
 #: src/ui/settings/sync.rs
+msgid "Paused: Svechka Sync data was removed"
+msgstr ""
+
+#: src/ui/settings/sync.rs
 msgid "Paused: a different Apple Account"
 msgstr ""
 
 #: src/ui/webhook/editor.rs
 msgid "Paused: alerts skip this webhook."
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "Paused: iCloud data was removed"
 msgstr ""
 
 #: src/host/paper/mod.rs
@@ -13327,13 +13343,13 @@ msgid "Removed"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "Removed from iCloud"
+msgid "Removed from Svechka Sync"
 msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"Removes everything Svechka stored in your iCloud and turns sync off. Your data"
-" on this Mac is kept."
+"Removes everything Svechka stored in Svechka Sync and turns sync off. Your "
+"data on this computer is kept."
 msgstr ""
 
 #: src/ui/settings/brokers.rs
@@ -14071,6 +14087,10 @@ msgstr ""
 #: src/ui/broker/chart_trading.rs
 #: src/ui/trade/tables.rs
 msgid "SELL"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "SL {price}"
 msgstr ""
 
 #: src/ui/chart/object_tree/mod.rs
@@ -15118,6 +15138,10 @@ msgstr ""
 msgid "Show text"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "Show the account on the chart"
+msgstr ""
+
 #: src/ui/chart/settings/style.rs
 msgid "Show the bars' highs and lows on the bricks."
 msgstr ""
@@ -15234,16 +15258,16 @@ msgstr ""
 msgid "Sign in to ImgBB, or create a free account."
 msgstr ""
 
+#: src/ui/settings/sync.rs
+msgid "Sign in to Svechka Sync to delete."
+msgstr ""
+
 #: src/sync/transport/supabase/portfolio.rs
 msgid "Sign in to Svechka Sync to import the cloud portfolio."
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "Sign in to iCloud to delete."
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "Sign in to iCloud to sync"
+msgid "Sign in to Svechka Sync to sync"
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -15782,6 +15806,10 @@ msgstr ""
 msgid "Stop triggered; PAPER stop-limit activated"
 msgstr ""
 
+#: src/ui/chart/card/account_levels.rs
+msgid "Stop {price}"
+msgstr ""
+
 #: src/model/broker/ticket.rs
 msgid "Stop-limit"
 msgstr ""
@@ -15972,8 +16000,93 @@ msgstr ""
 msgid "Svechka Sync"
 msgstr ""
 
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync already has data"
+msgstr ""
+
+#: src/sync/transport/supabase/portfolio.rs
+msgid "Svechka Sync could not be reached."
+msgstr ""
+
+#: src/host/sync/mod.rs
+msgid "Svechka Sync did not start: could not set up this computer ({error})."
+msgstr ""
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync didn't confirm the deletion ({message})."
+msgstr ""
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync didn't confirm the deletion."
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync environment"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync has no data yet"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid ""
+"Svechka Sync has {cloud} from {count} computer. This computer has {local}."
+msgid_plural ""
+"Svechka Sync has {cloud} from {count} computers. This computer has {local}."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync has {cloud}. This computer has {local}."
+msgstr ""
+
 #: src/sync/transport/supabase/mod.rs
 msgid "Svechka Sync is not configured"
+msgstr ""
+
+#: src/host/sync/mod.rs
+msgid "Svechka Sync is not included in this build of Svechka."
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync is unavailable"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync isn't available"
+msgstr ""
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync isn't available right now."
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync isn't set up for this release yet"
+msgstr ""
+
+#: src/sync/engine/core.rs
+msgid ""
+"Svechka Sync no longer has {count} item that is still on this computer. It was"
+" kept."
+msgid_plural ""
+"Svechka Sync no longer has {count} items that are still on this computer. They"
+" were kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/sync/transport/supabase/portfolio.rs
+msgid "Svechka Sync refused the request (HTTP {status})."
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid ""
+"Svechka Sync refused the upload because this release's database has not been "
+"prepared yet. Nothing is lost: your changes keep waiting here and upload on "
+"their own once it is."
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync storage is full"
 msgstr ""
 
 #: src/ui/settings/snapshots.rs
@@ -15985,6 +16098,10 @@ msgstr ""
 msgid ""
 "Svechka could not find a folder to cache in, so nothing is saved between "
 "launches."
+msgstr ""
+
+#: src/sync/engine/core.rs
+msgid "Svechka couldn't reach Svechka Sync."
 msgstr ""
 
 #: src/app/window.rs
@@ -16003,16 +16120,16 @@ msgid ""
 " back, then try the update again."
 msgstr ""
 
-#: src/ui/settings/sync.rs
-msgid "Svechka is not allowed to use iCloud"
-msgstr ""
-
 #: src/service/update/install/app_bundle.rs
 msgid "Svechka is not running from an app bundle."
 msgstr ""
 
 #: src/ui/settings/about.rs
 msgid "Svechka is up to date"
+msgstr ""
+
+#: src/sync/engine/core.rs
+msgid "Svechka isn't allowed to change this Svechka Sync data."
 msgstr ""
 
 #: src/ui/snapshot_studio/window/toolbar.rs
@@ -16067,11 +16184,11 @@ msgid "Svechka {version} is ready. Svechka will close and reopen."
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "Svechka's data in iCloud was deleted"
+msgid "Svechka's data in Svechka Sync was deleted"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "Svechka's data was deleted from iCloud"
+msgid "Svechka's data was deleted from Svechka Sync"
 msgstr ""
 
 #: src/model/alert/mod.rs
@@ -16128,10 +16245,6 @@ msgstr ""
 msgid "Sync Now"
 msgstr ""
 
-#: src/ui/settings/sync.rs
-msgid "Sync Svechka data with iCloud"
-msgstr ""
-
 #: src/ui/workspace/tool_sidebar.rs
 msgid "Sync drawings across charts"
 msgstr ""
@@ -16152,6 +16265,10 @@ msgstr ""
 
 #: src/ui/window/tab_link_menu/mod.rs
 msgid "Sync what"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Sync your data between your computers"
 msgstr ""
 
 #: src/ui/workspace/link_charts.rs
@@ -16189,6 +16306,10 @@ msgstr ""
 
 #: src/ui/trade/venue_pill.rs
 msgid "TEST · {name}"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "TP {price}"
 msgstr ""
 
 #: src/ui/window/tab_bar/menu.rs
@@ -17146,6 +17267,10 @@ msgstr ""
 msgid "The number of the line the caret is on."
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "The numbers are too large."
+msgstr ""
+
 #: src/ui/market_flow/book/mod.rs
 msgid "The order book follows the focused chart when it is on Binance or Bybit."
 msgstr ""
@@ -17749,6 +17874,10 @@ msgid ""
 "This Mac's data ({data}) will be uploaded so your other Macs can have it."
 msgstr ""
 
+#: src/ui/settings/sync.rs
+msgid "This account is not allowed to use Svechka Sync"
+msgstr ""
+
 #: src/ui/alert/center.rs
 msgid ""
 "This alert came from another Mac and is switched off on this one, so it "
@@ -17940,8 +18069,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/ui/settings/sync.rs
-msgid ""
-"This permanently removes what Svechka synced to your private iCloud storage."
+msgid "This permanently removes what Svechka synced to Svechka Sync."
 msgstr ""
 
 #: src/ui/tradingview/words.rs
@@ -18551,7 +18679,8 @@ msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"Turning sync off keeps all your data here and removes nothing from iCloud."
+"Turning sync off keeps all your data here and removes nothing from Svechka "
+"Sync."
 msgstr ""
 
 #: src/ui/chart/settings/indicators.rs
@@ -18897,6 +19026,10 @@ msgid "Use Market"
 msgstr ""
 
 #: src/ui/settings/sync.rs
+msgid "Use Svechka Sync's Data"
+msgstr ""
+
+#: src/ui/settings/sync.rs
 msgid "Use This Account"
 msgstr ""
 
@@ -18934,10 +19067,6 @@ msgstr ""
 
 #: src/platform.rs
 msgid "Use https://, or http:// only for a server on this computer."
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "Use iCloud's Data"
 msgstr ""
 
 #: src/ui/settings/broker_words.rs
@@ -19908,9 +20037,9 @@ msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"Your data is stored in your private iCloud storage for Svechka, tied to your "
-"Apple Account. Pine scripts are synced as written, so remove any secrets you "
-"pasted into them."
+"Your data is stored in Svechka Sync, under the account you signed in with. "
+"Pine scripts are synced as written, so remove any secrets you pasted into "
+"them."
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -20146,63 +20275,6 @@ msgstr ""
 msgid "hit #{n}"
 msgstr ""
 
-#: src/ui/settings/sync.rs
-msgid "iCloud Sync"
-msgstr ""
-
-#: src/host/sync/mod.rs
-msgid "iCloud Sync did not start: could not set up this Mac ({error})."
-msgstr ""
-
-#: src/host/sync/mod.rs
-msgid "iCloud Sync is not included in this build of Svechka."
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "iCloud Sync isn't available"
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "iCloud already has Svechka data"
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "iCloud environment"
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "iCloud has no Svechka data yet"
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "iCloud has {cloud} from {count} Mac. This Mac has {local}."
-msgid_plural "iCloud has {cloud} from {count} Macs. This Mac has {local}."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/ui/settings/sync.rs
-msgid "iCloud has {cloud}. This Mac has {local}."
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "iCloud is unavailable"
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "iCloud isn't set up for this release yet"
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid ""
-"iCloud refused the upload because this release's iCloud database has not been "
-"deployed to production yet. Nothing is lost: your changes keep waiting here "
-"and upload on their own once it is."
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "iCloud storage is full"
-msgstr ""
-
 #: src/model/editor_theme/roles.rs
 msgid "if, else, for, while, switch, break, continue, in, to, once."
 msgstr ""
@@ -20239,6 +20311,10 @@ msgstr ""
 
 #: src/ui/settings/about.rs
 msgid "just now"
+msgstr ""
+
+#: src/sync/engine/core.rs
+msgid "keep what Svechka Sync sent"
 msgstr ""
 
 #: src/pine_studio/debug/panel/mod.rs
@@ -20421,6 +20497,10 @@ msgstr ""
 
 #: src/ui/chart/card/crosshair.rs
 msgid "thin"
+msgstr ""
+
+#: src/sync/engine/mod.rs
+msgid "this computer has not been set up for Svechka Sync"
 msgstr ""
 
 #: src/ui/portfolio/cmc_import.rs
@@ -23233,40 +23313,3 @@ msgstr ""
 msgctxt "window button"
 msgid "Minimize"
 msgstr ""
-
-#: src/ui/risk/mod.rs
-msgid "The numbers are too large."
-msgstr ""
-
-#: src/ui/chart/card/account_levels.rs
-msgid "Entry {price}"
-msgstr ""
-
-#: src/ui/chart/card/account_levels.rs
-msgid "Entry {price} · {pnl}"
-msgstr ""
-
-#: src/ui/chart/card/account_levels.rs
-msgid "Liq. {price}"
-msgstr ""
-
-#: src/ui/chart/card/account_levels.rs
-msgid "Limit {price} ({qty} {coin})"
-msgstr ""
-
-#: src/ui/chart/card/account_levels.rs
-msgid "SL {price}"
-msgstr ""
-
-#: src/ui/chart/card/account_levels.rs
-msgid "Stop {price}"
-msgstr ""
-
-#: src/ui/chart/card/account_levels.rs
-msgid "TP {price}"
-msgstr ""
-
-#: src/ui/bybit/mod.rs
-msgid "Show the account on the chart"
-msgstr ""
-

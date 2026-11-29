@@ -2823,10 +2823,6 @@ msgstr "正在检查"
 msgid "Checking for updates…"
 msgstr "正在检查更新…"
 
-#: src/ui/settings/sync.rs
-msgid "Checking iCloud…"
-msgstr "正在检查 iCloud…"
-
 #: src/ui/settings/brokers.rs
 msgid "Checking the key…"
 msgstr "正在检查密钥…"
@@ -3787,10 +3783,6 @@ msgstr "无法执行该选择：{error}"
 msgid "Could not clear them: {error}"
 msgstr "无法清除：{error}"
 
-#: src/host/sync/mod.rs
-msgid "Could not combine this Mac's data with iCloud's: {error}"
-msgstr "无法合并这台 Mac 与 iCloud 的数据：{error}"
-
 #: src/service/update/check.rs
 msgid "Could not compare version {current}."
 msgstr "无法比较版本 {current}。"
@@ -3816,10 +3808,6 @@ msgstr "无法绘制图片。"
 msgid "Could not find a folder to save the image in."
 msgstr "找不到可保存图片的文件夹。"
 
-#: src/host/sync/mod.rs
-msgid "Could not finish deleting iCloud data: {error}"
-msgstr "无法完成 iCloud 数据的删除：{error}"
-
 #: src/service/update/install/mod.rs
 msgid "Could not install the new app: {error}"
 msgstr "无法安装新版应用：{error}"
@@ -3827,10 +3815,6 @@ msgstr "无法安装新版应用：{error}"
 #: src/service/update/install/mod.rs
 msgid "Could not install the new app: {error}. Putting the old one back failed too ({restore}). It is at {old}: move it to {current} to get it back."
 msgstr "无法安装新版应用：{error}。放回旧版本也失败了（{restore}）。旧版本位于 {old}，把它移到 {current} 即可恢复。"
-
-#: src/host/sync/mod.rs
-msgid "Could not keep those items in iCloud: {error}"
-msgstr "无法将这些项目保留在 iCloud 中：{error}"
 
 #: src/host/sync/mod.rs
 msgid "Could not look for changes made on this Mac: {error}"
@@ -3851,10 +3835,6 @@ msgstr "无法打开文件对话框：{error}"
 #: src/model/chart/snapshot/mod.rs
 msgid "Could not reach {label}. Check your connection."
 msgstr "无法连接到 {label}，检查一下你的网络连接。"
-
-#: src/host/sync/mod.rs
-msgid "Could not read the sync state to save iCloud's changes."
-msgstr "无法读取同步状态，iCloud 的更改未能保存。"
 
 #: src/service/update/code_signature.rs
 msgid "Could not read this app's signature: {error}"
@@ -3897,10 +3877,6 @@ msgid ""
 "Could not replace the key in secure storage, so nothing was changed ({error})."
 " Delete the “{item}” item in your keyring, then restart Svechka."
 msgstr "无法替换安全存储中的密钥，因此未做任何改动（{error}）。请在密钥环中删除“{item}”项目，然后重新启动 Svechka。"
-
-#: src/host/sync/mod.rs
-msgid "Could not save changes from iCloud: {error}"
-msgstr "无法保存来自 iCloud 的更改：{error}"
 
 #: src/host/snapshot/mod.rs
 msgid "Could not save it: {error}"
@@ -3958,10 +3934,6 @@ msgstr "无法保存：{error}"
 msgid "Could not send those deletions: {error}"
 msgstr "无法发送这些删除操作：{error}"
 
-#: src/host/sync/mod.rs
-msgid "Could not set up this Mac for iCloud Sync: {error}"
-msgstr "无法为这台 Mac 设置 iCloud 同步：{error}"
-
 #: src/pine_studio/ai/mod.rs
 msgid "Could not start the request."
 msgstr "无法发起请求。"
@@ -3969,14 +3941,6 @@ msgstr "无法发起请求。"
 #: src/host/sync/mod.rs
 msgid "Could not switch to that Apple Account: {error}"
 msgstr "无法切换到该 Apple 账户：{error}"
-
-#: src/host/sync/mod.rs
-msgid "Could not turn iCloud Sync off: {error}"
-msgstr "无法关闭 iCloud 同步：{error}"
-
-#: src/host/sync/mod.rs
-msgid "Could not turn iCloud Sync on: {error}"
-msgstr "无法开启 iCloud 同步：{error}"
 
 #: src/service/update/archive.rs
 msgid "Could not unpack the download: {error}"
@@ -4498,10 +4462,6 @@ msgstr "Svechka 在此电脑上找到了它。导入内容由您选择。"
 msgid "Svechka is missing from {target} and the previous version is in {old}. Move it back, then try the update again."
 msgstr "{target} 中缺少 Svechka，上一个版本位于 {old}。把它移回去，然后重新尝试更新。"
 
-#: src/ui/settings/sync.rs
-msgid "Svechka is not allowed to use iCloud"
-msgstr "Svechka 无权使用 iCloud"
-
 #: src/service/update/install/app_bundle.rs
 msgid "Svechka is not running from an app bundle."
 msgstr "Svechka 并非从应用包中运行。"
@@ -4553,14 +4513,6 @@ msgstr "Svechka {version} 已准备就绪。Svechka 将关闭并重新打开。"
 #: src/ui/window/update_indicator.rs
 msgid "Svechka {version} is ready. Restart to finish updating."
 msgstr "Svechka {version} 已准备就绪。重新启动以完成更新。"
-
-#: src/ui/settings/sync.rs
-msgid "Svechka's data in iCloud was deleted"
-msgstr "iCloud 中的 Svechka 数据已被删除"
-
-#: src/ui/settings/sync.rs
-msgid "Svechka's data was deleted from iCloud"
-msgstr "Svechka 数据已从 iCloud 删除"
 
 #: src/ui/drawing/properties/levels.rs
 msgid "Degree"
@@ -4638,21 +4590,9 @@ msgstr "删除提醒"
 msgid "Delete alert at {price}"
 msgstr "删除 {price} 处的提醒"
 
-#: src/ui/settings/sync.rs
-msgid "Delete all Svechka data from iCloud?"
-msgstr "从 iCloud 删除所有 Svechka 数据？"
-
 #: src/ui/drawing/layer/menu.rs
 msgid "Delete column"
 msgstr "删除列"
-
-#: src/ui/settings/sync.rs
-msgid "Delete iCloud Data"
-msgstr "删除 iCloud 数据"
-
-#: src/ui/settings/sync.rs
-msgid "Delete iCloud data"
-msgstr "删除 iCloud 数据"
 
 #: src/ui/portfolio/sheets.rs
 msgid "Delete portfolio"
@@ -4665,10 +4605,6 @@ msgstr "删除行"
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Delete template"
 msgstr "删除模板"
-
-#: src/ui/settings/sync.rs
-msgid "Delete them from iCloud and your other Macs too?"
-msgstr "是否也从 iCloud 和你的其他 Mac 上删除这些项目？"
 
 #: src/ui/alert/center.rs
 msgid "Delete this alert?"
@@ -7566,10 +7502,6 @@ msgstr "保留此图表的类型及其K线的构建方式。"
 msgid "Keeps what you typed. Saving will overwrite the file."
 msgstr "保留你输入的内容。保存时将覆盖该文件。"
 
-#: src/ui/settings/sync.rs
-msgid "Keeps your watchlists, layouts, drawings, templates, scripts, portfolios and paper-trading accounts the same on every Mac signed in to your Apple Account. Everything also stays on this Mac."
-msgstr "让登录同一 Apple 账户的每台 Mac 上的自选列表、布局、绘图、模板、脚本、投资组合和模拟交易账户保持一致。所有内容同时保留在本机。"
-
 #: src/model/pine/bundled/mod.rs
 msgid "Keltner Channels"
 msgstr "肯特纳通道"
@@ -8679,10 +8611,6 @@ msgstr "合并所有窗口"
 #: src/ui/settings/sync.rs
 msgid "Merge Into This Account"
 msgstr "合并到此账户"
-
-#: src/ui/settings/sync.rs
-msgid "Merge keeps everything from both. Using iCloud's data replaces this Mac's watchlists, layouts and templates after saving a copy you can restore; scripts, alerts, portfolios and paper accounts are always merged."
-msgstr "合并会保留两边的所有内容。使用 iCloud 的数据会替换本机的自选列表、布局和模板，并先保存一份可恢复的副本；脚本、提醒、投资组合和模拟账户始终会合并。"
 
 #: src/ui/webhook/picker.rs
 msgid "Message"
@@ -9839,10 +9767,6 @@ msgstr "选择之前不会连接任何平台。你可以随时在设置中添加
 msgid "Nothing is contacted: the card shows what the link says."
 msgstr "不会联系任何服务器：卡片只显示链接本身的内容。"
 
-#: src/ui/settings/sync.rs
-msgid "Nothing is read from or sent to iCloud until you agree. You will choose how to combine data next."
-msgstr "在你同意之前，不会从 iCloud 读取或向其发送任何内容。接下来你将选择如何合并数据。"
-
 #: src/ui/settings/snapshots.rs
 msgid "Nothing is uploaded until you turn a host on"
 msgstr "开启某个主机之前不会上传任何内容"
@@ -10766,10 +10690,6 @@ msgstr "已暂停：另一个 Apple 账户"
 #: src/ui/webhook/editor.rs
 msgid "Paused: alerts skip this webhook."
 msgstr "已暂停：提醒会跳过此 Webhook。"
-
-#: src/ui/settings/sync.rs
-msgid "Paused: iCloud data was removed"
-msgstr "已暂停：iCloud 数据已被移除"
 
 #: src/host/paper/mod.rs
 msgid "Paused: two Macs changed this account. Placing an order here takes it over."
@@ -11998,14 +11918,6 @@ msgstr "移除 {title}"
 #: src/ui/settings/card.rs
 msgid "Removed"
 msgstr "已移除"
-
-#: src/ui/settings/sync.rs
-msgid "Removed from iCloud"
-msgstr "已从 iCloud 移除"
-
-#: src/ui/settings/sync.rs
-msgid "Removes everything Svechka stored in your iCloud and turns sync off. Your data on this Mac is kept."
-msgstr "移除 Svechka 存放在你 iCloud 中的所有内容并关闭同步。本机上的数据会保留。"
 
 #: src/ui/settings/brokers.rs
 msgid "Removing the key…"
@@ -13737,14 +13649,6 @@ msgstr "登录"
 msgid "Sign in to ImgBB, or create a free account."
 msgstr "登录 ImgBB，或创建一个免费账户。"
 
-#: src/ui/settings/sync.rs
-msgid "Sign in to iCloud to delete."
-msgstr "登录 iCloud 后才能删除。"
-
-#: src/ui/settings/sync.rs
-msgid "Sign in to iCloud to sync"
-msgstr "登录 iCloud 以同步"
-
 #: src/ui/mcp/activity.rs
 msgid "Sign-in refused"
 msgstr "登录被拒绝"
@@ -14418,10 +14322,6 @@ msgstr "标的、价格和布局"
 #: src/ui/workspace/toolbar.rs
 msgid "Symbol: {symbol}. Search for another"
 msgstr "标的：{symbol}。搜索其他标的"
-
-#: src/ui/settings/sync.rs
-msgid "Sync Svechka data with iCloud"
-msgstr "通过 iCloud 同步 Svechka 数据"
 
 #: src/ui/settings/sync.rs
 msgid "Sync Now"
@@ -15946,10 +15846,6 @@ msgid "This permanently deletes the portfolio and its {count} transaction. It ca
 msgid_plural "This permanently deletes the portfolio and its {count} transactions. It can't be undone."
 msgstr[0] "这会永久删除该投资组合及其 {count} 条交易记录，且无法撤销。"
 
-#: src/ui/settings/sync.rs
-msgid "This permanently removes what Svechka synced to your private iCloud storage."
-msgstr "这会永久移除 Svechka 同步到你私人 iCloud 存储中的内容。"
-
 #: src/pine_studio/profiler/ui.rs
 msgid "This profile is of earlier inputs or data. Its lines still match the editor."
 msgstr "此分析结果来自之前的参数或数据，其行号仍与编辑器一致。"
@@ -16484,10 +16380,6 @@ msgstr "开启 {what}"
 msgid "Turned off in Settings: skipped until you turn it back on"
 msgstr "已在设置中关闭：重新开启前会跳过"
 
-#: src/ui/settings/sync.rs
-msgid "Turning sync off keeps all your data here and removes nothing from iCloud."
-msgstr "关闭同步会把所有数据保留在本机，也不会从 iCloud 移除任何内容。"
-
 #: src/ui/chart/settings/indicators.rs
 msgid "Turnover per candle, drawn along the bottom of the chart."
 msgstr "每根K线的成交量，绘制在图表底部。"
@@ -16831,10 +16723,6 @@ msgstr "请使用 https://；仅本机上的服务器可用 http://。"
 #: src/platform.rs
 msgid "Use https://, or http:// only for a server on this computer."
 msgstr "请使用 https://；仅本机上的服务器可用 http://。"
-
-#: src/ui/settings/sync.rs
-msgid "Use iCloud's Data"
-msgstr "使用 iCloud 的数据"
 
 #: src/ui/settings/broker_words.rs
 msgid "Use it to try the order ticket and its previews without a real account. Nothing here reaches your Coinbase account."
@@ -17714,10 +17602,6 @@ msgid "Your changes will be lost if you switch layouts without saving."
 msgstr "不保存就切换布局，你的更改将丢失。"
 
 #: src/ui/settings/sync.rs
-msgid "Your data is stored in your private iCloud storage for Svechka, tied to your Apple Account. Pine scripts are synced as written, so remove any secrets you pasted into them."
-msgstr "你的数据存放在你私人的 Svechka iCloud 存储中，与你的 Apple 账户绑定。Pine 脚本按原文同步，所以要先清除粘贴进脚本的任何密钥。"
-
-#: src/ui/settings/sync.rs
 msgid "Your other Macs"
 msgstr "你的其他 Mac"
 
@@ -17940,55 +17824,6 @@ msgstr "命中 #{n}"
 #: src/ui/settings/sync.rs src/ui/settings/window.rs
 msgid "Svechka Sync"
 msgstr "Svechka Sync"
-
-#: src/host/sync/mod.rs
-msgid "iCloud Sync did not start: could not set up this Mac ({error})."
-msgstr "iCloud 同步未启动：无法设置这台 Mac（{error}）。"
-
-#: src/host/sync/mod.rs
-msgid "iCloud Sync is not included in this build of Svechka."
-msgstr "此版本的 Svechka 不包含 iCloud 同步。"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud Sync isn't available"
-msgstr "iCloud 同步不可用"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud already has Svechka data"
-msgstr "iCloud 中已有 Svechka 数据"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud environment"
-msgstr "iCloud 环境"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud has no Svechka data yet"
-msgstr "iCloud 中还没有 Svechka 数据"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud has {cloud} from {count} Mac. This Mac has {local}."
-msgid_plural "iCloud has {cloud} from {count} Macs. This Mac has {local}."
-msgstr[0] "iCloud 中有来自 {count} 台 Mac 的 {cloud}。本机有 {local}。"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud has {cloud}. This Mac has {local}."
-msgstr "iCloud 中有 {cloud}。本机有 {local}。"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud is unavailable"
-msgstr "iCloud 不可用"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud isn't set up for this release yet"
-msgstr "此版本尚未设置 iCloud"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud refused the upload because this release's iCloud database has not been deployed to production yet. Nothing is lost: your changes keep waiting here and upload on their own once it is."
-msgstr "iCloud 拒绝了上传，因为此版本的 iCloud 数据库尚未部署到生产环境。没有任何内容丢失：你的更改会在这里等待，部署完成后自动上传。"
-
-#: src/ui/settings/sync.rs
-msgid "iCloud storage is full"
-msgstr "iCloud 存储空间已满"
 
 #: src/model/editor_theme/roles.rs
 msgid "if, else, for, while, switch, break, continue, in, to, once."
@@ -21273,10 +21108,6 @@ msgstr "钱包余额"
 msgid "API key"
 msgstr "API 密钥"
 
-#: src/host/sync/mod.rs
-msgid "iCloud Sync"
-msgstr "iCloud 同步"
-
 #: src/ui/risk/mod.rs
 msgid "1 to 125"
 msgstr "1 到 125"
@@ -21508,4 +21339,210 @@ msgstr "止盈 {price}"
 #: src/ui/bybit/mod.rs
 msgid "Show the account on the chart"
 msgstr "在图表上显示账户"
+
+#: src/ui/settings/sync.rs
+msgid "Checking Svechka Sync…"
+msgstr "正在检查 Svechka Sync…"
+
+#: src/host/sync/mod.rs
+msgid "Could not combine this computer's data with Svechka Sync's: {error}"
+msgstr "无法合并这台电脑与 Svechka Sync 的数据：{error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not finish deleting Svechka Sync data: {error}"
+msgstr "无法完成 Svechka Sync 数据的删除：{error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not keep those items in Svechka Sync: {error}"
+msgstr "无法将这些项目保留在 Svechka Sync 中：{error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not read the sync state to save Svechka Sync's changes."
+msgstr "无法读取同步状态，Svechka Sync 的更改未能保存。"
+
+#: src/host/sync/mod.rs
+msgid "Could not save changes from Svechka Sync: {error}"
+msgstr "无法保存来自 Svechka Sync 的更改：{error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not set up this computer for Svechka Sync: {error}"
+msgstr "无法为这台电脑设置 Svechka Sync：{error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not turn Svechka Sync off: {error}"
+msgstr "无法关闭 Svechka Sync：{error}"
+
+#: src/host/sync/mod.rs
+msgid "Could not turn Svechka Sync on: {error}"
+msgstr "无法开启 Svechka Sync：{error}"
+
+#: src/ui/settings/sync.rs
+msgid "Delete Svechka Sync Data"
+msgstr "删除 Svechka Sync 数据"
+
+#: src/ui/settings/sync.rs
+msgid "Delete Svechka Sync data"
+msgstr "删除 Svechka Sync 数据"
+
+#: src/ui/settings/sync.rs
+msgid "Delete all Svechka data from Svechka Sync?"
+msgstr "从 Svechka Sync 删除所有 Svechka 数据？"
+
+#: src/ui/settings/sync.rs
+msgid "Delete them from Svechka Sync and your other computers too?"
+msgstr "是否也从 Svechka Sync 和你的其他电脑上删除这些项目？"
+
+#: src/ui/settings/sync.rs
+msgid "Keeps your watchlists, layouts, drawings, templates, scripts, portfolios and paper-trading accounts the same on every computer signed in to the same Svechka Sync account. Everything also stays on this computer."
+msgstr "让登录同一 Svechka Sync 账户的每台电脑上的自选列表、布局、绘图、模板、脚本、投资组合和模拟交易账户保持一致。所有内容同时保留在本机。"
+
+#: src/ui/settings/sync.rs
+msgid "Merge keeps everything from both. Using Svechka Sync's data replaces this computer's watchlists, layouts and templates after saving a copy you can restore; scripts, alerts, portfolios and paper accounts are always merged."
+msgstr "合并会保留两边的所有内容。使用 Svechka Sync 的数据会替换本机的自选列表、布局和模板，并先保存一份可恢复的副本；脚本、提醒、投资组合和模拟账户始终会合并。"
+
+#: src/ui/settings/sync.rs
+msgid "Nothing is read from or sent to Svechka Sync until you agree. You will choose how to combine data next."
+msgstr "在你同意之前，不会从 Svechka Sync 读取或向其发送任何内容。接下来你将选择如何合并数据。"
+
+#: src/ui/settings/sync.rs
+msgid "Paused: Svechka Sync data was removed"
+msgstr "已暂停：Svechka Sync 数据已被移除"
+
+#: src/ui/settings/sync.rs
+msgid "Removed from Svechka Sync"
+msgstr "已从 Svechka Sync 移除"
+
+#: src/ui/settings/sync.rs
+msgid "Removes everything Svechka stored in Svechka Sync and turns sync off. Your data on this computer is kept."
+msgstr "移除 Svechka 存放在 Svechka Sync 中的所有内容并关闭同步。本机上的数据会保留。"
+
+#: src/ui/settings/sync.rs
+msgid "Sign in to Svechka Sync to delete."
+msgstr "登录 Svechka Sync 后才能删除。"
+
+#: src/ui/settings/sync.rs
+msgid "Sign in to Svechka Sync to sync"
+msgstr "登录 Svechka Sync 以同步"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync already has data"
+msgstr "Svechka Sync 中已有数据"
+
+#: src/sync/transport/supabase/portfolio.rs
+msgid "Svechka Sync could not be reached."
+msgstr "无法连接 Svechka Sync。"
+
+#: src/host/sync/mod.rs
+msgid "Svechka Sync did not start: could not set up this computer ({error})."
+msgstr "Svechka Sync 未启动：无法设置这台电脑（{error}）。"
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync didn't confirm the deletion ({message})."
+msgstr "Svechka Sync 未确认删除（{message}）。"
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync didn't confirm the deletion."
+msgstr "Svechka Sync 未确认删除。"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync environment"
+msgstr "Svechka Sync 环境"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync has no data yet"
+msgstr "Svechka Sync 中还没有数据"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync has {cloud} from {count} computer. This computer has {local}."
+msgid_plural "Svechka Sync has {cloud} from {count} computers. This computer has {local}."
+msgstr[0] "Svechka Sync 中有来自 {count} 台电脑的 {cloud}。本机有 {local}。"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync has {cloud}. This computer has {local}."
+msgstr "Svechka Sync 中有 {cloud}。本机有 {local}。"
+
+#: src/host/sync/mod.rs
+msgid "Svechka Sync is not included in this build of Svechka."
+msgstr "此版本的 Svechka 不包含 Svechka Sync。"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync is unavailable"
+msgstr "Svechka Sync 不可用"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync isn't available"
+msgstr "Svechka Sync 不可用"
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync isn't available right now."
+msgstr "Svechka Sync 现在不可用。"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync isn't set up for this release yet"
+msgstr "此版本尚未设置 Svechka Sync"
+
+#: src/sync/engine/core.rs
+msgid "Svechka Sync no longer has {count} item that is still on this computer. It was kept."
+msgid_plural "Svechka Sync no longer has {count} items that are still on this computer. They were kept."
+msgstr[0] "Svechka Sync 中已没有 {count} 个仍在本机的项目，这些项目已保留。"
+
+#: src/sync/transport/supabase/portfolio.rs
+msgid "Svechka Sync refused the request (HTTP {status})."
+msgstr "Svechka Sync 拒绝了请求（HTTP {status}）。"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync refused the upload because this release's database has not been prepared yet. Nothing is lost: your changes keep waiting here and upload on their own once it is."
+msgstr "Svechka Sync 拒绝了上传，因为此版本的数据库尚未准备好。没有任何内容丢失：你的更改会在这里等待，准备好后自动上传。"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka Sync storage is full"
+msgstr "Svechka Sync 存储空间已满"
+
+#: src/sync/engine/core.rs
+msgid "Svechka couldn't reach Svechka Sync."
+msgstr "Svechka 无法连接 Svechka Sync。"
+
+#: src/sync/engine/core.rs
+msgid "Svechka isn't allowed to change this Svechka Sync data."
+msgstr "Svechka 无权更改这些 Svechka Sync 数据。"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka's data in Svechka Sync was deleted"
+msgstr "Svechka Sync 中的 Svechka 数据已被删除"
+
+#: src/ui/settings/sync.rs
+msgid "Svechka's data was deleted from Svechka Sync"
+msgstr "Svechka 数据已从 Svechka Sync 删除"
+
+#: src/ui/settings/sync.rs
+msgid "Sync your data between your computers"
+msgstr "在多台电脑间保持数据一致"
+
+#: src/ui/settings/sync.rs
+msgid "This account is not allowed to use Svechka Sync"
+msgstr "此账户无权使用 Svechka Sync"
+
+#: src/ui/settings/sync.rs
+msgid "This permanently removes what Svechka synced to Svechka Sync."
+msgstr "这会永久移除 Svechka 同步到 Svechka Sync 的内容。"
+
+#: src/ui/settings/sync.rs
+msgid "Turning sync off keeps all your data here and removes nothing from Svechka Sync."
+msgstr "关闭同步会把所有数据保留在本机，也不会从 Svechka Sync 移除任何内容。"
+
+#: src/ui/settings/sync.rs
+msgid "Use Svechka Sync's Data"
+msgstr "使用 Svechka Sync 的数据"
+
+#: src/ui/settings/sync.rs
+msgid "Your data is stored in Svechka Sync, under the account you signed in with. Pine scripts are synced as written, so remove any secrets you pasted into them."
+msgstr "你的数据存放在 Svechka Sync 中，归属于你登录的账户。Pine 脚本按原文同步，所以要先清除粘贴进脚本的任何密钥。"
+
+#: src/sync/engine/core.rs
+msgid "keep what Svechka Sync sent"
+msgstr "保留 Svechka Sync 发送的内容"
+
+#: src/sync/engine/mod.rs
+msgid "this computer has not been set up for Svechka Sync"
+msgstr "本机尚未设置为使用 Svechka Sync"
 

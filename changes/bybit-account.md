@@ -1,3 +1,4 @@
 new: A Bybit account tab, opened from the toolbar beside Portfolio: the balance, the coins, the open positions and the open orders of your Bybit account, read-only and refreshed every fifteen seconds, with the API key saved securely in Settings ▸ Bybit.
 new: The entry, the liquidation, the stop and the take profit of a Bybit position and its working limits are drawn on the chart of the market they belong to, switched off from the Bybit tab.
 fixed: The Bybit panel (and the risk calculator's "Use Bybit equity") no longer fails with error 10002 when this computer's clock runs a second ahead of Bybit's: requests are stamped with Bybit's own time.
+fixed: The Bybit account's coin table shows what each coin actually holds free instead of a column of zeros the unified account never reports, and the Available total shows a dash when Bybit sends none.

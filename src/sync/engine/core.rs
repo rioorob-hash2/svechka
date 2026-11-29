@@ -10,6 +10,7 @@
 //! * The status is never `UpToDate` while anything is waiting to upload.
 
 use super::outbox::{Disposition, classify, is_transient};
+use crate::i18n::{tr, tr_n};
 use crate::lock::lock;
 use crate::model::encoding::sha256_hex;
 use crate::store::SharedStore;
@@ -42,7 +43,6 @@ const MERGE_RETRY_MS: i64 = 5_000;
 /// Failed uploads in a row, with no recognised cause, after which the page says so.
 const UNEXPLAINED_FAILURES: u32 = 3;
 
-const KEEP_FETCHED: &str = "keep what iCloud sent";
 const SAVE_POSITION: &str = "save the sync position";
 const READ_QUEUE: &str = "read the changes waiting to upload";
 const SCAN_LOCAL: &str = "look for changes made on this Mac";
@@ -52,6 +52,12 @@ const CHECKPOINT_HELD: u64 = u64::MAX;
 
 /// Entries handed to the engine per stage command.
 const STAGE_BATCH: usize = 100;
+
+/// What went wrong, as the status line says it. A function and not a `const`: `tr!` cannot run in
+/// one.
+fn keep_fetched() -> &'static str {
+    tr!("keep what Svechka Sync sent")
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PauseReason {
@@ -393,7 +399,7 @@ impl<T: SyncTransport> SyncCore<T> {
     /// and iCloud sends it again.
     fn hold_checkpoint(&mut self, error: &impl std::fmt::Display) {
         self.unapplied.insert(CHECKPOINT_HELD);
-        self.note_store_error(KEEP_FETCHED, error);
+        self.note_store_error(keep_fetched(), error);
     }
 
     // MARK: Gates
@@ -914,9 +920,10 @@ impl<T: SyncTransport> SyncCore<T> {
         if missing.len() > STALE_DELETE_LIMIT && missing.len() * 4 > known.len() {
             self.last_error = Some((
                 ErrorKind::Unknown,
-                format!(
-                    "iCloud no longer has {} items that are still on this Mac. They were kept.",
-                    missing.len()
+                tr_n!(
+                    missing.len(),
+                    "Svechka Sync no longer has {count} item that is still on this computer. It was kept.",
+                    "Svechka Sync no longer has {count} items that are still on this computer. They were kept."
                 ),
             ));
             return;
@@ -1301,13 +1308,18 @@ impl<T: SyncTransport> SyncCore<T> {
     }
 }
 
-/// What the user is told when iCloud could not delete their data.
+/// What the user is told when Svechka Sync could not delete their data.
 fn delete_failure_text(kind: ErrorKind, message: &str) -> String {
     match kind {
-        ErrorKind::Network => "Svechka couldn't reach iCloud.".to_string(),
-        ErrorKind::AccountUnavailable => "iCloud isn't available right now.".to_string(),
-        ErrorKind::Permission => "Svechka isn't allowed to change this iCloud data.".to_string(),
-        _ if message.is_empty() => "iCloud didn't confirm the deletion.".to_string(),
-        _ => format!("iCloud didn't confirm the deletion ({message})."),
+        ErrorKind::Network => tr!("Svechka couldn't reach Svechka Sync.").to_string(),
+        ErrorKind::AccountUnavailable => tr!("Svechka Sync isn't available right now.").to_string(),
+        ErrorKind::Permission => {
+            tr!("Svechka isn't allowed to change this Svechka Sync data.").to_string()
+        }
+        _ if message.is_empty() => tr!("Svechka Sync didn't confirm the deletion.").to_string(),
+        _ => tr!(
+            "Svechka Sync didn't confirm the deletion ({message}).",
+            message = message
+        ),
     }
 }

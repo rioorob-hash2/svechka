@@ -1,1 +1,3 @@
 new: Import a portfolio saved by the phone's “Портфель” app from Svechka Sync's cloud account: its assets, its purchases and, where the exchanges have history, the market's price on each purchase's own day — shown in the Transactions table and in an asset's own transactions, with how far it sat from the price paid.
+fixed: Importing the cloud portfolio no longer opens an alert with no text: a refused read names its reason instead of passing on an empty message.
+fixed: The Sync page and its statuses name Svechka Sync instead of iCloud, and say what sign-in, storage and deletion actually mean in this build.

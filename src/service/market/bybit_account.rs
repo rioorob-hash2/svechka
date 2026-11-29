@@ -230,6 +230,20 @@ fn flag<'de, D: Deserializer<'de>>(deserializer: D) -> Result<bool, D::Error> {
     })
 }
 
+/// A number Bybit may leave out: the unified account sends an empty string for fields it does not
+/// report (`availableToWithdraw` is one), which is not a zero the table could show.
+fn optional_number<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<f64>, D::Error> {
+    let value = Value::deserialize(deserializer)?;
+    Ok(match value {
+        Value::String(text) => {
+            let text = text.trim();
+            (!text.is_empty()).then(|| text.parse().unwrap_or(0.0))
+        }
+        Value::Number(number) => number.as_f64(),
+        _ => None,
+    })
+}
+
 /// One coin of the unified account.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -242,14 +256,29 @@ pub struct CoinBalance {
     pub equity: f64,
     #[serde(default, deserialize_with = "number")]
     pub usd_value: f64,
+    /// What Bybit says may be withdrawn. A unified account sends an empty string here, so the
+    /// field is absent and the free part of the balance has to be worked out from the numbers it
+    /// does send ([`Self::available`]).
+    #[serde(default, deserialize_with = "optional_number")]
+    pub available_to_withdraw: Option<f64>,
+    /// What the platform holds for working orders and positions of this coin.
     #[serde(default, deserialize_with = "number")]
-    pub available_to_withdraw: f64,
+    pub locked: f64,
 }
 
 impl CoinBalance {
     /// Whether the coin is worth a row: a zero balance of every kind is not.
     pub fn is_held(&self) -> bool {
         self.wallet_balance != 0.0 || self.equity != 0.0 || self.usd_value != 0.0
+    }
+
+    /// What the person can actually use: the withdrawable amount when Bybit names one (an account
+    /// that is not unified), else what the balance holds beyond the part locked for orders. A
+    /// unified account reports no withdrawable amount per coin at all, and a zero in its place
+    /// would be a lie about the whole table.
+    pub fn available(&self) -> f64 {
+        self.available_to_withdraw
+            .unwrap_or_else(|| (self.wallet_balance - self.locked).max(0.0))
     }
 }
 
@@ -261,8 +290,10 @@ pub struct WalletBalance {
     pub total_equity: f64,
     #[serde(default, deserialize_with = "number")]
     pub total_wallet_balance: f64,
-    #[serde(default, deserialize_with = "number")]
-    pub total_available_balance: f64,
+    /// Bybit's own "available" total, in the account's currency; absent (an empty string) for the
+    /// unified accounts this panel reads.
+    #[serde(default, deserialize_with = "optional_number")]
+    pub total_available_balance: Option<f64>,
     #[serde(default, rename = "coin")]
     pub coins: Vec<CoinBalance>,
 }
@@ -1052,20 +1083,54 @@ mod tests {
         ]
     }]},"retExtInfo":{},"time":1671017382656}"#;
 
+    /// The answer a unified account really gives: the fields it does not report arrive as empty
+    /// strings, `availableToWithdraw` and `totalAvailableBalance` among them.
+    const UNIFIED_WALLET: &str = r#"{"retCode":0,"retMsg":"OK","result":{"list":[{
+        "accountType":"UNIFIED",
+        "totalEquity":"988.68",
+        "totalWalletBalance":"988.68",
+        "totalAvailableBalance":"",
+        "totalMarginBalance":"",
+        "coin":[
+            {"coin":"USDT","walletBalance":"63.64155708","equity":"63.64155708",
+             "usdValue":"63.57","availableToWithdraw":"","locked":"39.5824"},
+            {"coin":"BTC","walletBalance":"0.00642569","equity":"0.00642569",
+             "usdValue":"385.02","availableToWithdraw":"","locked":"0.01"}
+        ]
+    }]}}"#;
+
     #[test]
     fn the_wallet_reads_its_totals_and_coins() {
         let wallet = parse_wallet(WALLET).expect("a wallet");
         assert_eq!(wallet.total_equity, 15_234.56);
         assert_eq!(wallet.total_wallet_balance, 15_000.0);
-        assert_eq!(wallet.total_available_balance, 12_000.10);
+        assert_eq!(wallet.total_available_balance, Some(12_000.10));
         assert_eq!(wallet.coins.len(), 2);
         assert_eq!(wallet.coins[0].coin, "USDT");
         assert_eq!(wallet.coins[0].equity, 10_100.5);
-        assert_eq!(wallet.coins[0].available_to_withdraw, 9_000.0);
+        assert_eq!(wallet.coins[0].available_to_withdraw, Some(9_000.0));
         assert_eq!(
-            wallet.coins[1].available_to_withdraw, 0.0,
-            "the field is absent"
+            wallet.coins[1].available_to_withdraw, None,
+            "the field is absent, which is not a zero"
         );
+        // What it holds, having reported no locked part.
+        assert_eq!(wallet.coins[1].available(), 0.1);
+    }
+
+    #[test]
+    fn a_unified_answer_reports_no_withdrawable_amount_and_the_free_part_is_worked_out() {
+        let wallet = parse_wallet(UNIFIED_WALLET).expect("a wallet");
+        assert_eq!(
+            wallet.total_available_balance, None,
+            "sent as an empty string"
+        );
+        assert_eq!(wallet.coins[0].available_to_withdraw, None);
+        // 63.64155708 − 39.5824 locked in orders, to the cent of the field itself.
+        assert!((wallet.coins[0].available() - 24.05915708).abs() < 1e-9);
+        // Locked more than the balance holds: nothing is free, and never a negative.
+        assert_eq!(wallet.coins[1].available(), 0.0);
+        // What a person sees is not a column of zeros.
+        assert!(wallet.coins[0].available() > 0.0);
     }
 
     use super::fixtures::{ORDERS, POSITIONS};

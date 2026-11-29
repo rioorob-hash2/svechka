@@ -26,6 +26,9 @@ use std::time::{Duration, Instant};
 /// How often the tab asks Bybit on its own.
 const REFRESH: Duration = Duration::from_secs(15);
 
+/// What a metric says when Bybit does not report it: a dash, never a zero nobody sent.
+const DASH: &str = "—";
+
 /// What a press on the page asks the app to do.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum BybitAction {
@@ -333,10 +336,12 @@ impl BybitTab {
                 ui.add_space(28.0);
                 metric(ui, tr!("Wallet balance"), money(wallet.total_wallet_balance));
                 ui.add_space(28.0);
+                // A unified account reports no available total; a zero there would say the
+                // account can spend nothing, so the metric shows a dash instead.
                 metric(
                     ui,
                     tr!("Available"),
-                    money(wallet.total_available_balance),
+                    available_text(wallet.total_available_balance),
                 );
                 ui.add_space(28.0);
                 metric_tinted(ui, tr!("Unrealised P&L"), signed(pnl), tone_color(pnl));
@@ -617,9 +622,11 @@ fn coin_row(ui: &mut egui::Ui, coin: &CoinBalance) {
     cell(ui, crate::format::price(coin.wallet_balance), theme::text_primary());
     cell(ui, crate::format::price(coin.equity), theme::text_primary());
     cell(ui, money(coin.usd_value), theme::text_primary());
+    // What the coin holds beyond the part locked for orders: Bybit's unified account reports no
+    // withdrawable amount, and a column of zeros would hide what is really there.
     cell(
         ui,
-        crate::format::price(coin.available_to_withdraw),
+        crate::format::price(coin.available()),
         theme::text_secondary(),
     );
 }
@@ -685,6 +692,12 @@ fn money(value: f64) -> String {
     format!("{value:.2}")
 }
 
+/// The Available metric: Bybit's own number, or a dash when the account reports none (a unified
+/// account sends an empty string).
+fn available_text(available: Option<f64>) -> String {
+    available.map_or_else(|| DASH.to_owned(), money)
+}
+
 /// P&L with its sign kept: `+12.50`, `-3.00`.
 fn signed(value: f64) -> String {
     if value > 0.0 {
@@ -711,6 +724,13 @@ mod tests {
         assert_eq!(signed(-3.0), "-3.00");
         assert_eq!(signed(0.0), "0.00");
         assert_eq!(money(1234.5), "1234.50");
+    }
+
+    #[test]
+    fn an_available_the_account_does_not_report_is_a_dash_not_a_zero() {
+        assert_eq!(available_text(Some(12000.1)), "12000.10");
+        assert_eq!(available_text(Some(0.0)), "0.00", "a real zero is still a zero");
+        assert_eq!(available_text(None), DASH);
     }
 
     fn saved_show_on_chart(store: &SharedStore) -> Option<bool> {

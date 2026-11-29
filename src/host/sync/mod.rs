@@ -249,14 +249,18 @@ impl Applier {
     /// Saves one fetched batch. `Err` says why it was not saved: nothing of it was kept.
     fn apply(&self, batch: &RemoteBatch) -> Result<ApplyReport, String> {
         let ctx = self.apply_ctx().ok_or_else(|| {
-            tr!("Could not read the sync state to save iCloud's changes.").to_string()
+            tr!("Could not read the sync state to save Svechka Sync's changes.").to_string()
         })?;
         let report = self.with_scripts(|sink| {
             let store = lock(&self.store);
             apply_batch(&store, sink, batch, &ctx)
         });
-        let report = report
-            .map_err(|error| tr!("Could not save changes from iCloud: {error}", error = error))?;
+        let report = report.map_err(|error| {
+            tr!(
+                "Could not save changes from Svechka Sync: {error}",
+                error = error
+            )
+        })?;
         if !report.tables.is_empty() || !report.settings.is_empty() {
             (self.repaint)();
         }
@@ -367,9 +371,7 @@ impl SyncHost {
         hardware: Arc<dyn Fn() -> Option<String> + Send + Sync>,
     ) -> Self {
         let unavailable = match &factory {
-            None => {
-                Some(tr!("iCloud Sync is not included in this build of Svechka.").to_string())
-            }
+            None => Some(tr!("Svechka Sync is not included in this build of Svechka.").to_string()),
             Some(factory) => factory.environment().err(),
         };
         let shared = Arc::new(Mutex::new(Shared {
@@ -410,7 +412,7 @@ impl SyncHost {
     fn refuse_to_start(&self, error: &SyncError) {
         if let Some(view) = lock(&self.shared).view.as_mut() {
             view.last_error = Some(tr!(
-                "iCloud Sync did not start: could not set up this Mac ({error}).",
+                "Svechka Sync did not start: could not set up this computer ({error}).",
                 error = error
             ));
         }
@@ -543,7 +545,7 @@ impl SyncHost {
                 .guard(
                     |error| {
                         tr!(
-                            "Could not finish deleting iCloud data: {error}",
+                            "Could not finish deleting Svechka Sync data: {error}",
                             error = error
                         )
                     },
@@ -634,7 +636,7 @@ impl SyncHost {
                 let result = account::disable(&lock(&self.store));
                 if self
                     .guard(
-                        |error| tr!("Could not turn iCloud Sync off: {error}", error = error),
+                        |error| tr!("Could not turn Svechka Sync off: {error}", error = error),
                         result,
                     )
                     .is_some()
@@ -722,7 +724,7 @@ impl SyncHost {
                 self.guard(
                     |error| {
                         tr!(
-                            "Could not keep those items in iCloud: {error}",
+                            "Could not keep those items in Svechka Sync: {error}",
                             error = error
                         )
                     },
@@ -784,7 +786,7 @@ impl SyncHost {
         );
         if self
             .guard(
-                |error| tr!("Could not turn iCloud Sync on: {error}", error = error),
+                |error| tr!("Could not turn Svechka Sync on: {error}", error = error),
                 enabled,
             )
             .is_none()
@@ -797,7 +799,7 @@ impl SyncHost {
             .guard(
                 |error| {
                     tr!(
-                        "Could not set up this Mac for iCloud Sync: {error}",
+                        "Could not set up this computer for Svechka Sync: {error}",
                         error = error
                     )
                 },
@@ -823,7 +825,7 @@ impl SyncHost {
         match self.guard(
             |error| {
                 tr!(
-                    "Could not combine this Mac's data with iCloud's: {error}",
+                    "Could not combine this computer's data with Svechka Sync's: {error}",
                     error = error
                 )
             },

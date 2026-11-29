@@ -807,7 +807,7 @@ impl SvechkaMcp {
 
     #[tool(
         name = "degenview_create_watchlist",
-        description = "Create a watchlist, optionally with markets (`source` + `symbol`, as degenview_search_symbols returns them). Fails if the name is empty or too long, or there are already 200 lists. The list syncs through iCloud like any other.",
+        description = "Create a watchlist, optionally with markets (`source` + `symbol`, as degenview_search_symbols returns them). Fails if the name is empty or too long, or there are already 200 lists. The list syncs through Svechka Sync like any other.",
         annotations(
             read_only_hint = false,
             destructive_hint = false,

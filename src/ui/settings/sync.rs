@@ -27,19 +27,19 @@ use eframe::egui;
 pub fn phase_label(phase: Phase) -> (String, Tone) {
     let (text, tone) = match phase {
         Phase::Off => (tr!("Off"), Tone::Neutral),
-        Phase::CheckingAccount => (tr!("Checking iCloud…"), Tone::Neutral),
+        Phase::CheckingAccount => (tr!("Checking Svechka Sync…"), Tone::Neutral),
         Phase::NeedsSetup => (tr!("Waiting for your OK"), Tone::Warning),
         Phase::AwaitingJoin => (tr!("Choose how to combine data"), Tone::Warning),
         Phase::Ready => (tr!("Ready"), Tone::Neutral),
         Phase::Syncing => (tr!("Syncing…"), Tone::Neutral),
         Phase::UpToDate => (tr!("Up to date"), Tone::Good),
         Phase::WaitingForNetwork => (tr!("Waiting for the network"), Tone::Neutral),
-        Phase::WaitingForAccount => (tr!("Sign in to iCloud to sync"), Tone::Warning),
+        Phase::WaitingForAccount => (tr!("Sign in to Svechka Sync to sync"), Tone::Warning),
         Phase::Paused(PauseReason::AccountChanged) => {
             (tr!("Paused: a different Apple Account"), Tone::Warning)
         }
         Phase::Paused(PauseReason::RemoteDataDeleted) => {
-            (tr!("Paused: iCloud data was removed"), Tone::Warning)
+            (tr!("Paused: Svechka Sync data was removed"), Tone::Warning)
         }
         Phase::NeedsAttention => (tr!("Needs your attention"), Tone::Warning),
         Phase::Error(kind) => return (error_label(kind).to_owned(), Tone::Bad),
@@ -49,9 +49,9 @@ pub fn phase_label(phase: Phase) -> (String, Tone) {
 
 fn error_label(kind: ErrorKind) -> &'static str {
     match kind {
-        ErrorKind::Quota => tr!("iCloud storage is full"),
-        ErrorKind::Permission => tr!("Svechka is not allowed to use iCloud"),
-        ErrorKind::AccountUnavailable => tr!("iCloud is unavailable"),
+        ErrorKind::Quota => tr!("Svechka Sync storage is full"),
+        ErrorKind::Permission => tr!("This account is not allowed to use Svechka Sync"),
+        ErrorKind::AccountUnavailable => tr!("Svechka Sync is unavailable"),
         ErrorKind::Storage => tr!("This Mac could not save sync data"),
         _ => tr!("Something went wrong syncing"),
     }
@@ -320,7 +320,7 @@ fn show(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView, now_ms: i64) {
             ui,
             Icon::TriangleFill,
             kit::ORANGE,
-            tr!("iCloud Sync isn't available"),
+            tr!("Svechka Sync isn't available"),
             Some(reason),
             None,
         );
@@ -328,13 +328,13 @@ fn show(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView, now_ms: i64) {
     }
     notice(ui, sync, view);
     prompts(ui, sync, view);
-    section(ui, tr!("iCloud Sync"), None, |ui| {
+    section(ui, tr!("Svechka Sync"), None, |ui| {
         card::card(
             ui,
             Icon::Cycle,
-            tr!("Sync Svechka data with iCloud"),
+            tr!("Sync your data between your computers"),
             Some(tr!(
-                "Keeps your watchlists, layouts, drawings, templates, scripts, portfolios and paper-trading accounts the same on every Mac signed in to your Apple Account. Everything also stays on this Mac."
+                "Keeps your watchlists, layouts, drawings, templates, scripts, portfolios and paper-trading accounts the same on every computer signed in to the same Svechka Sync account. Everything also stays on this computer."
             )),
             |ui| {
                 let mut on = view.enabled;
@@ -352,7 +352,7 @@ fn show(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView, now_ms: i64) {
         ui.add_space(10.0);
         small(
             ui,
-            tr!("Turning sync off keeps all your data here and removes nothing from iCloud."),
+            tr!("Turning sync off keeps all your data here and removes nothing from Svechka Sync."),
         );
         return;
     }
@@ -377,7 +377,7 @@ fn notice(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView) {
         ui,
         Icon::CheckCircleFill,
         kit::GREEN,
-        tr!("Svechka's data was deleted from iCloud"),
+        tr!("Svechka's data was deleted from Svechka Sync"),
         Some(tr!(
             "Sync is off. Everything on this Mac is still here, and your other Macs will ask what to do with their copies."
         )),
@@ -419,7 +419,7 @@ pub fn delete_offer(view: &SyncView) -> DeleteOffer {
         | Phase::NeedsAttention
         | Phase::Error(_) => DeleteOffer::Ready,
         Phase::WaitingForNetwork => DeleteOffer::Waiting(tr!("Connect to the internet to delete.")),
-        Phase::WaitingForAccount => DeleteOffer::Waiting(tr!("Sign in to iCloud to delete.")),
+        Phase::WaitingForAccount => DeleteOffer::Waiting(tr!("Sign in to Svechka Sync to delete.")),
         Phase::Off
         | Phase::CheckingAccount
         | Phase::NeedsSetup
@@ -440,8 +440,8 @@ fn not_synced() -> &'static str {
 
 fn privacy() -> &'static str {
     tr!(
-        "Your data is stored in your private iCloud storage for Svechka, tied to \
-         your Apple Account. Pine scripts are synced as written, so remove any secrets you pasted into them."
+        "Your data is stored in Svechka Sync, under the account you signed in with. Pine scripts \
+         are synced as written, so remove any secrets you pasted into them."
     )
 }
 
@@ -453,7 +453,7 @@ fn delete_section(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView) {
     let dialog_id = egui::Id::new("icloud-delete-dialog");
     let mut open: bool = ui.data(|data| data.get_temp(dialog_id)).unwrap_or(false);
     ui.add_space(22.0);
-    section(ui, tr!("Delete iCloud data"), None, |ui| {
+    section(ui, tr!("Delete Svechka Sync data"), None, |ui| {
         let tint = kit::RED;
         egui::Frame::new()
             .fill(theme::with_alpha(tint, 0.06))
@@ -478,14 +478,14 @@ fn delete_section(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView) {
                         ui.set_max_width((ui.available_width() - 150.0).max(140.0));
                         ui.spacing_mut().item_spacing.y = 3.0;
                         ui.label(kit::text(
-                            tr!("Delete iCloud Data"),
+                            tr!("Delete Svechka Sync Data"),
                             12.0,
                             kit::SEMIBOLD,
                             theme::text_primary(),
                         ));
                         ui.add(
                             egui::Label::new(kit::text(
-                                tr!("Removes everything Svechka stored in your iCloud and turns sync off. Your data on this Mac is kept."),
+                                tr!("Removes everything Svechka stored in Svechka Sync and turns sync off. Your data on this computer is kept."),
                                 10.5,
                                 kit::REGULAR,
                                 theme::text_secondary(),
@@ -564,9 +564,9 @@ fn delete_dialog(ctx: &egui::Context) -> Option<DialogOutcome> {
     let mut spec = Dialog::new(
         Icon::Trash,
         kit::RED,
-        tr!("Delete all Svechka data from iCloud?"),
-        tr!("This permanently removes what Svechka synced to your private iCloud storage."),
-        tr!("Delete iCloud Data"),
+        tr!("Delete all Svechka data from Svechka Sync?"),
+        tr!("This permanently removes what Svechka synced to Svechka Sync."),
+        tr!("Delete Svechka Sync Data"),
     );
     spec.destructive = true;
     // The field takes the focus first; the button is pressable once the word is typed (as of the
@@ -586,7 +586,7 @@ fn delete_dialog(ctx: &egui::Context) -> Option<DialogOutcome> {
                     ui,
                     Icon::XmarkCircleFill,
                     kit::RED,
-                    tr!("Removed from iCloud"),
+                    tr!("Removed from Svechka Sync"),
                     tr!("Watchlists, layouts and drawings, templates, Pine scripts, alerts, portfolios, paper-trading accounts and preferences."),
                 );
                 consequence(
@@ -694,7 +694,7 @@ fn status(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView, now_ms: i64) {
         card(ui, |ui| {
             let (mut label, tone) = phase_label(view.phase);
             if matches!(view.phase, Phase::Error(_)) && view.schema_not_deployed() {
-                label = tr!("iCloud isn't set up for this release yet").to_owned();
+                label = tr!("Svechka Sync isn't set up for this release yet").to_owned();
             }
             row(ui, tr!("Status"), |ui| {
                 kit::status_badge(ui, &label, tone);
@@ -735,7 +735,7 @@ fn status(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView, now_ms: i64) {
             }
             if view.environment.as_deref() == Some("Development") {
                 kit::divider(ui);
-                row(ui, tr!("iCloud environment"), |ui| {
+                row(ui, tr!("Svechka Sync environment"), |ui| {
                     kit::status_badge(ui, tr!("Development (test data)"), Tone::Warning);
                 });
             }
@@ -754,7 +754,7 @@ fn status(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView, now_ms: i64) {
                 small(
                     ui,
                     tr!(
-                        "iCloud refused the upload because this release's iCloud database has not been deployed to production yet. Nothing is lost: your changes keep waiting here and upload on their own once it is."
+                        "Svechka Sync refused the upload because this release's database has not been prepared yet. Nothing is lost: your changes keep waiting here and upload on their own once it is."
                     ),
                 );
             } else {
@@ -775,7 +775,7 @@ fn prompts(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView) {
                 kit::ACCENT,
                 tr!("Use the Apple Account signed in on this Mac?"),
                 Some(tr!(
-                    "Nothing is read from or sent to iCloud until you agree. You will choose how to combine data next."
+                    "Nothing is read from or sent to Svechka Sync until you agree. You will choose how to combine data next."
                 )),
                 None,
             );
@@ -795,7 +795,7 @@ fn prompts(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView) {
                 ui,
                 Icon::TriangleFill,
                 kit::ORANGE,
-                tr!("Svechka's data in iCloud was deleted"),
+                tr!("Svechka's data in Svechka Sync was deleted"),
                 Some(tr!(
                     "Another Mac deleted it. Everything on this Mac is still here."
                 )),
@@ -856,7 +856,7 @@ fn join_prompt(ui: &mut egui::Ui, sync: &SyncHost, summary: &JoinSummary) {
             ui,
             Icon::Cycle,
             kit::ACCENT,
-            tr!("iCloud has no Svechka data yet"),
+            tr!("Svechka Sync has no data yet"),
             Some(&tr!(
                 "This Mac's data ({data}) will be uploaded so your other Macs can have it.",
                 data = counts_text(&summary.local)
@@ -879,18 +879,18 @@ fn join_prompt(ui: &mut egui::Ui, sync: &SyncHost, summary: &JoinSummary) {
         ui,
         Icon::Cycle,
         kit::ACCENT,
-        tr!("iCloud already has Svechka data"),
+        tr!("Svechka Sync already has data"),
         Some(&if macs > 0 {
             tr_n!(
                 macs,
-                "iCloud has {cloud} from {count} Mac. This Mac has {local}.",
-                "iCloud has {cloud} from {count} Macs. This Mac has {local}.",
+                "Svechka Sync has {cloud} from {count} computer. This computer has {local}.",
+                "Svechka Sync has {cloud} from {count} computers. This computer has {local}.",
                 cloud = counts_text(&summary.cloud),
                 local = counts_text(&summary.local)
             )
         } else {
             tr!(
-                "iCloud has {cloud}. This Mac has {local}.",
+                "Svechka Sync has {cloud}. This computer has {local}.",
                 cloud = counts_text(&summary.cloud),
                 local = counts_text(&summary.local)
             )
@@ -902,7 +902,7 @@ fn join_prompt(ui: &mut egui::Ui, sync: &SyncHost, summary: &JoinSummary) {
         if kit::push_button(ui, None, tr!("Merge (Recommended)"), true).clicked() {
             sync.act(SyncAction::ChooseJoin(JoinMode::Merge));
         }
-        if kit::push_button(ui, None, tr!("Use iCloud's Data"), true).clicked() {
+        if kit::push_button(ui, None, tr!("Use Svechka Sync's Data"), true).clicked() {
             sync.act(SyncAction::ChooseJoin(JoinMode::UseCloud));
         }
         if kit::push_button(ui, None, tr!("Don't Sync"), true).clicked() {
@@ -913,7 +913,7 @@ fn join_prompt(ui: &mut egui::Ui, sync: &SyncHost, summary: &JoinSummary) {
     small(
         ui,
         tr!(
-            "Merge keeps everything from both. Using iCloud's data replaces this Mac's watchlists, layouts and templates after saving a copy you can restore; scripts, alerts, portfolios and paper accounts are always merged."
+            "Merge keeps everything from both. Using Svechka Sync's data replaces this computer's watchlists, layouts and templates after saving a copy you can restore; scripts, alerts, portfolios and paper accounts are always merged."
         ),
     );
 }
@@ -958,7 +958,9 @@ fn attention(ui: &mut egui::Ui, sync: &SyncHost, view: &SyncView) {
             Icon::TriangleFill,
             kit::ORANGE,
             &held_title(view.held),
-            Some(tr!("Delete them from iCloud and your other Macs too?")),
+            Some(tr!(
+                "Delete them from Svechka Sync and your other computers too?"
+            )),
             None,
         );
         ui.add_space(6.0);
@@ -1208,7 +1210,8 @@ mod tests {
         for word in ["value history", "secrets", "API keys", "MCP"] {
             assert!(not_synced().contains(word), "{word}");
         }
-        assert!(privacy().contains("private iCloud storage"));
+        assert!(privacy().contains("stored in Svechka Sync"));
+        assert!(privacy().contains("the account you signed in with"));
         assert!(
             !privacy().to_lowercase().contains("end-to-end"),
             "no unverified claim"
@@ -1302,7 +1305,7 @@ mod tests {
         deleting.deleting = true;
         draw_view(&deleting);
         let mut failed = ready_view();
-        failed.delete_error = Some("Svechka couldn't reach iCloud.".into());
+        failed.delete_error = Some("Svechka couldn't reach Svechka Sync.".into());
         draw_view(&failed);
         let mut offline = ready_view();
         offline.phase = Phase::WaitingForNetwork;

@@ -427,7 +427,7 @@ fn icloud_data_is_not_reported_deleted_until_this_mac_has_forgotten_the_binding(
     a.wait("the failure to be shown", |v| {
         v.last_error
             .as_deref()
-            .is_some_and(|e| e.contains("finish deleting iCloud data"))
+            .is_some_and(|e| e.contains("finish deleting Svechka Sync data"))
     });
     assert!(cloud.names().is_empty(), "iCloud's copy is gone");
     assert_eq!(
@@ -466,7 +466,7 @@ fn turning_sync_off_that_cannot_be_saved_says_so_and_leaves_it_on() {
     a.wait("the failure to be shown", |v| {
         v.last_error
             .as_deref()
-            .is_some_and(|e| e.contains("turn iCloud Sync off"))
+            .is_some_and(|e| e.contains("turn Svechka Sync off"))
     });
     assert!(
         a.store.lock().unwrap().sync_enabled(),
