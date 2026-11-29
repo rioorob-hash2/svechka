@@ -41,6 +41,7 @@ fn transaction(
         kind,
         quantity,
         price: Some(price),
+        market_price_at: None,
         price_currency: currency,
         fee: 0.0,
         fee_currency: currency,

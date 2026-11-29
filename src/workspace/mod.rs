@@ -43,6 +43,7 @@ use undo::UndoHistory;
 use watchlist::WatchlistPane;
 
 mod alerts;
+mod bybit;
 mod chart;
 mod drawing;
 mod empty_page;
@@ -74,6 +75,10 @@ pub use pine::PineRunView;
 #[derive(Clone, Debug, PartialEq)]
 pub enum WorkspaceAction {
     OpenPortfolio,
+    /// Open the risk calculator tab (position size, margin and liquidation, read-only).
+    OpenRisk,
+    /// Open the Bybit account tab (balances, positions and open orders, read-only).
+    OpenBybit,
     /// Open the Pine Studio tab.
     OpenPineScripts,
     /// Open the Pine Studio on the source of a Pine logs message.
@@ -206,6 +211,9 @@ pub struct ChartWorkspace {
     symbol_picker: SymbolPicker,
     /// How portfolio cards reach the app's portfolios; set by the window that draws this tab.
     card_env: Option<PortfolioCardEnv>,
+    /// The Bybit account on the charts: one read every fifteen seconds, and each chart's levels of
+    /// its own market.
+    bybit: bybit::AccountOnCharts,
     live_feeds: HashMap<Listing, LiveFeed>,
     /// The candles of every overlay market on this workspace's charts, fetched once per market.
     overlay_hub: overlay::OverlayHub,
@@ -355,6 +363,7 @@ impl ChartWorkspace {
             indicator_picker: IndicatorPicker::new(Some(store.clone())),
             symbol_picker: SymbolPicker::new(store.clone()),
             card_env: None,
+            bybit: bybit::AccountOnCharts::default(),
             live_feeds: HashMap::new(),
             overlay_hub: overlay::OverlayHub::new(),
             settings_chart: None,
@@ -559,6 +568,13 @@ impl ChartWorkspace {
             .find(|chart| chart.id == id && chart.is_market())
     }
 
+    fn focused_market_chart_mut(&mut self) -> Option<&mut Chart> {
+        let id = self.resolved_focused_id()?;
+        self.charts
+            .iter_mut()
+            .find(|chart| chart.id == id && chart.is_market())
+    }
+
     #[cfg(test)]
     pub fn custom_title(&self) -> Option<&str> {
         self.custom_title.as_deref()
@@ -691,6 +707,7 @@ impl ChartWorkspace {
         actions.extend(self.show_trade_panels(ui, paper));
 
         self.show_broker_dialogs(&ctx);
+        self.bybit.tick(&self.store, &ctx);
         self.sync_context_panels();
         if self.context.tree_chart.is_some() {
             egui::Panel::right(egui::Id::new(("object_tree", self.id)))

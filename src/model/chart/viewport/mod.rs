@@ -341,6 +341,12 @@ impl ChartViewport {
         *self = Self::default();
     }
 
+    /// Whether nothing was panned, zoomed or scaled by hand: the view a freshly opened chart, or
+    /// [`Self::reset`], leaves. TradingView's Auto, which the toolbar's button reports.
+    pub fn is_fitted(&self) -> bool {
+        *self == Self::default()
+    }
+
     /// The state a layout keeps beyond the bar count and the axis stretch it already has.
     pub fn saved(&self) -> SavedViewport {
         SavedViewport {

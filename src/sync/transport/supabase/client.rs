@@ -12,6 +12,9 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const TABLE: &str = "svechka_records";
+/// The phone's "Портфель" app keeps its portfolio here, in this same project and under the same
+/// account. Svechka only reads it.
+const PORTFOLIO_TABLE: &str = "portfolio_state";
 const PAGE: usize = 200;
 const TIMEOUT: Duration = Duration::from_secs(20);
 
@@ -55,6 +58,14 @@ impl Row {
     pub fn payload_bytes(&self) -> Vec<u8> {
         BASE64.decode(self.payload.as_bytes()).unwrap_or_default()
     }
+}
+
+/// One row of `public.portfolio_state`: the "Портфель" app's portfolio, its own JSON as text.
+#[derive(Debug, Clone, Deserialize)]
+pub struct PortfolioStateRow {
+    pub payload: String,
+    pub revision: u64,
+    pub modified_ms: i64,
 }
 
 /// What the transport turns a row into: the same envelope CloudKit delivered.
@@ -102,7 +113,11 @@ impl RestClient {
     }
 
     fn rest_url(&self, query: &str) -> String {
-        format!("{}/rest/v1/{TABLE}?{query}", self.base_url)
+        self.table_url(TABLE, query)
+    }
+
+    fn table_url(&self, table: &str, query: &str) -> String {
+        format!("{}/rest/v1/{table}?{query}", self.base_url)
     }
 
     fn now_ms() -> i64 {
@@ -124,8 +139,8 @@ impl RestClient {
         if status >= 400 {
             return Err(auth_error(status, &text));
         }
-        let reply: AuthReply =
-            serde_json::from_str(&text).map_err(|_| tr!("Unexpected reply from Supabase").to_owned())?;
+        let reply: AuthReply = serde_json::from_str(&text)
+            .map_err(|_| tr!("Unexpected reply from Supabase").to_owned())?;
         let session = reply.into_session(Self::now_ms());
         self.sessions.set(session.clone());
         Ok(session)
@@ -133,7 +148,9 @@ impl RestClient {
 
     /// Exchanges the refresh token for a fresh access token.
     pub fn refresh(&self) -> Result<Session, String> {
-        let current = self.session().ok_or_else(|| tr!("Not signed in").to_owned())?;
+        let current = self
+            .session()
+            .ok_or_else(|| tr!("Not signed in").to_owned())?;
         let body = serde_json::json!({ "refresh_token": current.refresh_token });
         let (status, text) = self
             .auth_call("token?grant_type=refresh_token", &body.to_string())
@@ -142,8 +159,8 @@ impl RestClient {
             self.sessions.clear();
             return Err(auth_error(status, &text));
         }
-        let reply: AuthReply =
-            serde_json::from_str(&text).map_err(|_| tr!("Unexpected reply from Supabase").to_owned())?;
+        let reply: AuthReply = serde_json::from_str(&text)
+            .map_err(|_| tr!("Unexpected reply from Supabase").to_owned())?;
         let session = reply.into_session(Self::now_ms());
         self.sessions.set(session.clone());
         Ok(session)
@@ -165,8 +182,14 @@ impl RestClient {
     // MARK: Rows
 
     /// Writes one record: a guarded update when the row exists, an insert when it does not.
-    pub fn save(&self, record: &SyncRecord, _system_fields: Option<&[u8]>) -> Result<(), RestError> {
-        let session = self.session().ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
+    pub fn save(
+        &self,
+        record: &SyncRecord,
+        _system_fields: Option<&[u8]>,
+    ) -> Result<(), RestError> {
+        let session = self
+            .session()
+            .ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
         let name = record.name.render();
         let wire = to_wire(&record.payload).ok_or_else(|| {
             RestError::Status(413, tr!("This item is too large to sync").to_owned())
@@ -219,7 +242,9 @@ impl RestClient {
     /// Removes one row. A row that was already gone counts as removed — the wanted state is the
     /// same — but the call says so in the log instead of claiming it deleted something.
     pub fn delete(&self, name: &str) -> Result<(), RestError> {
-        let session = self.session().ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
+        let session = self
+            .session()
+            .ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
         let query = format!(
             "user_id=eq.{}&record_name=eq.{}",
             session.user_id,
@@ -243,7 +268,9 @@ impl RestClient {
     }
 
     pub fn delete_all(&self) -> Result<(), RestError> {
-        let session = self.session().ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
+        let session = self
+            .session()
+            .ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
         let query = format!("user_id=eq.{}", session.user_id);
         let (status, text) = self.request("DELETE", &self.rest_url(&query), "", true)?;
         if status < 300 {
@@ -255,7 +282,9 @@ impl RestClient {
 
     /// Every row of this account newer than `since_ms`, oldest first.
     pub fn fetch_since(&self, since_ms: i64) -> Result<Vec<Row>, RestError> {
-        let session = self.session().ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
+        let session = self
+            .session()
+            .ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
         let mut rows = Vec::new();
         let mut offset = 0;
         loop {
@@ -268,8 +297,9 @@ impl RestClient {
             if status >= 300 {
                 return Err(RestError::Status(status, text));
             }
-            let page: Vec<Row> = serde_json::from_str(&text)
-                .map_err(|_| RestError::Network(tr!("Unexpected reply from Supabase").to_owned()))?;
+            let page: Vec<Row> = serde_json::from_str(&text).map_err(|_| {
+                RestError::Network(tr!("Unexpected reply from Supabase").to_owned())
+            })?;
             let got = page.len();
             rows.extend(page);
             if got < PAGE {
@@ -279,8 +309,32 @@ impl RestClient {
         }
     }
 
+    // MARK: The phone's portfolio
+
+    /// The "Портфель" app's saved portfolio for this account, when it has one. Read-only: the app
+    /// never writes this row, and the sync engine never sees it.
+    pub fn portfolio_state(&self) -> Result<Option<PortfolioStateRow>, RestError> {
+        let session = self
+            .session()
+            .ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
+        let query = format!(
+            "select=payload,revision,modified_ms&user_id=eq.{}&portfolio_id=eq.main&limit=1",
+            session.user_id
+        );
+        let url = self.table_url(PORTFOLIO_TABLE, &query);
+        let (status, text) = self.request("GET", &url, "", true)?;
+        if status >= 300 {
+            return Err(RestError::Status(status, text));
+        }
+        let rows: Vec<PortfolioStateRow> = serde_json::from_str(&text)
+            .map_err(|_| RestError::Network(tr!("Unexpected reply from Supabase").to_owned()))?;
+        Ok(rows.into_iter().next())
+    }
+
     fn server_record(&self, name: &str) -> Result<RawRecord, RestError> {
-        let session = self.session().ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
+        let session = self
+            .session()
+            .ok_or(RestError::Status(401, tr!("Not signed in").to_owned()))?;
         let query = format!(
             "select=record_name,schema_version,revision,origin_device,modified_ms,payload,deleted\
              &user_id=eq.{}&record_name=eq.{}",

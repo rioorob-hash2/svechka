@@ -349,6 +349,30 @@ impl ChartCard {
         self.forget_zoom_history();
     }
 
+    /// Puts the bars back to the count a fresh chart fits across the plot, the newest one at the
+    /// right edge, and leaves the price scale as it is: a double click on the time axis.
+    pub fn fit_bars(&mut self) {
+        self.view_changed_from_outside();
+        self.viewport.horizontal = Default::default();
+        self.gesture = None;
+        self.forget_zoom_history();
+    }
+
+    /// Puts the whole view back as a fresh chart has it: the bars fitted across the plot and the
+    /// price scale autoscaled, as TradingView's Auto does. The toolbar's button comes here.
+    pub fn fit_view(&mut self) {
+        self.view_changed_from_outside();
+        self.reset_view();
+    }
+
+    /// Remembers where the bars were before a view change made outside the frame's own input (the
+    /// toolbar draws before the chart): the next frame then reports the move to linked charts.
+    fn view_changed_from_outside(&mut self) {
+        if self.sync_baseline.is_none() {
+            self.scroll_from.get_or_insert(self.viewport.horizontal);
+        }
+    }
+
     /// Drops a drawing being placed or moved, and the Demonstration marks: their anchors belong
     /// to the market that was shown.
     pub fn abort_drawing(&mut self) {

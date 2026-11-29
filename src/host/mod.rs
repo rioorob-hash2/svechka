@@ -10,6 +10,7 @@ pub mod memo;
 pub mod paper;
 pub mod pine;
 pub mod portfolio;
+pub mod risk;
 pub mod settings;
 pub mod snapshot;
 pub mod sync;

@@ -675,6 +675,7 @@ mod tests {
                 kind: PortfolioTransactionType::Buy,
                 quantity: 2.0,
                 price: Some(10_000.0),
+                market_price_at: None,
                 price_currency: PortfolioCurrency::Usd,
                 fee: 10.0,
                 fee_currency: PortfolioCurrency::Usd,

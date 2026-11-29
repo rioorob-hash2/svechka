@@ -393,6 +393,13 @@ fn ledger() -> Vec<crate::model::portfolio::PortfolioTransaction> {
                 kind: *kind,
                 quantity: *quantity,
                 price: Some(*price),
+                // A purchase or a sale carries the market's own close for its day, both signs of
+                // it and some rows without one, so the picture shows the column and its dashes.
+                market_price_at: matches!(
+                    *kind,
+                    PortfolioTransactionType::Buy | PortfolioTransactionType::Sell
+                )
+                .then(|| *price * (1.0 + (index as f64 % 5.0 - 2.0) * 0.015)),
                 price_currency: PortfolioCurrency::Usd,
                 fee: if *kind == PortfolioTransactionType::Buy {
                     4.5
@@ -700,6 +707,7 @@ fn portfolio_gallery_header_menus() {
     let transfers = [
         "Import Transactions\u{2026}",
         "Import from CoinMarketCap\u{2026}",
+        "Import from Cloud \u{201c}Портфель\u{201d}\u{2026}",
         "Export Transactions\u{2026}",
         "Export Current Holdings\u{2026}",
         "Export Portfolio History\u{2026}",
@@ -763,7 +771,7 @@ fn portfolio_gallery_header_menus() {
                     false,
                     |ui| {
                         for (index, label) in transfers.iter().enumerate() {
-                            if index == 2 {
+                            if index == 3 {
                                 header_controls::separator(ui);
                             }
                             header_controls::action(ui, Icon::Download, label);
@@ -830,6 +838,98 @@ fn portfolio_gallery_import_preview() {
                 ui.ctx(),
                 &mut state.borrow_mut(),
                 &ImportPreviewInput {
+                    preview: &preview,
+                    utc_offset_secs: 0,
+                },
+            );
+        });
+    }
+}
+
+#[test]
+#[ignore = "writes PNGs for a person to look at"]
+fn portfolio_gallery_cloud_import() {
+    use crate::model::DataSource;
+    use crate::model::portfolio::cloud::{self, Markets};
+    use crate::model::portfolio::csv::Mint;
+    use crate::model::portfolio::{PortfolioAsset, PortfolioCurrency};
+    use crate::ui::portfolio::cloud_import::{CloudImportInput, CloudImportState, show};
+    if crate::ui::render_tests::gallery_dir().is_none() {
+        return;
+    }
+    let backup = cloud::parse(include_str!(
+        "../../model/portfolio/cloud/data/portfolio-cloud-main.json"
+    ))
+    .expect("the phone's backup");
+    let markets: Markets = backup
+        .symbols()
+        .into_iter()
+        .map(|symbol| {
+            let market = PortfolioAsset {
+                key: format!("Binance:{symbol}USDT"),
+                symbol: format!("{symbol}/USDT"),
+                name: symbol.clone(),
+                source: DataSource::Binance,
+                quote_currency: PortfolioCurrency::Usd,
+                metadata: Default::default(),
+            };
+            (symbol, market)
+        })
+        .collect();
+    // The market's close for every purchase: four percent above the price the file paid.
+    let mut closes = cloud::DailyCloses::new();
+    for asset in &backup.assets {
+        let key = markets[&cloud::ticker(&asset.symbol)].key.clone();
+        for entry in &asset.entries {
+            let day =
+                crate::model::portfolio::csv::parse_iso8601(&format!("{}T00:00:00Z", entry.date));
+            if let Some(day) = day {
+                closes.insert((key.clone(), day), entry.buy_price * 1.04);
+            }
+        }
+    }
+    let convert = |ledger: &[crate::model::portfolio::PortfolioTransaction]| {
+        let mut next = 1;
+        let mut ids = move || {
+            next += 1;
+            next
+        };
+        cloud::preview(
+            &backup,
+            1,
+            &markets,
+            &closes,
+            ledger,
+            0,
+            &mut Mint {
+                now_ms: 0,
+                next_id: &mut ids,
+            },
+        )
+    };
+    let ready = convert(&[]);
+    let nothing = convert(&ready.transactions);
+    for (name, preview, importing, failure) in [
+        ("portfolio-cloud-import", ready.clone(), false, None),
+        ("portfolio-cloud-importing", ready.clone(), true, None),
+        (
+            "portfolio-cloud-failed",
+            ready,
+            false,
+            Some("A sell on Mar 8 exceeds the holding."),
+        ),
+        ("portfolio-cloud-nothing", nothing, false, None),
+    ] {
+        let state = std::cell::RefCell::new(CloudImportState::default());
+        state.borrow_mut().is_importing = importing;
+        if let Some(message) = failure {
+            state.borrow_mut().failed(message);
+        }
+        both_themes(name, vec2(900.0, 780.0), |ui| {
+            show(
+                ui.ctx(),
+                &mut state.borrow_mut(),
+                &CloudImportInput {
                     preview: &preview,
                     utc_offset_secs: 0,
                 },

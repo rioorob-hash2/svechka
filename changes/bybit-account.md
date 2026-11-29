@@ -1,0 +1,2 @@
+new: A Bybit account tab, opened from the toolbar beside Portfolio: the balance, the coins, the open positions and the open orders of your Bybit account, read-only and refreshed every fifteen seconds, with the API key saved securely in Settings ▸ Bybit.
+new: The entry, the liquidation, the stop and the take profit of a Bybit position and its working limits are drawn on the chart of the market they belong to, switched off from the Bybit tab.

@@ -581,6 +581,7 @@ mod tests {
             kind,
             quantity,
             price: Some(100.0),
+            market_price_at: None,
             price_currency: PortfolioCurrency::Usd,
             fee: 0.0,
             fee_currency: PortfolioCurrency::Usd,

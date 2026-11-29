@@ -202,6 +202,17 @@ impl ChartCard {
             self.alert_lines = lines;
         }
     }
+
+    /// Sets the Bybit account's levels this chart draws for its market. They belong to the
+    /// account, not to the chart: nothing here is selectable, movable or saved with a layout.
+    pub fn set_account_levels(
+        &mut self,
+        levels: Vec<crate::service::market::bybit_levels::AccountLevel>,
+    ) {
+        if self.account_levels != levels {
+            self.account_levels = levels;
+        }
+    }
 }
 
 #[cfg(test)]

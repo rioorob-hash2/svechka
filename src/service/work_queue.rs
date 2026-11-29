@@ -277,6 +277,11 @@ pub static UPDATES: WorkQueue = WorkQueue::new(1);
 /// borrow a general worker.
 pub static SNAPSHOTS: WorkQueue = WorkQueue::new(2);
 
+/// The cloud portfolio import gets a worker of its own: reading a row, matching nine tickers on
+/// the exchanges and fetching their daily candles can run for a minute, and must never hold up a
+/// chart's candles.
+pub static CLOUD: WorkQueue = WorkQueue::new(1);
+
 /// Rate-limited providers get a worker each: a request sleeping until its slot comes (seconds, for
 /// CoinGecko, GeckoTerminal and Kraken) must not hold one of the general workers that fetch other charts'
 /// candles. One worker matches the limiter, which lets one request through at a time anyway.

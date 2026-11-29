@@ -124,6 +124,11 @@ impl SvechkaApp {
                     }
                 }
                 AppAction::OpenPortfolio => self.open_portfolio(ctx),
+                AppAction::OpenRisk => self.open_risk(ctx),
+                AppAction::OpenBybit => self.open_bybit(ctx),
+                AppAction::OpenBybitSettings => {
+                    self.open_settings_page(ctx, SettingsHost::open_bybit);
+                }
                 AppAction::OpenPine => self.open_pine(ctx),
                 AppAction::ScriptsImported => self.sync.note_scripts_changed(),
                 AppAction::AcceptImportOffer => self.import_tradingview(Start::Choose, ctx),

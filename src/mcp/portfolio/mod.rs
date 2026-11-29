@@ -360,6 +360,7 @@ pub fn transaction_info(transaction: &PortfolioTransaction) -> TransactionInfo {
             Source::Exchange => "exchange",
             Source::Csv => "csv",
             Source::CoinMarketCap => "coinmarketcap",
+            Source::Cloud => "cloud",
         }
         .to_owned(),
     }
@@ -557,6 +558,7 @@ mod tests {
             kind: PortfolioTransactionType::Buy,
             quantity: 1.0,
             price: Some(10.0),
+            market_price_at: None,
             price_currency: PortfolioCurrency::Usd,
             fee: 0.0,
             fee_currency: PortfolioCurrency::Usd,

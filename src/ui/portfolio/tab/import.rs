@@ -1,6 +1,7 @@
 //! The import and export sheets the tab shows over `PortfolioImportFlow`: the CoinMarketCap
-//! matching sheet and its "Match…" picker, the import preview, and the alert for a problem. The
-//! flow does the work (dialogs, parsing, workers, the ledger write); these only draw and route.
+//! matching sheet and its "Match…" picker, the import preview, the cloud "Портфель" sheet, and the
+//! alert for a problem. The flow does the work (dialogs, parsing, workers, the ledger write); these
+//! only draw and route.
 
 use crate::host::portfolio::PortfolioHost;
 use crate::host::portfolio::import_flow::{FlowEvent, PortfolioImportFlow};
@@ -9,6 +10,7 @@ use crate::service::portfolio::asset_auto_mapper::asset_from_search_result;
 use crate::ui::icons::Icon;
 use crate::ui::kit::sheet;
 use crate::ui::portfolio::asset_picker::{self, AssetPickerOutcome, AssetPickerState};
+use crate::ui::portfolio::cloud_import::{self, CloudImportInput, CloudImportOutcome};
 use crate::ui::portfolio::cmc_import::{self, CmcImportAction, CmcImportInput};
 use crate::ui::portfolio::import_preview::{self, ImportPreviewInput, ImportPreviewOutcome};
 use crate::ui::theme;
@@ -23,9 +25,44 @@ pub(super) fn show(
 ) -> Option<FlowEvent> {
     flow.poll(ctx, host);
     show_cmc(ctx, flow, host);
+    if flow.cloud_waiting {
+        if cloud_import::show_loading(ctx) {
+            flow.cancel_cloud();
+        }
+        return None;
+    }
+    if let Some(event) = show_cloud(ctx, flow, host, utc_offset_secs) {
+        return Some(event);
+    }
     let event = show_preview(ctx, flow, host, utc_offset_secs);
     show_notice(ctx, flow);
     event
+}
+
+/// The cloud "Портфель" sheet: its Import writes the ledger, like the preview's.
+fn show_cloud(
+    ctx: &egui::Context,
+    flow: &mut PortfolioImportFlow,
+    host: &mut PortfolioHost,
+    utc_offset_secs: i64,
+) -> Option<FlowEvent> {
+    let open = flow.cloud.as_mut()?;
+    let outcome = cloud_import::show(
+        ctx,
+        &mut open.state,
+        &CloudImportInput {
+            preview: &open.preview,
+            utc_offset_secs,
+        },
+    );
+    match outcome {
+        Some(CloudImportOutcome::Import) => flow.commit_cloud(host),
+        Some(CloudImportOutcome::Cancel) => {
+            flow.cloud = None;
+            None
+        }
+        None => None,
+    }
 }
 
 fn show_cmc(ctx: &egui::Context, import: &mut PortfolioImportFlow, host: &PortfolioHost) {

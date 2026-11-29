@@ -31,6 +31,7 @@ pub fn paint(ui: &Ui, rect: Rect, section: SettingsSection) {
         SettingsSection::Brokers => art.brokers(),
         SettingsSection::CoinMarketCap => art.coinmarketcap(),
         SettingsSection::Surfer => art.surfer(),
+        SettingsSection::Bybit => art.bybit(),
         SettingsSection::Ai => art.ai(),
         SettingsSection::Notifications => art.notifications(),
         SettingsSection::Webhooks => art.webhooks(),
@@ -332,6 +333,27 @@ impl Art<'_> {
         let chip = Rect::from_center_size(card.right_bottom() + vec2(-3.0, -1.0), vec2(24.0, 15.0));
         self.chip(chip);
         self.glyph(Icon::Key, chip.center(), 9.0, Color32::WHITE);
+    }
+
+    /// A wallet card with a balance line, and a key beside it.
+    fn bybit(&self) {
+        let card = self.scene();
+        let centre = card.center();
+        for (index, width) in [(0.0, 0.7), (1.0, 0.5), (2.0, 0.6)] {
+            let y = centre.y - 8.0 + index * 7.0;
+            let line = Rect::from_min_size(
+                pos2(card.left() + 8.0, y),
+                vec2((card.width() - 16.0) * width, 3.0),
+            );
+            self.painter.rect_filled(
+                line,
+                CornerRadius::same(1),
+                self.tint.gamma_multiply(0.45 - index * 0.1),
+            );
+        }
+        let chip = Rect::from_center_size(card.right_bottom() + vec2(-3.0, -1.0), vec2(24.0, 15.0));
+        self.chip(chip);
+        self.glyph(Icon::Exchange, chip.center(), 9.0, Color32::WHITE);
     }
 
     /// A prompt, the change it asked for as a diff, and sparkles.

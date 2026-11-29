@@ -1,0 +1,506 @@
+//! The Bybit account on a chart: one market's entry, liquidation, stop, take profit and working
+//! limits, read from an [`AccountSnapshot`] the panel already holds.
+//!
+//! A chart names its market its own exchange's way (`BTCUSDT` on Binance, `BTC-USDT` on OKX,
+//! `XBT/USDT` on Kraken); Bybit spells its USDT perpetual `BTCUSDT` whatever the chart says, so a
+//! market is matched by its two assets ([`bybit_symbol`]). The pair the account holds no position
+//! or order for is not on the chart: the levels are what is really there, never what the name
+//! suggests.
+//!
+//! Nothing here is a drawing: the levels are read every frame from the answer and drawn apart from
+//! the person's own drawings, so they take no id, are not selectable and are never saved.
+
+use crate::model::DataSource;
+use crate::model::kraken_asset;
+use crate::service::market::bybit_account::{AccountSnapshot, OpenOrder, Position};
+
+/// Where the person's switch "Show the account on the chart" is kept (this computer only: it is a
+/// preference about this screen, like the Bybit environment beside it).
+pub const SHOW_ON_CHART_SETTING: &str = "bybit.showOnChart";
+
+/// Bybit's USDT perpetual for a chart market, when the chart's market names one: `BTCUSDT` for
+/// `BTCUSDT`, `BTC-USDT`, `BTC_USDT` and `XBT/USDT`. `None` for a market that is not a pair
+/// settled in USDT (a stock, a prediction market, `ETHBTC`) and for a pair Bybit would spell
+/// differently than the chart does.
+pub fn bybit_symbol(source: DataSource, symbol: &str) -> Option<String> {
+    let quote = source.quote_asset(symbol)?;
+    if quote != "USDT" {
+        return None;
+    }
+    let mut base = source.base_asset(symbol);
+    if source == DataSource::Kraken {
+        // Kraken's own spelling of an asset is the legacy one (`XBT`); Bybit's is the common one.
+        base = kraken_asset(&base);
+    }
+    let named = !base.is_empty() && base.chars().all(|c| c.is_ascii_alphanumeric());
+    named.then(|| format!("{base}{quote}"))
+}
+
+/// What a level is, which is how it is coloured and what its label says.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd)]
+pub enum LevelKind {
+    /// Where the position was opened; carries the position's unrealised P&L.
+    Entry,
+    /// Where the exchange closes the position: the only level nobody asked for.
+    Liquidation,
+    StopLoss,
+    TakeProfit,
+    /// A resting limit order, its size on the label.
+    Limit,
+    /// A conditional order that closes no position the account holds: a pending entry stop, which
+    /// is neither a stop loss nor a take profit yet.
+    Trigger,
+}
+
+/// Which way a level's order goes: a buy limit sits under the market, a sell limit over it.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum LevelSide {
+    #[default]
+    Buy,
+    Sell,
+}
+
+impl LevelSide {
+    fn of(order_side: &str) -> Self {
+        if order_side.eq_ignore_ascii_case("Buy") {
+            Self::Buy
+        } else {
+            Self::Sell
+        }
+    }
+}
+
+/// One line the account puts on the chart.
+#[derive(Clone, Debug, PartialEq)]
+pub struct AccountLevel {
+    pub kind: LevelKind,
+    pub price: f64,
+    pub side: LevelSide,
+    /// An order's size; zero for the levels a position carries.
+    pub qty: f64,
+    /// The pair's base asset, so a limit's label can say `0.5 BTC`.
+    pub coin: String,
+    /// The position's unrealised P&L in the account's currency, on its entry level only.
+    pub pnl: Option<f64>,
+}
+
+/// Every level of `symbol` the account holds, cheapest first. Empty when the chart's market is not
+/// a Bybit USDT pair, and when the account has nothing on it.
+pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> Vec<AccountLevel> {
+    let Some(bybit) = bybit_symbol(source, symbol) else {
+        return Vec::new();
+    };
+    let coin = coin_of(&bybit);
+    let mut levels = Vec::new();
+    // A hedged account can hold both a long and a short of one market: each is a position of its
+    // own, with its own entry and its own stop.
+    let positions: Vec<&Position> = snapshot
+        .positions
+        .iter()
+        .filter(|position| position.is_open() && position.symbol.eq_ignore_ascii_case(&bybit))
+        .collect();
+    for position in &positions {
+        let side = if position.is_long() {
+            LevelSide::Buy
+        } else {
+            LevelSide::Sell
+        };
+        let carried = |kind, price| AccountLevel {
+            kind,
+            price,
+            side,
+            qty: 0.0,
+            coin: coin.clone(),
+            pnl: None,
+        };
+        add(
+            &mut levels,
+            AccountLevel {
+                pnl: Some(position.unrealised_pnl),
+                ..carried(LevelKind::Entry, position.avg_price)
+            },
+        );
+        add(
+            &mut levels,
+            carried(LevelKind::Liquidation, position.liq_price),
+        );
+        add(
+            &mut levels,
+            carried(LevelKind::StopLoss, position.stop_loss),
+        );
+        add(
+            &mut levels,
+            carried(LevelKind::TakeProfit, position.take_profit),
+        );
+    }
+    for order in snapshot
+        .orders
+        .iter()
+        .filter(|order| order.symbol.eq_ignore_ascii_case(&bybit))
+    {
+        add_order(&mut levels, &positions, order, &coin);
+    }
+    levels.sort_by(|a, b| a.price.total_cmp(&b.price));
+    levels
+}
+
+fn add_order(
+    levels: &mut Vec<AccountLevel>,
+    positions: &[&Position],
+    order: &OpenOrder,
+    coin: &str,
+) {
+    let side = LevelSide::of(&order.side);
+    let level = |kind, price| AccountLevel {
+        kind,
+        price,
+        side,
+        qty: 0.0,
+        coin: coin.to_owned(),
+        pnl: None,
+    };
+    // A resting order has a price. A conditional one has a trigger instead, and the order list
+    // carries both fields for both kinds, empty as zero.
+    if order.trigger_price <= 0.0
+        && order.price > 0.0
+        && order.order_type.eq_ignore_ascii_case("Limit")
+    {
+        add(
+            levels,
+            AccountLevel {
+                qty: order.qty,
+                ..level(LevelKind::Limit, order.price)
+            },
+        );
+    }
+    if order.trigger_price > 0.0 {
+        let kind = trigger_kind(positions, side, order.trigger_price);
+        add(levels, level(kind, order.trigger_price));
+    }
+    // An order can carry its own stop and take profit (a spot order; a perpetual's live on the
+    // position). They are levels the person would look for, so they are drawn.
+    if order.take_profit > 0.0 {
+        add(levels, level(LevelKind::TakeProfit, order.take_profit));
+    }
+    if order.stop_loss > 0.0 {
+        add(levels, level(LevelKind::StopLoss, order.stop_loss));
+    }
+}
+
+/// Whether a conditional order protects or takes profit: it closes the position on the other side,
+/// and its trigger is on the profit side of that position's entry when it is a take profit.
+fn trigger_kind(positions: &[&Position], side: LevelSide, trigger: f64) -> LevelKind {
+    let closing = positions
+        .iter()
+        .find(|position| position.is_long() != (side == LevelSide::Buy));
+    match closing {
+        Some(position) if position.avg_price > 0.0 => {
+            let beyond = if position.is_long() {
+                trigger > position.avg_price
+            } else {
+                trigger < position.avg_price
+            };
+            if beyond {
+                LevelKind::TakeProfit
+            } else {
+                LevelKind::StopLoss
+            }
+        }
+        _ => LevelKind::Trigger,
+    }
+}
+
+/// Keeps a level worth a line: a positive, finite price the account really named, and one line per
+/// level (a stop attached to the position and to its order is one stop).
+fn add(levels: &mut Vec<AccountLevel>, level: AccountLevel) {
+    if !level.price.is_finite() || level.price <= 0.0 {
+        return;
+    }
+    let same = levels
+        .iter()
+        .any(|held| held.kind == level.kind && held.price == level.price);
+    if !same {
+        levels.push(level);
+    }
+}
+
+/// The base asset of a Bybit USDT perpetual: `BTC` of `BTCUSDT`, `1000PEPE` of `1000PEPEUSDT`.
+fn coin_of(bybit_symbol: &str) -> String {
+    bybit_symbol
+        .strip_suffix("USDT")
+        .unwrap_or(bybit_symbol)
+        .to_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::service::market::bybit_account::fixtures;
+    use crate::service::market::bybit_account::{
+        ApiKeyInfo, BybitEnvironment, WalletBalance, parse_orders, parse_positions,
+    };
+
+    fn snapshot(positions: &str, orders: &str) -> AccountSnapshot {
+        AccountSnapshot {
+            environment: BybitEnvironment::Mainnet,
+            wallet: WalletBalance::default(),
+            positions: parse_positions(positions).expect("positions"),
+            orders: parse_orders(orders).expect("orders"),
+            api_key: ApiKeyInfo::default(),
+            fetched_at_ms: 0,
+        }
+    }
+
+    // MARK: The symbol
+
+    #[test]
+    fn a_market_is_named_the_way_bybit_names_it() {
+        // Each exchange's own spelling of the same pair.
+        for (source, symbol) in [
+            (DataSource::Binance, "BTCUSDT"),
+            (DataSource::Bybit, "BTCUSDT"),
+            (DataSource::Bybit, "btcusdt"),
+            (DataSource::Okx, "BTC-USDT"),
+            (DataSource::Gate, "BTC_USDT"),
+            (DataSource::Kraken, "BTC/USDT"),
+            (DataSource::Kraken, "XBT/USDT"),
+        ] {
+            assert_eq!(
+                bybit_symbol(source, symbol).as_deref(),
+                Some("BTCUSDT"),
+                "{source:?} {symbol}"
+            );
+        }
+        for (source, symbol) in [
+            // Not settled in USDT: another Bybit market, or none at all.
+            (DataSource::Binance, "ETHBTC"),
+            (DataSource::Binance, "BTCEUR"),
+            (DataSource::Okx, "BTC-USDC"),
+            (DataSource::Alpaca, "AAPL"),
+            (DataSource::Oanda, "EUR_USD"),
+            (DataSource::CoinGecko, "bitcoin"),
+            (DataSource::Polymarket, "will-btc-close-above-100k"),
+        ] {
+            assert_eq!(bybit_symbol(source, symbol), None, "{source:?} {symbol}");
+        }
+        // Bybit's own numbered perpetuals keep their number.
+        assert_eq!(
+            bybit_symbol(DataSource::Bybit, "1000PEPEUSDT").as_deref(),
+            Some("1000PEPEUSDT")
+        );
+        // A pair the two exchanges spell differently is named from its assets; Bybit lists none
+        // under this name, so the account simply holds nothing on it and nothing is drawn.
+        assert_eq!(
+            bybit_symbol(DataSource::Binance, "SHIBUSDT").as_deref(),
+            Some("SHIBUSDT")
+        );
+    }
+
+    #[test]
+    fn the_coin_of_a_pair_is_what_the_size_is_counted_in() {
+        assert_eq!(coin_of("BTCUSDT"), "BTC");
+        assert_eq!(coin_of("1000PEPEUSDT"), "1000PEPE");
+    }
+
+    // MARK: The levels
+
+    #[test]
+    fn a_position_gives_its_entry_its_liquidation_and_its_attached_stop_and_target() {
+        let positions = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","side":"Buy","size":"0.5","avgPrice":"60000","markPrice":"61000",
+             "unrealisedPnl":"500.25","liqPrice":"55000","stopLoss":"58000","takeProfit":"62000"}
+        ]}}"#;
+        let levels = levels(
+            &snapshot(positions, fixtures::NO_ORDERS),
+            DataSource::Binance,
+            "BTCUSDT",
+        );
+        let found: Vec<(LevelKind, f64)> = levels.iter().map(|l| (l.kind, l.price)).collect();
+        assert_eq!(
+            found,
+            [
+                (LevelKind::Liquidation, 55_000.0),
+                (LevelKind::StopLoss, 58_000.0),
+                (LevelKind::Entry, 60_000.0),
+                (LevelKind::TakeProfit, 62_000.0),
+            ]
+        );
+        let entry = levels
+            .iter()
+            .find(|level| level.kind == LevelKind::Entry)
+            .expect("an entry");
+        assert_eq!(entry.pnl, Some(500.25));
+        assert_eq!(entry.side, LevelSide::Buy);
+        assert_eq!(entry.coin, "BTC");
+        // Only the entry carries a P&L.
+        assert!(
+            levels
+                .iter()
+                .filter(|level| level.kind != LevelKind::Entry)
+                .all(|level| level.pnl.is_none())
+        );
+    }
+
+    #[test]
+    fn a_market_the_account_holds_nothing_on_draws_nothing() {
+        // The fixtures hold a position and an order on BTCUSDT, and one untriggered ETHUSDT order
+        // whose position is closed.
+        let account = snapshot(fixtures::POSITIONS, fixtures::ORDERS);
+        assert!(levels(&account, DataSource::Binance, "SOLUSDT").is_empty());
+        assert!(levels(&account, DataSource::Alpaca, "AAPL").is_empty());
+        assert!(levels(&account, DataSource::Binance, "BTCUSDT").len() > 1);
+        // An order alone is still a level: the closed position behind it is not.
+        let eth: Vec<(LevelKind, f64)> = levels(&account, DataSource::Binance, "ETHUSDT")
+            .iter()
+            .map(|level| (level.kind, level.price))
+            .collect();
+        assert_eq!(eth, [(LevelKind::Trigger, 2_900.0)]);
+    }
+
+    #[test]
+    fn a_closed_position_is_no_level() {
+        // The fixture's ETH position has size 0.
+        let closed = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"ETHUSDT","side":"Sell","size":"0","avgPrice":"3000","liqPrice":"3500",
+             "stopLoss":"3600","takeProfit":"2000"}
+        ]}}"#;
+        assert!(
+            levels(
+                &snapshot(closed, fixtures::NO_ORDERS),
+                DataSource::Binance,
+                "ETHUSDT"
+            )
+            .is_empty()
+        );
+    }
+
+    #[test]
+    fn an_order_is_drawn_by_its_own_kind_and_side() {
+        let account = snapshot(fixtures::POSITIONS, fixtures::ORDERS);
+        let btc = levels(&account, DataSource::Binance, "BTCUSDT");
+        let limit = btc
+            .iter()
+            .find(|level| level.kind == LevelKind::Limit)
+            .expect("the resting limit");
+        assert_eq!(limit.price, 59_000.0);
+        assert_eq!(limit.qty, 0.2);
+        assert_eq!(limit.side, LevelSide::Buy);
+        assert_eq!(limit.coin, "BTC");
+        // The order's own take profit is a level too.
+        assert!(
+            btc.iter()
+                .any(|level| level.kind == LevelKind::TakeProfit && level.price == 62_000.0)
+        );
+        // The first fixture's order carries a buy-sized limit; the ETH one is another market.
+        assert!(btc.iter().all(|level| level.price != 2_900.0));
+    }
+
+    #[test]
+    fn a_conditional_order_is_a_target_above_the_entry_and_a_stop_below_it() {
+        let positions = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","side":"Buy","size":"1","avgPrice":"60000","liqPrice":"0"}
+        ]}}"#;
+        let orders = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","orderId":"1","side":"Sell","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"1","price":"","triggerPrice":"58000","reduceOnly":true},
+            {"symbol":"BTCUSDT","orderId":"2","side":"Sell","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"1","price":"","triggerPrice":"62000","reduceOnly":true}
+        ]}}"#;
+        let account = snapshot(positions, orders);
+        let found: Vec<(LevelKind, f64)> = levels(&account, DataSource::Binance, "BTCUSDT")
+            .iter()
+            .map(|level| (level.kind, level.price))
+            .collect();
+        assert_eq!(
+            found,
+            [
+                (LevelKind::StopLoss, 58_000.0),
+                (LevelKind::Entry, 60_000.0),
+                (LevelKind::TakeProfit, 62_000.0),
+            ]
+        );
+
+        // A short is protected above and takes profit below: the buy that closes it is on the side
+        // it is closed from.
+        let short = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","side":"Sell","size":"1","avgPrice":"60000","liqPrice":"0"}
+        ]}}"#;
+        let closing = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","orderId":"1","side":"Buy","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"1","price":"","triggerPrice":"58000","reduceOnly":true},
+            {"symbol":"BTCUSDT","orderId":"2","side":"Buy","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"1","price":"","triggerPrice":"62000","reduceOnly":true}
+        ]}}"#;
+        let found: Vec<(LevelKind, f64)> =
+            levels(&snapshot(short, closing), DataSource::Binance, "BTCUSDT")
+                .iter()
+                .map(|level| (level.kind, level.price))
+                .collect();
+        assert_eq!(
+            found,
+            [
+                (LevelKind::TakeProfit, 58_000.0),
+                (LevelKind::Entry, 60_000.0),
+                (LevelKind::StopLoss, 62_000.0),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_conditional_order_with_no_position_is_no_stop_loss_yet() {
+        // Nothing is open, so a trigger is an entry stop: neither protecting nor taking profit.
+        let orders = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","orderId":"3","side":"Buy","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"1","triggerPrice":"59000"}
+        ]}}"#;
+        let found: Vec<(LevelKind, f64)> = levels(
+            &snapshot(fixtures::NO_POSITIONS, orders),
+            DataSource::Binance,
+            "BTCUSDT",
+        )
+        .iter()
+        .map(|level| (level.kind, level.price))
+        .collect();
+        assert_eq!(found, [(LevelKind::Trigger, 59_000.0)]);
+    }
+
+    #[test]
+    fn one_stop_named_twice_is_one_level() {
+        // The position's stop and the order's are the same stop; the entry is named by no order.
+        let orders = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","orderId":"4","side":"Sell","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"1","triggerPrice":"58000","stopLoss":"58000"}
+        ]}}"#;
+        let account = snapshot(fixtures::POSITIONS, orders);
+        let stops = levels(&account, DataSource::Binance, "BTCUSDT")
+            .into_iter()
+            .filter(|level| level.kind == LevelKind::StopLoss)
+            .count();
+        assert_eq!(stops, 1);
+    }
+
+    #[test]
+    fn a_hedged_market_draws_both_positions() {
+        let positions = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","side":"Buy","size":"1","avgPrice":"60000","unrealisedPnl":"10"},
+            {"symbol":"BTCUSDT","side":"Sell","size":"2","avgPrice":"61000","unrealisedPnl":"-20"}
+        ]}}"#;
+        let levels = levels(
+            &snapshot(positions, fixtures::NO_ORDERS),
+            DataSource::Binance,
+            "BTCUSDT",
+        );
+        let entries: Vec<(LevelSide, f64, Option<f64>)> = levels
+            .iter()
+            .filter(|level| level.kind == LevelKind::Entry)
+            .map(|level| (level.side, level.price, level.pnl))
+            .collect();
+        assert_eq!(
+            entries,
+            [
+                (LevelSide::Buy, 60_000.0, Some(10.0)),
+                (LevelSide::Sell, 61_000.0, Some(-20.0)),
+            ]
+        );
+    }
+}

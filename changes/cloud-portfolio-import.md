@@ -1,0 +1,1 @@
+new: Import a portfolio saved by the phone's “Портфель” app from Svechka Sync's cloud account: its assets, its purchases and, where the exchanges have history, the market's price on each purchase's own day — shown in the Transactions table and in an asset's own transactions, with how far it sat from the price paid.

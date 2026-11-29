@@ -274,6 +274,17 @@ impl PortfolioTab {
                                         self.import
                                             .begin_import_cmc(&ctx, cmc_destination(&snapshot));
                                     }
+                                    if header_controls::action(
+                                        ui,
+                                        Icon::Cycle,
+                                        tr!("From the Cloud \u{201c}Портфель\u{201d}…"),
+                                    ) {
+                                        self.import.begin_import_cloud(
+                                            &ctx,
+                                            cmc_destination(&snapshot),
+                                            &snapshot.transactions,
+                                        );
+                                    }
                                 },
                             );
                         });
@@ -634,6 +645,7 @@ impl PortfolioTab {
             kind: PortfolioTransactionType::Buy,
             quantity: 0.0,
             price: None,
+            market_price_at: None,
             price_currency: currency,
             fee: 0.0,
             fee_currency: currency,
@@ -906,15 +918,20 @@ fn cmc_destination(snapshot: &PortfolioLedgerSnapshot) -> Option<(u64, Portfolio
 }
 
 /// The empty page's import menu.
-fn import_sources() -> [&'static str; 2] {
-    [tr!("From a CSV File…"), tr!("From CoinMarketCap…")]
+fn import_sources() -> [&'static str; 3] {
+    [
+        tr!("From a CSV File…"),
+        tr!("From CoinMarketCap…"),
+        tr!("From the Cloud \u{201c}Портфель\u{201d}…"),
+    ]
 }
 
 /// The header's Import or Export menu, for sizing it.
-fn import_export_actions() -> [&'static str; 5] {
+fn import_export_actions() -> [&'static str; 6] {
     [
         tr!("Import Transactions…"),
         tr!("Import from CoinMarketCap…"),
+        tr!("Import from Cloud \u{201c}Портфель\u{201d}…"),
         tr!("Export Transactions…"),
         tr!("Export Current Holdings…"),
         tr!("Export Portfolio History…"),

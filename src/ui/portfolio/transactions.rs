@@ -33,24 +33,28 @@ pub enum TransactionColumn {
     Type,
     Quantity,
     Price,
+    /// The market's own price for the trade's day, beside what was paid.
+    MarketPrice,
     Total,
     Fee,
     Notes,
 }
 
 impl TransactionColumn {
-    pub const ALL: [Self; 8] = [
+    pub const ALL: [Self; 9] = [
         Self::Date,
         Self::Asset,
         Self::Type,
         Self::Quantity,
         Self::Price,
+        Self::MarketPrice,
         Self::Total,
         Self::Fee,
         Self::Notes,
     ];
 
-    /// Money columns name the reporting currency.
+    /// Money columns name the reporting currency; the market's price is in the currency its
+    /// market quotes the asset in, which needs no code beside it.
     pub fn title(self, currency_code: &str) -> String {
         match self {
             Self::Date => tr!("Date").to_owned(),
@@ -58,9 +62,27 @@ impl TransactionColumn {
             Self::Type => tr!("Type").to_owned(),
             Self::Quantity => tr!("Quantity").to_owned(),
             Self::Price => tr!("Price ({currency})", currency = currency_code),
+            Self::MarketPrice => tr!("Market Price").to_owned(),
             Self::Total => tr!("Total ({currency})", currency = currency_code),
             Self::Fee => tr!("Fee").to_owned(),
             Self::Notes => tr!("Notes").to_owned(),
+        }
+    }
+
+    /// Widths follow the Swift table's, and the market price keeps the room of a number like the
+    /// price it sits beside.
+    const fn widths(self) -> Col {
+        match self {
+            Self::Date => Col::new(104.0, 145.0, false),
+            Self::Asset => Col::new(100.0, 120.0, false),
+            Self::Type => Col::new(100.0, 110.0, false),
+            Self::Quantity => Col::new(68.0, 90.0, true),
+            Self::Price => Col::new(96.0, 95.0, true),
+            Self::MarketPrice => Col::new(92.0, 100.0, true),
+            Self::Total => Col::new(96.0, 100.0, true),
+            Self::Fee => Col::new(52.0, 75.0, true).unsortable(),
+            // Row actions sit at the end of the last column, as in the Holdings table.
+            Self::Notes => Col::new(72.0, 120.0, false).trailing(MENU_RESERVE),
         }
     }
 
@@ -72,6 +94,44 @@ impl TransactionColumn {
     /// A first click sorts text A to Z and everything else (dates, figures) newest/largest first.
     pub fn default_ascending(self) -> bool {
         matches!(self, Self::Asset | Self::Type | Self::Notes)
+    }
+}
+
+/// The columns a table of `available` points shows: all of them while each reaches its minimum
+/// width, and without the market price below that — the eight columns the page has always had
+/// keep their room and their alignment on a narrow window (as the Statistics drop their
+/// percentage column; see `PNL_COMPACT`).
+pub fn shown_columns(available: f32) -> Vec<TransactionColumn> {
+    let mut shown = Vec::from(TransactionColumn::ALL);
+    let needed: f32 = shown.iter().map(|column| column.widths().min).sum();
+    if available < needed {
+        shown.retain(|column| *column != TransactionColumn::MarketPrice);
+    }
+    shown
+}
+
+/// Where a row's figures sit as the table draws it. Every column before the market price is
+/// always there; the totals and the notes move one cell left when it is dropped.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+struct CellIndices {
+    market: Option<usize>,
+    total: usize,
+    fee: usize,
+    notes: usize,
+}
+
+impl CellIndices {
+    fn of(shown: &[TransactionColumn]) -> Self {
+        let market = shown
+            .iter()
+            .position(|column| *column == TransactionColumn::MarketPrice);
+        let shifted = usize::from(market.is_some());
+        Self {
+            market,
+            total: 5 + shifted,
+            fee: 6 + shifted,
+            notes: 7 + shifted,
+        }
     }
 }
 
@@ -110,6 +170,7 @@ impl TransactionRow {
             Exchange => tr!("Exchange"),
             Csv => "CSV",
             CoinMarketCap => "CoinMarketCap",
+            Cloud => tr!("Cloud"),
         }
     }
 }
@@ -257,6 +318,10 @@ fn compare(a: &TransactionRow, b: &TransactionRow, column: TransactionColumn) ->
         TransactionColumn::Quantity => x.quantity.total_cmp(&y.quantity),
         // An unpriced transaction sorts as zero, as in the Swift table.
         TransactionColumn::Price => a.price.unwrap_or(0.0).total_cmp(&b.price.unwrap_or(0.0)),
+        TransactionColumn::MarketPrice => x
+            .market_price_at
+            .unwrap_or(0.0)
+            .total_cmp(&y.market_price_at.unwrap_or(0.0)),
         TransactionColumn::Total => a
             .total()
             .unwrap_or(0.0)
@@ -916,12 +981,21 @@ pub(crate) fn paint_asset_cell(
     ticker: &str,
     name: &str,
 ) {
-    let icon = Rect::from_center_size(
+    table::paint_asset_icon(ui, asset_icon_rect(cell), asset);
+    paint_asset_lines(ui, cell, ticker, name);
+}
+
+/// Where an asset cell puts its 24 pt logo.
+pub(crate) fn asset_icon_rect(cell: Rect) -> Rect {
+    Rect::from_center_size(
         pos2(cell.left() + grid::CELL_PAD + 12.0, cell.center().y),
         egui::Vec2::splat(24.0),
-    );
-    table::paint_asset_icon(ui, icon, asset);
-    let text_left = icon.right() + 9.0;
+    )
+}
+
+/// An asset cell's two lines — the ticker over its name — to the right of the logo.
+pub(crate) fn paint_asset_lines(ui: &egui::Ui, cell: Rect, ticker: &str, name: &str) {
+    let text_left = asset_icon_rect(cell).right() + 9.0;
     let text_width = (cell.right() - text_left - 6.0).max(20.0);
     let ticker = kit::galley(
         ui,
@@ -989,6 +1063,39 @@ pub fn asset_subtitle(asset: &PortfolioAsset) -> String {
     }
 }
 
+/// The market's own price for the trade's day, written in the currency its market quotes the asset
+/// in: the columns beside it are in the reporting currency, and the two are the same one unless
+/// the portfolio is reported in another.
+pub fn market_price_text(
+    transaction: &PortfolioTransaction,
+    f: PortfolioValueFormatter,
+) -> Option<String> {
+    let market = transaction.market_price_at?;
+    Some(PortfolioValueFormatter::new(transaction.asset.quote_currency, f.privacy).price(market))
+}
+
+/// Where the market sat beside the price paid, as a signed percentage of that price: "+2.1%".
+pub fn market_deviation_text(
+    transaction: &PortfolioTransaction,
+    f: PortfolioValueFormatter,
+) -> Option<String> {
+    Some(f.signed_percent(transaction.market_deviation()?, 1))
+}
+
+/// "Market price that day: $31,200.00 (+2.1%)", what a row says about the market on hover.
+pub fn market_caption(
+    transaction: &PortfolioTransaction,
+    f: PortfolioValueFormatter,
+) -> Option<String> {
+    let price = market_price_text(transaction, f)?;
+    let deviation = market_deviation_text(transaction, f)?;
+    Some(tr!(
+        "Market price that day: {price} ({deviation})",
+        price = price,
+        deviation = deviation
+    ))
+}
+
 /// How many transactions of each type, most common first (ties keep the order of `ALL_TYPES`).
 pub fn kind_counts(
     kinds: impl Iterator<Item = PortfolioTransactionType> + Clone,
@@ -1011,19 +1118,6 @@ pub fn kind_counts(
 
 const ROW_HEIGHT: f32 = 48.0;
 
-/// The columns, in `TransactionColumn::ALL` order. Widths follow the Swift table's.
-const COLUMNS: [Col; 8] = [
-    Col::new(104.0, 145.0, false),
-    Col::new(100.0, 120.0, false),
-    Col::new(100.0, 110.0, false),
-    Col::new(68.0, 90.0, true),
-    Col::new(96.0, 95.0, true),
-    Col::new(96.0, 100.0, true),
-    Col::new(52.0, 75.0, true).unsortable(),
-    // Row actions sit at the end of the last column, as in the Holdings table.
-    Col::new(72.0, 120.0, false).trailing(MENU_RESERVE),
-];
-
 fn table_view(
     ui: &mut egui::Ui,
     state: &mut TransactionsState,
@@ -1034,22 +1128,20 @@ fn table_view(
 ) {
     let f = input.formatter;
     let code = f.currency.code();
-    let headers: Vec<String> = TransactionColumn::ALL
-        .iter()
-        .map(|column| column.title(code))
-        .collect();
+    let columns = shown_columns(outer.width() - 2.0 * grid::ROW_INSET);
+    let widths: Vec<Col> = columns.iter().map(|column| column.widths()).collect();
+    let headers: Vec<String> = columns.iter().map(|column| column.title(code)).collect();
     let selected = state
         .selected
         .and_then(|id| shown.iter().position(|row| row.transaction.id == id));
-    let sorted_column = TransactionColumn::ALL
-        .iter()
-        .position(|column| *column == state.column);
+    let sorted_column = columns.iter().position(|column| *column == state.column);
+    let indices = CellIndices::of(&columns);
     let output = grid::show_table(
         ui,
         outer,
         &TableSpec {
             id: "portfolio-transactions",
-            columns: &COLUMNS,
+            columns: &widths,
             headers: &headers,
             row_height: ROW_HEIGHT,
             count: shown.len(),
@@ -1058,7 +1150,7 @@ fn table_view(
             has_footer: true,
         },
         &mut state.navigation,
-        |ui, row| transaction_row(ui, &shown[row.index], row, input, actions),
+        |ui, row| transaction_row(ui, &shown[row.index], row, input, &widths, indices, actions),
     );
     if let Some(index) = output.row_clicked.or(output.moved_to) {
         state.selected = Some(shown[index].transaction.id);
@@ -1073,7 +1165,7 @@ fn table_view(
         }
     }
     if let Some(column) = output.header_clicked {
-        state.click(TransactionColumn::ALL[column]);
+        state.click(columns[column]);
     }
 }
 
@@ -1082,6 +1174,8 @@ fn transaction_row(
     item: &TransactionRow,
     row: &RowContext,
     input: &TransactionsInput,
+    widths: &[Col],
+    indices: CellIndices,
     actions: &mut Vec<TransactionAction>,
 ) {
     let f = input.formatter;
@@ -1090,7 +1184,7 @@ fn transaction_row(
     let primary = theme::text_primary();
     let secondary = theme::text_secondary();
     let figure = |ui: &egui::Ui, index: usize, text: &str, color: Color32| {
-        grid::figure(ui, cells[index], &COLUMNS[index], text, color)
+        grid::figure(ui, cells[index], &widths[index], text, color)
     };
 
     paint_type_tick(ui, cells[0], ROW_HEIGHT, tx.kind);
@@ -1098,7 +1192,7 @@ fn transaction_row(
     paint_date_cell(
         ui,
         cells[0],
-        &COLUMNS[0],
+        &widths[0],
         tx.timestamp,
         input.utc_offset_secs,
     );
@@ -1142,10 +1236,30 @@ fn transaction_row(
         &item.price.map_or_else(dash, |v| f.price(v)),
         primary,
     );
+    if let Some(index) = indices.market {
+        let market = market_price_text(tx, f).unwrap_or_else(dash);
+        let cell = grid::cell_text(
+            ui,
+            cells[index],
+            &widths[index],
+            &market,
+            kit::size::BODY,
+            REGULAR,
+            secondary,
+        );
+        if let Some(caption) = market_caption(tx, f) {
+            ui.interact(
+                cell,
+                egui::Id::new(("portfolio-transaction-market", tx.id)),
+                Sense::hover(),
+            )
+            .on_hover_text(caption);
+        }
+    }
     grid::cell_text(
         ui,
-        cells[5],
-        &COLUMNS[5],
+        cells[indices.total],
+        &widths[indices.total],
         &item.total().map_or_else(dash, |v| f.money(v)),
         kit::size::BODY,
         MEDIUM,
@@ -1153,7 +1267,7 @@ fn transaction_row(
     );
     figure(
         ui,
-        6,
+        indices.fee,
         &if item.fee == 0.0 {
             dash()
         } else {
@@ -1164,8 +1278,8 @@ fn transaction_row(
 
     let notes = grid::cell_text(
         ui,
-        cells[7],
-        &COLUMNS[7],
+        cells[indices.notes],
+        &widths[indices.notes],
         &tx.notes,
         kit::size::BODY,
         kit::REGULAR,
@@ -1182,7 +1296,7 @@ fn transaction_row(
 
     grid::row_menu_button(
         ui,
-        cells[7],
+        cells[indices.notes],
         egui::Id::new(("portfolio-transaction-menu", tx.id)),
         &tr!(
             "Actions for {ticker} {kind}",
@@ -1259,6 +1373,7 @@ mod tests {
             kind,
             quantity: qty,
             price: Some(10.0),
+            market_price_at: None,
             price_currency: PortfolioCurrency::Usd,
             fee: 0.0,
             fee_currency: PortfolioCurrency::Usd,
@@ -1534,5 +1649,86 @@ mod tests {
     fn the_columns_are_titled_in_the_portfolio_currency() {
         assert_eq!(TransactionColumn::Price.title("USD"), "Price (USD)");
         assert_eq!(TransactionColumn::Fee.title("USD"), "Fee");
+        assert_eq!(
+            TransactionColumn::MarketPrice.title("USD"),
+            "Market Price",
+            "the market's own price is in its own currency"
+        );
+    }
+
+    #[test]
+    fn the_market_column_shows_the_close_and_its_distance_from_the_price_paid() {
+        use PortfolioTransactionType::*;
+        let f = PortfolioValueFormatter::new(PortfolioCurrency::Usd, false);
+        let mut buy = tx(1, "BTC", "Bitcoin", Buy, 2.0, 100, "");
+        buy.price = Some(100.0);
+        buy.market_price_at = Some(110.0);
+        assert_eq!(market_price_text(&buy, f).as_deref(), Some("$110.00"));
+        assert_eq!(market_deviation_text(&buy, f).as_deref(), Some("+10.0%"));
+        assert_eq!(
+            market_caption(&buy, f).as_deref(),
+            Some("Market price that day: $110.00 (+10.0%)")
+        );
+        // A day with no history leaves the cell a dash and the row without a caption.
+        let plain = tx(2, "BTC", "Bitcoin", Buy, 1.0, 100, "");
+        assert_eq!(market_price_text(&plain, f), None);
+        assert_eq!(market_caption(&plain, f), None);
+        // No price paid still leaves the market's figure, with nothing to take a percentage of.
+        buy.price = None;
+        assert_eq!(market_price_text(&buy, f).as_deref(), Some("$110.00"));
+        assert_eq!(market_deviation_text(&buy, f), None);
+        assert_eq!(market_caption(&buy, f), None);
+        // It masks with the money columns when values are hidden.
+        let hidden = PortfolioValueFormatter::new(PortfolioCurrency::Usd, true);
+        assert_eq!(
+            market_price_text(&buy, hidden).as_deref(),
+            Some(crate::model::portfolio::format::MASK)
+        );
+    }
+
+    #[test]
+    fn the_market_column_sorts_with_the_prices_and_drops_out_on_a_narrow_table() {
+        let mut ledger = ledger();
+        ledger[1].market_price_at = Some(11.0);
+        ledger[2].market_price_at = Some(9.0);
+        let sorted = rows(
+            &ledger,
+            &projection,
+            &subtitle,
+            &Filters::default(),
+            TransactionColumn::MarketPrice,
+            false,
+        );
+        assert_eq!(
+            ids(&sorted),
+            [2, 3, 1, 4],
+            "highest close first; rows without one sort as zero"
+        );
+        assert!(TransactionColumn::MarketPrice.is_sortable());
+        assert!(!TransactionColumn::MarketPrice.default_ascending());
+
+        // Wide enough for all nine columns, and the eight the page has always had when not.
+        let all = shown_columns(1400.0);
+        assert_eq!(all, TransactionColumn::ALL);
+        let narrow = shown_columns(716.0);
+        assert_eq!(narrow.len(), 8);
+        assert!(!narrow.contains(&TransactionColumn::MarketPrice));
+        // Each figure sits in the cell of the column it belongs to, in either layout.
+        for columns in [&all, &narrow] {
+            let indices = CellIndices::of(columns);
+            let drawn = |index: Option<usize>| index.and_then(|index| columns.get(index)).copied();
+            for (column, index) in [
+                (TransactionColumn::MarketPrice, indices.market),
+                (TransactionColumn::Total, Some(indices.total)),
+                (TransactionColumn::Fee, Some(indices.fee)),
+                (TransactionColumn::Notes, Some(indices.notes)),
+            ] {
+                assert_eq!(
+                    drawn(index),
+                    columns.contains(&column).then_some(column),
+                    "{column:?}"
+                );
+            }
+        }
     }
 }

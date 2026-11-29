@@ -223,6 +223,7 @@ impl PortfolioTab {
         let [
             import_csv,
             import_cmc,
+            import_cloud,
             export_transactions,
             export_holdings,
             export_history,
@@ -239,6 +240,13 @@ impl PortfolioTab {
                 if header_controls::action(ui, Icon::Download, import_cmc) {
                     self.import
                         .begin_import_cmc(&ctx, cmc_destination(snapshot));
+                }
+                if header_controls::action(ui, Icon::Cycle, import_cloud) {
+                    self.import.begin_import_cloud(
+                        &ctx,
+                        cmc_destination(snapshot),
+                        &snapshot.transactions,
+                    );
                 }
                 header_controls::separator(ui);
                 if header_controls::action(ui, Icon::ShareUp, export_transactions) {

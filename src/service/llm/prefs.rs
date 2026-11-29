@@ -12,6 +12,7 @@ pub struct AiPrefs {
     pub provider: ProviderKind,
     pub openai_model: String,
     pub anthropic_model: String,
+    pub deepseek_model: String,
     pub compatible_model: String,
     /// The server the compatible provider talks to.
     pub compatible_base_url: String,
@@ -39,6 +40,7 @@ impl AiPrefs {
         let typed = match kind {
             ProviderKind::OpenAi => &self.openai_model,
             ProviderKind::Anthropic => &self.anthropic_model,
+            ProviderKind::DeepSeek => &self.deepseek_model,
             ProviderKind::Compatible => &self.compatible_model,
         }
         .trim();
@@ -54,6 +56,7 @@ impl AiPrefs {
         match kind {
             ProviderKind::OpenAi => self.openai_model = model,
             ProviderKind::Anthropic => self.anthropic_model = model,
+            ProviderKind::DeepSeek => self.deepseek_model = model,
             ProviderKind::Compatible => self.compatible_model = model,
         }
     }
@@ -106,6 +109,19 @@ mod tests {
             prefs.model(ProviderKind::Anthropic),
             ProviderKind::Anthropic.default_model()
         );
+    }
+
+    #[test]
+    fn each_provider_keeps_its_own_model() {
+        let mut prefs = AiPrefs::default();
+        prefs.set_model(ProviderKind::DeepSeek, "deepseek-reasoner");
+        assert_eq!(prefs.model(ProviderKind::DeepSeek), "deepseek-reasoner");
+        assert_eq!(
+            prefs.model(ProviderKind::OpenAi),
+            ProviderKind::OpenAi.default_model()
+        );
+        prefs.set_model(ProviderKind::OpenAi, "gpt-5-mini");
+        assert_eq!(prefs.model(ProviderKind::DeepSeek), "deepseek-reasoner");
     }
 
     #[test]

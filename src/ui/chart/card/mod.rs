@@ -395,6 +395,10 @@ pub struct ChartCard {
     /// picked from it since the workspace last took it.
     scale_menu: bool,
     scale_request: Option<PriceScaleMode>,
+    /// The Bybit account's levels on this chart's market (the workspace fills them each frame):
+    /// the entry, the liquidation, the stop and take profit and the working limits. The account's,
+    /// never the chart's own drawings.
+    account_levels: Vec<crate::service::market::bybit_levels::AccountLevel>,
 }
 
 /// A saved bullish/bearish colour as an opaque `Rgba`.
@@ -474,6 +478,7 @@ impl Default for ChartCard {
             alert_deletes: Vec::new(),
             scale_menu: true,
             scale_request: None,
+            account_levels: Vec::new(),
         }
     }
 }
@@ -759,6 +764,12 @@ impl ChartCard {
         }
     }
 
+    /// Whether nothing was panned, zoomed or scaled by hand: the bars across the plot and the
+    /// price scale both as a fresh chart has them, so the toolbar can say Auto is on.
+    pub fn is_fitted(&self) -> bool {
+        self.viewport.is_fitted()
+    }
+
     /// Whether the view is within two screens of the oldest bar the chart holds, early enough for
     /// the next page to arrive before the user scrolls onto it.
     pub fn near_oldest_bar(&self) -> bool {
@@ -797,6 +808,7 @@ impl ChartCard {
     }
 }
 
+mod account_levels;
 mod bar_marker;
 mod body;
 mod context;

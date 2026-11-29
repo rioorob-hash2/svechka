@@ -99,7 +99,12 @@ all the bar is dropped with the section strip (`shows_header`).
   prices load and is absent for a portfolio with no holdings.
 - Transactions: the same band above the toolbar (the ledger's count with buys and sells, one bar
   of the mix by type in the capsule colours, fees paid), 48 pt rows with the date over the time,
-  the asset over its name, and a tick in the type's colour at the row's edge. The table shows
+  the asset over its name, and a tick in the type's colour at the row's edge. Beside the price
+  paid the table shows the market's own price for the trade's day ("Market Price", a dash when the
+  import found no history for it; hovering says how far it sat from the price paid), in the
+  currency its market quotes the asset in. That column is dropped below the width of all nine
+  minimums (about 780 pt of rows), so the eight columns the page had keep their room and their
+  alignment on a narrow window. The table shows
   100 rows per page (25, 50, 100, 250 or 500 from the footer's menu); the footer's pager appears
   once the filtered list has more than 25 rows. A change of filter, search or sort returns to
   page one. The Type and Asset menus are as wide as their longest entry. The shared table
@@ -138,6 +143,23 @@ warnings as cards; then the rows in the Transactions table's own cells (the type
 time, asset over name, type capsule), newest first; the footer says Ready to import, N errors to
 fix or N warnings, and carries Import N Transactions.
 
+**Cloud "Портфель" import** (`portfolio_cloud_import`). The phone's "Портфель" app keeps one
+portfolio in the same Supabase project as Svechka Sync, in `public.portfolio_state` (`payload`,
+`portfolio_id = 'main'`), and this reads it: read-only, sync off, the session only. The row is
+fetched, parsed and priced off the frame (`host::portfolio::cloud`, on `work_queue::CLOUD`), and a
+sheet says it is reading while that runs. Each ticker becomes the market the ledger already holds
+under it, else one found on the exchanges; a ticker with neither is left out and named in a
+warning. An entry is one purchase — `invested` dollars bought at `buyPrice` each — so the
+quantity is `invested / buyPrice` and the moment is that day's midnight where the viewer is. The
+market's own close on each purchase's day is fetched with one daily-candle request per ticker (at
+most 60), stored on the transaction as `market_price_at` (absent when no history came back) and
+summarised in the sheet: how many purchases have a close, how many do not, and the mean distance
+between the file's prices and the market's (orange from five percent). Re-reading the same backup
+adds nothing: an entry whose asset, day, price and quantity the portfolio already holds is left
+out and counted. The sheet's band carries the counts, the assets, the money in and the period; the
+table lists each asset with its purchases, its dollars and its days; the footer counts the
+transactions to import and what stays out.
+
 The header menus (portfolio, currency, Import or Export) take the labels they will show and open
 exactly as wide as the longest, never narrower than their button.
 
@@ -147,8 +169,12 @@ exactly as wide as the longest, never narrower than their button.
 "BTC Transactions" over "Bitcoin · Binance · Values in USD"; the position as one card of eight
 figures (two rows of four on a hairline grid, each cell reserving the caption line so figures
 line up); and the asset's transactions in the Transactions table's own cells (type tick, date
-over time, type capsule), with a row menu sized to its labels. An asset whose transactions net to
-zero shows a note in place of the card.
+over time, type capsule), with a row menu sized to its labels. Beside the price paid each row
+carries the market's own price for its day, with the distance from that price under it in the
+sign's colour ("+2.1%", hidden when the record has none); the row's full sentence, "Market price
+that day: $31,200.00 (+2.1%)", is on that cell's hover, since a 48 pt row has room for two lines
+and not for a whole phrase. An asset whose transactions net to zero shows a note in place of the
+card.
 
 ## Edit Transaction
 

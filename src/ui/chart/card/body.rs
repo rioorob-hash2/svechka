@@ -97,9 +97,7 @@ impl ChartCard {
         if args.candles.is_empty() {
             return true;
         }
-        if args.source == DataSource::CoinMarketCap
-            && crate::model::market::cmc::is_latest(args.symbol)
-        {
+        if crate::model::market::cmc::is_gauge(args.source, args.symbol) {
             if let Some(reading) = crate::service::market::cmc::latest_reading(args.symbol) {
                 let description =
                     crate::ui::chart::cmc_gauge::paint(ui, painter, rect, args.symbol, &reading);

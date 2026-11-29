@@ -12,6 +12,8 @@ pub const SUPABASE_ANON_KEY: &str = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3
 
 pub mod auth;
 pub mod client;
+/// The phone's "Портфель" app keeps its portfolio in this project too; read-only.
+pub mod portfolio;
 pub mod session;
 
 use super::{
@@ -192,7 +194,10 @@ impl SupabaseTransport {
             failed.len(),
             failed
                 .first()
-                .map(|failure| format!(" first: {} {} {:?}", failure.name, failure.message, failure.kind))
+                .map(|failure| format!(
+                    " first: {} {} {:?}",
+                    failure.name, failure.message, failure.kind
+                ))
                 .unwrap_or_default()
         ));
         self.emit(TransportEvent::Sent {
@@ -228,10 +233,7 @@ impl SupabaseTransport {
         }
         self.since_ms = newest;
         self.emit(TransportEvent::Network { available: true });
-        self.emit(TransportEvent::Fetched {
-            records,
-            deletions,
-        });
+        self.emit(TransportEvent::Fetched { records, deletions });
         self.emit(TransportEvent::State(checkpoint_bytes(newest)));
         self.emit(TransportEvent::FetchComplete);
     }

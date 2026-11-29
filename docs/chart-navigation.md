@@ -48,7 +48,8 @@ plot, by whether a drawing gesture claimed it (`DrawingLayer::claims_drag`, chec
 | Drag the price axis | Stretches the range. Autoscale stays on and `zoom` changes; on a manual range it scales that range about its centre. Never pans sideways. |
 | Drag the time axis | Stretches the bars (`visible`); the newest bar stays put. Dragging right spreads them. |
 | Double-click the price axis | Autoscale at the natural scale. |
-| Double-click the time axis | Newest bars at the default spacing. |
+| Double-click the time axis | Newest bars at the default spacing (`ChartCard::fit_bars`: the bars alone, the price scale untouched). |
+| Auto (toolbar) | The whole view as a fresh chart has it: the bars fitted across the plot and the price scale autoscaled (`ChartCard::fit_view`, TradingView's "Auto (fits data to screen)"). Lit while that view is on screen, dark once a zoom, a scroll, a pan or a placed price range moves it. |
 | Reset button | Both of the above. |
 | Scroll / zoom buttons | As before; the scroll buttons stop at the newest bar, only a drag goes on into empty space. |
 | Wheel | Zoom the bars about the right edge, as the time-axis drag and the zoom buttons do (`HorizontalViewport::zoom_at` with the anchor at 1, which is `set_visible`). |

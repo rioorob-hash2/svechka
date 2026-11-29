@@ -92,6 +92,8 @@ impl ChartWorkspace {
                     settings: chart.source != DataSource::CoinMarketCap,
                     compare: self.can_compare(chart.id),
                     indicators: chart.takes_indicators(),
+                    fitted: chart.chart.is_fitted(),
+                    bars: !crate::model::market::cmc::is_gauge(chart.source, &chart.symbol),
                 }),
             can_undo: self.history.can_undo(),
             can_redo: self.history.can_redo(),
@@ -133,6 +135,8 @@ impl ChartWorkspace {
                 }
                 ToolbarAction::ToggleMarketFlow => self.market_flow.toggle(),
                 ToolbarAction::OpenPortfolio => actions.push(WorkspaceAction::OpenPortfolio),
+                ToolbarAction::OpenRisk => actions.push(WorkspaceAction::OpenRisk),
+                ToolbarAction::OpenBybit => actions.push(WorkspaceAction::OpenBybit),
                 ToolbarAction::OpenPineStudio => {
                     actions.push(WorkspaceAction::OpenPineScripts);
                 }
@@ -143,6 +147,7 @@ impl ChartWorkspace {
                     self.apply_grid_preset(preset, ctx);
                 }
                 ToolbarAction::OpenChartSettings => self.open_focused_chart_settings(),
+                ToolbarAction::AutoView => self.fit_view_for_focused_chart(),
                 ToolbarAction::ToggleReplay => self.toggle_replay(),
                 ToolbarAction::CreateAlert => self.create_alert_for_focused_chart(),
                 ToolbarAction::Snapshot(action) => {
@@ -247,6 +252,15 @@ impl ChartWorkspace {
             self.settings_chart = Some(chart_id);
         }
     }
+
+    /// Puts the focused market chart's whole view back as a fresh chart has it — the bars fitted
+    /// across the plot and the price scale autoscaled — undoing a zoom, a scroll or a placed price
+    /// range. TradingView's Auto works the same way.
+    pub(super) fn fit_view_for_focused_chart(&mut self) {
+        if let Some(chart) = self.focused_market_chart_mut() {
+            chart.chart.fit_view();
+        }
+    }
 }
 
 #[cfg(test)]
@@ -330,6 +344,58 @@ mod tests {
         workspace.create_alert_for_focused_chart();
         let request = workspace.alerts.take_request().expect("a request");
         assert_eq!(request.asset.instrument.symbol, "ETHUSDT");
+    }
+
+    #[test]
+    fn the_toolbar_auto_view_puts_the_focused_chart_back_as_a_fresh_one() {
+        use crate::model::chart::viewport::DEFAULT_VISIBLE;
+        fn card(workspace: &super::ChartWorkspace, id: u64) -> &crate::ui::ChartCard {
+            &workspace
+                .charts
+                .iter()
+                .find(|chart| chart.id == id)
+                .unwrap()
+                .chart
+        }
+        let mut workspace = empty_workspace(1);
+        let first = chart_with_drawings(&mut workspace, "BTCUSDT", &[]);
+        let second = chart_with_drawings(&mut workspace, "ETHUSDT", &[]);
+        // Both charts start as fresh ones do; only the focused one is moved by hand, in both
+        // ways Auto undoes: fewer bars, and a price range placed by dragging.
+        assert!(card(&workspace, first).is_fitted() && card(&workspace, second).is_fitted());
+        {
+            let chart = &mut workspace
+                .charts
+                .iter_mut()
+                .find(|chart| chart.id == first)
+                .unwrap()
+                .chart;
+            chart.set_visible_candles(40);
+            chart.place_prices_for_test(1.0, 2.0);
+        }
+        assert!(!card(&workspace, first).is_fitted(), "40 bars is not auto");
+        workspace.focused = Some(first);
+        workspace.fit_view_for_focused_chart();
+        assert!(
+            card(&workspace, first).is_fitted(),
+            "Auto brings the view back"
+        );
+        assert_eq!(card(&workspace, first).visible_candles(), DEFAULT_VISIBLE);
+        assert!(
+            card(&workspace, first).prices_are_autoscaled(),
+            "and the price scale too"
+        );
+        // The chart that was not focused is left as it was.
+        workspace
+            .charts
+            .iter_mut()
+            .find(|chart| chart.id == second)
+            .unwrap()
+            .chart
+            .set_visible_candles(40);
+        workspace.focused = Some(first);
+        workspace.fit_view_for_focused_chart();
+        assert!(!card(&workspace, second).is_fitted());
     }
 
     #[test]

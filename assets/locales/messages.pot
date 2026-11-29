@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: DegenView\n"
+"Project-Id-Version: Svechka\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
@@ -130,6 +130,10 @@ msgstr ""
 
 #: src/model/alert/mod.rs
 msgid "1 time"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "1 to 125"
 msgstr ""
 
 #: src/service/snapshot/providers/imgbb.rs
@@ -264,7 +268,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/tradingview/words.rs
-msgid "A chart type DegenView doesn’t draw: your usual one is used"
+msgid "A chart type Svechka doesn’t draw: your usual one is used"
 msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -373,6 +377,10 @@ msgstr ""
 msgid "A line between the gutter and the code. Fully transparent draws none."
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "A long's take-profit must be above the entry, a short's below it."
+msgstr ""
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid ""
 "A made-up run between the two points: not a forecast, and never real candles."
@@ -446,8 +454,8 @@ msgstr ""
 
 #: src/ui/tradingview/choose/symbols.rs
 msgid ""
-"A symbol from an exchange DegenView doesn’t have is matched to the same pair"
-" elsewhere. Change or skip any of them."
+"A symbol from an exchange Svechka doesn’t have is matched to the same pair "
+"elsewhere. Change or skip any of them."
 msgstr ""
 
 #: src/ui/drawing/properties/style.rs
@@ -456,6 +464,14 @@ msgstr ""
 
 #: src/ui/drawing/properties/style.rs
 msgid "A tag with the time on the time axis."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "A take-profit cannot equal the entry."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "A take-profit must be greater than zero."
 msgstr ""
 
 #: src/model/chart/template/mod.rs
@@ -521,6 +537,10 @@ msgstr ""
 msgid "API Key ID"
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid "API Secret"
+msgstr ""
+
 #: src/ui/settings/ai.rs
 #: src/ui/settings/api_keys.rs
 msgid "API access"
@@ -528,6 +548,10 @@ msgstr ""
 
 #: src/ui/settings/api_keys.rs
 msgid "API credentials"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "API key"
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
@@ -709,6 +733,14 @@ msgstr ""
 msgid "Add Webhook"
 msgstr ""
 
+#: src/service/market/bybit_account.rs
+msgid "Add a Bybit API key in Settings ▸ Bybit."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Add a Bybit key…"
+msgstr ""
+
 #: src/ui/pine/logs_view/mod.rs
 msgid ""
 "Add a Pine script that calls the log functions and its messages appear here."
@@ -734,6 +766,12 @@ msgstr ""
 #: src/ui/alert/pine_editor.rs
 #: src/ui/portfolio/transaction_editor.rs
 msgid "Add a note (optional)"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid ""
+"Add a read-only API key in Settings ▸ Bybit to see the balance, the "
+"positions and the open orders here."
 msgstr ""
 
 #: src/ui/watchlist/sidebar/content.rs
@@ -1012,7 +1050,7 @@ msgid "Added lines {first}–{last}"
 msgstr ""
 
 #: src/ui/tradingview/done.rs
-msgid "Added to DegenView"
+msgid "Added to Svechka"
 msgstr ""
 
 #: src/model/watchlist/text.rs
@@ -1023,6 +1061,10 @@ msgstr[1] ""
 
 #: src/ui/chart/symbol_picker/footer.rs
 msgid "Added {market}"
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "Adding the transactions…"
 msgstr ""
 
 #: src/ui/settings/mcp/server.rs
@@ -1104,7 +1146,7 @@ msgid "Alerts are not available for this chart."
 msgstr ""
 
 #: src/ui/alert/center.rs
-msgid "Alerts are only checked while DegenView is open."
+msgid "Alerts are only checked while Svechka is open."
 msgstr ""
 
 #: src/ui/alert/pine_editor.rs
@@ -1112,7 +1154,7 @@ msgid "Alerts in this script"
 msgstr ""
 
 #: src/ui/alert/center.rs
-msgid "Alerts keep being checked when DegenView is closed."
+msgid "Alerts keep being checked when Svechka is closed."
 msgstr ""
 
 #: src/ui/webhook/editor.rs
@@ -1130,7 +1172,7 @@ msgstr ""
 #: src/ui/alert/center.rs
 msgid ""
 "Alerts still fire and are logged here, but macOS will not show them. Allow "
-"DegenView in System Settings."
+"Svechka in System Settings."
 msgstr ""
 
 #: src/ui/webhook/editor.rs
@@ -1796,6 +1838,7 @@ msgstr ""
 
 #: src/ui/broker/panel.rs
 #: src/ui/portfolio/charts.rs
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/holdings.rs
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/transactions.rs
@@ -1803,6 +1846,7 @@ msgid "Asset"
 msgstr ""
 
 #: src/ui/portfolio/charts.rs
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/statistics/mod.rs
 msgid "Assets"
 msgstr ""
@@ -1860,6 +1904,10 @@ msgstr ""
 msgid "Auto"
 msgstr ""
 
+#: src/ui/workspace/toolbar.rs
+msgid "Auto (fits data to screen)"
+msgstr ""
+
 #: src/ui/replay/bar.rs
 msgid "Auto · {interval}"
 msgstr ""
@@ -1893,6 +1941,7 @@ msgstr ""
 
 #: src/trading/paper/stats.rs
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/chart/settings/scripts/mod.rs
 #: src/ui/trade/order_sheet/form.rs
 msgid "Available"
@@ -1916,6 +1965,10 @@ msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Average high-low"
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "Average {percent} from the file’s prices"
 msgstr ""
 
 #: src/ui/chart/settings/style.rs
@@ -2472,6 +2525,7 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
+#: src/service/market/bybit_account.rs
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr ""
@@ -2529,6 +2583,19 @@ msgstr ""
 msgid "By {author} · {license}"
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid "Bybit API key"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+#: src/ui/workspace/toolbar.rs
+msgid "Bybit Account"
+msgstr ""
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit could not be reached: {error}"
+msgstr ""
+
 #: src/service/watchlist_quotes/provider.rs
 msgid "Bybit error: {message}"
 msgstr ""
@@ -2536,6 +2603,20 @@ msgstr ""
 #: src/service/watchlist_quotes/provider.rs
 msgid ""
 "Bybit refused the request (HTTP 403): it is not available in every country"
+msgstr ""
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit refused the request ({code}): {message}"
+msgstr ""
+
+#: src/service/market/bybit_account.rs
+msgid ""
+"Bybit refused the request from this region (HTTP 403). It does not serve every"
+" country."
+msgstr ""
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit sent an answer Svechka could not read: {error}"
 msgstr ""
 
 #: src/ui/drawing/properties/coordinates.rs
@@ -2591,7 +2672,7 @@ msgid "Can be used from other machines"
 msgstr ""
 
 #: src/ui/settings/mcp/permissions_sheet.rs
-msgid "Can change DegenView"
+msgid "Can change Svechka"
 msgstr ""
 
 #: src/ui/settings/brokers.rs
@@ -2628,6 +2709,7 @@ msgstr ""
 #: src/ui/paper/account_sheet.rs
 #: src/ui/pine/settings_popover.rs
 #: src/ui/portfolio/asset_picker.rs
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/cmc_import.rs
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/sheets.rs
@@ -2962,7 +3044,7 @@ msgstr ""
 
 #: src/ui/webhook/settings.rs
 msgid ""
-"Changes are turned off so nothing is overwritten. Restart DegenView to try "
+"Changes are turned off so nothing is overwritten. Restart Svechka to try "
 "again."
 msgstr ""
 
@@ -3205,11 +3287,11 @@ msgstr ""
 
 #: src/ui/settings/window.rs
 msgid ""
-"Choose how DegenView delivers price alerts and check on background delivery."
+"Choose how Svechka delivers price alerts and check on background delivery."
 msgstr ""
 
 #: src/ui/settings/window.rs
-msgid "Choose how DegenView looks across every window and chart."
+msgid "Choose how Svechka looks across every window and chart."
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -3588,12 +3670,20 @@ msgstr ""
 msgid "Closes the short and opens an equal long at market."
 msgstr ""
 
+#: src/ui/portfolio/transactions.rs
+msgid "Cloud"
+msgstr ""
+
 #: src/model/drawings/style.rs
 msgid "Clover"
 msgstr ""
 
 #: src/pine_studio/profiler/marks.rs
 msgid "Code block: lines {first}–{last}"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Coin"
 msgstr ""
 
 #: src/trading/paper/backend.rs
@@ -3607,8 +3697,13 @@ msgstr ""
 
 #: src/ui/settings/api_keys.rs
 msgid ""
-"CoinMarketCap works without an API key. Adding one gives DegenView higher API "
+"CoinMarketCap works without an API key. Adding one gives Svechka higher API "
 "rate limits."
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+#: src/ui/risk/mod.rs
+msgid "Coins"
 msgstr ""
 
 #: src/ui/watchlist/sidebar/menus.rs
@@ -3826,11 +3921,11 @@ msgid "Connect"
 msgstr ""
 
 #: src/ui/settings/window.rs
-msgid "Connect Alpaca to chart US stocks and ETFs in DegenView."
+msgid "Connect Alpaca to chart US stocks and ETFs in Svechka."
 msgstr ""
 
 #: src/ui/settings/window.rs
-msgid "Connect Oanda to chart forex, metals and index CFDs in DegenView."
+msgid "Connect Oanda to chart forex, metals and index CFDs in Svechka."
 msgstr ""
 
 #: src/ui/settings/window.rs
@@ -3864,7 +3959,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/settings/brokers.rs
-msgid "Connected. Nothing is saved: connect again after restarting DegenView."
+msgid "Connected. Nothing is saved: connect again after restarting Svechka."
 msgstr ""
 
 #: src/ui/settings/network/mod.rs
@@ -4260,19 +4355,19 @@ msgstr ""
 #: src/platform.rs
 msgid ""
 "Could not replace the Keychain key, so nothing was changed ({error}). Delete "
-"the “{item}” item in Keychain Access, then restart DegenView."
+"the “{item}” item in Keychain Access, then restart Svechka."
 msgstr ""
 
 #: src/platform.rs
 msgid ""
 "Could not replace the key in Windows Credential Manager, so nothing was "
-"changed ({error}). Delete the “{item}” item there, then restart DegenView."
+"changed ({error}). Delete the “{item}” item there, then restart Svechka."
 msgstr ""
 
 #: src/platform.rs
 msgid ""
 "Could not replace the key in secure storage, so nothing was changed ({error})."
-" Delete the “{item}” item in your keyring, then restart DegenView."
+" Delete the “{item}” item in your keyring, then restart Svechka."
 msgstr ""
 
 #: src/host/sync/mod.rs
@@ -4368,8 +4463,7 @@ msgid "Could not use this Apple Account: {error}"
 msgstr ""
 
 #: src/service/update/install/portable_binary.rs
-msgid ""
-"Could not wait for the previous DegenView to exit (wait returned {code})."
+msgid "Could not wait for the previous Svechka to exit (wait returned {code})."
 msgstr ""
 
 #: src/service/system/file_dialog.rs
@@ -4397,7 +4491,7 @@ msgid "Couldn't refresh · showing the last result ({error})"
 msgstr ""
 
 #: src/ui/settings/about.rs
-msgid "Couldn't update to DegenView {version}"
+msgid "Couldn't update to Svechka {version}"
 msgstr ""
 
 #: src/model/watchlist/mod.rs
@@ -4876,106 +4970,6 @@ msgstr ""
 msgid "Default text"
 msgstr ""
 
-#: src/native_bridge.rs
-msgid "DegenView Documentation"
-msgstr ""
-
-#: src/service/snapshot/providers/self_hosted.rs
-msgid "DegenView Snapshots on GitHub"
-msgstr ""
-
-#: src/ui/settings/snapshots.rs
-msgid ""
-"DegenView asks before the first upload to a host, and never uploads on its "
-"own."
-msgstr ""
-
-#: src/ui/settings/storage.rs
-msgid ""
-"DegenView could not find a folder to cache in, so nothing is saved between "
-"launches."
-msgstr ""
-
-#: src/app/window.rs
-msgid ""
-"DegenView couldn’t save which tabs are open, so they may not reopen after a "
-"restart. It keeps trying in the background."
-msgstr ""
-
-#: src/ui/tradingview/welcome/mod.rs
-msgid "DegenView found it on this computer. You choose what comes over."
-msgstr ""
-
-#: src/service/update/install/mod.rs
-msgid ""
-"DegenView is missing from {target} and the previous version is in {old}. Move "
-"it back, then try the update again."
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "DegenView is not allowed to use iCloud"
-msgstr ""
-
-#: src/service/update/install/app_bundle.rs
-msgid "DegenView is not running from an app bundle."
-msgstr ""
-
-#: src/ui/settings/about.rs
-msgid "DegenView is up to date"
-msgstr ""
-
-#: src/ui/snapshot_studio/window/toolbar.rs
-msgid "DegenView mark"
-msgstr ""
-
-#: src/native_bridge.rs
-msgid "DegenView on GitHub"
-msgstr ""
-
-#: src/model/webhook/policy.rs
-msgid "DegenView sets this header itself."
-msgstr ""
-
-#: src/ui/settings/window.rs
-msgid "DegenView will close and reopen."
-msgstr ""
-
-#: src/ui/settings/about.rs
-msgid "DegenView {version} is available"
-msgstr ""
-
-#: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is available."
-msgstr ""
-
-#: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is available. Click to see what changed."
-msgstr ""
-
-#: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is available. {note}"
-msgstr ""
-
-#: src/ui/settings/about.rs
-msgid "DegenView {version} is ready"
-msgstr ""
-
-#: src/app/window.rs
-msgid "DegenView {version} is ready. DegenView will close and reopen."
-msgstr ""
-
-#: src/ui/window/update_indicator.rs
-msgid "DegenView {version} is ready. Restart to finish updating."
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "DegenView's data in iCloud was deleted"
-msgstr ""
-
-#: src/ui/settings/sync.rs
-msgid "DegenView's data was deleted from iCloud"
-msgstr ""
-
 #: src/ui/drawing/properties/levels.rs
 msgid "Degree"
 msgstr ""
@@ -5058,7 +5052,7 @@ msgid "Delete alert at {price}"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "Delete all DegenView data from iCloud?"
+msgid "Delete all Svechka data from iCloud?"
 msgstr ""
 
 #: src/ui/drawing/layer/menu.rs
@@ -5156,7 +5150,7 @@ msgstr ""
 #: src/ui/settings/mcp/server.rs
 msgid ""
 "Deleting alerts, charts, drawings or watchlists, saving over a script, and "
-"every paper order wait for your approval in DegenView. On unless you turn it "
+"every paper order wait for your approval in Svechka. On unless you turn it "
 "off. A credential with remote access is asked about every change, whatever "
 "this says."
 msgstr ""
@@ -5188,6 +5182,10 @@ msgstr ""
 
 #: src/ui/mcp/confirmation.rs
 msgid "Deny"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Deposit"
 msgstr ""
 
 #: src/ui/watchlist/sidebar/header.rs
@@ -5295,20 +5293,20 @@ msgstr ""
 #: src/platform.rs
 msgid ""
 "Disconnected, but the key could NOT be removed from this Mac and will connect "
-"again when DegenView starts. Remove it in your keychain, or try again: {error}"
+"again when Svechka starts. Remove it in your keychain, or try again: {error}"
 msgstr ""
 
 #: src/platform.rs
 msgid ""
 "Disconnected, but the key could NOT be removed from this computer and will "
-"connect again when DegenView starts. Remove it in Windows Credential Manager, "
-"or try again: {error}"
+"connect again when Svechka starts. Remove it in Windows Credential Manager, or"
+" try again: {error}"
 msgstr ""
 
 #: src/platform.rs
 msgid ""
 "Disconnected, but the key could NOT be removed from this computer and will "
-"connect again when DegenView starts. Remove it in your keyring, or try again: "
+"connect again when Svechka starts. Remove it in your keyring, or try again: "
 "{error}"
 msgstr ""
 
@@ -5354,7 +5352,7 @@ msgid "Distance of the close below the recent high, 0 to -100."
 msgstr ""
 
 #: src/ui/settings/broker_words.rs
-msgid "Do not tick Transfer. DegenView never moves funds and does not need it."
+msgid "Do not tick Transfer. Svechka never moves funds and does not need it."
 msgstr ""
 
 #: src/ui/settings/about.rs
@@ -5465,7 +5463,7 @@ msgid "Downloading the new version…"
 msgstr ""
 
 #: src/service/update/install/app_bundle.rs
-msgid "Drag DegenView from the disk image to the Applications folder first."
+msgid "Drag Svechka from the disk image to the Applications folder first."
 msgstr ""
 
 #: src/ui/pine/logs_view/mod.rs
@@ -5882,6 +5880,10 @@ msgstr ""
 msgid "Ellipse"
 msgstr ""
 
+#: src/ui/settings/sync.rs
+msgid "Email"
+msgstr ""
+
 #: src/ui/drawing/properties/style.rs
 msgid "Emoji"
 msgstr ""
@@ -5978,6 +5980,10 @@ msgstr ""
 
 #: src/pine_studio/debug/mod.rs
 msgid "Enter a bar index, or a time like 2026-10-24 12:00 (UTC)."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Enter a deposit, an entry and a stop to see the result."
 msgstr ""
 
 #: src/model/webhook/policy.rs
@@ -6091,6 +6097,7 @@ msgstr[1] ""
 msgid "Entire layout"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/paper/tables.rs
 msgid "Entry"
@@ -6098,6 +6105,10 @@ msgstr ""
 
 #: src/ui/mcp/activity.rs
 msgid "Entry id: {id}"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Entry price"
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
@@ -6111,6 +6122,7 @@ msgstr ""
 #: src/pine_studio/drawer/figures.rs
 #: src/trading/broker/backend.rs
 #: src/trading/paper/stats.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/pine/report.rs
 #: src/ui/trade/stats_strip.rs
 msgid "Equity"
@@ -6181,6 +6193,10 @@ msgstr ""
 msgid ""
 "Every color and the typography of “{name}” go back to the theme it started"
 " from. Reset Changes will bring them back until you press Done."
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "Every entry"
 msgstr ""
 
 #: src/pine_studio/debug/mod.rs
@@ -6281,6 +6297,10 @@ msgstr ""
 
 #: src/ui/mcp/confirmation.rs
 msgid "Expires in {time}."
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Expires {date}"
 msgstr ""
 
 #: src/pine_studio/ai/panel.rs
@@ -6805,6 +6825,7 @@ msgstr ""
 msgid "Fix the errors to update the chart — showing the last working version"
 msgstr ""
 
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/import_preview.rs
 msgid "Fix the source data and import again."
 msgstr ""
@@ -6895,6 +6916,22 @@ msgid ""
 " it does not set uses your own editor setting."
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "For example 1"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "For example 1000"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "For example 58200"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "For example 60000"
+msgstr ""
+
 #: src/model/drawings/tool.rs
 msgid "Forecasting and measurement"
 msgstr ""
@@ -6939,6 +6976,10 @@ msgstr ""
 msgid "From candle"
 msgstr ""
 
+#: src/ui/portfolio/tab/mod.rs
+msgid "From the Cloud “Портфель”…"
+msgstr ""
+
 #: src/ui/tradingview/mod.rs
 msgid "From the TradingView app."
 msgstr ""
@@ -6973,6 +7014,10 @@ msgstr ""
 
 #: src/model/editor_theme/roles.rs
 msgid "Functions and methods the script defines, where defined and called."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Futures"
 msgstr ""
 
 #: src/model/drawings/tool.rs
@@ -7680,6 +7725,10 @@ msgstr ""
 msgid "INDICATORS"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "IP whitelist"
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid "Ichimoku Cloud"
 msgstr ""
@@ -7694,7 +7743,7 @@ msgstr ""
 #: src/ui/settings/window.rs
 msgid ""
 "If the background item is disabled or unavailable, alerts keep evaluating "
-"while DegenView is open."
+"while Svechka is open."
 msgstr ""
 
 #: src/model/drawings/tool.rs
@@ -7788,8 +7837,17 @@ msgstr ""
 msgid "Import a theme"
 msgstr ""
 
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/import_preview.rs
 msgid "Import failed"
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "Import from Cloud “Портфель”"
+msgstr ""
+
+#: src/ui/portfolio/tab/mod.rs
+msgid "Import from Cloud “Портфель”…"
 msgstr ""
 
 #: src/ui/portfolio/cmc_import.rs
@@ -7819,6 +7877,7 @@ msgstr ""
 msgid "Import or Export"
 msgstr ""
 
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/import_preview.rs
 msgid "Import {count} Transaction"
 msgid_plural "Import {count} Transactions"
@@ -7859,6 +7918,10 @@ msgstr ""
 
 #: src/ui/tradingview/done.rs
 msgid "In Pine Studio"
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "In USD"
 msgstr ""
 
 #: src/ui/watchlist/sidebar/detail.rs
@@ -7991,6 +8054,7 @@ msgstr ""
 #: src/ui/drawing/properties/levels.rs
 #: src/ui/drawing/properties/mod.rs
 #: src/ui/pine/settings_popover.rs
+#: src/ui/risk/mod.rs
 msgid "Inputs"
 msgstr ""
 
@@ -8010,6 +8074,10 @@ msgstr ""
 msgid ""
 "Install the TradingView desktop app, sign in, and open the layouts and "
 "watchlists you want to bring over."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Instrument"
 msgstr ""
 
 #: src/model/editor_theme/roles.rs
@@ -8046,6 +8114,10 @@ msgstr ""
 
 #: src/ui/webhook/settings.rs
 msgid "Invalid header"
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "Invested"
 msgstr ""
 
 #: src/pine_studio/drawer/intro.rs
@@ -8097,7 +8169,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/tradingview/preview/cards.rs
-msgid "Its charts had different intervals. A DegenView layout has one:"
+msgid "Its charts had different intervals. A Svechka layout has one:"
 msgstr ""
 
 #: src/host/mcp/confirmation.rs
@@ -8220,7 +8292,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/settings/window.rs
-msgid "Keeps alerts evaluating while DegenView is closed."
+msgid "Keeps alerts evaluating while Svechka is closed."
 msgstr ""
 
 #: src/service/snapshot/providers/imgbb.rs
@@ -8286,6 +8358,14 @@ msgstr ""
 
 #: src/ui/settings/api_keys.rs
 msgid "Key removed. Public API mode is active."
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "Key removed. The Bybit account tab is empty until a key is added."
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "Key saved"
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
@@ -8358,7 +8438,7 @@ msgid "Large"
 msgstr ""
 
 #: src/model/chart/snapshot/studio.rs
-msgid "Larger labels, a title block and the DegenView mark"
+msgid "Larger labels, a title block and the Svechka mark"
 msgstr ""
 
 #: src/ui/portfolio/holdings.rs
@@ -8509,26 +8589,26 @@ msgstr ""
 
 #: src/platform.rs
 msgid ""
-"Let AI assistants and automation on this Mac inspect DegenView, with "
+"Let AI assistants and automation on this Mac inspect Svechka, with permissions"
+" you control."
+msgstr ""
+
+#: src/platform.rs
+msgid ""
+"Let AI assistants and automation on this computer inspect Svechka, with "
 "permissions you control."
 msgstr ""
 
 #: src/platform.rs
 msgid ""
-"Let AI assistants and automation on this computer inspect DegenView, with "
-"permissions you control."
-msgstr ""
-
-#: src/platform.rs
-msgid ""
-"Lets AI assistants and automation on this Mac inspect DegenView, within the "
+"Lets AI assistants and automation on this Mac inspect Svechka, within the "
 "permissions below. Off until you turn it on."
 msgstr ""
 
 #: src/platform.rs
 msgid ""
-"Lets AI assistants and automation on this computer inspect DegenView, within "
-"the permissions below. Off until you turn it on."
+"Lets AI assistants and automation on this computer inspect Svechka, within the"
+" permissions below. Off until you turn it on."
 msgstr ""
 
 #: src/ui/drawing/properties/coordinates.rs
@@ -8556,10 +8636,16 @@ msgstr ""
 msgid "Levels based on log scale"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/drawing/properties/tests.rs
 #: src/ui/paper/account_sheet.rs
+#: src/ui/risk/mod.rs
 msgid "Leverage"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Leverage changes the margin, not the risk."
 msgstr ""
 
 #: src/pine_studio/library/picker.rs
@@ -8865,6 +8951,18 @@ msgstr ""
 msgid "Links with a user name or port are not supported."
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "Liquidation"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Liquidation distance"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Liquidation price"
+msgstr ""
+
 #: src/ui/market_flow/mod.rs
 #: src/ui/market_flow/tests.rs
 msgid "Liquidations"
@@ -9082,9 +9180,11 @@ msgid "Logs · {range}"
 msgstr ""
 
 #: src/pine_studio/drawer/trades.rs
+#: src/service/market/bybit_account.rs
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/pine/report.rs
+#: src/ui/risk/mod.rs
 msgid "Long"
 msgstr ""
 
@@ -9209,6 +9309,10 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
+#: src/service/market/bybit_account.rs
+msgid "Mainnet"
+msgstr ""
+
 #: src/ui/watchlist/sidebar/mod.rs
 #: src/ui/workspace/layout_prompts.rs
 msgid "Make a Copy"
@@ -9275,6 +9379,10 @@ msgstr ""
 msgid "Margin buffer"
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "Margin required"
+msgstr ""
+
 #: src/trading/paper/stats.rs
 msgid "Margin used"
 msgstr ""
@@ -9283,6 +9391,7 @@ msgstr ""
 msgid "Margins"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
 msgid "Mark"
 msgstr ""
@@ -9298,9 +9407,15 @@ msgstr ""
 #: src/trading/confirm.rs
 #: src/trading/edit/mod.rs
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/trade/tables.rs
 msgid "Market"
+msgstr ""
+
+#: src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/transactions.rs
+msgid "Market Price"
 msgstr ""
 
 #: src/model/watchlist/quote.rs
@@ -9324,6 +9439,10 @@ msgstr ""
 
 #: src/ui/settings/brokers.rs
 msgid "Market orders, changing an order and Cancel all always ask."
+msgstr ""
+
+#: src/ui/portfolio/transactions.rs
+msgid "Market price that day: {price} ({deviation})"
 msgstr ""
 
 #: src/ui/settings/window.rs
@@ -9400,6 +9519,10 @@ msgstr ""
 #: src/pine_studio/drawer/figures.rs
 #: src/ui/pine/report.rs
 msgid "Max drawdown"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Max loss"
 msgstr ""
 
 #: src/ui/window/chrome.rs
@@ -9649,10 +9772,6 @@ msgstr ""
 msgid "More to explore"
 msgstr ""
 
-#: src/service/update/install/app_bundle.rs
-msgid "Move DegenView to the Applications folder first."
-msgstr ""
-
 #: src/ui/chart/settings/scripts/rows.rs
 msgid "Move Down"
 msgstr ""
@@ -9663,6 +9782,10 @@ msgstr ""
 
 #: src/pine_studio/menu_bar/edit.rs
 msgid "Move Line Up"
+msgstr ""
+
+#: src/service/update/install/app_bundle.rs
+msgid "Move Svechka to the Applications folder first."
 msgstr ""
 
 #: src/native_bridge.rs
@@ -10053,6 +10176,10 @@ msgstr ""
 msgid "No Allocations"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "No Bybit key yet"
+msgstr ""
+
 #: src/ui/portfolio/cards/value_chart.rs
 #: src/ui/portfolio/charts.rs
 msgid "No History Yet"
@@ -10149,6 +10276,10 @@ msgstr ""
 msgid "No alerts in this script"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "No answer yet."
+msgstr ""
+
 #: src/ui/broker/panel.rs
 msgid "No balances"
 msgstr ""
@@ -10187,6 +10318,10 @@ msgstr ""
 
 #: src/pine_studio/drawer/trades.rs
 msgid "No closed trades yet"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "No coin holds a balance."
 msgstr ""
 
 #: src/ui/settings/pine_studio/theme_editor/mod.rs
@@ -10279,6 +10414,14 @@ msgstr ""
 msgid "No journal entries"
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid "No key"
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "No key is saved yet."
+msgstr ""
+
 #: src/ui/settings/broker_words.rs
 msgid "No key is used, so there is nothing to grant. Press Connect."
 msgstr ""
@@ -10303,6 +10446,10 @@ msgstr ""
 
 #: src/ui/settings/mcp/security.rs
 msgid "No local network address found. Type the one to listen on"
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "No market for this ticker"
 msgstr ""
 
 #: src/ui/trade/order_sheet/mod.rs
@@ -10349,8 +10496,16 @@ msgstr ""
 msgid "No model matches."
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "No open order."
+msgstr ""
+
 #: src/ui/portfolio/asset_detail.rs
 msgid "No open position — the transactions below net to zero."
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "No open position."
 msgstr ""
 
 #: src/ui/paper/tables.rs
@@ -10514,6 +10669,7 @@ msgid "No working orders"
 msgstr ""
 
 #: src/model/chart/snapshot/studio.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/paper/account_sheet.rs
 #: src/ui/settings/mcp/permissions_sheet.rs
 msgid "None"
@@ -10646,6 +10802,10 @@ msgstr ""
 
 #: src/ui/chart/settings/compare.rs
 msgid "Not shown on price-based chart types"
+msgstr ""
+
+#: src/sync/transport/supabase/client.rs
+msgid "Not signed in"
 msgstr ""
 
 #: src/ui/webhook/settings.rs
@@ -10938,6 +11098,10 @@ msgstr ""
 msgid "Off"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "Off (any address)"
+msgstr ""
+
 #: src/ui/drawing/properties/text.rs
 msgid "Off keeps the text but does not draw it."
 msgstr ""
@@ -10993,6 +11157,10 @@ msgstr ""
 
 #: src/ui/chart/table_view.rs
 msgid "Oldest first: click for newest first"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "On"
 msgstr ""
 
 #: src/ui/drawing/properties/fib_pages.rs
@@ -11061,7 +11229,7 @@ msgstr ""
 msgid ""
 "One symbol per line as SOURCE:SYMBOL, for example BINANCE:BTCUSDT or "
 "COINBASE:ETH-USD. Lines starting with ### become sections. A single "
-"comma-separated line from TradingView is read too; markets DegenView has no "
+"comma-separated line from TradingView is read too; markets Svechka has no "
 "provider for are skipped."
 msgstr ""
 
@@ -11193,6 +11361,7 @@ msgstr ""
 #: src/pine_studio/preview/market_picker.rs
 #: src/ui/alert/center.rs
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/chart/symbol_picker/notice.rs
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Open Settings"
@@ -11200,6 +11369,10 @@ msgstr ""
 
 #: src/pine_studio/workspace.rs
 msgid "Open a Script"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Open a chart first"
 msgstr ""
 
 #: src/pine_studio/commands.rs
@@ -11251,6 +11424,7 @@ msgid "Open link"
 msgstr ""
 
 #: src/trading/broker/backend.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/trade/order_sheet/open_orders.rs
 msgid "Open orders"
 msgstr ""
@@ -11265,6 +11439,10 @@ msgstr ""
 
 #: src/ui/settings/api_keys.rs
 msgid "Open the Alpaca dashboard"
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the Bybit API documentation"
 msgstr ""
 
 #: src/ui/settings/broker_words.rs
@@ -11315,6 +11493,7 @@ msgid "Operators"
 msgstr ""
 
 #: src/ui/portfolio/transaction_editor.rs
+#: src/ui/risk/mod.rs
 #: src/ui/trade/order_sheet/form.rs
 #: src/ui/webhook/editor.rs
 msgid "Optional"
@@ -11470,7 +11649,12 @@ msgid "Own pane"
 msgstr ""
 
 #: src/ui/portfolio/holdings.rs
+#: src/ui/risk/mod.rs
 msgid "P&L"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "P&L %"
 msgstr ""
 
 #: src/ui/portfolio/statistics/pnl.rs
@@ -11618,6 +11802,7 @@ msgid "Partial: the script ran out of time during bar {bars}."
 msgstr ""
 
 #: src/ui/settings/network/mod.rs
+#: src/ui/settings/sync.rs
 msgid "Password"
 msgstr ""
 
@@ -11812,6 +11997,14 @@ msgstr ""
 msgid "Percents"
 msgstr ""
 
+#: src/ui/portfolio/cloud_import.rs
+msgid "Period"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Permissions"
+msgstr ""
+
 #: src/ui/chart/symbol_picker/columns.rs
 #: src/ui/chart/symbol_picker/search.rs
 msgid "Perpetual"
@@ -11932,6 +12125,7 @@ msgid "Place order"
 msgstr ""
 
 #: src/model/paper/format.rs
+#: src/ui/bybit/mod.rs
 msgid "Placed"
 msgstr ""
 
@@ -12125,6 +12319,11 @@ msgstr ""
 msgid "Position on screen"
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "Position size"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
 msgid "Positions"
 msgstr ""
@@ -12252,6 +12451,7 @@ msgstr ""
 #: src/trading/confirm.rs
 #: src/trading/edit/mod.rs
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/chart/settings/overlay.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -12259,6 +12459,7 @@ msgstr ""
 #: src/ui/market_flow/book/tape.rs
 #: src/ui/portfolio/holdings.rs
 #: src/ui/portfolio/import_preview.rs
+#: src/ui/risk/mod.rs
 #: src/ui/trade/tables.rs
 msgid "Price"
 msgstr ""
@@ -12532,6 +12733,7 @@ msgid ""
 "decimals stay too."
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/portfolio/asset_detail.rs
 #: src/ui/portfolio/holdings.rs
 #: src/ui/portfolio/import_preview.rs
@@ -12555,6 +12757,10 @@ msgstr ""
 
 #: src/native_bridge.rs
 msgid "Quit {app}"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "R:R"
 msgstr ""
 
 #: src/model/pine/bundled/mod.rs
@@ -12657,8 +12863,21 @@ msgid_plural "Read the script · {count} lines"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/ui/settings/window.rs
+msgid "Read your Bybit balance, positions and open orders with an API key."
+msgstr ""
+
 #: src/ui/settings/brokers.rs
 msgid "Read {name}'s instructions"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+#: src/ui/risk/mod.rs
+msgid "Read-only"
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "Read-only access"
 msgstr ""
 
 #: src/ui/tradingview/result.rs
@@ -12680,6 +12899,18 @@ msgstr ""
 
 #: src/ui/portfolio/cards/top_performers.rs
 msgid "Reading price history…"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Reading the account…"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Reading the balance…"
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "Reading the cloud portfolio…"
 msgstr ""
 
 #: src/model/broker/chart.rs
@@ -12807,6 +13038,10 @@ msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Reflect the pattern vertically."
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Refresh"
 msgstr ""
 
 #: src/ui/settings/window.rs
@@ -13097,8 +13332,8 @@ msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"Removes everything DegenView stored in your iCloud and turns sync off. Your "
-"data on this Mac is kept."
+"Removes everything Svechka stored in your iCloud and turns sync off. Your data"
+" on this Mac is kept."
 msgstr ""
 
 #: src/ui/settings/brokers.rs
@@ -13441,13 +13676,13 @@ msgstr ""
 msgid "Restart"
 msgstr ""
 
-#: src/ui/settings/about.rs
-msgid "Restart DegenView to finish updating."
-msgstr ""
-
 #: src/app/window.rs
 #: src/ui/settings/window.rs
 msgid "Restart Now"
+msgstr ""
+
+#: src/ui/settings/about.rs
+msgid "Restart Svechka to finish updating."
 msgstr ""
 
 #: src/pine_studio/debug/panel/toolbar.rs
@@ -13522,6 +13757,7 @@ msgid "Result: {result} ({code})"
 msgstr ""
 
 #: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/risk/mod.rs
 msgid "Results"
 msgstr ""
 
@@ -13704,8 +13940,21 @@ msgstr ""
 msgid "Risk"
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "Risk %"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+#: src/ui/workspace/toolbar.rs
+msgid "Risk Calculator"
+msgstr ""
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk is"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Risk preset"
 msgstr ""
 
 #: src/ui/drawing/layer/forecast_shapes.rs
@@ -13719,7 +13968,7 @@ msgstr ""
 #: src/ui/settings/network/tests.rs
 #: src/ui/settings/window.rs
 msgid ""
-"Route DegenView's connections through a proxy, such as the one your VPN or "
+"Route Svechka's connections through a proxy, such as the one your VPN or "
 "network sets."
 msgstr ""
 
@@ -13750,14 +13999,14 @@ msgstr ""
 
 #: src/service/snapshot/providers/self_hosted.rs
 msgid ""
-"Run DegenView Snapshots on a server you control, or any host that implements "
-"the same protocol."
+"Run Svechka Snapshots on a server you control, or any host that implements the"
+" same protocol."
 msgstr ""
 
 #: src/service/system/sandbox.rs
 msgid ""
-"Run flatpak update if you installed from the DegenView repository, or download"
-" the new .flatpak from the release page."
+"Run flatpak update if you installed from the Svechka repository, or download "
+"the new .flatpak from the release page."
 msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -13865,6 +14114,10 @@ msgstr ""
 msgid "Save Changes"
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid "Save Key"
+msgstr ""
+
 #: src/ui/workspace/layout_prompts.rs
 msgid "Save Layout"
 msgstr ""
@@ -13960,6 +14213,10 @@ msgstr ""
 msgid "Saved in your system's secure storage. Type a new one to replace it."
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid "Saved key {mask}"
+msgstr ""
+
 #: src/host/tradingview/apply.rs
 msgid "Saved layouts"
 msgstr ""
@@ -14029,8 +14286,8 @@ msgstr ""
 #: src/ui/settings/snapshots.rs
 msgid ""
 "Saving or copying an image never uploads anything. Sharing uploads the image "
-"to the host that is on, and DegenView asks once before the first upload to "
-"each. A host's Test button sends a one-pixel image to check the settings."
+"to the host that is on, and Svechka asks once before the first upload to each."
+" A host's Test button sends a one-pixel image to check the settings."
 msgstr ""
 
 #: src/ui/settings/brokers.rs
@@ -14337,7 +14594,7 @@ msgid "See where its time goes, line by line."
 msgstr ""
 
 #: src/ui/alert/center.rs
-msgid "Seen late: the price crossed while DegenView was not watching."
+msgid "Seen late: the price crossed while Svechka was not watching."
 msgstr ""
 
 #: src/ui/replay/bar.rs
@@ -14385,6 +14642,10 @@ msgid ""
 "Select the destination portfolio before importing CoinMarketCap transactions."
 msgstr ""
 
+#: src/host/portfolio/cloud.rs
+msgid "Select the destination portfolio before importing the cloud portfolio."
+msgstr ""
+
 #: src/ui/trade/tables.rs
 msgid "Select to cancel several orders at once"
 msgstr ""
@@ -14419,6 +14680,7 @@ msgid ""
 "compare the fingerprint, never click through a warning."
 msgstr ""
 
+#: src/service/market/bybit_account.rs
 #: src/ui/trade/fields.rs
 msgid "Sell"
 msgstr ""
@@ -14505,6 +14767,10 @@ msgstr ""
 
 #: src/ui/webhook/picker.rs
 msgid "Send to webhooks"
+msgstr ""
+
+#: src/service/market/bybit_account.rs
+msgid "Sending orders is not available yet."
 msgstr ""
 
 #: src/ui/settings/provider_card.rs
@@ -14668,9 +14934,11 @@ msgid "Sharing to {host}"
 msgstr ""
 
 #: src/pine_studio/drawer/trades.rs
+#: src/service/market/bybit_account.rs
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/pine/report.rs
+#: src/ui/risk/mod.rs
 msgid "Short"
 msgstr ""
 
@@ -14755,7 +15023,7 @@ msgid "Show Watchlists"
 msgstr ""
 
 #: src/ui/settings/window.rs
-msgid "Show alerts inside DegenView while the app is open."
+msgid "Show alerts inside Svechka while the app is open."
 msgstr ""
 
 #: src/ui/chart/settings/compare.rs
@@ -14912,6 +15180,12 @@ msgstr ""
 msgid "Shown once the bars say whether the price reached the target in time."
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid ""
+"Shown once when the key is created; Svechka keeps it in the system's secure "
+"storage and never shows it."
+msgstr ""
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Shown when the market has any."
 msgstr ""
@@ -14943,6 +15217,7 @@ msgstr ""
 
 #: src/trading/confirm.rs
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/market_flow/book/tape.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/paper/tables.rs
@@ -14951,11 +15226,16 @@ msgid "Side"
 msgstr ""
 
 #: src/ui/settings/network/mod.rs
+#: src/ui/settings/sync.rs
 msgid "Sign in"
 msgstr ""
 
 #: src/service/snapshot/providers/imgbb.rs
 msgid "Sign in to ImgBB, or create a free account."
+msgstr ""
+
+#: src/sync/transport/supabase/portfolio.rs
+msgid "Sign in to Svechka Sync to import the cloud portfolio."
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -14966,8 +15246,28 @@ msgstr ""
 msgid "Sign in to iCloud to sync"
 msgstr ""
 
+#: src/ui/settings/sync.rs
+msgid "Sign in to sync"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Sign out"
+msgstr ""
+
 #: src/ui/mcp/activity.rs
 msgid "Sign-in refused"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Signed in"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Signed in as"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Signing in…"
 msgstr ""
 
 #: src/model/drawings/tool.rs
@@ -15004,6 +15304,7 @@ msgstr ""
 #: src/trading/confirm.rs
 #: src/trading/edit/mod.rs
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/market_flow/book/tape.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/paper/tables.rs
@@ -15155,7 +15456,12 @@ msgid "Spend an amount of {unit}"
 msgstr ""
 
 #: src/ui/chart/symbol_picker/search.rs
+#: src/ui/risk/mod.rs
 msgid "Spot"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Spot cannot be liquidated: the whole position is paid from the deposit."
 msgstr ""
 
 #: src/ui/market_flow/book/ladder.rs
@@ -15322,6 +15628,7 @@ msgstr ""
 
 #: src/model/watchlist/mod.rs
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/settings/mcp/server.rs
 #: src/ui/settings/sync.rs
 #: src/ui/settings/window.rs
@@ -15435,8 +15742,16 @@ msgstr ""
 msgid "Stop debugging"
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "Stop distance"
+msgstr ""
+
 #: src/ui/replay/overlay.rs
 msgid "Stop here"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Stop is behind the liquidation price"
 msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
@@ -15445,6 +15760,7 @@ msgstr ""
 
 #: src/trading/confirm.rs
 #: src/trading/edit/mod.rs
+#: src/ui/risk/mod.rs
 #: src/ui/trade/order_sheet/form.rs
 msgid "Stop price"
 msgstr ""
@@ -15628,7 +15944,7 @@ msgid "Supertrend flip"
 msgstr ""
 
 #: src/ui/settings/about.rs
-msgid "Support DegenView"
+msgid "Support Svechka"
 msgstr ""
 
 #: src/ui/window/tab_bar/mod.rs
@@ -15641,6 +15957,121 @@ msgstr ""
 
 #: src/ui/settings/window.rs
 msgid "Surfer PRO indicators license & cloud authentication."
+msgstr ""
+
+#: src/native_bridge.rs
+msgid "Svechka Documentation"
+msgstr ""
+
+#: src/service/snapshot/providers/self_hosted.rs
+msgid "Svechka Snapshots on GitHub"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+#: src/ui/settings/window.rs
+msgid "Svechka Sync"
+msgstr ""
+
+#: src/sync/transport/supabase/mod.rs
+msgid "Svechka Sync is not configured"
+msgstr ""
+
+#: src/ui/settings/snapshots.rs
+msgid ""
+"Svechka asks before the first upload to a host, and never uploads on its own."
+msgstr ""
+
+#: src/ui/settings/storage.rs
+msgid ""
+"Svechka could not find a folder to cache in, so nothing is saved between "
+"launches."
+msgstr ""
+
+#: src/app/window.rs
+msgid ""
+"Svechka couldn’t save which tabs are open, so they may not reopen after a "
+"restart. It keeps trying in the background."
+msgstr ""
+
+#: src/ui/tradingview/welcome/mod.rs
+msgid "Svechka found it on this computer. You choose what comes over."
+msgstr ""
+
+#: src/service/update/install/mod.rs
+msgid ""
+"Svechka is missing from {target} and the previous version is in {old}. Move it"
+" back, then try the update again."
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka is not allowed to use iCloud"
+msgstr ""
+
+#: src/service/update/install/app_bundle.rs
+msgid "Svechka is not running from an app bundle."
+msgstr ""
+
+#: src/ui/settings/about.rs
+msgid "Svechka is up to date"
+msgstr ""
+
+#: src/ui/snapshot_studio/window/toolbar.rs
+msgid "Svechka mark"
+msgstr ""
+
+#: src/native_bridge.rs
+msgid "Svechka on GitHub"
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid ""
+"Svechka reads the balance, the positions and the open orders. Give the key no "
+"trading permission and no withdrawal permission; the panel shows which "
+"permissions it carries."
+msgstr ""
+
+#: src/model/webhook/policy.rs
+msgid "Svechka sets this header itself."
+msgstr ""
+
+#: src/ui/settings/window.rs
+msgid "Svechka will close and reopen."
+msgstr ""
+
+#: src/ui/settings/about.rs
+msgid "Svechka {version} is available"
+msgstr ""
+
+#: src/ui/window/update_indicator.rs
+msgid "Svechka {version} is available."
+msgstr ""
+
+#: src/ui/window/update_indicator.rs
+msgid "Svechka {version} is available. Click to see what changed."
+msgstr ""
+
+#: src/ui/window/update_indicator.rs
+msgid "Svechka {version} is available. {note}"
+msgstr ""
+
+#: src/ui/settings/about.rs
+msgid "Svechka {version} is ready"
+msgstr ""
+
+#: src/ui/window/update_indicator.rs
+msgid "Svechka {version} is ready. Restart to finish updating."
+msgstr ""
+
+#: src/app/window.rs
+msgid "Svechka {version} is ready. Svechka will close and reopen."
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka's data in iCloud was deleted"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "Svechka's data was deleted from iCloud"
 msgstr ""
 
 #: src/model/alert/mod.rs
@@ -15671,6 +16102,7 @@ msgstr ""
 #: src/model/chart/canvas/mod.rs
 #: src/model/chart/object_tree.rs
 #: src/model/watchlist/mod.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/chart/object_tree/mod.rs
 #: src/ui/chart/symbol_picker/results.rs
 #: src/ui/paper/tables.rs
@@ -15693,11 +16125,11 @@ msgid "Symbol: {symbol}. Search for another"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "Sync DegenView data with iCloud"
+msgid "Sync Now"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "Sync Now"
+msgid "Sync Svechka data with iCloud"
 msgstr ""
 
 #: src/ui/workspace/tool_sidebar.rs
@@ -15796,6 +16228,18 @@ msgstr ""
 msgid "Take profit / stop loss"
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "Take profit {number}"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Take the live price of {symbol}"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Take-profits"
+msgstr ""
+
 #: src/ui/settings/provider_card.rs
 msgid "Taken from {variable}. Type one to use it instead."
 msgstr ""
@@ -15884,6 +16328,10 @@ msgstr ""
 msgid "Testing…"
 msgstr ""
 
+#: src/service/market/bybit_account.rs
+msgid "Testnet"
+msgstr ""
+
 #: src/model/drawings/tool.rs
 #: src/ui/chart/settings/canvas.rs
 #: src/ui/drawing/properties/mod.rs
@@ -15934,6 +16382,10 @@ msgstr ""
 msgid "That chart was closed, so nothing was changed."
 msgstr ""
 
+#: src/sync/transport/supabase/session.rs
+msgid "That email is not valid"
+msgstr ""
+
 #: src/service/annotation/ingest.rs
 msgid "That file is empty."
 msgstr ""
@@ -15943,7 +16395,7 @@ msgid "That file is larger than {kilobytes} KB, which no theme is."
 msgstr ""
 
 #: src/model/editor_theme/codec/mod.rs
-msgid "That file is not a DegenView editor theme."
+msgid "That file is not a Svechka editor theme."
 msgstr ""
 
 #: src/model/editor_theme/codec/mod.rs
@@ -16046,8 +16498,8 @@ msgstr ""
 
 #: src/model/editor_theme/codec/mod.rs
 msgid ""
-"That theme is version {version}; this version of DegenView reads version "
-"{current}. Update DegenView to import it."
+"That theme is version {version}; this version of Svechka reads version "
+"{current}. Update Svechka to import it."
 msgstr ""
 
 #: src/model/editor_theme/theme/mod.rs
@@ -16066,6 +16518,10 @@ msgstr ""
 msgid "That word is reserved."
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "The Bybit balance could not be read"
+msgstr ""
+
 #: src/model/portfolio/csv.rs
 msgid "The CSV is empty."
 msgstr ""
@@ -16077,7 +16533,7 @@ msgstr ""
 #: src/platform.rs
 msgid ""
 "The Keychain key that protects the saved MCP credentials could not be read, so"
-" the server stays off. Restart DegenView to try again."
+" the server stays off. Restart Svechka to try again."
 msgstr ""
 
 #: src/platform.rs
@@ -16116,8 +16572,16 @@ msgid ""
 "order again."
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "The account could not be read"
+msgstr ""
+
 #: src/ui/broker/panel.rs
 msgid "The account orders go to"
+msgstr ""
+
+#: src/ui/settings/sync.rs
+msgid "The account you already use in Trade APP works here."
 msgstr ""
 
 #: src/ui/alert/pine_editor.rs
@@ -16305,6 +16769,14 @@ msgid ""
 "order prices traded in."
 msgstr ""
 
+#: src/host/portfolio/cloud.rs
+msgid "The cloud portfolio could not be read. Try again."
+msgstr ""
+
+#: src/model/portfolio/cloud/mod.rs
+msgid "The cloud portfolio holds no assets to import."
+msgstr ""
+
 #: src/model/editor_theme/roles.rs
 msgid "The color of text inside a selection."
 msgstr ""
@@ -16366,6 +16838,10 @@ msgstr ""
 msgid "The day's low goes below the previous day's low."
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "The deposit must be greater than zero."
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid ""
 "The difference between a fast and a slow EMA, a signal line of that "
@@ -16398,11 +16874,11 @@ msgid "The download is incomplete."
 msgstr ""
 
 #: src/service/update/archive.rs
-msgid "The download is not a DegenView app ({problem})."
+msgid "The download is not a Svechka app ({problem})."
 msgstr ""
 
 #: src/service/update/archive.rs
-msgid "The download is not a DegenView app."
+msgid "The download is not a Svechka app."
 msgstr ""
 
 #: src/service/update/archive.rs
@@ -16431,6 +16907,20 @@ msgstr ""
 
 #: src/model/editor_theme/roles.rs
 msgid "The editor's background."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "The entry and the stop must be greater than zero."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "The entry and the stop must differ."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid ""
+"The exchange closes the position before the stop fires: the whole margin is "
+"lost, not the planned risk."
 msgstr ""
 
 #: src/workspace/chart/context/mod.rs
@@ -16487,6 +16977,10 @@ msgstr ""
 msgid "The indicator's script hasn't loaded yet. Try again in a moment."
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "The inputs need checking"
+msgstr ""
+
 #: src/ui/paper/tables.rs
 msgid "The journal is empty"
 msgstr ""
@@ -16494,13 +16988,13 @@ msgstr ""
 #: src/ui/settings/ai.rs
 msgid ""
 "The key could not be saved for later ({error}). It works until you quit "
-"DegenView."
+"Svechka."
 msgstr ""
 
 #: src/platform.rs
 msgid ""
 "The key in secure storage that protects the saved MCP credentials could not be"
-" read, so the server stays off. Restart DegenView to try again."
+" read, so the server stays off. Restart Svechka to try again."
 msgstr ""
 
 #: src/platform.rs
@@ -16543,6 +17037,14 @@ msgstr ""
 msgid "The left tick is the open, the right the close."
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "The leverage must be a whole number."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "The leverage must be from 1 to 125."
+msgstr ""
+
 #: src/workspace/drawing/content.rs
 msgid "The library is busy."
 msgstr ""
@@ -16579,6 +17081,14 @@ msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "The longest bar, in percent of the range's width."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "The maintenance rate must be from 0 to 100%."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "The margin is larger than the deposit."
 msgstr ""
 
 #: src/ui/snapshot_studio/window/toolbar.rs
@@ -16687,7 +17197,7 @@ msgstr ""
 #: src/host/settings/mod.rs
 msgid ""
 "The password could not be saved for later ({error}). It works until you quit "
-"DegenView."
+"Svechka."
 msgstr ""
 
 #: src/workspace/drawing/content.rs
@@ -16733,7 +17243,7 @@ msgstr ""
 
 #: src/service/update/install/portable_binary.rs
 msgid ""
-"The previous DegenView is still running. Close it, then open DegenView again."
+"The previous Svechka is still running. Close it, then open Svechka again."
 msgstr ""
 
 #: src/ui/chart/settings/canvas.rs
@@ -16794,6 +17304,16 @@ msgstr ""
 msgid "The provider returned no quote"
 msgstr ""
 
+#: src/sync/transport/supabase/client.rs
+#: src/sync/transport/supabase/mod.rs
+msgid "The record changed in another copy"
+msgstr ""
+
+#: src/sync/transport/supabase/client.rs
+#: src/sync/transport/supabase/mod.rs
+msgid "The record no longer exists"
+msgstr ""
+
 #: src/pine_studio/ai/mod.rs
 msgid ""
 "The reply hit the model's length limit, so the script is cut off. Ask for a "
@@ -16802,6 +17322,10 @@ msgstr ""
 
 #: src/workspace/overlay/mod.rs
 msgid "The request stopped before it answered"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "The risk must be above 0 and at most 100%."
 msgstr ""
 
 #: src/ui/chart/settings/canvas.rs
@@ -16823,13 +17347,17 @@ msgstr ""
 #: src/platform.rs
 msgid ""
 "The saved MCP credentials do not match the seal kept in secure storage, so "
-"they were changed outside DegenView. The server stays off."
+"they were changed outside Svechka. The server stays off."
 msgstr ""
 
 #: src/platform.rs
 msgid ""
 "The saved MCP credentials do not match the seal kept in the Keychain, so they "
-"were changed outside DegenView. The server stays off."
+"were changed outside Svechka. The server stays off."
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "The saved copy and the market’s close on each purchase’s day."
 msgstr ""
 
 #: src/host/mcp/confirmation.rs
@@ -16976,6 +17504,10 @@ msgstr ""
 msgid "The start is after the end, so nothing matches."
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "The stop must be at least 0.01% from the entry."
+msgstr ""
+
 #: src/pine_studio/drawer/simulation.rs
 msgid ""
 "The strategy has closed {have}; the simulation takes up to {max} so the tab "
@@ -17117,6 +17649,10 @@ msgstr ""
 msgid "There is no chart to take a picture of yet."
 msgstr ""
 
+#: src/host/portfolio/cloud.rs
+msgid "There is no cloud portfolio to import for this account yet."
+msgstr ""
+
 #: src/model/broker/ticket.rs
 msgid "There is no current price to compare the stop with yet."
 msgstr ""
@@ -17243,6 +17779,10 @@ msgstr ""
 msgid "This build has an unrecognised iCloud environment."
 msgstr ""
 
+#: src/sync/transport/supabase/portfolio.rs
+msgid "This build has no Svechka Sync, so the cloud portfolio cannot be read."
+msgstr ""
+
 #: src/ui/paper/account_sheet.rs
 msgid "This can't be undone"
 msgstr ""
@@ -17295,13 +17835,13 @@ msgstr ""
 
 #: src/service/system/entitlements.rs
 msgid ""
-"This copy of DegenView is not signed for iCloud. Install a release downloaded "
-"from the DegenView website."
+"This copy of Svechka is not signed for iCloud. Install a release downloaded "
+"from the Svechka website."
 msgstr ""
 
 #: src/service/update/code_signature.rs
 msgid ""
-"This copy of DegenView is not signed with a Developer ID, so it cannot update "
+"This copy of Svechka is not signed with a Developer ID, so it cannot update "
 "itself."
 msgstr ""
 
@@ -17333,6 +17873,10 @@ msgstr ""
 msgid "This indicator is no longer applied to the chart."
 msgstr ""
 
+#: src/model/portfolio/cloud/mod.rs
+msgid "This is not a cloud portfolio this app can read."
+msgstr ""
+
 #: src/model/broker/chart.rs
 msgid "This is not a market the broker can trade."
 msgstr ""
@@ -17347,9 +17891,13 @@ msgid ""
 "of the theme."
 msgstr ""
 
+#: src/sync/transport/supabase/client.rs
+msgid "This item is too large to sync"
+msgstr ""
+
 #: src/ui/settings/brokers.rs
 msgid ""
-"This key can move funds. DegenView never moves funds and does not need that: "
+"This key can move funds. Svechka never moves funds and does not need that: "
 "create a key without the Transfer permission and use that instead."
 msgstr ""
 
@@ -17361,6 +17909,10 @@ msgstr ""
 msgid ""
 "This key can view but not trade. You can watch balances and orders; to place "
 "orders, create a key with the Trade permission."
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "This key may trade"
 msgstr ""
 
 #: src/model/chart/kind.rs
@@ -17389,7 +17941,7 @@ msgstr[1] ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"This permanently removes what DegenView synced to your private iCloud storage."
+"This permanently removes what Svechka synced to your private iCloud storage."
 msgstr ""
 
 #: src/ui/tradingview/words.rs
@@ -17486,7 +18038,7 @@ msgstr ""
 
 #: src/host/snapshot/mod.rs
 msgid ""
-"This snapshot host is not in this version of DegenView. Choose another in "
+"This snapshot host is not in this version of Svechka. Choose another in "
 "Settings ▸ Snapshots."
 msgstr ""
 
@@ -17533,7 +18085,7 @@ msgid "Three quarters by"
 msgstr ""
 
 #: src/ui/settings/broker_words.rs
-msgid "Tick View, and Trade only if you want to place orders from DegenView."
+msgid "Tick View, and Trade only if you want to place orders from Svechka."
 msgstr ""
 
 #: src/ui/portfolio/asset_picker.rs
@@ -17627,14 +18179,14 @@ msgid "To"
 msgstr ""
 
 #: src/workspace/chart/snapshot/mod.rs
-msgid "To share this chart, DegenView uploads its image to {destination}."
+msgid "To share this chart, Svechka uploads its image to {destination}."
 msgstr ""
 
 #: src/ui/drawing/content/sheet.rs
 msgid ""
-"To show its text and the author's picture, DegenView sends this post's link to"
-" {host}, asks X's embed service for the author's picture and downloads it from"
-" X's image server. The few lines and the picture it gets back are kept on the "
+"To show its text and the author's picture, Svechka sends this post's link to "
+"{host}, asks X's embed service for the author's picture and downloads it from "
+"X's image server. The few lines and the picture it gets back are kept on the "
 "card. Nothing else is sent: no account, no cookies, nothing about your charts."
 msgstr ""
 
@@ -17649,6 +18201,10 @@ msgstr ""
 
 #: src/model/watchlist/mod.rs
 msgid "Too Many Watchlists"
+msgstr ""
+
+#: src/sync/transport/supabase/session.rs
+msgid "Too many attempts. Try again in a minute."
 msgstr ""
 
 #: src/pine_studio/drawer/simulation.rs
@@ -17731,6 +18287,10 @@ msgstr ""
 msgid "Total cost"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "Total equity"
+msgstr ""
+
 #: src/pine_studio/profiler/ui.rs
 msgid "Total time"
 msgstr ""
@@ -17785,6 +18345,10 @@ msgstr ""
 msgid "Trading fee ({percent}%)"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "Trading is off for this key"
+msgstr ""
+
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Trading settings"
 msgstr ""
@@ -17810,6 +18374,7 @@ msgid "Transaction not saved"
 msgstr ""
 
 #: src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/statistics/mod.rs
 #: src/ui/portfolio/tab/mod.rs
@@ -17999,6 +18564,7 @@ msgstr ""
 
 #: src/trading/confirm.rs
 #: src/ui/broker/panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/portfolio/asset_detail.rs
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/transactions.rs
@@ -18008,6 +18574,10 @@ msgstr ""
 
 #: src/pine_studio/debug/panel/lists.rs
 msgid "Type a message; until then the breakpoint stops as usual."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Type a number, for example 1000."
 msgstr ""
 
 #: src/ui/chart/symbol_picker/results.rs
@@ -18105,6 +18675,10 @@ msgstr ""
 msgid "Unexpected Oanda response"
 msgstr ""
 
+#: src/sync/transport/supabase/client.rs
+msgid "Unexpected reply from Supabase"
+msgstr ""
+
 #: src/model/broker/ticket.rs
 #: src/ui/settings/window.rs
 msgid "Unknown"
@@ -18142,6 +18716,10 @@ msgstr ""
 
 #: src/ui/kit/timeframe_picker/unpin.rs
 msgid "Unpin"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Unrealised P&L"
 msgstr ""
 
 #: src/ui/paper/tables.rs
@@ -18209,7 +18787,7 @@ msgid "Update"
 msgstr ""
 
 #: src/model/chart/object_tree.rs
-msgid "Update DegenView to see it"
+msgid "Update Svechka to see it"
 msgstr ""
 
 #: src/ui/chart/settings/templates/mod.rs
@@ -18225,7 +18803,7 @@ msgid "Update from this chart"
 msgstr ""
 
 #: src/ui/window/update_sheet/mod.rs
-msgid "Update to DegenView {version}"
+msgid "Update to Svechka {version}"
 msgstr ""
 
 #: src/ui/chart/settings/templates/mod.rs
@@ -18246,7 +18824,7 @@ msgstr ""
 
 #: src/service/update/install/app_bundle.rs
 #: src/service/update/install/portable_binary.rs
-msgid "Updated, but could not restart: {error}. Reopen DegenView."
+msgid "Updated, but could not restart: {error}. Reopen Svechka."
 msgstr ""
 
 #: src/ui/settings/about.rs
@@ -18258,7 +18836,7 @@ msgid "Updating"
 msgstr ""
 
 #: src/ui/settings/about.rs
-msgid "Updating DegenView…"
+msgid "Updating Svechka…"
 msgstr ""
 
 #: src/ui/window/update_indicator.rs
@@ -18310,6 +18888,10 @@ msgstr ""
 msgid "Use BUY or SELL in a chart's header to open one."
 msgstr ""
 
+#: src/ui/risk/mod.rs
+msgid "Use Bybit equity"
+msgstr ""
+
 #: src/host/tradingview/mod.rs
 msgid "Use Market"
 msgstr ""
@@ -18332,6 +18914,10 @@ msgstr ""
 
 #: src/model/chart/snapshot/mod.rs
 msgid "Use an https:// address. Plain http:// is only for this computer."
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "Use chart price"
 msgstr ""
 
 #: src/ui/webhook/picker.rs
@@ -18483,6 +19069,7 @@ msgstr ""
 msgid "Validating and importing…"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/portfolio/holdings.rs
 #: src/ui/portfolio/transaction_editor.rs
 #: src/ui/webhook/editor.rs
@@ -18628,7 +19215,7 @@ msgstr ""
 
 #: src/ui/settings/broker_words.rs
 msgid ""
-"View lets DegenView read balances and orders. Trade lets it place and cancel "
+"View lets Svechka read balances and orders. Trade lets it place and cancel "
 "orders. Transfer is never needed."
 msgstr ""
 
@@ -18777,8 +19364,13 @@ msgstr ""
 msgid "Waiting to upload"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/portfolio/transactions.rs
 msgid "Wallet"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Wallet balance"
 msgstr ""
 
 #: src/ui/pine/logs_view/mod.rs
@@ -18789,6 +19381,7 @@ msgstr ""
 msgid "Warning underline"
 msgstr ""
 
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/import_preview.rs
 msgid "Warnings don't block the import."
 msgstr ""
@@ -18963,25 +19556,25 @@ msgstr ""
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do, newest first. Kept on this Mac "
+"What connected clients asked Svechka to do, newest first. Kept on this Mac "
 "only, and holds ids and results, never what a request contained."
 msgstr ""
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do, newest first. Kept on this "
+"What connected clients asked Svechka to do, newest first. Kept on this "
 "computer only, and holds ids and results, never what a request contained."
 msgstr ""
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do. Kept on this Mac only; it holds "
+"What connected clients asked Svechka to do. Kept on this Mac only; it holds "
 "ids and results, never what a request contained."
 msgstr ""
 
 #: src/platform.rs
 msgid ""
-"What connected clients asked DegenView to do. Kept on this computer only; it "
+"What connected clients asked Svechka to do. Kept on this computer only; it "
 "holds ids and results, never what a request contained."
 msgstr ""
 
@@ -19038,7 +19631,7 @@ msgstr ""
 #: src/ui/settings/ai.rs
 msgid ""
 "When you ask the assistant for a change, the open script and your message are "
-"sent to {provider} with your key. DegenView has no server in between, and you "
+"sent to {provider} with your key. Svechka has no server in between, and you "
 "pay {provider} for the usage."
 msgstr ""
 
@@ -19212,6 +19805,10 @@ msgstr[1] ""
 msgid "Writing up the plan"
 msgstr ""
 
+#: src/sync/transport/supabase/session.rs
+msgid "Wrong email or password"
+msgstr ""
+
 #: src/pine_studio/ai/panel.rs
 msgid "Wrote a script · {count} line"
 msgid_plural "Wrote a script · {count} lines"
@@ -19266,8 +19863,7 @@ msgid "You"
 msgstr ""
 
 #: src/ui/settings/snapshots.rs
-msgid ""
-"You agreed to upload to {hosts}. DegenView asks again for any other host."
+msgid "You agreed to upload to {hosts}. Svechka asks again for any other host."
 msgstr ""
 
 #: src/model/editor_theme/theme/mod.rs
@@ -19303,7 +19899,7 @@ msgid "Your changes will be lost if you close this tab without saving."
 msgstr ""
 
 #: src/pine_studio/library/unsaved.rs
-msgid "Your changes will be lost if you quit DegenView without saving."
+msgid "Your changes will be lost if you quit Svechka without saving."
 msgstr ""
 
 #: src/ui/workspace/layout_prompts.rs
@@ -19312,8 +19908,8 @@ msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid ""
-"Your data is stored in your private iCloud storage for DegenView, tied to your"
-" Apple Account. Pine scripts are synced as written, so remove any secrets you "
+"Your data is stored in your private iCloud storage for Svechka, tied to your "
+"Apple Account. Pine scripts are synced as written, so remove any secrets you "
 "pasted into them."
 msgstr ""
 
@@ -19551,7 +20147,6 @@ msgid "hit #{n}"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-#: src/ui/settings/window.rs
 msgid "iCloud Sync"
 msgstr ""
 
@@ -19560,7 +20155,7 @@ msgid "iCloud Sync did not start: could not set up this Mac ({error})."
 msgstr ""
 
 #: src/host/sync/mod.rs
-msgid "iCloud Sync is not included in this build of DegenView."
+msgid "iCloud Sync is not included in this build of Svechka."
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -19568,7 +20163,7 @@ msgid "iCloud Sync isn't available"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "iCloud already has DegenView data"
+msgid "iCloud already has Svechka data"
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -19576,7 +20171,7 @@ msgid "iCloud environment"
 msgstr ""
 
 #: src/ui/settings/sync.rs
-msgid "iCloud has no DegenView data yet"
+msgid "iCloud has no Svechka data yet"
 msgstr ""
 
 #: src/ui/settings/sync.rs
@@ -19720,6 +20315,10 @@ msgstr ""
 
 #: src/ui/kit/time_text.rs
 msgid "now"
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "of {count} in the backup"
 msgstr ""
 
 #: src/ui/settings/provider_card.rs
@@ -20022,8 +20621,8 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/ui/tradingview/words.rs
-msgid "{count} Fibonacci or Gann drawing uses DegenView’s levels"
-msgid_plural "{count} Fibonacci or Gann drawings use DegenView’s levels"
+msgid "{count} Fibonacci or Gann drawing uses Svechka’s levels"
+msgid_plural "{count} Fibonacci or Gann drawings use Svechka’s levels"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -20059,6 +20658,7 @@ msgstr[1] ""
 
 #: src/trading/broker/backend.rs
 #: src/ui/portfolio/cards/allocation.rs
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/cmc_import.rs
 #: src/ui/portfolio/empty.rs
 #: src/ui/portfolio/holdings.rs
@@ -20230,6 +20830,32 @@ msgstr[1] ""
 #: src/ui/paper/tables.rs
 msgid "{count} entry"
 msgid_plural "{count} entries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/model/portfolio/cloud/mod.rs
+msgid ""
+"{count} entry for a ticker the app has no market for was left out: {tickers}"
+msgid_plural ""
+"{count} entries for tickers the app has no market for were left out: {tickers}"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/model/portfolio/cloud/mod.rs
+msgid "{count} entry has no amount or price and was left out"
+msgid_plural "{count} entries have no amount or price and were left out"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/model/portfolio/cloud/mod.rs
+msgid "{count} entry has no date and was left out"
+msgid_plural "{count} entries have no date and were left out"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/model/portfolio/cloud/mod.rs
+msgid "{count} entry is already in this portfolio"
+msgid_plural "{count} entries are already in this portfolio"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -20584,9 +21210,22 @@ msgid_plural "{count} posts whose place on the chart couldn’t be worked out"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/import_preview.rs
 msgid "{count} problem requires attention"
 msgid_plural "{count} problems require attention"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "{count} purchase has no market history"
+msgid_plural "{count} purchases have no market history"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "{count} purchase has the market’s price for its day"
+msgid_plural "{count} purchases have the market’s price for their day"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -20649,6 +21288,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/ui/kit/matching.rs
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/cmc_import.rs
 msgid "{count} skipped"
 msgid_plural "{count} skipped"
@@ -20703,6 +21343,7 @@ msgid_plural "{count} trades · Win rate {rate}% · Net {net}"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/cmc_import.rs
 #: src/ui/portfolio/sheets.rs
 #: src/ui/portfolio/transactions.rs
@@ -20711,6 +21352,7 @@ msgid_plural "{count} transactions"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/ui/portfolio/cloud_import.rs
 #: src/ui/portfolio/cmc_import.rs
 msgid "{count} transaction to import"
 msgid_plural "{count} transactions to import"
@@ -20763,6 +21405,12 @@ msgstr[1] ""
 #: src/pine_studio/inputs.rs
 msgid "{count} week"
 msgid_plural "{count} weeks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "{count} without history"
+msgid_plural "{count} without history"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -20869,6 +21517,10 @@ msgstr ""
 msgid "{entry} → {exit} · qty {quantity}"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "{environment} · updated {time} · every 15 seconds"
+msgstr ""
+
 #: src/ui/settings/brokers.rs
 msgid "{error} Enter a new key below, or disconnect."
 msgstr ""
@@ -20940,6 +21592,10 @@ msgstr ""
 msgid "{first} and {second} can't chart {timeframe}"
 msgstr ""
 
+#: src/ui/portfolio/cloud_import.rs
+msgid "{first} – {last}"
+msgstr ""
+
 #: src/ui/settings/pine_studio/theme_editor/mod.rs
 msgid "{first}, {second} and {more} more"
 msgstr ""
@@ -20950,14 +21606,13 @@ msgstr ""
 
 #: src/service/update/install/portable_binary.rs
 msgid ""
-"{folder} is not writable. Install DegenView in a folder you own, such as "
+"{folder} is not writable. Install Svechka in a folder you own, such as "
 "~/.local/bin."
 msgstr ""
 
 #: src/service/update/install/portable_binary.rs
 msgid ""
-"{folder} is not writable. Move DegenView to a folder you own, such as "
-"Documents."
+"{folder} is not writable. Move Svechka to a folder you own, such as Documents."
 msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -21117,6 +21772,12 @@ msgstr[1] ""
 
 #: src/pine_studio/inputs.rs
 msgid "{max} or less"
+msgstr ""
+
+#: src/ui/portfolio/cloud_import.rs
+msgid "{message}\n"
+"\n"
+"No transactions were imported."
 msgstr ""
 
 #: src/ui/portfolio/import_preview.rs
@@ -21566,6 +22227,10 @@ msgstr ""
 
 #: src/ui/alert/center.rs
 msgid "{symbol} alert: {condition} {target}, {status}"
+msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "{symbol} at {price}"
 msgstr ""
 
 #: src/host/mcp/confirmation.rs
@@ -22568,3 +23233,40 @@ msgstr ""
 msgctxt "window button"
 msgid "Minimize"
 msgstr ""
+
+#: src/ui/risk/mod.rs
+msgid "The numbers are too large."
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price}"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price} · {pnl}"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Liq. {price}"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Limit {price} ({qty} {coin})"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "SL {price}"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Stop {price}"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "TP {price}"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Show the account on the chart"
+msgstr ""
+

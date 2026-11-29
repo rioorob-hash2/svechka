@@ -865,6 +865,9 @@ impl ChartWorkspace {
                     .set_alert_market(last, Self::paper_instrument(chart).tick_size);
             }
             chart.chart.set_alert_lines(lines);
+            chart
+                .chart
+                .set_account_levels(self.bybit.levels(chart.source, &chart.symbol));
         }
     }
 

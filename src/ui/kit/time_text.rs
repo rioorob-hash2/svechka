@@ -21,6 +21,11 @@ pub fn date_text(epoch_ms: i64) -> String {
     datetime::date(year, month, day)
 }
 
+/// "Oct 9, 2026" in the viewer's time zone: the day a moment falls on where they are.
+pub fn date_at(epoch_ms: i64, utc_offset_secs: i64) -> String {
+    date_text(epoch_ms + utc_offset_secs * 1_000)
+}
+
 /// "14:03:07"
 pub fn time_text(epoch_ms: i64) -> String {
     let (_, _, _, hour, minute, second) = split_utc(epoch_ms);
@@ -94,6 +99,12 @@ mod tests {
         // 2023-11-14 22:13:20 UTC
         let ms = 1_700_000_000_000;
         assert_eq!(date_text(ms), "Nov 14, 2023");
+        assert_eq!(
+            date_at(ms, 3 * 3_600),
+            "Nov 15, 2023",
+            "the day it falls on in the viewer's zone"
+        );
+        assert_eq!(date_at(ms, 0), "Nov 14, 2023");
         assert_eq!(time_text(ms), "22:13:20");
         assert_eq!(compact_text(ms), "Nov 14, 22:13");
         assert_eq!(date_text(0), "Jan 1, 1970");

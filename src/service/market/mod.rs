@@ -1,6 +1,8 @@
 pub(in crate::service) mod alpaca;
 pub(in crate::service) mod binance;
 pub(in crate::service) mod bybit;
+pub mod bybit_account;
+pub mod bybit_levels;
 pub(in crate::service) mod candles;
 pub mod catalog;
 pub mod cmc;

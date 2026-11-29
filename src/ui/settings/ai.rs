@@ -252,6 +252,10 @@ fn key_page(kind: ProviderKind) -> Option<(&'static str, &'static str)> {
             tr!("Get API Key"),
             "https://console.anthropic.com/settings/keys",
         )),
+        ProviderKind::DeepSeek => Some((
+            tr!("Get API Key"),
+            "https://platform.deepseek.com/api_keys",
+        )),
         ProviderKind::Compatible => None,
     }
 }

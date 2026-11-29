@@ -6,6 +6,7 @@
 //! writes for this host instance so corrupt data can never be replaced by an empty snapshot.
 
 pub mod card;
+pub mod cloud;
 pub mod import_flow;
 
 use crate::clock::now_ms;

@@ -12,6 +12,9 @@ use crate::service::keychain::api_keys::{
     AlpacaCredentials, AlpacaCredentialsStore, CoinMarketCapKeyStore, CredentialPair,
     CredentialsStore, OandaCredentials, OandaCredentialsStore,
 };
+use crate::service::keychain::bybit_keys::{
+    BybitCredentials, BybitCredentialsStore, mask_key,
+};
 use crate::service::surfer::{self, SurferKeyStore, SurferLicenseState};
 use crate::service::work_queue::{self, Pending};
 use crate::ui::icons::{self, Icon};
@@ -67,6 +70,7 @@ pub struct ApiKeysState {
     pub oanda: OandaForm,
     pub cmc: CmcForm,
     pub surfer: SurferForm,
+    pub bybit: BybitForm,
 }
 
 pub trait CredentialFormCopy: CredentialPair + PartialEq + Send + 'static {
@@ -676,6 +680,162 @@ pub fn coinmarketcap_body(
             "CoinMarketCap works without an API key. Adding one gives Svechka higher API rate limits."
         )),
         None,
+    );
+}
+
+// MARK: Bybit
+
+/// The Bybit key: two fields that are saved together, and the saved key's ends shown back so a
+/// person can tell which key is in use. The key is for reading an account; nothing here trades.
+#[derive(Default)]
+pub struct BybitForm {
+    pub api_key: String,
+    pub api_secret: String,
+    loaded: bool,
+    pub configured: bool,
+    /// The saved key's first and last four characters, never the key.
+    mask: String,
+    pub status: Option<StatusMessage>,
+}
+
+impl BybitForm {
+    pub fn load(&mut self, store: &BybitCredentialsStore) {
+        if self.loaded {
+            return;
+        }
+        self.loaded = true;
+        self.configured = store.is_configured();
+        if self.configured {
+            // Reading the saved key can raise the platform's own prompt; asking only when one
+            // exists is what keeps a first visit quiet.
+            self.mask = mask_key(&store.credentials().api_key);
+        }
+    }
+
+    pub fn can_save(&self) -> bool {
+        !self.api_key.trim().is_empty() && !self.api_secret.trim().is_empty()
+    }
+
+    pub fn badge(&self) -> (&'static str, Tone) {
+        if self.configured {
+            (tr!("Key saved"), Tone::Good)
+        } else {
+            (tr!("No key"), Tone::Neutral)
+        }
+    }
+
+    /// The line under the badge: which key is saved, by its ends.
+    pub fn saved_key(&self) -> String {
+        if self.configured && !self.mask.is_empty() {
+            tr!("Saved key {mask}", mask = self.mask).to_owned()
+        } else {
+            tr!("No key is saved yet.").to_owned()
+        }
+    }
+
+    pub fn save(&mut self, store: &BybitCredentialsStore) {
+        let key = BybitCredentials {
+            api_key: self.api_key.clone(),
+            api_secret: self.api_secret.clone(),
+        };
+        self.status = Some(match store.save(&key) {
+            Ok(()) => {
+                // The account tab must not show the previous key's balance.
+                crate::service::market::bybit_account::forget_cache();
+                self.mask = mask_key(&key.api_key);
+                self.configured = true;
+                // A secret does not sit in a field once it is saved.
+                self.api_key.clear();
+                self.api_secret.clear();
+                StatusMessage::saved_securely()
+            }
+            Err(error) => StatusMessage::error(tr!("Could not save: {error}", error = error.0)),
+        });
+    }
+
+    pub fn remove(&mut self, store: &BybitCredentialsStore) {
+        self.status = Some(match store.save(&BybitCredentials::default()) {
+            Ok(()) => {
+                crate::service::market::bybit_account::forget_cache();
+                self.mask.clear();
+                self.configured = false;
+                StatusMessage::ok(tr!("Key removed. The Bybit account tab is empty until a key is added.").to_owned())
+            }
+            Err(error) => StatusMessage::error(tr!(
+                "Could not remove the key: {error}",
+                error = error.0
+            )),
+        });
+    }
+}
+
+pub fn bybit_body(ui: &mut egui::Ui, state: &mut ApiKeysState, store: &BybitCredentialsStore) {
+    let form = &mut state.bybit;
+    form.load(store);
+    let (text, tone) = form.badge();
+    kit::status_badge(ui, text, tone);
+    ui.add_space(6.0);
+    ui.label(kit::text(
+        form.saved_key(),
+        kit::size::CAPTION + 0.5,
+        kit::REGULAR,
+        theme::text_secondary(),
+    ));
+    ui.add_space(14.0);
+    section(ui, tr!("Bybit API key"), None, |ui| {
+        card(ui, |ui| {
+            ui.vertical(|ui| {
+                field(
+                    ui,
+                    "bybit-api-key",
+                    tr!("API Key"),
+                    Some(crate::platform::credential_stored_hint()),
+                    "",
+                    &mut form.api_key,
+                    false,
+                );
+                field(
+                    ui,
+                    "bybit-api-secret",
+                    tr!("API Secret"),
+                    Some(tr!(
+                        "Shown once when the key is created; Svechka keeps it in the system's secure storage and never shows it."
+                    )),
+                    "",
+                    &mut form.api_secret,
+                    true,
+                );
+            });
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 10.0;
+                if kit::sheet_button(ui, tr!("Save Key"), true, form.can_save()).clicked() {
+                    form.save(store);
+                }
+                if form.configured && destructive_button(ui, tr!("Remove Key")).clicked() {
+                    form.remove(store);
+                }
+            });
+        });
+        if let Some(status) = &form.status {
+            ui.add_space(8.0);
+            status_message(ui, &status.text(), status.is_error);
+        }
+    });
+    kit::notice_card(
+        ui,
+        Icon::InfoCircle,
+        theme::text_secondary(),
+        tr!("Read-only access"),
+        Some(tr!(
+            "Svechka reads the balance, the positions and the open orders. Give the key no trading permission and no withdrawal permission; the panel shows which permissions it carries."
+        )),
+        None,
+    );
+    ui.add_space(6.0);
+    open_button(
+        ui,
+        tr!("Open the Bybit API documentation"),
+        "https://bybit-exchange.github.io/docs/v5/guide",
     );
 }
 

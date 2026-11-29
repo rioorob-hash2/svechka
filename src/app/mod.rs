@@ -46,6 +46,7 @@ use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordin
 use crate::store::SharedStore;
 use crate::store::watchlist::WatchlistStore;
 use crate::ui::portfolio::tab::PortfolioTab;
+use crate::ui::risk::RiskTab;
 use crate::workspace::ChartWorkspace;
 use eframe::egui;
 use std::sync::{Arc, Mutex};
@@ -70,6 +71,12 @@ enum AppAction {
         proceed: bool,
     },
     OpenPortfolio,
+    /// The risk calculator tab: position size, margin and liquidation from a deposit and a risk.
+    OpenRisk,
+    /// The Bybit account tab: balances, positions and open orders, read through the saved key.
+    OpenBybit,
+    /// Open Settings on the Bybit page, where the key is saved.
+    OpenBybitSettings,
     OpenPine,
     /// Open the Pine Studio on the source of a Pine logs message.
     OpenPineSource(crate::model::pine::logs_view::SourceTarget),
@@ -156,6 +163,8 @@ pub struct SvechkaApp {
     snapshots: SnapshotHost,
     /// The forced-liquidation feed every window's panel reads.
     liquidations: crate::host::liquidation::LiquidationHost,
+    /// The market the last chart tab in focus showed, for the risk calculator's chart price.
+    risk_link: crate::host::risk::ChartLink,
     /// The taker-flow feed every window's panel reads.
     taker_flow: crate::host::taker_flow::TakerFlowHost,
     /// The order-book feeds, one per market a panel is looking at.
@@ -217,6 +226,9 @@ impl SvechkaApp {
 
         let watchlist = Arc::new(Mutex::new(WatchlistStore::new(store.clone())));
         let quote_book = WatchlistQuoteBook::default();
+        // What the risk calculator's "price from the chart" reads: the market of the last chart
+        // tab in focus.
+        let risk_link = crate::host::risk::ChartLink::default();
         let repaint_ctx = creation.egui_ctx.clone();
         let quote_coordinator = WatchlistQuoteCoordinator::new(
             quote_book.clone(),
@@ -351,6 +363,8 @@ impl SvechkaApp {
             )
         } else {
             let mut has_portfolio = false;
+            let mut has_risk = false;
+            let mut has_bybit = false;
             let mut has_pine = false;
             let tabs = saved_tabs
                 .into_iter()
@@ -372,6 +386,26 @@ impl SvechkaApp {
                         has_portfolio = true;
                         Some(TabSlot::new(TabContent::Portfolio(Box::new(
                             PortfolioTab::new(id, portfolio_quotes.clone()),
+                        ))))
+                    }
+                    PersistedTab::Special(PersistedSpecialTab {
+                        id,
+                        kind: PersistedSpecialTabKind::Risk,
+                    }) if !has_risk => {
+                        has_risk = true;
+                        Some(TabSlot::new(TabContent::Risk(Box::new(RiskTab::new(
+                            id,
+                            store.clone(),
+                            risk_link.clone(),
+                        )))))
+                    }
+                    PersistedTab::Special(PersistedSpecialTab {
+                        id,
+                        kind: PersistedSpecialTabKind::Bybit,
+                    }) if !has_bybit => {
+                        has_bybit = true;
+                        Some(TabSlot::new(TabContent::Bybit(Box::new(
+                            crate::ui::bybit::BybitTab::new(id, store.clone()),
                         ))))
                     }
                     PersistedTab::Special(PersistedSpecialTab {
@@ -412,6 +446,7 @@ impl SvechkaApp {
             settings_host,
             snapshots,
             liquidations: crate::host::liquidation::LiquidationHost::default(),
+            risk_link,
             taker_flow: crate::host::taker_flow::TakerFlowHost::default(),
             depth: crate::host::depth::DepthHost::default(),
             editor_themes,
@@ -474,6 +509,7 @@ impl eframe::App for SvechkaApp {
             ctx,
             &self.quote_book,
             &self.quote_coordinator,
+            &self.risk_link,
             self.broker_host.revision(),
         );
         self.tick_broker_notices();

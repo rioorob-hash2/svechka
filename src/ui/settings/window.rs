@@ -14,6 +14,7 @@ use crate::platform;
 use crate::service::keychain::api_keys::{
     AlpacaCredentialsStore, CoinMarketCapKeyStore, OandaCredentialsStore,
 };
+use crate::service::keychain::bybit_keys::BybitCredentialsStore;
 use crate::service::surfer::SurferKeyStore;
 use crate::ui::icons::{self, Icon};
 use crate::ui::kit::{Tone, time_text::relative_time};
@@ -42,6 +43,7 @@ pub enum SettingsSection {
     Brokers,
     CoinMarketCap,
     Surfer,
+    Bybit,
     Ai,
     Notifications,
     Webhooks,
@@ -54,7 +56,7 @@ pub enum SettingsSection {
 }
 
 impl SettingsSection {
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 17] = [
         Self::Appearance,
         Self::PineStudio,
         Self::Alpaca,
@@ -62,6 +64,7 @@ impl SettingsSection {
         Self::Brokers,
         Self::CoinMarketCap,
         Self::Surfer,
+        Self::Bybit,
         Self::Ai,
         Self::Notifications,
         Self::Webhooks,
@@ -89,6 +92,7 @@ impl SettingsSection {
             Self::Brokers => tr!("Brokers"),
             Self::CoinMarketCap => "CoinMarketCap",
             Self::Surfer => "Surfer",
+            Self::Bybit => "Bybit",
             Self::Ai => tr!("AI Assistant"),
             Self::Notifications => tr!("Notifications"),
             Self::Webhooks => tr!("Webhooks"),
@@ -111,6 +115,7 @@ impl SettingsSection {
             Self::Brokers => Color32::from_rgb(255, 112, 67),
             Self::CoinMarketCap => Color32::from_rgb(10, 132, 255),
             Self::Surfer => Color32::from_rgb(0, 199, 190),
+            Self::Bybit => Color32::from_rgb(255, 191, 0),
             Self::Ai => Color32::from_rgb(255, 214, 10),
             Self::Notifications => Color32::from_rgb(48, 209, 88),
             Self::Webhooks => Color32::from_rgb(48, 176, 199),
@@ -133,6 +138,7 @@ impl SettingsSection {
             Self::Brokers => "brokers",
             Self::CoinMarketCap => "coinmarketcap",
             Self::Surfer => "surfer",
+            Self::Bybit => "bybit",
             Self::Ai => "ai",
             Self::Notifications => "notifications",
             Self::Webhooks => "webhooks",
@@ -366,6 +372,7 @@ impl SettingsSection {
             Self::Brokers => Icon::ArrowLeftRight,
             Self::CoinMarketCap => Icon::Gauge,
             Self::Surfer => Icon::Key,
+            Self::Bybit => Icon::Exchange,
             Self::Ai => Icon::Sparkles,
             Self::Notifications => Icon::BellBadge,
             Self::Webhooks => Icon::ArrowUpRightSquare,
@@ -532,6 +539,15 @@ pub fn show(
                 section,
                 tr!("Surfer PRO indicators license & cloud authentication."),
                 |ui| api_keys::surfer_body(ui, &mut state.api_keys, store),
+            );
+        }
+        SettingsSection::Bybit => {
+            let store = BybitCredentialsStore::shared();
+            page_shell(
+                &mut page,
+                section,
+                tr!("Read your Bybit balance, positions and open orders with an API key."),
+                |ui| api_keys::bybit_body(ui, &mut state.api_keys, store),
             );
         }
         SettingsSection::Ai => {

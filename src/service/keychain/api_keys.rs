@@ -215,7 +215,9 @@ pub struct CredentialsStore<C> {
 }
 
 impl<C: CredentialPair> CredentialsStore<C> {
-    fn new(
+    /// A store over `backend`, at `scope`/`account`, with an older item at `legacy` to move.
+    /// `pub(crate)` so another provider's keys (`bybit_keys`) can be the same kind of store.
+    pub(crate) fn new(
         backend: Box<dyn KeyBackend>,
         scope: Scope,
         account: &'static str,

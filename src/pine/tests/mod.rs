@@ -1,4 +1,4 @@
-//! End-to-end tests of the engine that belong to no single module.
+﻿//! End-to-end tests of the engine that belong to no single module.
 
 #[cfg(test)]
 pub(in crate::pine) mod bar_end;

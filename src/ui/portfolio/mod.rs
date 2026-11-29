@@ -5,6 +5,7 @@ pub mod asset_picker;
 pub mod blocks;
 pub mod cards;
 pub mod charts;
+pub mod cloud_import;
 pub mod cmc_import;
 pub mod empty;
 #[cfg(test)]

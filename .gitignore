@@ -5,3 +5,5 @@
 *.profraw
 /.pine-corpus
 /.idea
+/dist
+/.tmp

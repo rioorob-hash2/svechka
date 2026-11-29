@@ -1710,6 +1710,10 @@ msgstr "Erlaubt"
 msgid "Auto"
 msgstr "Auto"
 
+#: src/ui/workspace/toolbar.rs
+msgid "Auto (fits data to screen)"
+msgstr "Auto (passt die Daten an den Bildschirm an)"
+
 #: src/ui/replay/bar.rs
 msgid "Auto · {interval}"
 msgstr "Auto · {interval}"
@@ -21233,3 +21237,538 @@ msgstr "Signing in…"
 
 msgid "Email"
 msgstr "Email"
+
+msgid "This is not a cloud portfolio this app can read."
+msgstr "Das ist kein Cloud-Portfolio, das diese App lesen kann."
+
+msgid "The cloud portfolio holds no assets to import."
+msgstr "Das Cloud-Portfolio enthält keine Assets zum Importieren."
+
+msgid "This build has no Svechka Sync, so the cloud portfolio cannot be read."
+msgstr "In dieser Version gibt es kein Svechka Sync, daher lässt sich das Cloud-Portfolio nicht lesen."
+
+msgid "Sign in to Svechka Sync to import the cloud portfolio."
+msgstr "Melde dich bei Svechka Sync an, um das Cloud-Portfolio zu importieren."
+
+msgid "Select the destination portfolio before importing the cloud portfolio."
+msgstr "Wähle das Zielportfolio, bevor du das Cloud-Portfolio importierst."
+
+msgid "There is no cloud portfolio to import for this account yet."
+msgstr "Für dieses Konto gibt es noch kein Cloud-Portfolio."
+
+msgid "The cloud portfolio could not be read. Try again."
+msgstr "Das Cloud-Portfolio konnte nicht gelesen werden. Versuche es noch einmal."
+
+msgid "{first} – {last}"
+msgstr "{first} – {last}"
+
+msgid "No market for this ticker"
+msgstr "Kein Markt für diesen Ticker"
+
+msgid "Import from Cloud “Портфель”"
+msgstr "Aus der Cloud „Портфель“ importieren"
+
+msgid "Import from Cloud “Портфель”…"
+msgstr "Aus der Cloud „Портфель“ importieren …"
+
+msgid "From the Cloud “Портфель”…"
+msgstr "Aus der Cloud „Портфель“ …"
+
+msgid "Cloud"
+msgstr "Cloud"
+
+msgid "Invested"
+msgstr "Investiert"
+
+msgid "In USD"
+msgstr "In US-Dollar"
+
+msgid "Every entry"
+msgstr "Alle Einträge"
+
+msgid "of {count} in the backup"
+msgstr "von {count} in der Sicherung"
+
+msgid "{message}\n\nNo transactions were imported."
+msgstr "{message}\n\nEs wurden keine Transaktionen importiert."
+
+msgid "Adding the transactions…"
+msgstr "Transaktionen werden hinzugefügt …"
+
+msgid "Period"
+msgstr "Zeitraum"
+
+msgid "{count} entry is already in this portfolio"
+msgid_plural "{count} entries are already in this portfolio"
+msgstr[0] "{count} Eintrag ist bereits in diesem Portfolio"
+msgstr[1] "{count} Einträge sind bereits in diesem Portfolio"
+
+msgid "{count} entry has no amount or price and was left out"
+msgid_plural "{count} entries have no amount or price and were left out"
+msgstr[0] "{count} Eintrag ohne Betrag oder Preis wurde übersprungen"
+msgstr[1] "{count} Einträge ohne Betrag oder Preis wurden übersprungen"
+
+msgid "{count} entry has no date and was left out"
+msgid_plural "{count} entries have no date and were left out"
+msgstr[0] "{count} Eintrag ohne Datum wurde übersprungen"
+msgstr[1] "{count} Einträge ohne Datum wurden übersprungen"
+
+msgid "{count} entry for a ticker the app has no market for was left out: {tickers}"
+msgid_plural "{count} entries for tickers the app has no market for were left out: {tickers}"
+msgstr[0] "{count} Eintrag für einen Ticker ohne Markt wurde übersprungen: {tickers}"
+msgstr[1] "{count} Einträge für Ticker ohne Markt wurden übersprungen: {tickers}"
+
+msgid "{count} purchase has the market’s price for its day"
+msgid_plural "{count} purchases have the market’s price for their day"
+msgstr[0] "{count} Kauf hat den Marktpreis seines Tages"
+msgstr[1] "{count} Käufe haben den Marktpreis ihres Tages"
+
+msgid "{count} purchase has no market history"
+msgid_plural "{count} purchases have no market history"
+msgstr[0] "{count} Kauf ohne Markthistorie"
+msgstr[1] "{count} Käufe ohne Markthistorie"
+
+msgid "{count} without history"
+msgid_plural "{count} without history"
+msgstr[0] "{count} ohne Historie"
+msgstr[1] "{count} ohne Historie"
+
+msgid "Average {percent} from the file’s prices"
+msgstr "Im Schnitt {percent} von den Preisen in der Datei"
+
+msgid "Reading the cloud portfolio…"
+msgstr "Cloud-Portfolio wird gelesen …"
+
+msgid "The saved copy and the market’s close on each purchase’s day."
+msgstr "Die gesicherte Kopie und der Schlusskurs des Marktes an jedem Kauftag."
+
+msgid "Market Price"
+msgstr "Marktpreis"
+
+msgid "Market price that day: {price} ({deviation})"
+msgstr "Marktpreis an diesem Tag: {price} ({deviation})"
+
+#: src/ui/bybit/mod.rs
+msgid "{environment} · updated {time} · every 15 seconds"
+msgstr "{environment} · aktualisiert {time} · alle 15 Sekunden"
+
+#: src/service/market/bybit_account.rs
+msgid "Add a Bybit API key in Settings ▸ Bybit."
+msgstr "Fügen Sie einen Bybit-API-Schlüssel in Einstellungen ▸ Bybit hinzu."
+
+#: src/ui/bybit/mod.rs
+msgid "Add a read-only API key in Settings ▸ Bybit to see the balance, the positions and the open orders here."
+msgstr "Fügen Sie in Einstellungen ▸ Bybit einen schreibgeschützten API-Schlüssel hinzu, um hier Guthaben, Positionen und offene Orders zu sehen."
+
+#: src/ui/settings/api_keys.rs
+msgid "API Secret"
+msgstr "API-Geheimnis"
+
+#: src/ui/bybit/mod.rs
+msgid "Bybit Account"
+msgstr "Bybit-Konto"
+
+#: src/ui/settings/api_keys.rs
+msgid "Bybit API key"
+msgstr "Bybit-API-Schlüssel"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit could not be reached: {error}"
+msgstr "Bybit ist nicht erreichbar: {error}"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit refused the request ({code}): {message}"
+msgstr "Bybit hat die Anfrage abgelehnt ({code}): {message}"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit refused the request from this region (HTTP 403). It does not serve every country."
+msgstr "Bybit hat die Anfrage aus dieser Region abgelehnt (HTTP 403). Der Dienst ist nicht in jedem Land verfügbar."
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit sent an answer Svechka could not read: {error}"
+msgstr "Bybit hat eine Antwort gesendet, die Svechka nicht lesen konnte: {error}"
+
+#: src/ui/bybit/mod.rs
+msgid "Coin"
+msgstr "Coin"
+
+#: src/ui/bybit/mod.rs
+msgid "Coins"
+msgstr "Coins"
+
+#: src/ui/bybit/mod.rs
+msgid "Expires {date}"
+msgstr "Läuft ab am {date}"
+
+#: src/ui/bybit/mod.rs
+msgid "IP whitelist"
+msgstr "IP-Whitelist"
+
+#: src/ui/settings/api_keys.rs
+msgid "Key removed. The Bybit account tab is empty until a key is added."
+msgstr "Schlüssel entfernt. Der Tab des Bybit-Kontos bleibt leer, bis ein Schlüssel hinzugefügt wird."
+
+#: src/ui/settings/api_keys.rs
+msgid "Key saved"
+msgstr "Schlüssel gespeichert"
+
+#: src/ui/bybit/mod.rs
+msgid "Liquidation"
+msgstr "Liquidation"
+
+#: src/service/market/bybit_account.rs
+msgid "Mainnet"
+msgstr "Mainnet"
+
+#: src/ui/bybit/mod.rs
+msgid "No answer yet."
+msgstr "Noch keine Antwort."
+
+#: src/ui/bybit/mod.rs
+msgid "No Bybit key yet"
+msgstr "Noch kein Bybit-Schlüssel"
+
+#: src/ui/bybit/mod.rs
+msgid "No coin holds a balance."
+msgstr "Keine Coin hat ein Guthaben."
+
+#: src/ui/settings/api_keys.rs
+msgid "No key"
+msgstr "Kein Schlüssel"
+
+#: src/ui/settings/api_keys.rs
+msgid "No key is saved yet."
+msgstr "Es ist noch kein Schlüssel gespeichert."
+
+#: src/ui/bybit/mod.rs
+msgid "No open order."
+msgstr "Keine offene Order."
+
+#: src/ui/bybit/mod.rs
+msgid "No open position."
+msgstr "Keine offene Position."
+
+#: src/ui/bybit/mod.rs
+msgid "Off (any address)"
+msgstr "Aus (jede Adresse)"
+
+#: src/ui/bybit/mod.rs
+msgid "On"
+msgstr "Ein"
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the Bybit API documentation"
+msgstr "Die Bybit-API-Dokumentation öffnen"
+
+#: src/ui/bybit/mod.rs
+msgid "Permissions"
+msgstr "Berechtigungen"
+
+#: src/ui/settings/window.rs
+msgid "Read your Bybit balance, positions and open orders with an API key."
+msgstr "Lesen Sie mit einem API-Schlüssel Ihr Bybit-Guthaben, Ihre Positionen und offenen Orders."
+
+#: src/ui/bybit/mod.rs
+msgid "Reading the account…"
+msgstr "Konto wird gelesen…"
+
+#: src/ui/bybit/mod.rs
+msgid "Read-only"
+msgstr "Nur Lesen"
+
+#: src/ui/settings/api_keys.rs
+msgid "Read-only access"
+msgstr "Schreibgeschützter Zugriff"
+
+#: src/ui/bybit/mod.rs
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: src/ui/settings/api_keys.rs
+msgid "Save Key"
+msgstr "Schlüssel speichern"
+
+#: src/ui/settings/api_keys.rs
+msgid "Saved key {mask}"
+msgstr "Gespeicherter Schlüssel {mask}"
+
+#: src/service/market/bybit_account.rs
+msgid "Sending orders is not available yet."
+msgstr "Das Senden von Orders ist noch nicht verfügbar."
+
+#: src/ui/settings/api_keys.rs
+msgid "Shown once when the key is created; Svechka keeps it in the system's secure storage and never shows it."
+msgstr "Wird beim Anlegen des Schlüssels einmal angezeigt; Svechka speichert es im sicheren Speicher des Systems und zeigt es nie an."
+
+#: src/ui/settings/api_keys.rs
+msgid "Svechka reads the balance, the positions and the open orders. Give the key no trading permission and no withdrawal permission; the panel shows which permissions it carries."
+msgstr "Svechka liest Guthaben, Positionen und offene Orders. Geben Sie dem Schlüssel keine Handels- und keine Auszahlungsberechtigung; das Panel zeigt, welche Berechtigungen er hat."
+
+#: src/service/market/bybit_account.rs
+msgid "Testnet"
+msgstr "Testnet"
+
+#: src/ui/bybit/mod.rs
+msgid "The account could not be read"
+msgstr "Das Konto konnte nicht gelesen werden"
+
+#: src/ui/bybit/mod.rs
+msgid "This key may trade"
+msgstr "Dieser Schlüssel darf handeln"
+
+#: src/ui/bybit/mod.rs
+msgid "Total equity"
+msgstr "Gesamtkapital"
+
+#: src/ui/bybit/mod.rs
+msgid "Trading is off for this key"
+msgstr "Handel ist für diesen Schlüssel aus"
+
+#: src/ui/bybit/mod.rs
+msgid "Unrealised P&L"
+msgstr "Unrealisierter G&V"
+
+#: src/ui/bybit/mod.rs
+msgid "Wallet balance"
+msgstr "Wallet-Guthaben"
+
+#: src/ui/bybit/mod.rs
+msgid "API key"
+msgstr "API-Schlüssel"
+
+#: src/host/sync/mod.rs
+msgid "iCloud Sync"
+msgstr "iCloud-Sync"
+
+#: src/ui/risk/mod.rs
+msgid "1 to 125"
+msgstr "1 bis 125"
+
+#: src/ui/risk/mod.rs
+msgid "A long's take-profit must be above the entry, a short's below it."
+msgstr "Ein Take-Profit eines Long muss über dem Einstieg liegen, das eines Short darunter."
+
+#: src/ui/risk/mod.rs
+msgid "A take-profit cannot equal the entry."
+msgstr "Ein Take-Profit darf nicht auf dem Einstieg liegen."
+
+#: src/ui/risk/mod.rs
+msgid "A take-profit must be greater than zero."
+msgstr "Ein Take-Profit muss größer als null sein."
+
+#: src/ui/risk/mod.rs
+msgid "Add a Bybit key…"
+msgstr "Bybit-Schlüssel hinzufügen…"
+
+#: src/ui/risk/mod.rs
+msgid "Deposit"
+msgstr "Einzahlung"
+
+#: src/ui/risk/mod.rs
+msgid "Enter a deposit, an entry and a stop to see the result."
+msgstr "Gib eine Einzahlung, einen Einstieg und einen Stop ein, um das Ergebnis zu sehen."
+
+#: src/ui/risk/mod.rs
+msgid "Entry price"
+msgstr "Einstiegspreis"
+
+#: src/ui/risk/mod.rs
+msgid "For example 1"
+msgstr "Zum Beispiel 1"
+
+#: src/ui/risk/mod.rs
+msgid "For example 1000"
+msgstr "Zum Beispiel 1000"
+
+#: src/ui/risk/mod.rs
+msgid "For example 58200"
+msgstr "Zum Beispiel 58200"
+
+#: src/ui/risk/mod.rs
+msgid "For example 60000"
+msgstr "Zum Beispiel 60000"
+
+#: src/ui/risk/mod.rs
+msgid "Futures"
+msgstr "Futures"
+
+#: src/ui/risk/mod.rs
+msgid "Instrument"
+msgstr "Instrument"
+
+#: src/ui/risk/mod.rs
+msgid "Leverage changes the margin, not the risk."
+msgstr "Der Hebel ändert die Margin, nicht das Risiko."
+
+#: src/ui/risk/mod.rs
+msgid "Liquidation distance"
+msgstr "Liquidationsabstand"
+
+#: src/ui/risk/mod.rs
+msgid "Liquidation price"
+msgstr "Liquidationspreis"
+
+#: src/ui/risk/mod.rs
+msgid "Margin required"
+msgstr "Benötigte Margin"
+
+#: src/ui/risk/mod.rs
+msgid "Max loss"
+msgstr "Maximaler Verlust"
+
+#: src/ui/risk/mod.rs
+msgid "Open a chart first"
+msgstr "Öffne zuerst einen Chart"
+
+#: src/ui/risk/mod.rs
+msgid "P&L %"
+msgstr "G&V %"
+
+#: src/ui/risk/mod.rs
+msgid "Position size"
+msgstr "Positionsgröße"
+
+#: src/ui/risk/mod.rs
+msgid "R:R"
+msgstr "R:R"
+
+#: src/ui/risk/mod.rs
+msgid "Reading the balance…"
+msgstr "Kontostand wird gelesen…"
+
+#: src/ui/risk/mod.rs
+msgid "Risk %"
+msgstr "Risiko %"
+
+#: src/ui/risk/mod.rs
+msgid "Risk Calculator"
+msgstr "Risikorechner"
+
+#: src/ui/risk/mod.rs
+msgid "Risk preset"
+msgstr "Risiko-Voreinstellung"
+
+#: src/ui/risk/mod.rs
+msgid "Spot cannot be liquidated: the whole position is paid from the deposit."
+msgstr "Spot kann nicht liquidiert werden: Die ganze Position wird aus der Einzahlung bezahlt."
+
+#: src/ui/risk/mod.rs
+msgid "Stop distance"
+msgstr "Stop-Abstand"
+
+#: src/ui/risk/mod.rs
+msgid "Stop is behind the liquidation price"
+msgstr "Der Stop liegt hinter dem Liquidationspreis"
+
+#: src/ui/risk/mod.rs
+msgid "Take profit {number}"
+msgstr "Take-Profit {number}"
+
+#: src/ui/risk/mod.rs
+msgid "Take the live price of {symbol}"
+msgstr "Den Live-Preis von {symbol} übernehmen"
+
+#: src/ui/risk/mod.rs
+msgid "Take-profits"
+msgstr "Take-Profits"
+
+#: src/ui/risk/mod.rs
+msgid "The Bybit balance could not be read"
+msgstr "Der Bybit-Kontostand konnte nicht gelesen werden"
+
+#: src/ui/risk/mod.rs
+msgid "The deposit must be greater than zero."
+msgstr "Die Einzahlung muss größer als null sein."
+
+#: src/ui/risk/mod.rs
+msgid "The entry and the stop must be greater than zero."
+msgstr "Einstieg und Stop müssen größer als null sein."
+
+#: src/ui/risk/mod.rs
+msgid "The entry and the stop must differ."
+msgstr "Einstieg und Stop müssen sich unterscheiden."
+
+#: src/ui/risk/mod.rs
+msgid "The exchange closes the position before the stop fires: the whole margin is lost, not the planned risk."
+msgstr "Die Börse schließt die Position, bevor der Stop greift: Die ganze Margin ist verloren, nicht nur das geplante Risiko."
+
+#: src/ui/risk/mod.rs
+msgid "The inputs need checking"
+msgstr "Die Eingaben müssen geprüft werden"
+
+#: src/ui/risk/mod.rs
+msgid "The leverage must be a whole number."
+msgstr "Der Hebel muss eine ganze Zahl sein."
+
+#: src/ui/risk/mod.rs
+msgid "The leverage must be from 1 to 125."
+msgstr "Der Hebel muss zwischen 1 und 125 liegen."
+
+#: src/ui/risk/mod.rs
+msgid "The maintenance rate must be from 0 to 100%."
+msgstr "Die Maintenance-Rate muss von 0 bis 100 % liegen."
+
+#: src/ui/risk/mod.rs
+msgid "The margin is larger than the deposit."
+msgstr "Die Margin ist größer als die Einzahlung."
+
+#: src/ui/risk/mod.rs
+msgid "The risk must be above 0 and at most 100%."
+msgstr "Das Risiko muss über 0 und höchstens 100 % liegen."
+
+#: src/ui/risk/mod.rs
+msgid "The stop must be at least 0.01% from the entry."
+msgstr "Der Stop muss mindestens 0,01 % vom Einstieg entfernt sein."
+
+#: src/ui/risk/mod.rs
+msgid "Type a number, for example 1000."
+msgstr "Gib eine Zahl ein, zum Beispiel 1000."
+
+#: src/ui/risk/mod.rs
+msgid "Use Bybit equity"
+msgstr "Bybit-Gesamtkapital übernehmen"
+
+#: src/ui/risk/mod.rs
+msgid "Use chart price"
+msgstr "Chart-Preis übernehmen"
+
+#: src/ui/risk/mod.rs
+msgid "{symbol} at {price}"
+msgstr "{symbol} bei {price}"
+
+#: src/ui/risk/mod.rs
+msgid "The numbers are too large."
+msgstr "Die Zahlen sind zu groß."
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price}"
+msgstr "Einstieg {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price} · {pnl}"
+msgstr "Einstieg {price} · {pnl}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Liq. {price}"
+msgstr "Liq. {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Limit {price} ({qty} {coin})"
+msgstr "Limit {price} ({qty} {coin})"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "SL {price}"
+msgstr "SL {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Stop {price}"
+msgstr "Stop {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "TP {price}"
+msgstr "TP {price}"
+
+#: src/ui/bybit/mod.rs
+msgid "Show the account on the chart"
+msgstr "Konto im Chart anzeigen"
+

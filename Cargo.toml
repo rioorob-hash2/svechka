@@ -1,6 +1,6 @@
 [package]
 name = "svechka"
-version = "0.6.0-rc.38"
+version = "0.7.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Svechka — a native market dashboard for Windows, macOS and Linux (fork of DegenView)"
@@ -55,6 +55,9 @@ brotli-decompressor = "~6.3.1"
 ruzstd = "0.9.1"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.151"
+# The risk calculator's arithmetic: the bot's formulas are decimal, and a binary float would round
+# a position size the way the bot never does.
+rust_decimal = "1.43"
 sha2 = "0.10.9"
 # Error enums derive their messages (`#[error("...")]`) instead of hand-written Display and Error
 # impls. Already in the tree through rustls, rmcp and others; derive only, no runtime.

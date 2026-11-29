@@ -130,6 +130,12 @@ impl SettingsHost {
         self.open = true;
     }
 
+    /// Opens Settings on the Bybit page, where the account tab's API key is saved.
+    pub fn open_bybit(&mut self) {
+        self.state.section = crate::ui::settings::window::SettingsSection::Bybit;
+        self.open = true;
+    }
+
     /// Opens Settings on the AI Assistant page (the assistant panel's "Open Settings").
     pub fn open_ai(&mut self) {
         self.state.section = crate::ui::settings::window::SettingsSection::Ai;

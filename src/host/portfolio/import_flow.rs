@@ -1,14 +1,17 @@
-//! The portfolio's CSV import and export, end to end: pick a file, parse it, (for CoinMarketCap)
-//! match tickers and fetch historical fee rates, preview, and commit to the ledger — plus saving
-//! exports. All slow work runs off the frame: file dialogs on the work queue's workers that wait
-//! on the user (`work_queue::Pending`), auto-matching exchanges and FX lookups on threads that
-//! report their progress over channels. `poll` drains them each frame, and the tab's sheets
-//! (`ui::portfolio::tab`) draw whichever is open. The pure rules live in `model::portfolio::csv`
-//! and the sheets' state types.
+//! The portfolio's imports and exports, end to end: pick a file, parse it, (for CoinMarketCap)
+//! match tickers and fetch historical fee rates, preview, and commit to the ledger — the phone's
+//! cloud "Портфель" read and matched the same way — plus saving exports. All slow work runs off the
+//! frame: file dialogs on the work queue's workers that wait on the user (`work_queue::Pending`),
+//! auto-matching exchanges and FX lookups on threads that report their progress over channels, the
+//! cloud read and its market searches on the general workers. `poll` drains them each frame, and
+//! the tab's sheets (`ui::portfolio::tab`) draw whichever is open. The pure rules live in
+//! `model::portfolio::csv`, `model::portfolio::cloud` and the sheets' state types.
 
-use crate::host::portfolio::PortfolioHost;
+use crate::host::portfolio::cloud::{self, CloudReading};
+use crate::host::portfolio::{PortfolioHost, local_offset};
 use crate::i18n::tr;
 use crate::model::portfolio;
+use crate::model::portfolio::cloud::CloudPreview;
 use crate::model::portfolio::csv::{CmcPreview, CsvPreview, Mint};
 use crate::model::portfolio::{PortfolioAsset, PortfolioCurrency, PortfolioTransaction};
 use crate::model::watchlist::new_id;
@@ -17,6 +20,7 @@ use crate::service::portfolio::quotes::PortfolioFxRates;
 use crate::service::system::file_dialog;
 use crate::service::work_queue::{self, Pending};
 use crate::ui::portfolio::asset_picker::AssetPickerState;
+use crate::ui::portfolio::cloud_import::CloudImportState;
 use crate::ui::portfolio::cmc_import::CmcImportState;
 use crate::ui::portfolio::import_preview::ImportPreviewState;
 use eframe::egui;
@@ -43,6 +47,11 @@ enum Job {
         inbox: Pending<FileResult>,
         portfolio_id: u64,
         currency: PortfolioCurrency,
+    },
+    /// The cloud "Портфель" backup and its markets, with the portfolio it lands in.
+    Cloud {
+        inbox: Pending<Result<Option<CloudReading>, String>>,
+        portfolio_id: u64,
     },
     /// A save panel and write, with the saved path.
     Export(Pending<Result<Option<std::path::PathBuf>, String>>),
@@ -206,12 +215,21 @@ pub enum FlowEvent {
     Imported(usize),
 }
 
+/// A cloud "Портфель" import, from the read backup to the preview.
+pub struct CloudFlow {
+    pub preview: CloudPreview,
+    pub state: CloudImportState,
+}
+
 pub struct PortfolioImportFlow {
     fx: Arc<dyn PortfolioFxRates>,
     resolver: Resolver,
     jobs: Vec<Job>,
     pub csv: Option<(CsvPreview, ImportPreviewState)>,
     pub cmc: Option<CmcFlow>,
+    pub cloud: Option<CloudFlow>,
+    /// Whether the cloud read is still running, before its sheet can open.
+    pub cloud_waiting: bool,
     /// A problem to show in a small alert.
     pub notice: Option<String>,
 }
@@ -228,13 +246,19 @@ impl PortfolioImportFlow {
             jobs: Vec::new(),
             csv: None,
             cmc: None,
+            cloud: None,
+            cloud_waiting: false,
             notice: None,
         }
     }
 
     #[cfg(test)]
     pub fn is_active(&self) -> bool {
-        !self.jobs.is_empty() || self.csv.is_some() || self.cmc.is_some()
+        !self.jobs.is_empty()
+            || self.csv.is_some()
+            || self.cmc.is_some()
+            || self.cloud.is_some()
+            || self.cloud_waiting
     }
 
     // MARK: Starting
@@ -271,6 +295,34 @@ impl PortfolioImportFlow {
         });
     }
 
+    /// Reads the phone's cloud portfolio for `destination` (the selected portfolio and its
+    /// currency). The read and its market searches happen on a worker; the sheet opens when they
+    /// are done.
+    pub fn begin_import_cloud(
+        &mut self,
+        ctx: &egui::Context,
+        destination: Option<(u64, PortfolioCurrency)>,
+        ledger: &[PortfolioTransaction],
+    ) {
+        let Some((portfolio_id, currency)) = destination else {
+            self.notice = Some(cloud::needs_destination().to_owned());
+            return;
+        };
+        let known = ledger.to_vec();
+        let inbox = work_queue::CLOUD.start(Some(ctx), move || cloud::read(&known, currency));
+        self.cloud_waiting = true;
+        self.jobs.push(Job::Cloud {
+            inbox,
+            portfolio_id,
+        });
+    }
+
+    /// Stops waiting for a cloud read: the worker finishes and its answer is thrown away.
+    pub fn cancel_cloud(&mut self) {
+        self.jobs.retain(|job| !matches!(job, Job::Cloud { .. }));
+        self.cloud_waiting = false;
+    }
+
     /// Asks where to save `text` and writes it.
     pub fn begin_export(&mut self, ctx: &egui::Context, text: String, default_name: &str) {
         let default_name = default_name.to_owned();
@@ -287,7 +339,8 @@ impl PortfolioImportFlow {
 
     // MARK: Per frame
 
-    /// Finished file jobs: parse into previews, start the CoinMarketCap matching, report errors.
+    /// Finished file and cloud jobs: parse into previews, start the CoinMarketCap matching, report
+    /// errors.
     fn poll_jobs(&mut self, ctx: &egui::Context, host: &PortfolioHost) {
         let mut remaining = Vec::new();
         for job in std::mem::take(&mut self.jobs) {
@@ -334,6 +387,48 @@ impl PortfolioImportFlow {
                         currency,
                     }),
                     None => {}
+                },
+                Job::Cloud {
+                    mut inbox,
+                    portfolio_id,
+                } => match inbox.poll() {
+                    Some(Ok(Some(reading))) => {
+                        self.cloud_waiting = false;
+                        let mut next = new_id;
+                        let mut mint = Mint {
+                            now_ms: crate::clock::now_ms(),
+                            next_id: &mut next,
+                        };
+                        let preview = portfolio::cloud::preview(
+                            &reading.cloud,
+                            portfolio_id,
+                            &reading.markets,
+                            &reading.closes,
+                            &host.snapshot().transactions,
+                            local_offset(),
+                            &mut mint,
+                        );
+                        self.cloud = Some(CloudFlow {
+                            preview,
+                            state: CloudImportState::default(),
+                        });
+                    }
+                    Some(Ok(None)) => {
+                        self.cloud_waiting = false;
+                        self.notice = Some(cloud::nothing_saved().to_owned());
+                    }
+                    Some(Err(message)) => {
+                        self.cloud_waiting = false;
+                        self.notice = Some(message);
+                    }
+                    None if inbox.is_pending() => remaining.push(Job::Cloud {
+                        inbox,
+                        portfolio_id,
+                    }),
+                    None => {
+                        self.cloud_waiting = false;
+                        self.notice = Some(cloud::read_failed().to_owned());
+                    }
                 },
                 Job::Export(mut inbox) => match inbox.poll() {
                     Some(Ok(_)) => {}
@@ -388,6 +483,24 @@ impl PortfolioImportFlow {
             Err(error) => {
                 host.clear_error();
                 state.failed(error.to_string());
+                None
+            }
+        }
+    }
+
+    /// The cloud sheet's Import: the same ledger write, with the reason kept in that sheet.
+    pub fn commit_cloud(&mut self, host: &mut PortfolioHost) -> Option<FlowEvent> {
+        let flow = self.cloud.as_mut()?;
+        let transactions = flow.preview.transactions.clone();
+        let count = transactions.len();
+        match host.import_transactions(transactions) {
+            Ok(()) => {
+                self.cloud = None;
+                Some(FlowEvent::Imported(count))
+            }
+            Err(error) => {
+                host.clear_error();
+                flow.state.failed(error.to_string());
                 None
             }
         }

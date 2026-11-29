@@ -4,6 +4,7 @@
 
 pub mod accounting;
 pub mod card;
+pub mod cloud;
 pub mod csv;
 pub mod editor;
 pub mod format;
@@ -80,6 +81,8 @@ pub enum PortfolioSource {
     Exchange,
     Csv,
     CoinMarketCap,
+    /// A portfolio the phone's "Портфель" app keeps in the cloud.
+    Cloud,
 }
 
 /// What a transaction does to a holding's quantity.
@@ -214,6 +217,11 @@ pub struct PortfolioTransaction {
     pub quantity: f64,
     #[serde(default)]
     pub price: Option<f64>,
+    /// The market's own price on the day of the trade (a daily close), when an import could look
+    /// one up: `price` is what was paid, this is what the market was doing. Absent on records
+    /// written before it existed and whenever no history was available, so it is never required.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub market_price_at: Option<f64>,
     #[serde(default)]
     pub price_currency: PortfolioCurrency,
     #[serde(default)]
@@ -233,6 +241,20 @@ pub struct PortfolioTransaction {
     pub created_at: i64,
     #[serde(default)]
     pub updated_at: i64,
+}
+
+impl PortfolioTransaction {
+    /// How far the market's own price for the trade's day sat from what was paid, as a fraction
+    /// of that price: `0.02` when the market closed two percent above it. The import writes the
+    /// two figures together, in the currency it read them in, so they compare as they stand.
+    /// Absent when either is missing.
+    pub fn market_deviation(&self) -> Option<f64> {
+        let price = self
+            .price
+            .filter(|price| *price > 0.0 && price.is_finite())?;
+        let market = self.market_price_at.filter(|market| market.is_finite())?;
+        Some((market - price) / price)
+    }
 }
 
 /// A holding computed from a portfolio's transactions, priced by a quote. Not persisted.
@@ -475,6 +497,46 @@ mod tests {
             Some("Apple Inc.")
         );
         assert_eq!(asset("BTCUSDT").embedded_name(), None);
+    }
+
+    #[test]
+    fn the_market_deviation_is_taken_from_the_price_paid() {
+        let mut transaction = PortfolioTransaction {
+            id: 1,
+            portfolio_id: 1,
+            asset: PortfolioAsset {
+                key: "binance:btc".into(),
+                symbol: "BTC/USDT".into(),
+                name: "Bitcoin".into(),
+                source: DataSource::Binance,
+                quote_currency: PortfolioCurrency::Usd,
+                metadata: HashMap::new(),
+            },
+            kind: PortfolioTransactionType::Buy,
+            quantity: 1.0,
+            price: Some(100.0),
+            market_price_at: Some(110.0),
+            price_currency: PortfolioCurrency::Usd,
+            fee: 0.0,
+            fee_currency: PortfolioCurrency::Usd,
+            timestamp: 0,
+            notes: String::new(),
+            source: PortfolioSource::Cloud,
+            external_transaction_id: None,
+            created_at: 0,
+            updated_at: 0,
+        };
+        assert_eq!(transaction.market_deviation(), Some(0.1), "ten above");
+        transaction.market_price_at = Some(90.0);
+        assert_eq!(transaction.market_deviation(), Some(-0.1), "ten below");
+        transaction.market_price_at = None;
+        assert_eq!(transaction.market_deviation(), None, "no market price");
+        transaction.market_price_at = Some(90.0);
+        transaction.price = None;
+        assert_eq!(transaction.market_deviation(), None, "nothing paid");
+        // A price of zero has no fraction to take a deviation of.
+        transaction.price = Some(0.0);
+        assert_eq!(transaction.market_deviation(), None);
     }
 
     #[test]

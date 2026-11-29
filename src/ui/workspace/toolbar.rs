@@ -62,6 +62,10 @@ pub struct ToolbarChart {
     pub compare: bool,
     /// The market can carry indicators (a prediction market or a gauge cannot).
     pub indicators: bool,
+    /// The bars and the price scale are where a fresh chart has them, so Auto is on.
+    pub fitted: bool,
+    /// The market draws bars across a plot (a CoinMarketCap gauge draws a reading instead).
+    pub bars: bool,
 }
 
 /// What the layout menu's Autosave row shows.
@@ -99,9 +103,16 @@ pub enum ToolbarAction {
     ToggleWatchlist,
     ToggleMarketFlow,
     OpenPortfolio,
+    /// Open the risk calculator tab.
+    OpenRisk,
+    /// Open the Bybit account tab.
+    OpenBybit,
     OpenPineStudio,
     /// Open the indicator picker for the focused chart.
     OpenIndicators,
+    /// Put the focused chart's whole view back as a fresh chart has it: the bars fitted across the
+    /// plot and the price scale autoscaled.
+    AutoView,
     /// Open the focused chart's settings sheet.
     OpenChartSettings,
     ToggleReplay,
@@ -360,6 +371,14 @@ fn right_items(input: &ToolbarInput) -> Vec<Item> {
         Button::new("grid-preset", tr!("Select grid layout")).icon(Icon::RectLeft);
     grid_preset.menu = Some(Menu::GridPreset);
 
+    // The chart's view, beside the grid's: everything back as a fresh chart has it, as
+    // TradingView's Auto does. Lit while nothing was moved by hand, so it reports the state too.
+    let auto_view = Button::new("auto-view", tr!("Auto (fits data to screen)"))
+        .icon(Icon::Maximize)
+        .enabled(input.chart.is_some_and(|chart| chart.bars))
+        .active(input.chart.is_some_and(|chart| chart.fitted))
+        .on_click(ToolbarAction::AutoView);
+
     let mut snapshot = Button::new("snapshot", tr!("Take a snapshot"))
         .icon(Icon::Camera)
         .enabled(input.chart.is_some())
@@ -378,6 +397,7 @@ fn right_items(input: &ToolbarInput) -> Vec<Item> {
     };
     vec![
         Item::Button(grid_preset),
+        Item::Button(auto_view),
         Item::Button(layout),
         Item::Button(
             Button::new("chart-settings", tr!("Chart settings"))
@@ -391,6 +411,16 @@ fn right_items(input: &ToolbarInput) -> Vec<Item> {
             Button::new("portfolio", tr!("Portfolio Tracker"))
                 .icon(Icon::Briefcase)
                 .on_click(ToolbarAction::OpenPortfolio),
+        ),
+        Item::Button(
+            Button::new("risk", tr!("Risk Calculator"))
+                .icon(Icon::Percent)
+                .on_click(ToolbarAction::OpenRisk),
+        ),
+        Item::Button(
+            Button::new("bybit", tr!("Bybit Account"))
+                .icon(Icon::Exchange)
+                .on_click(ToolbarAction::OpenBybit),
         ),
         Item::Button(
             Button::new("pine-studio", "Pine Studio")
@@ -710,6 +740,8 @@ mod tests {
                 settings: true,
                 compare: true,
                 indicators: true,
+                fitted: true,
+                bars: true,
             }),
             can_undo: true,
             can_redo: false,
@@ -1123,6 +1155,74 @@ mod tests {
         assert!(click_on(&input, 1400.0, ToolbarAction::OpenIndicators).is_empty());
     }
 
+    /// The Auto button as the right run lays it out.
+    fn auto_view_button(input: &ToolbarInput) -> Button {
+        right_items(input)
+            .into_iter()
+            .find_map(|item| match item {
+                Item::Button(button) if button.action == Some(ToolbarAction::AutoView) => {
+                    Some(button)
+                }
+                _ => None,
+            })
+            .expect("the bar carries Auto")
+    }
+
+    #[test]
+    fn auto_view_lights_only_while_nothing_was_moved_by_hand() {
+        let layouts = Vec::new();
+        let mut chart_input = input(&layouts, true);
+        assert!(
+            auto_view_button(&chart_input).active,
+            "a fresh chart is where Auto puts it"
+        );
+        chart_input.chart = chart_input.chart.map(|chart| ToolbarChart {
+            fitted: false,
+            ..chart
+        });
+        assert!(
+            !auto_view_button(&chart_input).active,
+            "a chart zoomed, scrolled or scaled by hand is not"
+        );
+        // A gauge draws a reading instead of bars, so there is nothing to fit.
+        chart_input.chart = chart_input.chart.map(|chart| ToolbarChart {
+            bars: false,
+            ..chart
+        });
+        assert!(!auto_view_button(&chart_input).enabled);
+        // With no chart focused there is nothing to act on either.
+        let without_chart = input(&layouts, false);
+        assert!(!auto_view_button(&without_chart).enabled);
+    }
+
+    #[test]
+    fn auto_view_is_off_on_a_gauge_chart() {
+        let layouts = Vec::new();
+        let mut input = input(&layouts, true);
+        input.chart = input.chart.map(|chart| ToolbarChart {
+            bars: false,
+            ..chart
+        });
+        assert!(click_on(&input, 1400.0, ToolbarAction::AutoView).is_empty());
+    }
+
+    /// The narrowest window keeps the button: a chart's way back to a fresh view is not what goes
+    /// first when the bar runs out of room.
+    #[test]
+    fn auto_view_stays_on_the_bar_at_the_narrowest_window() {
+        let layouts = Vec::new();
+        let input = input(&layouts, true);
+        for width in [960.0, 1100.0, 1400.0] {
+            let (_, buttons) = layout_at(&input, width);
+            assert!(
+                buttons
+                    .iter()
+                    .any(|button| button.2 == Some(ToolbarAction::AutoView)),
+                "Auto is not on the bar at {width}"
+            );
+        }
+    }
+
     #[test]
     fn each_new_button_asks_for_its_action() {
         let layouts = Vec::new();
@@ -1136,9 +1236,10 @@ mod tests {
             ToolbarAction::CreateAlert,
             ToolbarAction::CompareSymbol,
             ToolbarAction::OpenIndicators,
+            ToolbarAction::AutoView,
             ToolbarAction::OpenChartSettings,
         ] {
-            for width in [1400.0, 960.0] {
+            for width in [1400.0, 1100.0] {
                 assert_eq!(click_on(&input, width, target), vec![target], "{target:?}");
             }
         }
@@ -1171,6 +1272,7 @@ mod tests {
             ToolbarAction::CreateAlert,
             ToolbarAction::CompareSymbol,
             ToolbarAction::OpenIndicators,
+            ToolbarAction::AutoView,
             ToolbarAction::OpenChartSettings,
         ] {
             assert!(disabled.contains(&expected), "{expected:?} is not disabled");
@@ -1200,8 +1302,18 @@ mod tests {
             pos2((from + to) / 2.0, HEIGHT / 2.0)
         };
         type Tweak = fn(&mut ToolbarInput);
-        let cases: [(&str, f32, Tweak, Option<ToolbarAction>); 8] = [
+        let cases: [(&str, f32, Tweak, Option<ToolbarAction>); 9] = [
             ("toolbar-wide", 1400.0, |_| {}, None),
+            (
+                "toolbar-not-fitted",
+                1400.0,
+                |input| {
+                    if let Some(chart) = input.chart.as_mut() {
+                        chart.fitted = false;
+                    }
+                },
+                None,
+            ),
             (
                 "toolbar-hover",
                 1400.0,

@@ -15,7 +15,8 @@ use crate::ui::portfolio::blocks::{StatCard, tone_or};
 use crate::ui::portfolio::charts;
 use crate::ui::portfolio::grid::{self, Col, MENU_RESERVE, Navigation, RowContext, TableSpec};
 use crate::ui::portfolio::transactions::{
-    paint_date_cell, paint_type_capsule, paint_type_tick, quantity_sign, type_name,
+    market_caption, market_deviation_text, market_price_text, paint_date_cell, paint_type_capsule,
+    paint_type_tick, quantity_sign, type_name,
 };
 use crate::ui::theme;
 use eframe::egui::{self, Color32, Id, Pos2, Rect, Sense, Stroke, Vec2};
@@ -141,10 +142,11 @@ const CAPTION_LINE: f32 = 13.0;
 const FOOTER_HEIGHT: f32 = 16.0 + 1.0 + 14.0 + 28.0 + 14.0;
 const ROW_HEIGHT: f32 = 48.0;
 
-const COLUMNS: [Col; 6] = [
+const COLUMNS: [Col; 7] = [
     Col::new(130.0, 150.0, false),
     Col::new(112.0, 110.0, false),
     Col::new(80.0, 100.0, true),
+    Col::new(84.0, 105.0, true),
     Col::new(84.0, 105.0, true),
     Col::new(84.0, 110.0, true),
     // Row actions sit at the end of the last column, as in the Transactions tab.
@@ -347,6 +349,7 @@ fn transactions(
         tr!("Type").to_owned(),
         tr!("Quantity").to_owned(),
         tr!("Price ({currency})", currency = code),
+        tr!("Market Price").to_owned(),
         tr!("Total ({currency})", currency = code),
         tr!("Notes").to_owned(),
     ]
@@ -431,17 +434,18 @@ fn transaction_row(
         &price.map_or_else(dash, |p| f.price(p)),
         primary,
     );
+    paint_market_cell(ui, cells[4], &columns[4], transaction, f);
     grid::figure(
         ui,
-        cells[4],
-        &columns[4],
+        cells[5],
+        &columns[5],
         &price.map_or_else(dash, |p| f.money(p * transaction.quantity)),
         primary,
     );
     let notes = grid::cell_text(
         ui,
-        cells[5],
-        &columns[5],
+        cells[6],
+        &columns[6],
         &transaction.notes,
         kit::size::BODY,
         kit::REGULAR,
@@ -459,7 +463,7 @@ fn transaction_row(
     let id = transaction.id;
     grid::row_menu_button(
         ui,
-        cells[5],
+        cells[6],
         Id::new(("portfolio-detail-menu", id)),
         &tr!("Actions for {kind}", kind = type_name(transaction.kind)),
         |ui| row_menu(ui, id, actions),
@@ -470,6 +474,75 @@ fn transaction_row(
     egui::Popup::context_menu(row.response)
         .frame(kit::menu_frame())
         .show(|ui| row_menu(ui, id, actions));
+}
+
+/// The market's price on the trade's day, and under it how far it sat from the price paid: the
+/// row is 48 pt, so the sheet's words for the pair ("Market price that day: …") are on hover.
+fn paint_market_cell(
+    ui: &egui::Ui,
+    cell: Rect,
+    column: &Col,
+    transaction: &PortfolioTransaction,
+    f: PortfolioValueFormatter,
+) {
+    let Some(price) = market_price_text(transaction, f) else {
+        grid::cell_text(
+            ui,
+            cell,
+            column,
+            "\u{2014}",
+            kit::size::BODY,
+            kit::REGULAR,
+            theme::text_secondary(),
+        );
+        return;
+    };
+    let span = grid::text_span(cell, column);
+    let deviation = market_deviation_text(transaction, f).map(|text| {
+        kit::galley(
+            ui,
+            &text,
+            kit::size::CAPTION,
+            kit::MEDIUM,
+            tone_or(
+                f.tone(transaction.market_deviation()),
+                theme::text_secondary(),
+            ),
+            span.width(),
+        )
+    });
+    let price = kit::galley(
+        ui,
+        &price,
+        kit::size::BODY,
+        kit::REGULAR,
+        theme::text_secondary(),
+        span.width(),
+    );
+    let height = price.size().y + deviation.as_ref().map_or(0.0, |line| 1.0 + line.size().y);
+    let left = |width: f32| {
+        if column.right {
+            span.right() - width
+        } else {
+            span.left()
+        }
+    };
+    let top = cell.center().y - height / 2.0;
+    let price_at = Pos2::new(left(price.size().x), top);
+    let price_height = price.size().y;
+    ui.painter().galley(price_at, price, Color32::PLACEHOLDER);
+    if let Some(deviation) = deviation {
+        let at = Pos2::new(left(deviation.size().x), top + price_height + 1.0);
+        ui.painter().galley(at, deviation, Color32::PLACEHOLDER);
+    }
+    if let Some(sentence) = market_caption(transaction, f) {
+        ui.interact(
+            cell,
+            Id::new(("portfolio-detail-market", transaction.id)),
+            Sense::hover(),
+        )
+        .on_hover_text(sentence);
+    }
 }
 
 fn row_menu(ui: &mut egui::Ui, id: u64, actions: &mut Vec<AssetDetailAction>) {
@@ -516,6 +589,7 @@ mod tests {
             kind: PortfolioTransactionType::Buy,
             quantity: 1.0,
             price: Some(10.0),
+            market_price_at: None,
             price_currency: PortfolioCurrency::Usd,
             fee: 0.0,
             fee_currency: PortfolioCurrency::Usd,

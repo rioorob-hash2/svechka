@@ -16,6 +16,32 @@ fn dragging_right_reveals_older_bars_and_left_newer_ones() {
 }
 
 #[test]
+fn the_fitted_view_is_the_natural_count_at_the_newest_bar_with_no_hand_made_scale() {
+    let mut view = ChartViewport::default();
+    assert!(view.is_fitted(), "a fresh chart is where Auto puts it");
+    // A zoom by hand leaves it, and the natural count brings it back.
+    view.horizontal.set_visible(60, 1000);
+    assert!(!view.is_fitted());
+    view.horizontal.set_visible(DEFAULT_VISIBLE, 1000);
+    assert!(view.is_fitted());
+    // So does a scroll back, however few bars it goes.
+    view.horizontal.scroll_by(1.0, 1000);
+    assert!(!view.is_fitted());
+    view.horizontal.right_offset = 0.0;
+    assert!(view.is_fitted());
+    // And so does a price range placed by dragging, or the axis stretched.
+    view.vertical.manual = Some(PriceRange::new(1.0, 2.0));
+    assert!(!view.is_fitted());
+    view.vertical.reset();
+    assert!(view.is_fitted());
+    view.vertical.zoom = 2.0;
+    assert!(!view.is_fitted());
+    // A chart with little history shows the same count, over empty slots on the left.
+    view.vertical.zoom = 1.0;
+    assert!(view.is_fitted());
+}
+
+#[test]
 fn a_short_series_zooms_from_the_default_width_without_jumping() {
     // A young pool holding 60 bars: the first zoom step must not snap to 60 bars.
     let mut view = HorizontalViewport::default();

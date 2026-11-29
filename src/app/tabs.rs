@@ -1,6 +1,7 @@
 use super::AppAction;
 use super::SvechkaApp;
 use super::window::WindowEnv;
+use crate::host::risk::ChartLink;
 use crate::host::tab::link::TabLinkHost;
 use crate::host::tab::title::TabTitleHost;
 use crate::host::tab::window::{Placement, TabWindowHost};
@@ -12,8 +13,10 @@ use crate::model::tab::windows::{LAST_WINDOW_QUITS, WindowId};
 use crate::model::watchlist::WatchlistInstrument;
 use crate::pine_studio::{ExitReason, PineStudio, PineStudioAction};
 use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordinator};
+use crate::ui::bybit::{BybitAction, BybitTab};
 use crate::ui::icons::Icon;
 use crate::ui::portfolio::tab::PortfolioTab;
+use crate::ui::risk::{RiskAction, RiskTab};
 use crate::ui::window::tab_bar::TabView;
 use crate::workspace::{ChartWorkspace, WorkspaceAction};
 use eframe::egui;
@@ -23,6 +26,8 @@ use std::sync::{Arc, Mutex};
 pub(super) enum TabContent {
     Chart(Box<ChartWorkspace>),
     Portfolio(Box<PortfolioTab>),
+    Risk(Box<RiskTab>),
+    Bybit(Box<BybitTab>),
     Pine(Box<PineStudio>),
 }
 
@@ -31,6 +36,8 @@ impl TabContent {
         match self {
             Self::Chart(workspace) => workspace.id(),
             Self::Portfolio(portfolio) => portfolio.id(),
+            Self::Risk(risk) => risk.id(),
+            Self::Bybit(bybit) => bybit.id(),
             Self::Pine(pine) => pine.id(),
         }
     }
@@ -39,6 +46,8 @@ impl TabContent {
         match self {
             Self::Chart(workspace) => workspace.title(),
             Self::Portfolio(portfolio) => portfolio.title().to_owned(),
+            Self::Risk(risk) => risk.title().to_owned(),
+            Self::Bybit(bybit) => bybit.title().to_owned(),
             Self::Pine(pine) => pine.title(),
         }
     }
@@ -47,6 +56,8 @@ impl TabContent {
         match self {
             Self::Chart(_) => Icon::ChartLine,
             Self::Portfolio(_) => Icon::Briefcase,
+            Self::Risk(_) => Icon::Percent,
+            Self::Bybit(_) => Icon::Exchange,
             Self::Pine(_) => Icon::AngleBrackets,
         }
     }
@@ -110,6 +121,8 @@ pub(super) fn show_tab(
             {
                 pending.extend(actions.into_iter().map(|action| match action {
                     WorkspaceAction::OpenPortfolio => AppAction::OpenPortfolio,
+                    WorkspaceAction::OpenRisk => AppAction::OpenRisk,
+                    WorkspaceAction::OpenBybit => AppAction::OpenBybit,
                     WorkspaceAction::OpenPineScripts => AppAction::OpenPine,
                     WorkspaceAction::ScriptsImported => AppAction::ScriptsImported,
                     WorkspaceAction::OpenPineSource(target) => AppAction::OpenPineSource(target),
@@ -147,6 +160,28 @@ pub(super) fn show_tab(
         TabContent::Portfolio(portfolio) => {
             if let Ok(mut host) = env.portfolio_host.lock() {
                 portfolio.ui(ui, &mut host);
+            }
+        }
+        TabContent::Risk(risk) => {
+            risk.ui(ui, &env.quote_book);
+            let actions = risk.take_actions();
+            if !actions.is_empty()
+                && let Ok(mut pending) = env.app_actions.lock()
+            {
+                pending.extend(actions.into_iter().map(|action| match action {
+                    RiskAction::OpenBybitSettings => AppAction::OpenBybitSettings,
+                }));
+            }
+        }
+        TabContent::Bybit(bybit) => {
+            bybit.ui(ui);
+            let actions = bybit.take_actions();
+            if !actions.is_empty()
+                && let Ok(mut pending) = env.app_actions.lock()
+            {
+                pending.extend(actions.into_iter().map(|action| match action {
+                    BybitAction::OpenSettings => AppAction::OpenBybitSettings,
+                }));
             }
         }
         TabContent::Pine(pine) => {
@@ -514,18 +549,25 @@ impl TabState {
         ctx: &egui::Context,
         quote_book: &WatchlistQuoteBook,
         quote_coordinator: &WatchlistQuoteCoordinator,
+        risk_link: &ChartLink,
         broker_revision: u64,
     ) {
         let mut wanted: Vec<InstrumentId> = Vec::new();
+        let focused = self.shared.focused_tab();
         for slot in &self.slots {
             let Ok(content) = slot.content.lock() else {
                 continue;
             };
-            if let TabContent::Chart(workspace) = &*content
-                && let Some(instrument) = workspace.focused_instrument()
-                && crate::model::tab::title::wants_quote(instrument.source)
-            {
-                wanted.push(instrument);
+            if let TabContent::Chart(workspace) = &*content {
+                let instrument = workspace.focused_instrument();
+                if workspace.id() == focused {
+                    risk_link.set(instrument.clone());
+                }
+                if let Some(instrument) = instrument
+                    && crate::model::tab::title::wants_quote(instrument.source)
+                {
+                    wanted.push(instrument);
+                }
             }
         }
         wanted.sort_by_key(InstrumentId::key);
@@ -614,6 +656,16 @@ impl TabState {
             self.repaint_windows(ctx);
         }
     }
+
+    /// The market the focused tab's chart shows, when the focused tab is a chart.
+    pub(super) fn focused_chart_instrument(&self) -> Option<InstrumentId> {
+        let content = self.shared.content(self.shared.focused_tab())?;
+        let content = content.lock().ok()?;
+        match &*content {
+            TabContent::Chart(workspace) => workspace.focused_instrument(),
+            _ => None,
+        }
+    }
 }
 
 impl SvechkaApp {
@@ -684,6 +736,45 @@ impl SvechkaApp {
         let slot = TabSlot::new(TabContent::Portfolio(Box::new(PortfolioTab::new(
             id,
             self.portfolio_quotes.clone(),
+        ))));
+        self.tabs.register(slot, None);
+    }
+
+    /// The risk calculator tab, one per app. The chart the user came from is remembered first,
+    /// because the new tab takes the focus and a calculator is no chart to take a price from.
+    pub(super) fn open_risk(&mut self, ctx: &egui::Context) {
+        if let Some(id) = self
+            .tabs
+            .find(|content| matches!(content, TabContent::Risk(_)))
+        {
+            self.tabs.show(ctx, id);
+            return;
+        }
+
+        self.risk_link.set(self.tabs.focused_chart_instrument());
+        let id = self.tabs.allocate_id();
+        let slot = TabSlot::new(TabContent::Risk(Box::new(RiskTab::new(
+            id,
+            self.store.clone(),
+            self.risk_link.clone(),
+        ))));
+        self.tabs.register(slot, None);
+    }
+
+    /// The Bybit account tab, one per app: opening it again brings the open one forward.
+    pub(super) fn open_bybit(&mut self, ctx: &egui::Context) {
+        if let Some(id) = self
+            .tabs
+            .find(|content| matches!(content, TabContent::Bybit(_)))
+        {
+            self.tabs.show(ctx, id);
+            return;
+        }
+
+        let id = self.tabs.allocate_id();
+        let slot = TabSlot::new(TabContent::Bybit(Box::new(BybitTab::new(
+            id,
+            self.store.clone(),
         ))));
         self.tabs.register(slot, None);
     }

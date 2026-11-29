@@ -1,6 +1,7 @@
 pub mod accessibility;
 pub mod alert;
 pub mod broker;
+pub mod bybit;
 pub mod chart;
 pub mod drawing;
 pub mod editor_appearance;
@@ -14,6 +15,7 @@ pub mod portfolio;
 #[cfg(test)]
 pub(crate) mod render_tests;
 pub mod replay;
+pub mod risk;
 pub mod settings;
 pub mod shortcut;
 pub mod snapshot_studio;

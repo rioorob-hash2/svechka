@@ -202,6 +202,7 @@ fn what_portfolios_and_paper_accounts_cost() {
             kind: PortfolioTransactionType::Buy,
             quantity: 1.0,
             price: Some(100.0),
+            market_price_at: None,
             price_currency: PortfolioCurrency::Usd,
             fee: 0.0,
             fee_currency: PortfolioCurrency::Usd,

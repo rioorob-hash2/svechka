@@ -129,6 +129,15 @@ impl Overlays for LiveOverlays<'_> {
         overlays: &OverlayFrame,
     ) {
         let (plot, scale) = (layout.plot, &view.scale);
+        // The account's levels first: they are lines to read, and what the user can point at
+        // (alerts, orders) is drawn over them.
+        account_levels::paint(
+            &self.ui.painter(),
+            plot,
+            scale,
+            &self.card.account_levels,
+            self.card.appearance.price_format(),
+        );
         let alerts = lines::show(
             self.ui,
             plot,

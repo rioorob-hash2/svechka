@@ -59,8 +59,8 @@ Left to right: symbol (the focused chart's market, opens the [symbol picker](sym
 ⊕ beside it that compares another market (the same picker in Compare mode as the chart settings'
 Compare page, `open_compare_picker`; disabled where a chart cannot take one) |
 timeframe dropdown (one button, the current timeframe and a chevron that
-turns up while the picker is open) | Indicators | chart type | Replay, Alert | Undo, Redo. Right end, from the edge inwards: watchlist toggle, Market flow toggle | Pine Studio, Portfolio |
-snapshot menu, chart settings | layout menu.
+turns up while the picker is open) | Indicators | chart type | Replay, Alert | Undo, Redo. Right end, from the edge inwards: watchlist toggle, Market flow toggle | Pine Studio, Bybit Account, Risk Calculator, Portfolio Tracker |
+snapshot menu, chart settings | layout menu, Auto (framed corners, beside the grid presets).
 
 - Every button is a `Button` (id, glyph, label, tooltip, enabled, lit, action). `measure` lays the
   labels out, `arrange` places the two runs, `paint_button` draws one. Tests use `arrange`, so the
@@ -124,6 +124,15 @@ one per tab: `Chart` is `ToolbarAction::SetTimeframe` (`reload_for_timeframe`, t
   no chart-type button and no "+" any more; a card's title still opens its settings.
 - **Replay** moved here from the tool rail (`ChartWorkspace::toggle_replay`); enabled with a market
   chart (CoinMarketCap excepted) or while a replay is open.
+- **Auto** (`auto-view`, beside the grid preset: a framed-corners glyph, icon only at every width)
+  puts the focused chart's whole view back as a fresh chart has it — the bars fitted across the plot
+  with the newest at the right edge, and the price scale autoscaled — which is what TradingView's
+  price-scale "Auto (fits data to screen)" does (`ChartCard::fit_view` over `reset_view`). Lit
+  (`active`) while nothing was moved by hand (`ChartCard::is_fitted`, `ChartViewport::is_fitted`:
+  no zoom, no scroll, no placed price range), dark as soon as one is, so the button reports the
+  state as well as undoing it, and a press always lights it. Disabled for a CoinMarketCap gauge,
+  which draws a reading rather than bars (`cmc::is_gauge`), and with no market chart focused. The
+  time axis' double click stays bars-only (`ChartCard::fit_bars`).
 - **Undo / Redo** are the workspace's undo stacks (`undo.rs`), the same as the keyboard shortcut;
   disabled when the stack is empty. They also take back a replaced chart market.
 - **Alert** starts a price alert on the focused chart's market (`create_alert_for_focused_chart`); it

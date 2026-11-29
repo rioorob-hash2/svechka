@@ -1871,6 +1871,10 @@ msgstr "Авторизован"
 msgid "Auto"
 msgstr "Авто"
 
+#: src/ui/workspace/toolbar.rs
+msgid "Auto (fits data to screen)"
+msgstr "Авто (бары подстраиваются под экран)"
+
 #: src/ui/replay/bar.rs
 msgid "Auto · {interval}"
 msgstr "Авто · {interval}"
@@ -22918,3 +22922,545 @@ msgstr "Входим…"
 
 msgid "Email"
 msgstr "Почта"
+
+msgid "This is not a cloud portfolio this app can read."
+msgstr "Это не облачный портфель, который умеет читать приложение."
+
+msgid "The cloud portfolio holds no assets to import."
+msgstr "В облачном портфеле нет активов для импорта."
+
+msgid "This build has no Svechka Sync, so the cloud portfolio cannot be read."
+msgstr "В этой сборке нет Svechka Sync, поэтому облачный портфель прочитать нельзя."
+
+msgid "Sign in to Svechka Sync to import the cloud portfolio."
+msgstr "Войдите в Svechka Sync, чтобы импортировать облачный портфель."
+
+msgid "Select the destination portfolio before importing the cloud portfolio."
+msgstr "Выберите целевой портфель перед импортом облачного портфеля."
+
+msgid "There is no cloud portfolio to import for this account yet."
+msgstr "Для этого аккаунта пока нет облачного портфеля."
+
+msgid "The cloud portfolio could not be read. Try again."
+msgstr "Не удалось прочитать облачный портфель. Попробуйте ещё раз."
+
+msgid "{first} – {last}"
+msgstr "{first} – {last}"
+
+msgid "No market for this ticker"
+msgstr "Для этого тикера нет рынка"
+
+msgid "Import from Cloud “Портфель”"
+msgstr "Импорт из облака “Портфель”"
+
+msgid "Import from Cloud “Портфель”…"
+msgstr "Импорт из облака “Портфель”…"
+
+msgid "From the Cloud “Портфель”…"
+msgstr "Из облака “Портфель”…"
+
+msgid "Cloud"
+msgstr "Облако"
+
+msgid "Invested"
+msgstr "Вложено"
+
+msgid "In USD"
+msgstr "В долларах США"
+
+msgid "Every entry"
+msgstr "Все записи"
+
+msgid "of {count} in the backup"
+msgstr "из {count} в резервной копии"
+
+msgid "{message}\n\nNo transactions were imported."
+msgstr "{message}\n\nТранзакции не импортированы."
+
+msgid "Adding the transactions…"
+msgstr "Добавляем транзакции…"
+
+msgid "Period"
+msgstr "Период"
+
+msgid "{count} entry is already in this portfolio"
+msgid_plural "{count} entries are already in this portfolio"
+msgstr[0] "{count} запись уже есть в этом портфеле"
+msgstr[1] "{count} записи уже есть в этом портфеле"
+msgstr[2] "{count} записей уже есть в этом портфеле"
+
+msgid "{count} entry has no amount or price and was left out"
+msgid_plural "{count} entries have no amount or price and were left out"
+msgstr[0] "{count} запись без суммы или цены пропущена"
+msgstr[1] "{count} записи без суммы или цены пропущены"
+msgstr[2] "{count} записей без суммы или цены пропущено"
+
+msgid "{count} entry has no date and was left out"
+msgid_plural "{count} entries have no date and were left out"
+msgstr[0] "{count} запись без даты пропущена"
+msgstr[1] "{count} записи без даты пропущены"
+msgstr[2] "{count} записей без даты пропущено"
+
+msgid "{count} entry for a ticker the app has no market for was left out: {tickers}"
+msgid_plural "{count} entries for tickers the app has no market for were left out: {tickers}"
+msgstr[0] "{count} запись для тикера, по которому нет рынка, пропущена: {tickers}"
+msgstr[1] "{count} записи для тикеров, по которым нет рынка, пропущены: {tickers}"
+msgstr[2] "{count} записей для тикеров, по которым нет рынка, пропущено: {tickers}"
+
+msgid "{count} purchase has the market’s price for its day"
+msgid_plural "{count} purchases have the market’s price for their day"
+msgstr[0] "{count} покупка получила цену рынка на свой день"
+msgstr[1] "{count} покупки получили цену рынка на свой день"
+msgstr[2] "{count} покупок получили цену рынка на свой день"
+
+msgid "{count} purchase has no market history"
+msgid_plural "{count} purchases have no market history"
+msgstr[0] "{count} покупка без истории рынка"
+msgstr[1] "{count} покупки без истории рынка"
+msgstr[2] "{count} покупок без истории рынка"
+
+msgid "{count} without history"
+msgid_plural "{count} without history"
+msgstr[0] "{count} без истории"
+msgstr[1] "{count} без истории"
+msgstr[2] "{count} без истории"
+
+msgid "Average {percent} from the file’s prices"
+msgstr "В среднем на {percent} от цен в файле"
+
+msgid "Reading the cloud portfolio…"
+msgstr "Читаем облачный портфель…"
+
+msgid "The saved copy and the market’s close on each purchase’s day."
+msgstr "Сохранённая копия и цена закрытия рынка на день каждой покупки."
+
+msgid "Market Price"
+msgstr "Цена на дату"
+
+msgid "Market price that day: {price} ({deviation})"
+msgstr "Рынок на дату: {price} ({deviation})"
+
+#: src/ui/bybit/mod.rs
+msgid "{environment} · updated {time} · every 15 seconds"
+msgstr "{environment} · обновлено {time} · каждые 15 секунд"
+
+#: src/service/market/bybit_account.rs
+msgid "Add a Bybit API key in Settings ▸ Bybit."
+msgstr "Добавьте ключ Bybit API в Настройках ▸ Bybit."
+
+#: src/ui/bybit/mod.rs
+msgid "Add a read-only API key in Settings ▸ Bybit to see the balance, the positions and the open orders here."
+msgstr "Добавьте ключ API только для чтения в Настройках ▸ Bybit, чтобы видеть здесь баланс, позиции и открытые ордера."
+
+#: src/ui/settings/api_keys.rs
+msgid "API Secret"
+msgstr "Секрет API"
+
+#: src/ui/bybit/mod.rs
+msgid "Bybit Account"
+msgstr "Счёт Bybit"
+
+#: src/ui/settings/api_keys.rs
+msgid "Bybit API key"
+msgstr "Ключ Bybit API"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit could not be reached: {error}"
+msgstr "Не удалось связаться с Bybit: {error}"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit refused the request ({code}): {message}"
+msgstr "Bybit отклонил запрос ({code}): {message}"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit refused the request from this region (HTTP 403). It does not serve every country."
+msgstr "Bybit отклонил запрос из этого региона (HTTP 403). Он доступен не во всех странах."
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit sent an answer Svechka could not read: {error}"
+msgstr "Bybit прислал ответ, который Svechka не смог прочитать: {error}"
+
+#: src/ui/bybit/mod.rs
+msgid "Coin"
+msgstr "Монета"
+
+#: src/ui/bybit/mod.rs
+msgid "Coins"
+msgstr "Монеты"
+
+#: src/ui/bybit/mod.rs
+msgid "Expires {date}"
+msgstr "Истекает {date}"
+
+#: src/ui/bybit/mod.rs
+msgid "IP whitelist"
+msgstr "Белый список IP"
+
+#: src/ui/settings/api_keys.rs
+msgid "Key removed. The Bybit account tab is empty until a key is added."
+msgstr "Ключ удалён. Вкладка счёта Bybit пуста, пока не добавлен ключ."
+
+#: src/ui/settings/api_keys.rs
+msgid "Key saved"
+msgstr "Ключ сохранён"
+
+#: src/ui/bybit/mod.rs
+msgid "Liquidation"
+msgstr "Ликвидация"
+
+#: src/service/market/bybit_account.rs
+msgid "Mainnet"
+msgstr "Mainnet"
+
+#: src/ui/bybit/mod.rs
+msgid "No answer yet."
+msgstr "Ответа пока нет."
+
+#: src/ui/bybit/mod.rs
+msgid "No Bybit key yet"
+msgstr "Ключа Bybit пока нет"
+
+#: src/ui/bybit/mod.rs
+msgid "No coin holds a balance."
+msgstr "Ни на одной монете нет баланса."
+
+#: src/ui/settings/api_keys.rs
+msgid "No key"
+msgstr "Нет ключа"
+
+#: src/ui/settings/api_keys.rs
+msgid "No key is saved yet."
+msgstr "Ключ ещё не сохранён."
+
+#: src/ui/bybit/mod.rs
+msgid "No open order."
+msgstr "Нет открытых ордеров."
+
+#: src/ui/bybit/mod.rs
+msgid "No open position."
+msgstr "Нет открытых позиций."
+
+#: src/ui/bybit/mod.rs
+msgid "Off (any address)"
+msgstr "Выключен (любой адрес)"
+
+#: src/ui/bybit/mod.rs
+msgid "On"
+msgstr "Включён"
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the Bybit API documentation"
+msgstr "Открыть документацию Bybit API"
+
+#: src/ui/bybit/mod.rs
+msgid "Permissions"
+msgstr "Разрешения"
+
+#: src/ui/settings/window.rs
+msgid "Read your Bybit balance, positions and open orders with an API key."
+msgstr "Читайте баланс, позиции и открытые ордера Bybit с помощью ключа API."
+
+#: src/ui/bybit/mod.rs
+msgid "Reading the account…"
+msgstr "Читаю счёт…"
+
+#: src/ui/bybit/mod.rs
+msgid "Read-only"
+msgstr "Только чтение"
+
+#: src/ui/settings/api_keys.rs
+msgid "Read-only access"
+msgstr "Доступ только для чтения"
+
+#: src/ui/bybit/mod.rs
+msgid "Refresh"
+msgstr "Обновить"
+
+#: src/ui/settings/api_keys.rs
+msgid "Save Key"
+msgstr "Сохранить ключ"
+
+#: src/ui/settings/api_keys.rs
+msgid "Saved key {mask}"
+msgstr "Сохранённый ключ {mask}"
+
+#: src/service/market/bybit_account.rs
+msgid "Sending orders is not available yet."
+msgstr "Отправка ордеров пока недоступна."
+
+#: src/ui/settings/api_keys.rs
+msgid "Shown once when the key is created; Svechka keeps it in the system's secure storage and never shows it."
+msgstr "Показывается один раз при создании ключа; Svechka хранит его в защищённом хранилище системы и никогда не показывает."
+
+#: src/ui/settings/api_keys.rs
+msgid "Svechka reads the balance, the positions and the open orders. Give the key no trading permission and no withdrawal permission; the panel shows which permissions it carries."
+msgstr "Svechka читает баланс, позиции и открытые ордера. Не давайте ключу прав на торговлю и вывод средств; панель показывает, какие права у него есть."
+
+#: src/service/market/bybit_account.rs
+msgid "Testnet"
+msgstr "Testnet"
+
+#: src/ui/bybit/mod.rs
+msgid "The account could not be read"
+msgstr "Не удалось прочитать счёт"
+
+#: src/ui/bybit/mod.rs
+msgid "This key may trade"
+msgstr "У этого ключа есть право торговли"
+
+#: src/ui/bybit/mod.rs
+msgid "Total equity"
+msgstr "Общий капитал"
+
+#: src/ui/bybit/mod.rs
+msgid "Trading is off for this key"
+msgstr "Торговля для этого ключа отключена"
+
+#: src/ui/bybit/mod.rs
+msgid "Unrealised P&L"
+msgstr "Нереализованный P&L"
+
+#: src/ui/bybit/mod.rs
+msgid "Wallet balance"
+msgstr "Баланс кошелька"
+
+#: src/ui/bybit/mod.rs
+msgid "API key"
+msgstr "API-ключ"
+
+#: src/host/sync/mod.rs
+msgid "iCloud Sync"
+msgstr "Синхронизация iCloud"
+
+#: src/ui/risk/mod.rs
+msgid "1 to 125"
+msgstr "от 1 до 125"
+
+#: src/ui/risk/mod.rs
+msgid "A long's take-profit must be above the entry, a short's below it."
+msgstr "Тейк-профит лонга должен быть выше входа, шорта — ниже."
+
+#: src/ui/risk/mod.rs
+msgid "A take-profit cannot equal the entry."
+msgstr "Тейк-профит не может совпадать со входом."
+
+#: src/ui/risk/mod.rs
+msgid "A take-profit must be greater than zero."
+msgstr "Тейк-профит должен быть больше нуля."
+
+#: src/ui/risk/mod.rs
+msgid "Add a Bybit key…"
+msgstr "Добавить ключ Bybit…"
+
+#: src/ui/risk/mod.rs
+msgid "Deposit"
+msgstr "Депозит"
+
+#: src/ui/risk/mod.rs
+msgid "Enter a deposit, an entry and a stop to see the result."
+msgstr "Введи депозит, вход и стоп, чтобы увидеть результат."
+
+#: src/ui/risk/mod.rs
+msgid "Entry price"
+msgstr "Цена входа"
+
+#: src/ui/risk/mod.rs
+msgid "For example 1"
+msgstr "Например, 1"
+
+#: src/ui/risk/mod.rs
+msgid "For example 1000"
+msgstr "Например, 1000"
+
+#: src/ui/risk/mod.rs
+msgid "For example 58200"
+msgstr "Например, 58200"
+
+#: src/ui/risk/mod.rs
+msgid "For example 60000"
+msgstr "Например, 60000"
+
+#: src/ui/risk/mod.rs
+msgid "Futures"
+msgstr "Фьючерс"
+
+#: src/ui/risk/mod.rs
+msgid "Instrument"
+msgstr "Инструмент"
+
+#: src/ui/risk/mod.rs
+msgid "Leverage changes the margin, not the risk."
+msgstr "Плечо меняет маржу, а не риск."
+
+#: src/ui/risk/mod.rs
+msgid "Liquidation distance"
+msgstr "Расстояние до ликвидации"
+
+#: src/ui/risk/mod.rs
+msgid "Liquidation price"
+msgstr "Цена ликвидации"
+
+#: src/ui/risk/mod.rs
+msgid "Margin required"
+msgstr "Требуемая маржа"
+
+#: src/ui/risk/mod.rs
+msgid "Max loss"
+msgstr "Максимальный убыток"
+
+#: src/ui/risk/mod.rs
+msgid "Open a chart first"
+msgstr "Сначала открой график"
+
+#: src/ui/risk/mod.rs
+msgid "P&L %"
+msgstr "P&L %"
+
+#: src/ui/risk/mod.rs
+msgid "Position size"
+msgstr "Размер позиции"
+
+#: src/ui/risk/mod.rs
+msgid "R:R"
+msgstr "R:R"
+
+#: src/ui/risk/mod.rs
+msgid "Reading the balance…"
+msgstr "Читаю баланс…"
+
+#: src/ui/risk/mod.rs
+msgid "Risk %"
+msgstr "Риск %"
+
+#: src/ui/risk/mod.rs
+msgid "Risk Calculator"
+msgstr "Калькулятор риска"
+
+#: src/ui/risk/mod.rs
+msgid "Risk preset"
+msgstr "Пресет риска"
+
+#: src/ui/risk/mod.rs
+msgid "Spot cannot be liquidated: the whole position is paid from the deposit."
+msgstr "Спот нельзя ликвидировать: вся позиция оплачивается с депозита."
+
+#: src/ui/risk/mod.rs
+msgid "Stop distance"
+msgstr "Расстояние до стопа"
+
+#: src/ui/risk/mod.rs
+msgid "Stop is behind the liquidation price"
+msgstr "Стоп за ликвидацией"
+
+#: src/ui/risk/mod.rs
+msgid "Take profit {number}"
+msgstr "Тейк-профит {number}"
+
+#: src/ui/risk/mod.rs
+msgid "Take the live price of {symbol}"
+msgstr "Взять текущую цену {symbol}"
+
+#: src/ui/risk/mod.rs
+msgid "Take-profits"
+msgstr "Тейк-профиты"
+
+#: src/ui/risk/mod.rs
+msgid "The Bybit balance could not be read"
+msgstr "Не удалось прочитать баланс Bybit"
+
+#: src/ui/risk/mod.rs
+msgid "The deposit must be greater than zero."
+msgstr "Депозит должен быть больше нуля."
+
+#: src/ui/risk/mod.rs
+msgid "The entry and the stop must be greater than zero."
+msgstr "Вход и стоп должны быть больше нуля."
+
+#: src/ui/risk/mod.rs
+msgid "The entry and the stop must differ."
+msgstr "Вход и стоп должны различаться."
+
+#: src/ui/risk/mod.rs
+msgid "The exchange closes the position before the stop fires: the whole margin is lost, not the planned risk."
+msgstr "Биржа закроет позицию раньше стопа: потеряешь всю маржу, а не запланированный риск."
+
+#: src/ui/risk/mod.rs
+msgid "The inputs need checking"
+msgstr "Проверь введённые данные"
+
+#: src/ui/risk/mod.rs
+msgid "The leverage must be a whole number."
+msgstr "Плечо должно быть целым числом."
+
+#: src/ui/risk/mod.rs
+msgid "The leverage must be from 1 to 125."
+msgstr "Плечо должно быть от 1 до 125."
+
+#: src/ui/risk/mod.rs
+msgid "The maintenance rate must be from 0 to 100%."
+msgstr "Ставка поддержки должна быть от 0 до 100 %."
+
+#: src/ui/risk/mod.rs
+msgid "The margin is larger than the deposit."
+msgstr "Маржа больше депозита."
+
+#: src/ui/risk/mod.rs
+msgid "The risk must be above 0 and at most 100%."
+msgstr "Риск должен быть больше 0 и не больше 100 %."
+
+#: src/ui/risk/mod.rs
+msgid "The stop must be at least 0.01% from the entry."
+msgstr "Стоп должен быть не ближе 0,01 % ко входу."
+
+#: src/ui/risk/mod.rs
+msgid "Type a number, for example 1000."
+msgstr "Введи число, например 1000."
+
+#: src/ui/risk/mod.rs
+msgid "Use Bybit equity"
+msgstr "Взять капитал Bybit"
+
+#: src/ui/risk/mod.rs
+msgid "Use chart price"
+msgstr "Взять цену с графика"
+
+#: src/ui/risk/mod.rs
+msgid "{symbol} at {price}"
+msgstr "{symbol} по {price}"
+
+#: src/ui/risk/mod.rs
+msgid "The numbers are too large."
+msgstr "Числа слишком большие."
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price}"
+msgstr "Вход {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price} · {pnl}"
+msgstr "Вход {price} · {pnl}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Liq. {price}"
+msgstr "Ликв. {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Limit {price} ({qty} {coin})"
+msgstr "Лимит {price} ({qty} {coin})"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "SL {price}"
+msgstr "SL {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Stop {price}"
+msgstr "Стоп {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "TP {price}"
+msgstr "TP {price}"
+
+#: src/ui/bybit/mod.rs
+msgid "Show the account on the chart"
+msgstr "Показывать счёт на графике"
+

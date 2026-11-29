@@ -24,6 +24,7 @@ fn transaction(id: u64, portfolio_id: u64, quantity: f64) -> PortfolioTransactio
         kind: PortfolioTransactionType::Buy,
         quantity,
         price: Some(50_000.0),
+        market_price_at: None,
         price_currency: PortfolioCurrency::Usd,
         fee: 0.0,
         fee_currency: PortfolioCurrency::Usd,

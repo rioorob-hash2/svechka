@@ -384,7 +384,7 @@ impl ChartCard {
         };
         match regions.of(point) {
             Region::PriceAxis => self.viewport.vertical.reset(),
-            Region::TimeAxis => self.viewport.horizontal = Default::default(),
+            Region::TimeAxis => self.fit_bars(),
             _ => {}
         }
         self.gesture = None;

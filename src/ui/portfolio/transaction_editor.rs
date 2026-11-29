@@ -740,6 +740,7 @@ mod tests {
             kind: PortfolioTransactionType::Buy,
             quantity: if price.is_some() { 0.5 } else { 0.0 },
             price,
+            market_price_at: None,
             price_currency: PortfolioCurrency::Usd,
             fee: 0.0,
             fee_currency: PortfolioCurrency::Usd,

@@ -34,17 +34,24 @@ pub enum ProviderKind {
     #[default]
     OpenAi,
     Anthropic,
+    DeepSeek,
     /// Any host that copies OpenAI's chat completions API, at a base URL the user gives.
     Compatible,
 }
 
 impl ProviderKind {
-    pub const ALL: [Self; 3] = [Self::OpenAi, Self::Anthropic, Self::Compatible];
+    pub const ALL: [Self; 4] = [
+        Self::OpenAi,
+        Self::Anthropic,
+        Self::DeepSeek,
+        Self::Compatible,
+    ];
 
     pub fn title(self) -> &'static str {
         match self {
             Self::OpenAi => "OpenAI",
             Self::Anthropic => "Anthropic",
+            Self::DeepSeek => "DeepSeek",
             Self::Compatible => tr!("OpenAI-compatible"),
         }
     }
@@ -54,6 +61,7 @@ impl ProviderKind {
         match self {
             Self::OpenAi => "openai",
             Self::Anthropic => "anthropic",
+            Self::DeepSeek => "deepseek",
             Self::Compatible => "compatible",
         }
     }
@@ -63,6 +71,7 @@ impl ProviderKind {
         match self {
             Self::OpenAi => "DEGENVIEW_OPENAI_KEY",
             Self::Anthropic => "DEGENVIEW_ANTHROPIC_KEY",
+            Self::DeepSeek => "DEGENVIEW_DEEPSEEK_KEY",
             Self::Compatible => "DEGENVIEW_LLM_KEY",
         }
     }
@@ -70,7 +79,7 @@ impl ProviderKind {
     /// Whether `env_var` holds a key. Read once per process: the app never changes its own
     /// environment, and the Settings page and the assistant ask every frame.
     pub fn env_key_present(self) -> bool {
-        static PRESENT: std::sync::OnceLock<[bool; 3]> = std::sync::OnceLock::new();
+        static PRESENT: std::sync::OnceLock<[bool; 4]> = std::sync::OnceLock::new();
         let present = PRESENT.get_or_init(|| {
             Self::ALL.map(|kind| {
                 std::env::var(kind.env_var()).is_ok_and(|value| !value.trim().is_empty())
@@ -87,6 +96,7 @@ impl ProviderKind {
         match self {
             Self::OpenAi => "https://api.openai.com/v1",
             Self::Anthropic => "https://api.anthropic.com",
+            Self::DeepSeek => "https://api.deepseek.com/v1",
             Self::Compatible => "",
         }
     }
@@ -96,6 +106,7 @@ impl ProviderKind {
         match self {
             Self::OpenAi => "gpt-5",
             Self::Anthropic => "claude-sonnet-5-5",
+            Self::DeepSeek => "deepseek-chat",
             Self::Compatible => "",
         }
     }
@@ -562,7 +573,7 @@ impl HttpProvider {
             ProviderKind::OpenAi => {
                 openai::build(openai::Flavor::OpenAi, &self.base_url, key, request)
             }
-            ProviderKind::Compatible => {
+            ProviderKind::Compatible | ProviderKind::DeepSeek => {
                 openai::build(openai::Flavor::Compatible, &self.base_url, key, request)
             }
             ProviderKind::Anthropic => {
@@ -930,6 +941,30 @@ mod tests {
         );
         let no_url = HttpProvider::new(ProviderKind::Compatible, "", None);
         assert!(matches!(no_url, Err(LlmError::Config(_))));
+    }
+
+    #[test]
+    fn deepseek_speaks_the_compatible_format_at_its_own_host() {
+        let provider =
+            HttpProvider::new(ProviderKind::DeepSeek, "", Some("sk-deep".to_owned())).unwrap();
+        let request = ChatRequest {
+            model: ProviderKind::DeepSeek.default_model().to_owned(),
+            system: "s".to_owned(),
+            messages: vec![ChatMessage::user("hi")],
+            max_tokens: 64,
+            tools: Vec::new(),
+        };
+        let wire = provider.chat_request(&request);
+        assert_eq!(wire.url, "https://api.deepseek.com/v1/chat/completions");
+        assert!(wire.headers.contains(&(
+            "authorization".to_owned(),
+            "Bearer sk-deep".to_owned()
+        )));
+        let body: Value = serde_json::from_slice(&wire.body).unwrap();
+        assert_eq!(body["model"], "deepseek-chat");
+        assert_eq!(body["max_tokens"], 64);
+        assert!(body.get("max_completion_tokens").is_none());
+        assert_eq!(provider.models_request().url, "https://api.deepseek.com/v1/models");
     }
 
     #[test]

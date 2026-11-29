@@ -134,6 +134,13 @@ impl Overlays for SnapshotOverlays<'_> {
         _overlays: &OverlayFrame,
     ) {
         let painter = self.painter.with_clip_rect(layout.plot);
+        account_levels::paint(
+            &painter,
+            layout.plot,
+            &view.scale,
+            &self.card.account_levels,
+            self.card.appearance.price_format(),
+        );
         lines::paint(
             &painter,
             layout.plot,
@@ -223,8 +230,7 @@ impl ChartCard {
             return Err(SnapshotError::Empty);
         }
         let source = input.source;
-        if source == DataSource::CoinMarketCap && crate::model::market::cmc::is_latest(input.symbol)
-        {
+        if crate::model::market::cmc::is_gauge(source, input.symbol) {
             return Err(SnapshotError::Unsupported);
         }
         let frame = &input.frame;

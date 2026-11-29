@@ -1693,6 +1693,10 @@ msgstr "已授权"
 msgid "Auto"
 msgstr "自动"
 
+#: src/ui/workspace/toolbar.rs
+msgid "Auto (fits data to screen)"
+msgstr "自动（数据自适应屏幕）"
+
 #: src/ui/replay/bar.rs
 msgid "Auto · {interval}"
 msgstr "自动 · {interval}"
@@ -20977,3 +20981,531 @@ msgstr "Signing in…"
 
 msgid "Email"
 msgstr "Email"
+
+msgid "This is not a cloud portfolio this app can read."
+msgstr "这不是本应用能读取的云端投资组合。"
+
+msgid "The cloud portfolio holds no assets to import."
+msgstr "云端投资组合里没有可导入的资产。"
+
+msgid "This build has no Svechka Sync, so the cloud portfolio cannot be read."
+msgstr "此版本没有 Svechka Sync，无法读取云端投资组合。"
+
+msgid "Sign in to Svechka Sync to import the cloud portfolio."
+msgstr "登录 Svechka Sync 即可导入云端投资组合。"
+
+msgid "Select the destination portfolio before importing the cloud portfolio."
+msgstr "导入云端投资组合前，先选择目标投资组合。"
+
+msgid "There is no cloud portfolio to import for this account yet."
+msgstr "此账号还没有可导入的云端投资组合。"
+
+msgid "The cloud portfolio could not be read. Try again."
+msgstr "无法读取云端投资组合，请重试。"
+
+msgid "{first} – {last}"
+msgstr "{first} – {last}"
+
+msgid "No market for this ticker"
+msgstr "该代码没有市场"
+
+msgid "Import from Cloud “Портфель”"
+msgstr "从云端 “Портфель” 导入"
+
+msgid "Import from Cloud “Портфель”…"
+msgstr "从云端 “Портфель” 导入…"
+
+msgid "From the Cloud “Портфель”…"
+msgstr "从云端 “Портфель”…"
+
+msgid "Cloud"
+msgstr "云端"
+
+msgid "Invested"
+msgstr "已投入"
+
+msgid "In USD"
+msgstr "以美元计"
+
+msgid "Every entry"
+msgstr "全部记录"
+
+msgid "of {count} in the backup"
+msgstr "备份中共 {count} 个"
+
+msgid "{message}\n\nNo transactions were imported."
+msgstr "{message}\n\n未导入任何交易记录。"
+
+msgid "Adding the transactions…"
+msgstr "正在添加交易记录…"
+
+msgid "Period"
+msgstr "期间"
+
+msgid "{count} entry is already in this portfolio"
+msgid_plural "{count} entries are already in this portfolio"
+msgstr[0] "{count} 条记录已在投资组合中"
+
+msgid "{count} entry has no amount or price and was left out"
+msgid_plural "{count} entries have no amount or price and were left out"
+msgstr[0] "{count} 条记录没有金额或价格，已跳过"
+
+msgid "{count} entry has no date and was left out"
+msgid_plural "{count} entries have no date and were left out"
+msgstr[0] "{count} 条记录没有日期，已跳过"
+
+msgid "{count} entry for a ticker the app has no market for was left out: {tickers}"
+msgid_plural "{count} entries for tickers the app has no market for were left out: {tickers}"
+msgstr[0] "{count} 条记录的代码没有市场，已跳过：{tickers}"
+
+msgid "{count} purchase has the market’s price for its day"
+msgid_plural "{count} purchases have the market’s price for their day"
+msgstr[0] "{count} 笔购买有当天的市场价格"
+
+msgid "{count} purchase has no market history"
+msgid_plural "{count} purchases have no market history"
+msgstr[0] "{count} 笔购买没有市场历史"
+
+msgid "{count} without history"
+msgid_plural "{count} without history"
+msgstr[0] "{count} 笔没有历史"
+
+msgid "Average {percent} from the file’s prices"
+msgstr "与文件价格平均相差 {percent}"
+
+msgid "Reading the cloud portfolio…"
+msgstr "正在读取云端投资组合…"
+
+msgid "The saved copy and the market’s close on each purchase’s day."
+msgstr "已保存的副本，以及每笔购买当天的市场收盘价。"
+
+msgid "Market Price"
+msgstr "市场价格"
+
+msgid "Market price that day: {price} ({deviation})"
+msgstr "当天市场价格：{price}（{deviation}）"
+
+#: src/ui/bybit/mod.rs
+msgid "{environment} · updated {time} · every 15 seconds"
+msgstr "{environment} · 更新于 {time} · 每 15 秒"
+
+#: src/service/market/bybit_account.rs
+msgid "Add a Bybit API key in Settings ▸ Bybit."
+msgstr "请在“设置 ▸ Bybit”中添加 Bybit API 密钥。"
+
+#: src/ui/bybit/mod.rs
+msgid "Add a read-only API key in Settings ▸ Bybit to see the balance, the positions and the open orders here."
+msgstr "请在“设置 ▸ Bybit”中添加只读 API 密钥，以在此查看余额、持仓和未成交订单。"
+
+#: src/ui/settings/api_keys.rs
+msgid "API Secret"
+msgstr "API 密钥"
+
+#: src/ui/bybit/mod.rs
+msgid "Bybit Account"
+msgstr "Bybit 账户"
+
+#: src/ui/settings/api_keys.rs
+msgid "Bybit API key"
+msgstr "Bybit API 密钥"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit could not be reached: {error}"
+msgstr "无法连接 Bybit：{error}"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit refused the request ({code}): {message}"
+msgstr "Bybit 拒绝了请求（{code}）：{message}"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit refused the request from this region (HTTP 403). It does not serve every country."
+msgstr "Bybit 拒绝了来自该地区的请求（HTTP 403）。该服务并非在所有国家都可用。"
+
+#: src/service/market/bybit_account.rs
+msgid "Bybit sent an answer Svechka could not read: {error}"
+msgstr "Bybit 返回了 Svechka 无法读取的响应：{error}"
+
+#: src/ui/bybit/mod.rs
+msgid "Coin"
+msgstr "币种"
+
+#: src/ui/bybit/mod.rs
+msgid "Coins"
+msgstr "币种"
+
+#: src/ui/bybit/mod.rs
+msgid "Expires {date}"
+msgstr "到期时间 {date}"
+
+#: src/ui/bybit/mod.rs
+msgid "IP whitelist"
+msgstr "IP 白名单"
+
+#: src/ui/settings/api_keys.rs
+msgid "Key removed. The Bybit account tab is empty until a key is added."
+msgstr "密钥已删除。在添加密钥之前，Bybit 账户标签页为空。"
+
+#: src/ui/settings/api_keys.rs
+msgid "Key saved"
+msgstr "密钥已保存"
+
+#: src/ui/bybit/mod.rs
+msgid "Liquidation"
+msgstr "强平价"
+
+#: src/service/market/bybit_account.rs
+msgid "Mainnet"
+msgstr "主网"
+
+#: src/ui/bybit/mod.rs
+msgid "No answer yet."
+msgstr "尚无响应。"
+
+#: src/ui/bybit/mod.rs
+msgid "No Bybit key yet"
+msgstr "尚无 Bybit 密钥"
+
+#: src/ui/bybit/mod.rs
+msgid "No coin holds a balance."
+msgstr "没有任何币种有余额。"
+
+#: src/ui/settings/api_keys.rs
+msgid "No key"
+msgstr "无密钥"
+
+#: src/ui/settings/api_keys.rs
+msgid "No key is saved yet."
+msgstr "尚未保存密钥。"
+
+#: src/ui/bybit/mod.rs
+msgid "No open order."
+msgstr "没有未成交订单。"
+
+#: src/ui/bybit/mod.rs
+msgid "No open position."
+msgstr "没有持仓。"
+
+#: src/ui/bybit/mod.rs
+msgid "Off (any address)"
+msgstr "关闭（任意地址）"
+
+#: src/ui/bybit/mod.rs
+msgid "On"
+msgstr "开启"
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the Bybit API documentation"
+msgstr "打开 Bybit API 文档"
+
+#: src/ui/bybit/mod.rs
+msgid "Permissions"
+msgstr "权限"
+
+#: src/ui/settings/window.rs
+msgid "Read your Bybit balance, positions and open orders with an API key."
+msgstr "使用 API 密钥读取您的 Bybit 余额、持仓和未成交订单。"
+
+#: src/ui/bybit/mod.rs
+msgid "Reading the account…"
+msgstr "正在读取账户…"
+
+#: src/ui/bybit/mod.rs
+msgid "Read-only"
+msgstr "只读"
+
+#: src/ui/settings/api_keys.rs
+msgid "Read-only access"
+msgstr "只读访问"
+
+#: src/ui/bybit/mod.rs
+msgid "Refresh"
+msgstr "刷新"
+
+#: src/ui/settings/api_keys.rs
+msgid "Save Key"
+msgstr "保存密钥"
+
+#: src/ui/settings/api_keys.rs
+msgid "Saved key {mask}"
+msgstr "已保存的密钥 {mask}"
+
+#: src/service/market/bybit_account.rs
+msgid "Sending orders is not available yet."
+msgstr "暂不支持发送订单。"
+
+#: src/ui/settings/api_keys.rs
+msgid "Shown once when the key is created; Svechka keeps it in the system's secure storage and never shows it."
+msgstr "创建密钥时仅显示一次；Svechka 将其保存在系统安全存储中，绝不显示。"
+
+#: src/ui/settings/api_keys.rs
+msgid "Svechka reads the balance, the positions and the open orders. Give the key no trading permission and no withdrawal permission; the panel shows which permissions it carries."
+msgstr "Svechka 读取余额、持仓和未成交订单。请勿给密钥交易和提现权限；面板会显示它拥有的权限。"
+
+#: src/service/market/bybit_account.rs
+msgid "Testnet"
+msgstr "测试网"
+
+#: src/ui/bybit/mod.rs
+msgid "The account could not be read"
+msgstr "无法读取账户"
+
+#: src/ui/bybit/mod.rs
+msgid "This key may trade"
+msgstr "该密钥可以交易"
+
+#: src/ui/bybit/mod.rs
+msgid "Total equity"
+msgstr "总权益"
+
+#: src/ui/bybit/mod.rs
+msgid "Trading is off for this key"
+msgstr "该密钥未开通交易"
+
+#: src/ui/bybit/mod.rs
+msgid "Unrealised P&L"
+msgstr "未实现盈亏"
+
+#: src/ui/bybit/mod.rs
+msgid "Wallet balance"
+msgstr "钱包余额"
+
+#: src/ui/bybit/mod.rs
+msgid "API key"
+msgstr "API 密钥"
+
+#: src/host/sync/mod.rs
+msgid "iCloud Sync"
+msgstr "iCloud 同步"
+
+#: src/ui/risk/mod.rs
+msgid "1 to 125"
+msgstr "1 到 125"
+
+#: src/ui/risk/mod.rs
+msgid "A long's take-profit must be above the entry, a short's below it."
+msgstr "做多的止盈必须高于入场价，做空的必须低于入场价。"
+
+#: src/ui/risk/mod.rs
+msgid "A take-profit cannot equal the entry."
+msgstr "止盈不能等于入场价。"
+
+#: src/ui/risk/mod.rs
+msgid "A take-profit must be greater than zero."
+msgstr "止盈必须大于 0。"
+
+#: src/ui/risk/mod.rs
+msgid "Add a Bybit key…"
+msgstr "添加 Bybit 密钥…"
+
+#: src/ui/risk/mod.rs
+msgid "Deposit"
+msgstr "本金"
+
+#: src/ui/risk/mod.rs
+msgid "Enter a deposit, an entry and a stop to see the result."
+msgstr "输入本金、入场价和止损价即可查看结果。"
+
+#: src/ui/risk/mod.rs
+msgid "Entry price"
+msgstr "入场价"
+
+#: src/ui/risk/mod.rs
+msgid "For example 1"
+msgstr "例如 1"
+
+#: src/ui/risk/mod.rs
+msgid "For example 1000"
+msgstr "例如 1000"
+
+#: src/ui/risk/mod.rs
+msgid "For example 58200"
+msgstr "例如 58200"
+
+#: src/ui/risk/mod.rs
+msgid "For example 60000"
+msgstr "例如 60000"
+
+#: src/ui/risk/mod.rs
+msgid "Futures"
+msgstr "合约"
+
+#: src/ui/risk/mod.rs
+msgid "Instrument"
+msgstr "品种"
+
+#: src/ui/risk/mod.rs
+msgid "Leverage changes the margin, not the risk."
+msgstr "杠杆只改变保证金，不改变风险。"
+
+#: src/ui/risk/mod.rs
+msgid "Liquidation distance"
+msgstr "距强平距离"
+
+#: src/ui/risk/mod.rs
+msgid "Liquidation price"
+msgstr "强平价"
+
+#: src/ui/risk/mod.rs
+msgid "Margin required"
+msgstr "所需保证金"
+
+#: src/ui/risk/mod.rs
+msgid "Max loss"
+msgstr "最大亏损"
+
+#: src/ui/risk/mod.rs
+msgid "Open a chart first"
+msgstr "先打开一个图表"
+
+#: src/ui/risk/mod.rs
+msgid "P&L %"
+msgstr "盈亏 %"
+
+#: src/ui/risk/mod.rs
+msgid "Position size"
+msgstr "仓位规模"
+
+#: src/ui/risk/mod.rs
+msgid "R:R"
+msgstr "盈亏比"
+
+#: src/ui/risk/mod.rs
+msgid "Reading the balance…"
+msgstr "正在读取余额…"
+
+#: src/ui/risk/mod.rs
+msgid "Risk %"
+msgstr "风险 %"
+
+#: src/ui/risk/mod.rs
+msgid "Risk Calculator"
+msgstr "风险计算器"
+
+#: src/ui/risk/mod.rs
+msgid "Risk preset"
+msgstr "风险预设"
+
+#: src/ui/risk/mod.rs
+msgid "Spot cannot be liquidated: the whole position is paid from the deposit."
+msgstr "现货不会强平：整个仓位由本金支付。"
+
+#: src/ui/risk/mod.rs
+msgid "Stop distance"
+msgstr "距止损距离"
+
+#: src/ui/risk/mod.rs
+msgid "Stop is behind the liquidation price"
+msgstr "止损在强平价之后"
+
+#: src/ui/risk/mod.rs
+msgid "Take profit {number}"
+msgstr "止盈 {number}"
+
+#: src/ui/risk/mod.rs
+msgid "Take the live price of {symbol}"
+msgstr "使用 {symbol} 的实时价格"
+
+#: src/ui/risk/mod.rs
+msgid "Take-profits"
+msgstr "止盈"
+
+#: src/ui/risk/mod.rs
+msgid "The Bybit balance could not be read"
+msgstr "无法读取 Bybit 余额"
+
+#: src/ui/risk/mod.rs
+msgid "The deposit must be greater than zero."
+msgstr "本金必须大于 0。"
+
+#: src/ui/risk/mod.rs
+msgid "The entry and the stop must be greater than zero."
+msgstr "入场价和止损价必须大于 0。"
+
+#: src/ui/risk/mod.rs
+msgid "The entry and the stop must differ."
+msgstr "入场价和止损价不能相同。"
+
+#: src/ui/risk/mod.rs
+msgid "The exchange closes the position before the stop fires: the whole margin is lost, not the planned risk."
+msgstr "交易所会在止损触发前平仓：损失的是全部保证金，而不是计划的风险。"
+
+#: src/ui/risk/mod.rs
+msgid "The inputs need checking"
+msgstr "需要检查输入"
+
+#: src/ui/risk/mod.rs
+msgid "The leverage must be a whole number."
+msgstr "杠杆必须是整数。"
+
+#: src/ui/risk/mod.rs
+msgid "The leverage must be from 1 to 125."
+msgstr "杠杆必须在 1 到 125 之间。"
+
+#: src/ui/risk/mod.rs
+msgid "The maintenance rate must be from 0 to 100%."
+msgstr "维持保证金率必须在 0 到 100% 之间。"
+
+#: src/ui/risk/mod.rs
+msgid "The margin is larger than the deposit."
+msgstr "保证金大于本金。"
+
+#: src/ui/risk/mod.rs
+msgid "The risk must be above 0 and at most 100%."
+msgstr "风险必须大于 0 且不超过 100%。"
+
+#: src/ui/risk/mod.rs
+msgid "The stop must be at least 0.01% from the entry."
+msgstr "止损必须距入场价至少 0.01%。"
+
+#: src/ui/risk/mod.rs
+msgid "Type a number, for example 1000."
+msgstr "输入一个数字，例如 1000。"
+
+#: src/ui/risk/mod.rs
+msgid "Use Bybit equity"
+msgstr "使用 Bybit 权益"
+
+#: src/ui/risk/mod.rs
+msgid "Use chart price"
+msgstr "使用图表价格"
+
+#: src/ui/risk/mod.rs
+msgid "{symbol} at {price}"
+msgstr "{symbol} {price}"
+
+#: src/ui/risk/mod.rs
+msgid "The numbers are too large."
+msgstr "数字太大了。"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price}"
+msgstr "入场 {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Entry {price} · {pnl}"
+msgstr "入场 {price} · {pnl}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Liq. {price}"
+msgstr "强平 {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Limit {price} ({qty} {coin})"
+msgstr "限价 {price}（{qty} {coin}）"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "SL {price}"
+msgstr "止损 {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Stop {price}"
+msgstr "触发 {price}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "TP {price}"
+msgstr "止盈 {price}"
+
+#: src/ui/bybit/mod.rs
+msgid "Show the account on the chart"
+msgstr "在图表上显示账户"
+
