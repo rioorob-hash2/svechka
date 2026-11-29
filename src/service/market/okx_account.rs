@@ -548,7 +548,7 @@ impl OkxAccount {
             .iter()
             .map(|(name, value)| (*name, value.as_str()))
             .collect();
-        readable(http::get_text(
+        readable(http::get_text_keeping_refusal(
             &format!("{HOST}{request_path}"),
             &headers,
             http::Retry::Transient,

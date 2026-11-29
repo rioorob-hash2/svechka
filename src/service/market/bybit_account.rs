@@ -539,12 +539,36 @@ impl BybitAccount {
             .map(|(name, value)| (*name, value.as_str()))
             .collect();
         let url = format!("{}{path}?{query}", host(self.network));
-        match http::get_text(&url, &headers, http::Retry::Transient) {
+        match http::get_text_keeping_refusal(&url, &headers, http::Retry::Transient) {
             Ok(body) => Ok(body),
             Err(http::Error::Status(403)) => Err(AccountError::Forbidden),
+            // Bybit's own sentence: an unknown key and a wrong signature are both "401" at the
+            // transport and tell a person nothing.
+            Err(http::Error::Refused { body, .. }) => Err(Self::refusal(&body)),
             Err(error) => Err(AccountError::Network(error.to_string())),
         }
     }
+
+/// Bybit's refusal, read from the body it sends: the code and the message a person can act on.
+fn refusal(body: &str) -> AccountError {
+    let value: Value = match serde_json::from_str(body) {
+        Ok(value) => value,
+        Err(_) => return AccountError::Network(format!("HTTP 401: {body}")),
+    };
+    let Some(code) = value.get("retCode").and_then(Value::as_i64) else {
+        return AccountError::Network(format!("HTTP 401: {body}"));
+    };
+    let message = value
+        .get("retMsg")
+        .and_then(Value::as_str)
+        .unwrap_or("the exchange refused the request")
+        .to_owned();
+    if code == 0 {
+        // A refusal whose body says "OK": the status is all we have.
+        return AccountError::Network(format!("HTTP 401: {body}"));
+    }
+    AccountError::Rejected { code, message }
+}
 
     pub fn wallet_balance(&self) -> Result<WalletBalance, AccountError> {
         parse_wallet(&self.get(WALLET_PATH, ACCOUNT_TYPE)?)

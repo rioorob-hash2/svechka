@@ -9,6 +9,8 @@ use ureq::http::Response;
 
 const TIMEOUT: Duration = Duration::from_secs(12);
 const MAX_BODY_BYTES: u64 = 8 * 1024 * 1024;
+/// A refusal's body is a sentence or a small JSON, not a page.
+const REFUSAL_BYTES: u64 = 4 * 1024;
 
 static AGENT: LazyLock<FollowingAgent> = LazyLock::new(|| {
     FollowingAgent::new(|config| {
@@ -106,6 +108,10 @@ pub enum Retry {
 pub enum Error {
     #[error("HTTP {0}")]
     Status(u16),
+    /// A refusal whose body was kept: an exchange explains itself there, and a person reading
+    /// "HTTP 401" alone cannot tell a wrong key from a wrong signature.
+    #[error("HTTP {code}: {body}")]
+    Refused { code: u16, body: String },
     #[error("{}", body_too_large(.0))]
     BodyTooLarge(u64),
     #[error("{0}")]
@@ -123,13 +129,36 @@ impl Error {
     pub fn is_transient(&self) -> bool {
         matches!(
             self,
-            Self::Status(408 | 425 | 429 | 500..=599) | Self::Network(_)
+            Self::Status(408 | 425 | 429 | 500..=599)
+                | Self::Network(_)
+                | Self::Refused {
+                    code: 408 | 425 | 429 | 500..=599,
+                    ..
+                }
         )
     }
 }
 
 pub fn get_text(url: &str, headers: &[(&str, &str)], retry: Retry) -> Result<String, Error> {
     get_text_with_limit(url, headers, retry, MAX_BODY_BYTES)
+}
+
+/// [`get_text`] for a signed request: a 4xx keeps its body, because an exchange explains a refusal
+/// there ("invalid API key", "error sign") and the status alone does not.
+pub fn get_text_keeping_refusal(
+    url: &str,
+    headers: &[(&str, &str)],
+    retry: Retry,
+) -> Result<String, Error> {
+    fetch(
+        &*AGENT,
+        url,
+        headers,
+        retry,
+        true,
+        std::thread::sleep,
+        |body| body.with_config().limit(MAX_BODY_BYTES).read_to_string(),
+    )
 }
 
 pub fn head_status(url: &str) -> Result<u16, Error> {
@@ -179,7 +208,7 @@ fn get_with(
     max_body_bytes: u64,
     sleep: impl Fn(Duration),
 ) -> Result<String, Error> {
-    fetch(agent, url, headers, retry, sleep, |body| {
+    fetch(agent, url, headers, retry, false, sleep, |body| {
         body.with_config().limit(max_body_bytes).read_to_string()
     })
 }
@@ -191,6 +220,7 @@ pub fn get_bytes(url: &str, max_body_bytes: u64) -> Result<Vec<u8>, Error> {
         url,
         &[],
         Retry::Transient,
+        false,
         std::thread::sleep,
         |body| body.with_config().limit(max_body_bytes).read_to_vec(),
     )
@@ -203,10 +233,11 @@ fn fetch<T>(
     url: &str,
     headers: &[(&str, &str)],
     retry: Retry,
+    keep_refusal: bool,
     sleep: impl Fn(Duration),
     read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
 ) -> Result<T, Error> {
-    attempt(retry, sleep, || agent.get_url(url, headers), read)
+    attempt(retry, keep_refusal, sleep, || agent.get_url(url, headers), read)
 }
 
 /// [`fetch`] for a POST with a JSON body: the same attempts, the same retry classification.
@@ -219,11 +250,12 @@ fn fetch_post<T>(
     sleep: impl Fn(Duration),
     read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
 ) -> Result<T, Error> {
-    attempt(retry, sleep, || agent.post_url(url, headers, body), read)
+    attempt(retry, false, sleep, || agent.post_url(url, headers, body), read)
 }
 
 fn attempt<T>(
     retry: Retry,
+    keep_refusal: bool,
     sleep: impl Fn(Duration),
     mut send: impl FnMut() -> Result<Response<ureq::Body>, ureq::Error>,
     read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
@@ -239,7 +271,29 @@ fn attempt<T>(
                         .get("retry-after")
                         .and_then(|value| value.to_str().ok())
                         .map(str::to_owned);
-                    (Err(Error::Status(status)), retry_after)
+                    // A refusal worth reading: bounded, one line, the exchange's own words.
+                    let refusal = keep_refusal.then(|| {
+                        response
+                            .body_mut()
+                            .with_config()
+                            .limit(REFUSAL_BYTES)
+                            .read_to_string()
+                            .map(|body| {
+                                body.split_whitespace()
+                                    .collect::<Vec<_>>()
+                                    .join(" ")
+                                    .chars()
+                                    .take(300)
+                                    .collect::<String>()
+                            })
+                            .ok()
+                            .filter(|body| !body.is_empty())
+                    });
+                    let failure = match refusal {
+                        Some(Some(body)) => Error::Refused { code: status, body },
+                        _ => Error::Status(status),
+                    };
+                    (Err(failure), retry_after)
                 } else {
                     let body = read(response.body_mut()).map_err(|error| match error {
                         ureq::Error::BodyExceedsLimit(limit) => Error::BodyTooLarge(limit),
@@ -393,6 +447,7 @@ mod tests {
                 &url,
                 &[],
                 Retry::Never,
+                false,
                 |_| {},
                 read(MAX_BODY_BYTES)
             )
@@ -402,7 +457,7 @@ mod tests {
         thread.join().unwrap();
         let (url, _, thread) = serve(&[(200, "")]);
         assert!(matches!(
-            fetch(&agent, &url, &[], Retry::Never, |_| {}, read(1)),
+            fetch(&agent, &url, &[], Retry::Never, false, |_| {}, read(1)),
             Err(Error::BodyTooLarge(1))
         ));
         thread.join().unwrap();

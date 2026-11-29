@@ -756,13 +756,13 @@ impl ExchangeForm {
     }
 
     fn read_saved(&mut self) {
-        let store = exchange_keys::store(self.venue, self.network);
-        self.configured = store.is_configured();
-        if self.configured {
-            // Reading the saved key can raise the platform's own prompt; asking only when one
-            // exists is what keeps a first visit quiet.
-            self.mask = mask_key(&store.credentials().api_key);
-        }
+        // The same question the account panel asks, so the card can never say "no key" about a
+        // key that a read would use: a mainnet key saved before the networks had their own items
+        // is still the mainnet key.
+        self.configured = exchange_keys::configured(self.venue, self.network);
+        self.mask = exchange_keys::credentials(self.venue, self.network)
+            .map(|saved| mask_key(&saved.api_key))
+            .unwrap_or_default();
     }
 
     /// A key is saved only whole: every field the exchange needs is filled.

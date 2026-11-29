@@ -510,7 +510,8 @@ impl BinanceAccount {
         let query = signed_query(&self.api_secret, "", timestamp, RECV_WINDOW_MS);
         let url = format!("{base}{path}?{query}");
         let headers = [("X-MBX-APIKEY", self.api_key.as_str())];
-        http::get_text(&url, &headers, http::Retry::Transient).map_err(request_error)
+        http::get_text_keeping_refusal(&url, &headers, http::Retry::Transient)
+            .map_err(|error| request_error(error))
     }
 
     pub fn wallet_balance(&self) -> Result<WalletBalance, AccountError> {
