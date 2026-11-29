@@ -3,7 +3,7 @@
 //!
 //! A chart names its market its own exchange's way (`BTCUSDT` on Binance, `BTC-USDT` on OKX,
 //! `XBT/USDT` on Kraken); Bybit spells its USDT perpetual `BTCUSDT` whatever the chart says, so a
-//! market is matched by its two assets ([`bybit_symbol`]). The pair the account holds no position
+//! market is matched by its two assets ([`venue_symbol`]). The pair the account holds no position
 //! or order for is not on the chart: the levels are what is really there, never what the name
 //! suggests.
 //!
@@ -12,28 +12,35 @@
 
 use crate::model::DataSource;
 use crate::model::kraken_asset;
-use crate::service::market::bybit_account::{AccountSnapshot, OpenOrder, Position};
+use crate::service::market::venue_account::{AccountSnapshot, OpenOrder, Position, Side, Venue};
 
 /// Where the person's switch "Show the account on the chart" is kept (this computer only: it is a
 /// preference about this screen, like the Bybit environment beside it).
 pub const SHOW_ON_CHART_SETTING: &str = "bybit.showOnChart";
 
-/// Bybit's USDT perpetual for a chart market, when the chart's market names one: `BTCUSDT` for
-/// `BTCUSDT`, `BTC-USDT`, `BTC_USDT` and `XBT/USDT`. `None` for a market that is not a pair
-/// settled in USDT (a stock, a prediction market, `ETHBTC`) and for a pair Bybit would spell
-/// differently than the chart does.
-pub fn bybit_symbol(source: DataSource, symbol: &str) -> Option<String> {
+/// The exchange's own name for a chart market, when the chart's market is a USDT pair the exchange
+/// can hold: `BTCUSDT` on Bybit and Binance for `BTCUSDT`, `BTC-USDT`, `BTC_USDT` and `XBT/USDT`,
+/// and `BTC-USDT` on OKX. `None` for a market that is not a pair settled in USDT (a stock, a
+/// prediction market, `ETHBTC`) and for a pair the exchange would spell differently than the chart
+/// does: the account's own names are the only ones matched, never a guess.
+pub fn venue_symbol(venue: Venue, source: DataSource, symbol: &str) -> Option<String> {
     let quote = source.quote_asset(symbol)?;
     if quote != "USDT" {
         return None;
     }
     let mut base = source.base_asset(symbol);
     if source == DataSource::Kraken {
-        // Kraken's own spelling of an asset is the legacy one (`XBT`); Bybit's is the common one.
+        // Kraken's own spelling of an asset is the legacy one (`XBT`); the exchanges use the common
+        // one.
         base = kraken_asset(&base);
     }
-    let named = !base.is_empty() && base.chars().all(|c| c.is_ascii_alphanumeric());
-    named.then(|| format!("{base}{quote}"))
+    if base.is_empty() || !base.chars().all(|c| c.is_ascii_alphanumeric()) {
+        return None;
+    }
+    Some(match venue {
+        Venue::Bybit | Venue::Binance => format!("{base}{quote}"),
+        Venue::Okx => format!("{base}-{quote}"),
+    })
 }
 
 /// What a level is, which is how it is coloured and what its label says.
@@ -61,8 +68,8 @@ pub enum LevelSide {
 }
 
 impl LevelSide {
-    fn of(order_side: &str) -> Self {
-        if order_side.eq_ignore_ascii_case("Buy") {
+    fn of(order_side: Side) -> Self {
+        if order_side.is_long() {
             Self::Buy
         } else {
             Self::Sell
@@ -87,20 +94,20 @@ pub struct AccountLevel {
 /// Every level of `symbol` the account holds, cheapest first. Empty when the chart's market is not
 /// a Bybit USDT pair, and when the account has nothing on it.
 pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> Vec<AccountLevel> {
-    let Some(bybit) = bybit_symbol(source, symbol) else {
+    let Some(exchange) = venue_symbol(snapshot.venue, source, symbol) else {
         return Vec::new();
     };
-    let coin = coin_of(&bybit);
+    let coin = coin_of(&exchange);
     let mut levels = Vec::new();
     // A hedged account can hold both a long and a short of one market: each is a position of its
     // own, with its own entry and its own stop.
     let positions: Vec<&Position> = snapshot
         .positions
         .iter()
-        .filter(|position| position.is_open() && position.symbol.eq_ignore_ascii_case(&bybit))
+        .filter(|position| position.is_open() && position.symbol.eq_ignore_ascii_case(&exchange))
         .collect();
     for position in &positions {
-        let side = if position.is_long() {
+        let side = if position.side.is_long() {
             LevelSide::Buy
         } else {
             LevelSide::Sell
@@ -136,7 +143,7 @@ pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> V
     for order in snapshot
         .orders
         .iter()
-        .filter(|order| order.symbol.eq_ignore_ascii_case(&bybit))
+        .filter(|order| order.symbol.eq_ignore_ascii_case(&exchange))
     {
         add_order(&mut levels, &positions, order, &coin);
     }
@@ -150,7 +157,7 @@ fn add_order(
     order: &OpenOrder,
     coin: &str,
 ) {
-    let side = LevelSide::of(&order.side);
+    let side = LevelSide::of(order.side);
     let level = |kind, price| AccountLevel {
         kind,
         price,
@@ -192,10 +199,10 @@ fn add_order(
 fn trigger_kind(positions: &[&Position], side: LevelSide, trigger: f64) -> LevelKind {
     let closing = positions
         .iter()
-        .find(|position| position.is_long() != (side == LevelSide::Buy));
+        .find(|position| position.side.is_long() != (side == LevelSide::Buy));
     match closing {
         Some(position) if position.avg_price > 0.0 => {
-            let beyond = if position.is_long() {
+            let beyond = if position.side.is_long() {
                 trigger > position.avg_price
             } else {
                 trigger < position.avg_price
@@ -224,11 +231,11 @@ fn add(levels: &mut Vec<AccountLevel>, level: AccountLevel) {
     }
 }
 
-/// The base asset of a Bybit USDT perpetual: `BTC` of `BTCUSDT`, `1000PEPE` of `1000PEPEUSDT`.
-fn coin_of(bybit_symbol: &str) -> String {
-    bybit_symbol
-        .strip_suffix("USDT")
-        .unwrap_or(bybit_symbol)
+/// The base asset of a USDT pair: `BTC` of `BTCUSDT` and `BTC-USDT`, `1000PEPE` of `1000PEPEUSDT`.
+fn coin_of(pair: &str) -> String {
+    pair.strip_suffix("USDT")
+        .or_else(|| pair.strip_suffix("-USDT"))
+        .unwrap_or(pair)
         .to_owned()
 }
 
@@ -236,13 +243,13 @@ fn coin_of(bybit_symbol: &str) -> String {
 mod tests {
     use super::*;
     use crate::service::market::bybit_account::fixtures;
-    use crate::service::market::bybit_account::{
-        ApiKeyInfo, BybitEnvironment, WalletBalance, parse_orders, parse_positions,
-    };
+    use crate::service::market::bybit_account::{parse_orders, parse_positions};
+    use crate::service::market::venue_account::{ApiKeyInfo, Network, Venue, WalletBalance};
 
     fn snapshot(positions: &str, orders: &str) -> AccountSnapshot {
         AccountSnapshot {
-            environment: BybitEnvironment::Mainnet,
+            venue: Venue::Bybit,
+            network: Network::Mainnet,
             wallet: WalletBalance::default(),
             positions: parse_positions(positions).expect("positions"),
             orders: parse_orders(orders).expect("orders"),
@@ -266,7 +273,7 @@ mod tests {
             (DataSource::Kraken, "XBT/USDT"),
         ] {
             assert_eq!(
-                bybit_symbol(source, symbol).as_deref(),
+                venue_symbol(Venue::Bybit, source, symbol).as_deref(),
                 Some("BTCUSDT"),
                 "{source:?} {symbol}"
             );
@@ -281,17 +288,21 @@ mod tests {
             (DataSource::CoinGecko, "bitcoin"),
             (DataSource::Polymarket, "will-btc-close-above-100k"),
         ] {
-            assert_eq!(bybit_symbol(source, symbol), None, "{source:?} {symbol}");
+            assert_eq!(
+                venue_symbol(Venue::Bybit, source, symbol),
+                None,
+                "{source:?} {symbol}"
+            );
         }
         // Bybit's own numbered perpetuals keep their number.
         assert_eq!(
-            bybit_symbol(DataSource::Bybit, "1000PEPEUSDT").as_deref(),
+            venue_symbol(Venue::Bybit, DataSource::Bybit, "1000PEPEUSDT").as_deref(),
             Some("1000PEPEUSDT")
         );
         // A pair the two exchanges spell differently is named from its assets; Bybit lists none
         // under this name, so the account simply holds nothing on it and nothing is drawn.
         assert_eq!(
-            bybit_symbol(DataSource::Binance, "SHIBUSDT").as_deref(),
+            venue_symbol(Venue::Bybit, DataSource::Binance, "SHIBUSDT").as_deref(),
             Some("SHIBUSDT")
         );
     }

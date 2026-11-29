@@ -20924,41 +20924,9 @@ msgstr "当天市场价格：{price}（{deviation}）"
 msgid "{environment} · updated {time} · every 15 seconds"
 msgstr "{environment} · 更新于 {time} · 每 15 秒"
 
-#: src/service/market/bybit_account.rs
-msgid "Add a Bybit API key in Settings ▸ Bybit."
-msgstr "请在“设置 ▸ Bybit”中添加 Bybit API 密钥。"
-
-#: src/ui/bybit/mod.rs
-msgid "Add a read-only API key in Settings ▸ Bybit to see the balance, the positions and the open orders here."
-msgstr "请在“设置 ▸ Bybit”中添加只读 API 密钥，以在此查看余额、持仓和未成交订单。"
-
 #: src/ui/settings/api_keys.rs
 msgid "API Secret"
 msgstr "API 密钥"
-
-#: src/ui/bybit/mod.rs
-msgid "Bybit Account"
-msgstr "Bybit 账户"
-
-#: src/ui/settings/api_keys.rs
-msgid "Bybit API key"
-msgstr "Bybit API 密钥"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit could not be reached: {error}"
-msgstr "无法连接 Bybit：{error}"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit refused the request ({code}): {message}"
-msgstr "Bybit 拒绝了请求（{code}）：{message}"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit refused the request from this region (HTTP 403). It does not serve every country."
-msgstr "Bybit 拒绝了来自该地区的请求（HTTP 403）。该服务并非在所有国家都可用。"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit sent an answer Svechka could not read: {error}"
-msgstr "Bybit 返回了 Svechka 无法读取的响应：{error}"
 
 #: src/ui/bybit/mod.rs
 msgid "Coin"
@@ -20977,10 +20945,6 @@ msgid "IP whitelist"
 msgstr "IP 白名单"
 
 #: src/ui/settings/api_keys.rs
-msgid "Key removed. The Bybit account tab is empty until a key is added."
-msgstr "密钥已删除。在添加密钥之前，Bybit 账户标签页为空。"
-
-#: src/ui/settings/api_keys.rs
 msgid "Key saved"
 msgstr "密钥已保存"
 
@@ -20995,10 +20959,6 @@ msgstr "主网"
 #: src/ui/bybit/mod.rs
 msgid "No answer yet."
 msgstr "尚无响应。"
-
-#: src/ui/bybit/mod.rs
-msgid "No Bybit key yet"
-msgstr "尚无 Bybit 密钥"
 
 #: src/ui/bybit/mod.rs
 msgid "No coin holds a balance."
@@ -21028,17 +20988,9 @@ msgstr "关闭（任意地址）"
 msgid "On"
 msgstr "开启"
 
-#: src/ui/settings/api_keys.rs
-msgid "Open the Bybit API documentation"
-msgstr "打开 Bybit API 文档"
-
 #: src/ui/bybit/mod.rs
 msgid "Permissions"
 msgstr "权限"
-
-#: src/ui/settings/window.rs
-msgid "Read your Bybit balance, positions and open orders with an API key."
-msgstr "使用 API 密钥读取您的 Bybit 余额、持仓和未成交订单。"
 
 #: src/ui/bybit/mod.rs
 msgid "Reading the account…"
@@ -21546,3 +21498,60 @@ msgstr "保留 Svechka Sync 发送的内容"
 msgid "this computer has not been set up for Svechka Sync"
 msgstr "本机尚未设置为使用 Svechka Sync"
 
+#: src/ui/bybit/mod.rs
+msgid "Add a read-only {venue} API key in Settings ▸ API keys to see the balance, the positions and the open orders here."
+msgstr "在“设置 ▸ API 密钥”中添加 {venue} 的只读 API 密钥，即可在此查看余额、持仓和未成交订单。"
+
+#: src/service/market/venue_account.rs
+msgid "Add an API key for this exchange in Settings ▸ API keys."
+msgstr "在“设置 ▸ API 密钥”中添加此交易所的 API 密钥。"
+
+#: src/ui/bybit/mod.rs
+msgid "Exchange Account"
+msgstr "交易所账户"
+
+msgstr "交易所"
+
+#: src/ui/bybit/mod.rs
+msgid "No {venue} key yet"
+msgstr "尚无 {venue} 密钥"
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the {venue} API documentation"
+msgstr "打开 {venue} API 文档"
+
+#: src/ui/settings/api_keys.rs
+msgid "Passphrase"
+msgstr "口令"
+
+#: src/ui/settings/window.rs
+msgid "Read your balance, positions and open orders from an exchange with a read-only API key."
+msgstr "使用只读 API 密钥读取交易所的余额、持仓和未成交订单。"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange could not be reached: {error}"
+msgstr "无法连接交易所：{error}"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange refused the request ({code}): {message}"
+msgstr "交易所拒绝了请求（{code}）：{message}"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange refused the request from this region (HTTP 403). It does not serve every country."
+msgstr "交易所拒绝了来自该地区的请求（HTTP 403）。该服务并非在所有国家都可用。"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange sent an answer Svechka could not read: {error}"
+msgstr "交易所返回了 Svechka 无法读取的响应：{error}"
+
+#: src/ui/settings/api_keys.rs
+msgid "The passphrase chosen when the key was created; OKX asks for it with every request."
+msgstr "创建密钥时设置的口令；OKX 每次请求都会要求提供。"
+
+#: src/ui/settings/api_keys.rs
+msgid "{venue} key removed. Its account page is empty until a key is added."
+msgstr "{venue} 密钥已删除。在添加密钥之前，该账户页为空。"
+
+#: src/ui/settings/window.rs
+msgid "API keys"
+msgstr "API 密钥"

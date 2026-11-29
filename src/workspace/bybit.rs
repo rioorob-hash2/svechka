@@ -1,29 +1,28 @@
-//! The Bybit account on a tab's charts: one read of the account for the whole workspace, and each
-//! chart's levels of the market it shows.
+//! An exchange account on a tab's charts: one read of the account for the whole workspace, and
+//! each chart's levels of the market it shows.
 //!
 //! The account is the person's, not a chart's, so the read belongs to the workspace: one worker
 //! reads it, and every chart in the tab takes its own market's levels from the one answer. A chart
 //! of a market the account holds nothing on draws nothing, which is why the levels are filtered by
 //! the chart's market rather than shown everywhere: only what is really there reaches a chart.
 //!
-//! The read is [`BybitReadClient::from_saved`] and a signed GET behind it; nothing here sends an
-//! order. Two settings steer it, and both are the account tab's: whether the account is shown on
-//! the charts at all, and which network it is read from.
+//! Which exchange is read, and whether mainnet or testnet, are the account panel's settings, read
+//! every frame: a chart that is already open follows a change the moment it is made. The read is a
+//! signed GET whatever the exchange is; nothing here sends an order.
 //!
-//! [`REFRESH`] is the account tab's own fifteen seconds, and `bybit_account::CACHE_TTL` is the
-//! same fifteen seconds, so a read started just after the tab's own read is answered from the
-//! shared cache: the account is not asked twice for the same answer.
+//! [`REFRESH`] is the panel's own fifteen seconds, and [`venue_account::CACHE_TTL`] is the same
+//! fifteen seconds, so a read started just after the panel's own read is answered from the shared
+//! cache: the account is not asked twice for the same answer.
 //!
-//! Nothing is said about a failure. No key, a region Bybit refuses, a request that did not arrive:
-//! all of them leave no answer, and no answer draws no line. The account page is where a person
-//! looks for the reason.
+//! Nothing is said about a failure. No key, a region the exchange refuses, a request that did not
+//! arrive: all of them leave no answer, and no answer draws no line. The account page is where a
+//! person looks for the reason.
 
 use crate::model::DataSource;
-use crate::service::keychain::bybit_keys;
-use crate::service::market::bybit_account::{
-    AccountSnapshot, BybitAccountError, BybitEnvironment, BybitReadClient, ENVIRONMENT_SETTING,
+use crate::service::market::account_levels::{self, AccountLevel, SHOW_ON_CHART_SETTING};
+use crate::service::market::venue_account::{
+    self, AccountError, AccountSnapshot, Network, VENUE_SETTING, Venue,
 };
-use crate::service::market::bybit_levels::{self, AccountLevel, SHOW_ON_CHART_SETTING};
 use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
 use crate::store::frame_cache::ChangeCached;
@@ -31,52 +30,55 @@ use eframe::egui;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-/// How often the charts' copy of the account is read, matching the account tab.
+/// How often the charts' copy of the account is read, matching the account panel.
 const REFRESH: Duration = Duration::from_secs(15);
 
-/// The account tab's two settings, as a chart reads them.
+/// The account panel's settings, as a chart reads them.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 struct Preferences {
     /// "Show the account on the chart", on until the person says otherwise.
     show_on_chart: bool,
-    environment: BybitEnvironment,
+    venue: Venue,
+    network: Network,
 }
 
 impl Default for Preferences {
     fn default() -> Self {
         Self {
             show_on_chart: true,
-            environment: BybitEnvironment::default(),
+            venue: Venue::default(),
+            network: Network::default(),
         }
     }
 }
 
-/// The account on this workspace's charts: the person's two switches, the last answer, and the one
-/// read in flight.
+/// The account on this workspace's charts: the person's switches, the last answer, and the one read
+/// in flight.
 #[derive(Default)]
 pub(in crate::workspace) struct AccountOnCharts {
-    /// The account tab's settings, read again only after the database changed: a frame compares
-    /// the database's stamp instead of running two reads of its own.
+    /// The panel's settings, read again only after the database changed: a frame compares the
+    /// database's stamp instead of running reads of its own.
     preferences: ChangeCached<Preferences>,
-    /// "Show the account on the chart", as the account tab keeps it.
+    /// "Show the account on the chart", as the panel keeps it.
     enabled: bool,
-    /// Mainnet or testnet, as the account tab keeps it: the two are two accounts.
-    environment: BybitEnvironment,
+    /// The exchange and the network the answer came from.
+    venue: Venue,
+    network: Network,
     /// The last answer, shared with every chart that asks for its levels. `None` before the first
     /// answer and after any failure.
     snapshot: Option<Arc<AccountSnapshot>>,
     /// The read in flight. One at a time: a second would only cost a second request.
-    pending: Option<Pending<Result<AccountSnapshot, BybitAccountError>>>,
+    pending: Option<Pending<Result<AccountSnapshot, AccountError>>>,
     /// When the last read started, for the fifteen-second rhythm.
     last_started: Option<Instant>,
 }
 
 impl AccountOnCharts {
-    /// Follows the account tab's settings, takes the answer a read ended with, and starts the next
-    /// read when its turn comes.
+    /// Follows the panel's settings, takes the answer a read ended with, and starts the next read
+    /// when its turn comes.
     pub(in crate::workspace) fn tick(&mut self, store: &SharedStore, ctx: &egui::Context) {
-        // The account tab writes both of these, so they are followed every frame: a chart that is
-        // already open follows a change the moment it is made.
+        // The panel writes these, so they are followed every frame: a chart that is already open
+        // follows a change the moment it is made.
         let preferences = store
             .lock()
             .ok()
@@ -84,22 +86,28 @@ impl AccountOnCharts {
                 let stamp = store.change_stamp();
                 *self.preferences.get(stamp, || Preferences {
                     show_on_chart: store.setting::<bool>(SHOW_ON_CHART_SETTING).unwrap_or(true),
-                    environment: store
-                        .setting::<String>(ENVIRONMENT_SETTING)
+                    venue: store
+                        .setting::<String>(VENUE_SETTING)
                         .as_deref()
-                        .and_then(BybitEnvironment::parse)
+                        .and_then(Venue::parse)
+                        .unwrap_or_default(),
+                    network: store
+                        .setting::<String>(venue_account::NETWORK_SETTING)
+                        .as_deref()
+                        .and_then(Network::parse)
                         .unwrap_or_default(),
                 })
             })
             .unwrap_or_default();
-        // The other network is another account: the answer of the one before is no answer at all,
-        // and the next read starts now rather than on the old answer's clock.
-        if preferences.environment != self.environment {
+        // Another exchange or another network is another account: the answer of the one before is
+        // no answer at all, and the next read starts now rather than on the old answer's clock.
+        if preferences.venue != self.venue || preferences.network != self.network {
             self.snapshot = None;
             self.last_started = None;
         }
         self.enabled = preferences.show_on_chart;
-        self.environment = preferences.environment;
+        self.venue = preferences.venue;
+        self.network = preferences.network;
 
         self.poll();
 
@@ -137,15 +145,12 @@ impl AccountOnCharts {
     /// rather than once per frame.
     fn start(&mut self, ctx: &egui::Context) {
         self.last_started = Some(Instant::now());
-        if !bybit_keys::configured() {
-            return;
-        }
-        let Ok(client) = BybitReadClient::from_saved(self.environment) else {
-            // No key after all: there is nothing to read.
+        let Ok(client) = venue_account::client(self.venue, self.network) else {
+            // No key: there is nothing to read.
             return;
         };
         self.pending = Some(work_queue::start(Some(ctx), move || {
-            client.snapshot_cached(Instant::now(), false)
+            venue_account::snapshot_cached(client.as_ref(), Instant::now(), false)
         }));
     }
 
@@ -162,7 +167,13 @@ impl AccountOnCharts {
         let Some(snapshot) = &self.snapshot else {
             return Vec::new();
         };
-        bybit_levels::levels(snapshot, source, symbol)
+        account_levels::levels(snapshot, source, symbol)
+    }
+
+    /// The venues the panel offers, so a workspace test can name them.
+    #[cfg(test)]
+    pub(in crate::workspace) fn venues() -> &'static [Venue] {
+        &Venue::ALL
     }
 
     /// The state after an answer, for the tests: no store and no read.
@@ -170,6 +181,8 @@ impl AccountOnCharts {
     fn with(snapshot: AccountSnapshot, enabled: bool) -> Self {
         Self {
             enabled,
+            venue: snapshot.venue,
+            network: snapshot.network,
             snapshot: Some(Arc::new(snapshot)),
             ..Self::default()
         }
@@ -179,15 +192,15 @@ impl AccountOnCharts {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::service::market::account_levels::LevelKind;
     use crate::service::market::bybit_account::fixtures;
-    use crate::service::market::bybit_account::{
-        ApiKeyInfo, WalletBalance, parse_orders, parse_positions,
-    };
-    use crate::service::market::bybit_levels::LevelKind;
+    use crate::service::market::bybit_account::{parse_orders, parse_positions};
+    use crate::service::market::venue_account::{ApiKeyInfo, WalletBalance};
 
     fn account(positions: &str, orders: &str) -> AccountSnapshot {
         AccountSnapshot {
-            environment: BybitEnvironment::Mainnet,
+            venue: Venue::Bybit,
+            network: Network::Mainnet,
             wallet: WalletBalance::default(),
             positions: parse_positions(positions).expect("positions"),
             orders: parse_orders(orders).expect("orders"),
@@ -238,5 +251,13 @@ mod tests {
         charts.snapshot = None;
         assert!(charts.levels(DataSource::Binance, "BTCUSDT").is_empty());
         assert!(charts.levels(DataSource::Bybit, "BTCUSDT").is_empty());
+    }
+
+    #[test]
+    fn every_venue_the_panel_offers_can_be_read() {
+        assert_eq!(
+            AccountOnCharts::venues(),
+            [Venue::Bybit, Venue::Binance, Venue::Okx]
+        );
     }
 }

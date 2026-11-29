@@ -455,26 +455,26 @@ fn with_account(harness: &mut Harness) {
     harness
         .card
         .set_account_levels(vec![
-            crate::service::market::bybit_levels::AccountLevel {
-                kind: crate::service::market::bybit_levels::LevelKind::Entry,
+            crate::service::market::account_levels::AccountLevel {
+                kind: crate::service::market::account_levels::LevelKind::Entry,
                 price: 240.0,
-                side: crate::service::market::bybit_levels::LevelSide::Buy,
+                side: crate::service::market::account_levels::LevelSide::Buy,
                 qty: 0.0,
                 coin: "BTC".to_owned(),
                 pnl: Some(12.5),
             },
-            crate::service::market::bybit_levels::AccountLevel {
-                kind: crate::service::market::bybit_levels::LevelKind::Liquidation,
+            crate::service::market::account_levels::AccountLevel {
+                kind: crate::service::market::account_levels::LevelKind::Liquidation,
                 price: 215.0,
-                side: crate::service::market::bybit_levels::LevelSide::Buy,
+                side: crate::service::market::account_levels::LevelSide::Buy,
                 qty: 0.0,
                 coin: "BTC".to_owned(),
                 pnl: None,
             },
-            crate::service::market::bybit_levels::AccountLevel {
-                kind: crate::service::market::bybit_levels::LevelKind::Limit,
+            crate::service::market::account_levels::AccountLevel {
+                kind: crate::service::market::account_levels::LevelKind::Limit,
                 price: 245.0,
-                side: crate::service::market::bybit_levels::LevelSide::Sell,
+                side: crate::service::market::account_levels::LevelSide::Sell,
                 qty: 0.5,
                 coin: "BTC".to_owned(),
                 pnl: None,

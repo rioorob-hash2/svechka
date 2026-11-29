@@ -14,10 +14,10 @@ use crate::platform;
 use crate::service::keychain::api_keys::{
     AlpacaCredentialsStore, CoinMarketCapKeyStore, OandaCredentialsStore,
 };
-use crate::service::keychain::bybit_keys::BybitCredentialsStore;
 use crate::service::surfer::SurferKeyStore;
 use crate::ui::icons::{self, Icon};
 use crate::ui::kit::{Tone, time_text::relative_time};
+use crate::service::market::venue_account::Venue;
 use crate::ui::settings::api_keys::{self, ApiKeysState};
 use crate::ui::settings::mcp::{self, McpSettingsInput, McpSettingsState};
 use crate::ui::settings::storage::{self, StorageAction, StorageState};
@@ -92,7 +92,7 @@ impl SettingsSection {
             Self::Brokers => tr!("Brokers"),
             Self::CoinMarketCap => "CoinMarketCap",
             Self::Surfer => "Surfer",
-            Self::Bybit => "Bybit",
+            Self::Bybit => tr!("API keys"),
             Self::Ai => tr!("AI Assistant"),
             Self::Notifications => tr!("Notifications"),
             Self::Webhooks => tr!("Webhooks"),
@@ -542,15 +542,18 @@ pub fn show(
             );
         }
         SettingsSection::Bybit => {
-            let store = BybitCredentialsStore::shared();
             page_shell(
                 &mut page,
                 section,
-                tr!("Read your Bybit balance, positions and open orders with an API key."),
-                |ui| api_keys::bybit_body(ui, &mut state.api_keys, store),
+                tr!("Read your balance, positions and open orders from an exchange with a read-only API key."),
+                |ui| {
+                    for venue in Venue::ALL {
+                        api_keys::exchange_body(ui, &mut state.api_keys, venue);
+                        ui.add_space(18.0);
+                    }
+                },
             );
-        }
-        SettingsSection::Ai => {
+        }        SettingsSection::Ai => {
             let mut ai_actions = Vec::new();
             page_shell(
                 &mut page,

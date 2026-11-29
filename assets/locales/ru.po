@@ -22834,41 +22834,9 @@ msgstr "Рынок на дату: {price} ({deviation})"
 msgid "{environment} · updated {time} · every 15 seconds"
 msgstr "{environment} · обновлено {time} · каждые 15 секунд"
 
-#: src/service/market/bybit_account.rs
-msgid "Add a Bybit API key in Settings ▸ Bybit."
-msgstr "Добавьте ключ Bybit API в Настройках ▸ Bybit."
-
-#: src/ui/bybit/mod.rs
-msgid "Add a read-only API key in Settings ▸ Bybit to see the balance, the positions and the open orders here."
-msgstr "Добавьте ключ API только для чтения в Настройках ▸ Bybit, чтобы видеть здесь баланс, позиции и открытые ордера."
-
 #: src/ui/settings/api_keys.rs
 msgid "API Secret"
 msgstr "Секрет API"
-
-#: src/ui/bybit/mod.rs
-msgid "Bybit Account"
-msgstr "Счёт Bybit"
-
-#: src/ui/settings/api_keys.rs
-msgid "Bybit API key"
-msgstr "Ключ Bybit API"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit could not be reached: {error}"
-msgstr "Не удалось связаться с Bybit: {error}"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit refused the request ({code}): {message}"
-msgstr "Bybit отклонил запрос ({code}): {message}"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit refused the request from this region (HTTP 403). It does not serve every country."
-msgstr "Bybit отклонил запрос из этого региона (HTTP 403). Он доступен не во всех странах."
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit sent an answer Svechka could not read: {error}"
-msgstr "Bybit прислал ответ, который Svechka не смог прочитать: {error}"
 
 #: src/ui/bybit/mod.rs
 msgid "Coin"
@@ -22887,10 +22855,6 @@ msgid "IP whitelist"
 msgstr "Белый список IP"
 
 #: src/ui/settings/api_keys.rs
-msgid "Key removed. The Bybit account tab is empty until a key is added."
-msgstr "Ключ удалён. Вкладка счёта Bybit пуста, пока не добавлен ключ."
-
-#: src/ui/settings/api_keys.rs
 msgid "Key saved"
 msgstr "Ключ сохранён"
 
@@ -22905,10 +22869,6 @@ msgstr "Mainnet"
 #: src/ui/bybit/mod.rs
 msgid "No answer yet."
 msgstr "Ответа пока нет."
-
-#: src/ui/bybit/mod.rs
-msgid "No Bybit key yet"
-msgstr "Ключа Bybit пока нет"
 
 #: src/ui/bybit/mod.rs
 msgid "No coin holds a balance."
@@ -22938,17 +22898,9 @@ msgstr "Выключен (любой адрес)"
 msgid "On"
 msgstr "Включён"
 
-#: src/ui/settings/api_keys.rs
-msgid "Open the Bybit API documentation"
-msgstr "Открыть документацию Bybit API"
-
 #: src/ui/bybit/mod.rs
 msgid "Permissions"
 msgstr "Разрешения"
-
-#: src/ui/settings/window.rs
-msgid "Read your Bybit balance, positions and open orders with an API key."
-msgstr "Читайте баланс, позиции и открытые ордера Bybit с помощью ключа API."
 
 #: src/ui/bybit/mod.rs
 msgid "Reading the account…"
@@ -23520,3 +23472,60 @@ msgstr "сохранить полученное от Svechka Sync"
 msgid "this computer has not been set up for Svechka Sync"
 msgstr "этот компьютер не настроен для Svechka Sync"
 
+#: src/ui/bybit/mod.rs
+msgid "Add a read-only {venue} API key in Settings ▸ API keys to see the balance, the positions and the open orders here."
+msgstr "Добавьте API-ключ {venue} только для чтения в Настройках ▸ API-ключи, чтобы видеть здесь баланс, позиции и открытые ордера."
+
+#: src/service/market/venue_account.rs
+msgid "Add an API key for this exchange in Settings ▸ API keys."
+msgstr "Добавьте API-ключ для этой биржи в Настройках ▸ API-ключи."
+
+#: src/ui/bybit/mod.rs
+msgid "Exchange Account"
+msgstr "Счёт биржи"
+
+msgstr "Биржи"
+
+#: src/ui/bybit/mod.rs
+msgid "No {venue} key yet"
+msgstr "Ключа {venue} пока нет"
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the {venue} API documentation"
+msgstr "Открыть документацию {venue} API"
+
+#: src/ui/settings/api_keys.rs
+msgid "Passphrase"
+msgstr "Парольная фраза"
+
+#: src/ui/settings/window.rs
+msgid "Read your balance, positions and open orders from an exchange with a read-only API key."
+msgstr "Читайте баланс, позиции и открытые ордера с биржи с помощью API-ключа только для чтения."
+
+#: src/service/market/venue_account.rs
+msgid "The exchange could not be reached: {error}"
+msgstr "Не удалось связаться с биржей: {error}"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange refused the request ({code}): {message}"
+msgstr "Биржа отклонила запрос ({code}): {message}"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange refused the request from this region (HTTP 403). It does not serve every country."
+msgstr "Биржа отклонила запрос из этого региона (HTTP 403). Она доступна не во всех странах."
+
+#: src/service/market/venue_account.rs
+msgid "The exchange sent an answer Svechka could not read: {error}"
+msgstr "Биржа прислала ответ, который Svechka не смог прочитать: {error}"
+
+#: src/ui/settings/api_keys.rs
+msgid "The passphrase chosen when the key was created; OKX asks for it with every request."
+msgstr "Парольная фраза, заданная при создании ключа; OKX требует её в каждом запросе."
+
+#: src/ui/settings/api_keys.rs
+msgid "{venue} key removed. Its account page is empty until a key is added."
+msgstr "Ключ {venue} удалён. Страница счёта пуста, пока не добавлен ключ."
+
+#: src/ui/settings/window.rs
+msgid "API keys"
+msgstr "API-ключи"

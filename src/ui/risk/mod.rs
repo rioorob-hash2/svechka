@@ -12,10 +12,9 @@ mod tests;
 use crate::host::risk::ChartLink;
 use crate::i18n::tr;
 use crate::model::risk::{self, Direction, Instrument, RiskError, TradeResult};
-use crate::service::keychain::bybit_keys;
-use crate::service::market::bybit_account::{
-    BybitEnvironment, BybitReadClient, ENVIRONMENT_SETTING,
-};
+use crate::service::keychain::exchange_keys;
+use crate::service::market::bybit_account::BybitAccount;
+use crate::service::market::venue_account::{NETWORK_SETTING, Network, Venue};
 use crate::service::watchlist_quotes::WatchlistQuoteBook;
 use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
@@ -146,7 +145,7 @@ impl RiskTab {
             kit::status_badge(ui, tr!("Read-only"), kit::Tone::Neutral);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.add_space(12.0);
-                if !bybit_keys::configured()
+                if !exchange_keys::configured(Venue::Bybit)
                     && kit::push_button(ui, Some(Icon::Key), tr!("Add a Bybit key…"), true)
                         .clicked()
                 {
@@ -287,7 +286,7 @@ impl RiskTab {
                 self.entry = number_text(price);
             }
             let equity_busy = self.equity.as_ref().is_some_and(Pending::is_pending);
-            let equity_enabled = bybit_keys::configured() && !equity_busy;
+            let equity_enabled = exchange_keys::configured(Venue::Bybit) && !equity_busy;
             let label = if equity_busy {
                 tr!("Reading the balance…")
             } else {
@@ -574,12 +573,12 @@ impl RiskTab {
             .store
             .lock()
             .ok()
-            .and_then(|store| store.setting::<String>(ENVIRONMENT_SETTING))
-            .and_then(|name| BybitEnvironment::parse(&name))
+            .and_then(|store| store.setting::<String>(NETWORK_SETTING))
+            .and_then(|name| Network::parse(&name))
             .unwrap_or_default();
         self.equity_error = None;
         self.equity = Some(work_queue::start(Some(ctx), move || {
-            BybitReadClient::from_saved(environment)
+            BybitAccount::from_saved(environment)
                 .and_then(|client| client.wallet_balance())
                 .map(|wallet| wallet.total_equity)
                 .map_err(|error| error.to_string())

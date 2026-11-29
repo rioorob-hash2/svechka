@@ -21124,41 +21124,9 @@ msgstr "Precio de mercado de ese día: {price} ({deviation})"
 msgid "{environment} · updated {time} · every 15 seconds"
 msgstr "{environment} · actualizado {time} · cada 15 segundos"
 
-#: src/service/market/bybit_account.rs
-msgid "Add a Bybit API key in Settings ▸ Bybit."
-msgstr "Añada una clave de API de Bybit en Ajustes ▸ Bybit."
-
-#: src/ui/bybit/mod.rs
-msgid "Add a read-only API key in Settings ▸ Bybit to see the balance, the positions and the open orders here."
-msgstr "Añada una clave de API de solo lectura en Ajustes ▸ Bybit para ver aquí el saldo, las posiciones y las órdenes abiertas."
-
 #: src/ui/settings/api_keys.rs
 msgid "API Secret"
 msgstr "Secreto de API"
-
-#: src/ui/bybit/mod.rs
-msgid "Bybit Account"
-msgstr "Cuenta de Bybit"
-
-#: src/ui/settings/api_keys.rs
-msgid "Bybit API key"
-msgstr "Clave de API de Bybit"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit could not be reached: {error}"
-msgstr "No se pudo contactar con Bybit: {error}"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit refused the request ({code}): {message}"
-msgstr "Bybit rechazó la solicitud ({code}): {message}"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit refused the request from this region (HTTP 403). It does not serve every country."
-msgstr "Bybit rechazó la solicitud desde esta región (HTTP 403). No está disponible en todos los países."
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit sent an answer Svechka could not read: {error}"
-msgstr "Bybit envió una respuesta que Svechka no pudo leer: {error}"
 
 #: src/ui/bybit/mod.rs
 msgid "Coin"
@@ -21177,10 +21145,6 @@ msgid "IP whitelist"
 msgstr "Lista blanca de IP"
 
 #: src/ui/settings/api_keys.rs
-msgid "Key removed. The Bybit account tab is empty until a key is added."
-msgstr "Clave eliminada. La pestaña de la cuenta de Bybit queda vacía hasta que se añada una clave."
-
-#: src/ui/settings/api_keys.rs
 msgid "Key saved"
 msgstr "Clave guardada"
 
@@ -21195,10 +21159,6 @@ msgstr "Mainnet"
 #: src/ui/bybit/mod.rs
 msgid "No answer yet."
 msgstr "Aún no hay respuesta."
-
-#: src/ui/bybit/mod.rs
-msgid "No Bybit key yet"
-msgstr "Aún no hay clave de Bybit"
 
 #: src/ui/bybit/mod.rs
 msgid "No coin holds a balance."
@@ -21228,17 +21188,9 @@ msgstr "Desactivada (cualquier dirección)"
 msgid "On"
 msgstr "Activada"
 
-#: src/ui/settings/api_keys.rs
-msgid "Open the Bybit API documentation"
-msgstr "Abrir la documentación de la API de Bybit"
-
 #: src/ui/bybit/mod.rs
 msgid "Permissions"
 msgstr "Permisos"
-
-#: src/ui/settings/window.rs
-msgid "Read your Bybit balance, positions and open orders with an API key."
-msgstr "Lea su saldo, posiciones y órdenes abiertas de Bybit con una clave de API."
 
 #: src/ui/bybit/mod.rs
 msgid "Reading the account…"
@@ -21748,3 +21700,60 @@ msgstr "conservar lo que ha enviado Svechka Sync"
 msgid "this computer has not been set up for Svechka Sync"
 msgstr "este ordenador no se ha configurado para Svechka Sync"
 
+#: src/ui/bybit/mod.rs
+msgid "Add a read-only {venue} API key in Settings ▸ API keys to see the balance, the positions and the open orders here."
+msgstr "Añade una clave de API de solo lectura de {venue} en Ajustes ▸ Claves de API para ver aquí el saldo, las posiciones y las órdenes abiertas."
+
+#: src/service/market/venue_account.rs
+msgid "Add an API key for this exchange in Settings ▸ API keys."
+msgstr "Añade una clave de API para este exchange en Ajustes ▸ Claves de API."
+
+#: src/ui/bybit/mod.rs
+msgid "Exchange Account"
+msgstr "Cuenta de exchange"
+
+msgstr "Exchanges"
+
+#: src/ui/bybit/mod.rs
+msgid "No {venue} key yet"
+msgstr "Aún no hay clave de {venue}"
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the {venue} API documentation"
+msgstr "Abrir la documentación de la API de {venue}"
+
+#: src/ui/settings/api_keys.rs
+msgid "Passphrase"
+msgstr "Frase de contraseña"
+
+#: src/ui/settings/window.rs
+msgid "Read your balance, positions and open orders from an exchange with a read-only API key."
+msgstr "Lee tu saldo, posiciones y órdenes abiertas de un exchange con una clave de API de solo lectura."
+
+#: src/service/market/venue_account.rs
+msgid "The exchange could not be reached: {error}"
+msgstr "No se pudo contactar con el exchange: {error}"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange refused the request ({code}): {message}"
+msgstr "El exchange rechazó la solicitud ({code}): {message}"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange refused the request from this region (HTTP 403). It does not serve every country."
+msgstr "El exchange rechazó la solicitud desde esta región (HTTP 403). No está disponible en todos los países."
+
+#: src/service/market/venue_account.rs
+msgid "The exchange sent an answer Svechka could not read: {error}"
+msgstr "El exchange envió una respuesta que Svechka no pudo leer: {error}"
+
+#: src/ui/settings/api_keys.rs
+msgid "The passphrase chosen when the key was created; OKX asks for it with every request."
+msgstr "La frase de contraseña elegida al crear la clave; OKX la pide en cada solicitud."
+
+#: src/ui/settings/api_keys.rs
+msgid "{venue} key removed. Its account page is empty until a key is added."
+msgstr "Clave de {venue} eliminada. Su página de cuenta queda vacía hasta que se añada una clave."
+
+#: src/ui/settings/window.rs
+msgid "API keys"
+msgstr "Claves de API"

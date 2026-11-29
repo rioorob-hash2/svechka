@@ -12,9 +12,9 @@ use crate::service::keychain::api_keys::{
     AlpacaCredentials, AlpacaCredentialsStore, CoinMarketCapKeyStore, CredentialPair,
     CredentialsStore, OandaCredentials, OandaCredentialsStore,
 };
-use crate::service::keychain::bybit_keys::{
-    BybitCredentials, BybitCredentialsStore, mask_key,
-};
+use crate::service::keychain::exchange_keys;
+use crate::service::keychain::exchange_keys::{ExchangeCredentials, mask_key};
+use crate::service::market::venue_account::Venue;
 use crate::service::surfer::{self, SurferKeyStore, SurferLicenseState};
 use crate::service::work_queue::{self, Pending};
 use crate::ui::icons::{self, Icon};
@@ -70,7 +70,22 @@ pub struct ApiKeysState {
     pub oanda: OandaForm,
     pub cmc: CmcForm,
     pub surfer: SurferForm,
-    pub bybit: BybitForm,
+    /// One form per exchange, made the first time its card is drawn.
+    exchanges: Vec<ExchangeForm>,
+}
+
+impl ApiKeysState {
+    /// The card of one exchange, made the first time it is drawn.
+    pub fn exchange_form(&mut self, venue: Venue) -> &mut ExchangeForm {
+        let index = match self.exchanges.iter().position(|form| form.venue == venue) {
+            Some(index) => index,
+            None => {
+                self.exchanges.push(ExchangeForm::new(venue));
+                self.exchanges.len() - 1
+            }
+        };
+        &mut self.exchanges[index]
+    }
 }
 
 pub trait CredentialFormCopy: CredentialPair + PartialEq + Send + 'static {
@@ -683,14 +698,19 @@ pub fn coinmarketcap_body(
     );
 }
 
-// MARK: Bybit
+// MARK: Exchange keys
 
-/// The Bybit key: two fields that are saved together, and the saved key's ends shown back so a
-/// person can tell which key is in use. The key is for reading an account; nothing here trades.
-#[derive(Default)]
-pub struct BybitForm {
+/// One exchange's key: the fields it needs, saved together, and the saved key's ends shown back so
+/// a person can tell which key is in use. The key is for reading an account; nothing here trades.
+///
+/// OKX asks for a passphrase beside the key and its secret; the others have none, and the field is
+/// not shown for them. A venue's form keeps its venue, so a card drawn twice a frame saves into the
+/// same exchange it belongs to.
+pub struct ExchangeForm {
+    venue: Venue,
     pub api_key: String,
     pub api_secret: String,
+    pub passphrase: String,
     loaded: bool,
     pub configured: bool,
     /// The saved key's first and last four characters, never the key.
@@ -698,12 +718,26 @@ pub struct BybitForm {
     pub status: Option<StatusMessage>,
 }
 
-impl BybitForm {
-    pub fn load(&mut self, store: &BybitCredentialsStore) {
+impl ExchangeForm {
+    fn new(venue: Venue) -> Self {
+        Self {
+            venue,
+            api_key: String::new(),
+            api_secret: String::new(),
+            passphrase: String::new(),
+            loaded: false,
+            configured: false,
+            mask: String::new(),
+            status: None,
+        }
+    }
+
+    pub fn load(&mut self) {
         if self.loaded {
             return;
         }
         self.loaded = true;
+        let store = exchange_keys::store(self.venue);
         self.configured = store.is_configured();
         if self.configured {
             // Reading the saved key can raise the platform's own prompt; asking only when one
@@ -712,8 +746,11 @@ impl BybitForm {
         }
     }
 
+    /// A key is saved only whole: every field the exchange needs is filled.
     pub fn can_save(&self) -> bool {
-        !self.api_key.trim().is_empty() && !self.api_secret.trim().is_empty()
+        !self.api_key.trim().is_empty()
+            && !self.api_secret.trim().is_empty()
+            && (!self.venue.needs_passphrase() || !self.passphrase.trim().is_empty())
     }
 
     pub fn badge(&self) -> (&'static str, Tone) {
@@ -733,45 +770,52 @@ impl BybitForm {
         }
     }
 
-    pub fn save(&mut self, store: &BybitCredentialsStore) {
-        let key = BybitCredentials {
+    pub fn save(&mut self) {
+        let store = exchange_keys::store(self.venue);
+        let key = ExchangeCredentials {
             api_key: self.api_key.clone(),
             api_secret: self.api_secret.clone(),
+            passphrase: self.passphrase.clone(),
         };
         self.status = Some(match store.save(&key) {
             Ok(()) => {
                 // The account tab must not show the previous key's balance.
-                crate::service::market::bybit_account::forget_cache();
+                crate::service::market::venue_account::forget_cache();
                 self.mask = mask_key(&key.api_key);
                 self.configured = true;
                 // A secret does not sit in a field once it is saved.
                 self.api_key.clear();
                 self.api_secret.clear();
+                self.passphrase.clear();
                 StatusMessage::saved_securely()
             }
             Err(error) => StatusMessage::error(tr!("Could not save: {error}", error = error.0)),
         });
     }
 
-    pub fn remove(&mut self, store: &BybitCredentialsStore) {
-        self.status = Some(match store.save(&BybitCredentials::default()) {
+    pub fn remove(&mut self) {
+        let store = exchange_keys::store(self.venue);
+        self.status = Some(match store.save(&ExchangeCredentials::default()) {
             Ok(()) => {
-                crate::service::market::bybit_account::forget_cache();
+                crate::service::market::venue_account::forget_cache();
                 self.mask.clear();
                 self.configured = false;
-                StatusMessage::ok(tr!("Key removed. The Bybit account tab is empty until a key is added.").to_owned())
+                StatusMessage::ok(tr!(
+                    "{venue} key removed. Its account page is empty until a key is added.",
+                    venue = self.venue.label()
+                ))
             }
-            Err(error) => StatusMessage::error(tr!(
-                "Could not remove the key: {error}",
-                error = error.0
-            )),
+            Err(error) => {
+                StatusMessage::error(tr!("Could not remove the key: {error}", error = error.0))
+            }
         });
     }
 }
 
-pub fn bybit_body(ui: &mut egui::Ui, state: &mut ApiKeysState, store: &BybitCredentialsStore) {
-    let form = &mut state.bybit;
-    form.load(store);
+/// One exchange's card: its key fields, the buttons, and the note about what the key may do.
+pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) {
+    let form = state.exchange_form(venue);
+    form.load();
     let (text, tone) = form.badge();
     kit::status_badge(ui, text, tone);
     ui.add_space(6.0);
@@ -782,21 +826,25 @@ pub fn bybit_body(ui: &mut egui::Ui, state: &mut ApiKeysState, store: &BybitCred
         theme::text_secondary(),
     ));
     ui.add_space(14.0);
-    section(ui, tr!("Bybit API key"), None, |ui| {
+    // The card's title is the exchange's own name, and the section it sits in is drawn by the page.
+    let title = format!("{} API key", venue.label());
+    section(ui, &title, None, |ui| {
         card(ui, |ui| {
             ui.vertical(|ui| {
+                let key_id = format!("{}-api-key", venue.name());
                 field(
                     ui,
-                    "bybit-api-key",
+                    &key_id,
                     tr!("API Key"),
                     Some(crate::platform::credential_stored_hint()),
                     "",
                     &mut form.api_key,
                     false,
                 );
+                let secret_id = format!("{}-api-secret", venue.name());
                 field(
                     ui,
-                    "bybit-api-secret",
+                    &secret_id,
                     tr!("API Secret"),
                     Some(tr!(
                         "Shown once when the key is created; Svechka keeps it in the system's secure storage and never shows it."
@@ -805,14 +853,28 @@ pub fn bybit_body(ui: &mut egui::Ui, state: &mut ApiKeysState, store: &BybitCred
                     &mut form.api_secret,
                     true,
                 );
+                if venue.needs_passphrase() {
+                    let passphrase_id = format!("{}-api-passphrase", venue.name());
+                    field(
+                        ui,
+                        &passphrase_id,
+                        tr!("Passphrase"),
+                        Some(tr!(
+                            "The passphrase chosen when the key was created; OKX asks for it with every request."
+                        )),
+                        "",
+                        &mut form.passphrase,
+                        true,
+                    );
+                }
             });
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 10.0;
                 if kit::sheet_button(ui, tr!("Save Key"), true, form.can_save()).clicked() {
-                    form.save(store);
+                    form.save();
                 }
                 if form.configured && destructive_button(ui, tr!("Remove Key")).clicked() {
-                    form.remove(store);
+                    form.remove();
                 }
             });
         });
@@ -832,10 +894,17 @@ pub fn bybit_body(ui: &mut egui::Ui, state: &mut ApiKeysState, store: &BybitCred
         None,
     );
     ui.add_space(6.0);
+    let documentation = tr!("Open the {venue} API documentation", venue = venue.label());
     open_button(
         ui,
-        tr!("Open the Bybit API documentation"),
-        "https://bybit-exchange.github.io/docs/v5/guide",
+        &documentation,
+        match venue {
+            Venue::Bybit => "https://bybit-exchange.github.io/docs/v5/guide",
+            Venue::Binance => {
+                "https://developers.binance.com/docs/derivatives/usds-margined-futures/account"
+            }
+            Venue::Okx => "https://www.okx.com/docs-v5/en/",
+        },
     );
 }
 

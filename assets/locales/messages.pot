@@ -566,6 +566,10 @@ msgstr ""
 msgid "API key saved"
 msgstr ""
 
+#: src/ui/settings/window.rs
+msgid "API keys"
+msgstr ""
+
 #: src/ui/webhook/editor.rs
 msgid "API token or key"
 msgstr ""
@@ -733,10 +737,6 @@ msgstr ""
 msgid "Add Webhook"
 msgstr ""
 
-#: src/service/market/bybit_account.rs
-msgid "Add a Bybit API key in Settings ▸ Bybit."
-msgstr ""
-
 #: src/ui/risk/mod.rs
 msgid "Add a Bybit key…"
 msgstr ""
@@ -770,8 +770,8 @@ msgstr ""
 
 #: src/ui/bybit/mod.rs
 msgid ""
-"Add a read-only API key in Settings ▸ Bybit to see the balance, the "
-"positions and the open orders here."
+"Add a read-only {venue} API key in Settings ▸ API keys to see the balance, "
+"the positions and the open orders here."
 msgstr ""
 
 #: src/ui/watchlist/sidebar/content.rs
@@ -804,6 +804,10 @@ msgstr ""
 
 #: src/model/chart/context/mod.rs
 msgid "Add alert on {symbol}…"
+msgstr ""
+
+#: src/service/market/venue_account.rs
+msgid "Add an API key for this exchange in Settings ▸ API keys."
 msgstr ""
 
 #: src/ui/settings/brokers.rs
@@ -2525,7 +2529,7 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
-#: src/service/market/bybit_account.rs
+#: src/service/market/venue_account.rs
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr ""
@@ -2583,19 +2587,6 @@ msgstr ""
 msgid "By {author} · {license}"
 msgstr ""
 
-#: src/ui/settings/api_keys.rs
-msgid "Bybit API key"
-msgstr ""
-
-#: src/ui/bybit/mod.rs
-#: src/ui/workspace/toolbar.rs
-msgid "Bybit Account"
-msgstr ""
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit could not be reached: {error}"
-msgstr ""
-
 #: src/service/watchlist_quotes/provider.rs
 msgid "Bybit error: {message}"
 msgstr ""
@@ -2603,20 +2594,6 @@ msgstr ""
 #: src/service/watchlist_quotes/provider.rs
 msgid ""
 "Bybit refused the request (HTTP 403): it is not available in every country"
-msgstr ""
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit refused the request ({code}): {message}"
-msgstr ""
-
-#: src/service/market/bybit_account.rs
-msgid ""
-"Bybit refused the request from this region (HTTP 403). It does not serve every"
-" country."
-msgstr ""
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit sent an answer Svechka could not read: {error}"
 msgstr ""
 
 #: src/ui/drawing/properties/coordinates.rs
@@ -6267,6 +6244,11 @@ msgstr ""
 msgid "Exchange"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+#: src/ui/workspace/toolbar.rs
+msgid "Exchange Account"
+msgstr ""
+
 #: src/service/portfolio/quotes.rs
 msgid "Exchange rate from {from} to {to} is unavailable."
 msgstr ""
@@ -8369,10 +8351,6 @@ msgid "Key removed. Public API mode is active."
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
-msgid "Key removed. The Bybit account tab is empty until a key is added."
-msgstr ""
-
-#: src/ui/settings/api_keys.rs
 msgid "Key saved"
 msgstr ""
 
@@ -9196,7 +9174,7 @@ msgid "Logs · {range}"
 msgstr ""
 
 #: src/pine_studio/drawer/trades.rs
-#: src/service/market/bybit_account.rs
+#: src/service/market/venue_account.rs
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/pine/report.rs
@@ -9325,7 +9303,7 @@ msgstr ""
 msgid "Main"
 msgstr ""
 
-#: src/service/market/bybit_account.rs
+#: src/service/market/venue_account.rs
 msgid "Mainnet"
 msgstr ""
 
@@ -10192,10 +10170,6 @@ msgstr ""
 msgid "No Allocations"
 msgstr ""
 
-#: src/ui/bybit/mod.rs
-msgid "No Bybit key yet"
-msgstr ""
-
 #: src/ui/portfolio/cards/value_chart.rs
 #: src/ui/portfolio/charts.rs
 msgid "No History Yet"
@@ -10682,6 +10656,10 @@ msgstr ""
 
 #: src/ui/paper/tables.rs
 msgid "No working orders"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "No {venue} key yet"
 msgstr ""
 
 #: src/model/chart/snapshot/studio.rs
@@ -11457,10 +11435,6 @@ msgstr ""
 msgid "Open the Alpaca dashboard"
 msgstr ""
 
-#: src/ui/settings/api_keys.rs
-msgid "Open the Bybit API documentation"
-msgstr ""
-
 #: src/ui/settings/broker_words.rs
 msgid ""
 "Open the Coinbase Developer Platform (portal.cdp.coinbase.com) and sign in."
@@ -11472,6 +11446,10 @@ msgstr ""
 
 #: src/ui/settings/about.rs
 msgid "Open the release page on GitHub"
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the {venue} API documentation"
 msgstr ""
 
 #: src/ui/workspace/empty_state/tiles.rs
@@ -11815,6 +11793,10 @@ msgstr ""
 
 #: src/pine_studio/profiler/marks.rs
 msgid "Partial: the script ran out of time during bar {bars}."
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "Passphrase"
 msgstr ""
 
 #: src/ui/settings/network/mod.rs
@@ -12880,7 +12862,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/ui/settings/window.rs
-msgid "Read your Bybit balance, positions and open orders with an API key."
+msgid ""
+"Read your balance, positions and open orders from an exchange with a read-only"
+" API key."
 msgstr ""
 
 #: src/ui/settings/brokers.rs
@@ -14700,7 +14684,7 @@ msgid ""
 "compare the fingerprint, never click through a warning."
 msgstr ""
 
-#: src/service/market/bybit_account.rs
+#: src/service/market/venue_account.rs
 #: src/ui/trade/fields.rs
 msgid "Sell"
 msgstr ""
@@ -14789,7 +14773,7 @@ msgstr ""
 msgid "Send to webhooks"
 msgstr ""
 
-#: src/service/market/bybit_account.rs
+#: src/service/market/venue_account.rs
 msgid "Sending orders is not available yet."
 msgstr ""
 
@@ -14954,7 +14938,7 @@ msgid "Sharing to {host}"
 msgstr ""
 
 #: src/pine_studio/drawer/trades.rs
-#: src/service/market/bybit_account.rs
+#: src/service/market/venue_account.rs
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/pine/report.rs
@@ -16449,7 +16433,7 @@ msgstr ""
 msgid "Testing…"
 msgstr ""
 
-#: src/service/market/bybit_account.rs
+#: src/service/market/venue_account.rs
 msgid "Testnet"
 msgstr ""
 
@@ -17044,8 +17028,26 @@ msgid ""
 "lost, not the planned risk."
 msgstr ""
 
+#: src/service/market/venue_account.rs
+msgid "The exchange could not be reached: {error}"
+msgstr ""
+
 #: src/workspace/chart/context/mod.rs
 msgid "The exchange rate for this alert is not available yet."
+msgstr ""
+
+#: src/service/market/venue_account.rs
+msgid "The exchange refused the request ({code}): {message}"
+msgstr ""
+
+#: src/service/market/venue_account.rs
+msgid ""
+"The exchange refused the request from this region (HTTP 403). It does not "
+"serve every country."
+msgstr ""
+
+#: src/service/market/venue_account.rs
+msgid "The exchange sent an answer Svechka could not read: {error}"
 msgstr ""
 
 #: src/pine_studio/debug/panel/lists.rs
@@ -17317,6 +17319,12 @@ msgstr ""
 
 #: src/trading/paper/backend.rs
 msgid "The paper account could not be read from this computer's database."
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid ""
+"The passphrase chosen when the key was created; OKX asks for it with every "
+"request."
 msgstr ""
 
 #: src/host/settings/mod.rs
@@ -22497,6 +22505,10 @@ msgstr ""
 
 #: src/ui/chart/symbol_picker/results.rs
 msgid "{venue} has no markets under {tab}. Try another tab."
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "{venue} key removed. Its account page is empty until a key is added."
 msgstr ""
 
 #: src/ui/chart/symbol_picker/detail/mod.rs

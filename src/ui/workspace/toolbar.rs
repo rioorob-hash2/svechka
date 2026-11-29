@@ -418,7 +418,7 @@ fn right_items(input: &ToolbarInput) -> Vec<Item> {
                 .on_click(ToolbarAction::OpenRisk),
         ),
         Item::Button(
-            Button::new("bybit", tr!("Bybit Account"))
+            Button::new("bybit", tr!("Exchange Account"))
                 .icon(Icon::Exchange)
                 .on_click(ToolbarAction::OpenBybit),
         ),

@@ -12,7 +12,7 @@
 use super::PriceScale;
 use crate::i18n::tr;
 use crate::model::PriceFormat;
-use crate::service::market::bybit_levels::{AccountLevel, LevelKind, LevelSide};
+use crate::service::market::account_levels::{AccountLevel, LevelKind, LevelSide};
 use crate::ui::theme;
 use eframe::egui::{Color32, FontId, Painter, Rect, Shape, Stroke, Vec2, pos2, vec2};
 
@@ -156,7 +156,7 @@ fn paint_labels(painter: &Painter, plot: Rect, mut labels: Vec<(f32, String, Col
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::service::market::bybit_levels::LevelSide;
+    use crate::service::market::account_levels::LevelSide;
 
     fn level(kind: LevelKind, price: f64) -> AccountLevel {
         AccountLevel {

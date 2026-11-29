@@ -398,7 +398,7 @@ pub struct ChartCard {
     /// The Bybit account's levels on this chart's market (the workspace fills them each frame):
     /// the entry, the liquidation, the stop and take profit and the working limits. The account's,
     /// never the chart's own drawings.
-    account_levels: Vec<crate::service::market::bybit_levels::AccountLevel>,
+    account_levels: Vec<crate::service::market::account_levels::AccountLevel>,
 }
 
 /// A saved bullish/bearish colour as an opaque `Rgba`.

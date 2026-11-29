@@ -1,19 +1,18 @@
-//! The Bybit account tab: what the saved API key may see — the wallet's equity and coins, the open
-//! positions, the open orders, and the key's own permissions — refreshed every fifteen seconds
+//! The exchange account tab: what the saved API key may see — the wallet's equity and coins, the
+//! open positions, the open orders, and the key's own permissions — refreshed every fifteen seconds
 //! from a worker thread and drawn from the last answer.
 //!
 //! The tab reads. It has no button that sends anything: the order layer in
 //! `service::market::bybit_account` refuses every call, and this page has no control for it. The
 //! key itself is read from the platform's secret store when a request is made, and the page only
-//! ever shows [`mask_key`]'s ends of it.
+//! ever shows [`exchange_keys::mask_key`]'s ends of it.
 
 use crate::i18n::tr;
-use crate::service::keychain::bybit_keys;
-use crate::service::market::bybit_account::{
-    AccountSnapshot, ApiKeyInfo, BybitAccountError, BybitEnvironment, BybitReadClient, CoinBalance,
-    ENVIRONMENT_SETTING, OpenOrder, Position,
+use crate::service::market::account_levels::SHOW_ON_CHART_SETTING;
+use crate::service::market::venue_account::{
+    self, AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, NETWORK_SETTING, Network,
+    OpenOrder, Position, VENUE_SETTING, Venue,
 };
-use crate::service::market::bybit_levels::SHOW_ON_CHART_SETTING;
 use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
 use crate::ui::icons::Icon;
@@ -22,6 +21,11 @@ use crate::ui::kit::time_text;
 use crate::ui::theme;
 use eframe::egui;
 use std::time::{Duration, Instant};
+
+/// Whether a key is saved for an exchange: the page's empty state asks before a request can.
+fn key_saved(venue: Venue) -> bool {
+    venue_account::configured(venue)
+}
 
 /// How often the tab asks Bybit on its own.
 const REFRESH: Duration = Duration::from_secs(15);
@@ -36,18 +40,21 @@ pub enum BybitAction {
     OpenSettings,
 }
 
-/// One Bybit account, as the tab shows it.
+/// One exchange account, as the tab shows it.
 pub struct BybitTab {
     id: u64,
     store: SharedStore,
-    environment: BybitEnvironment,
+    /// The exchange this tab reads, and whether its mainnet or testnet account: two switches the
+    /// panel keeps, and the charts follow them.
+    venue: Venue,
+    environment: Network,
     /// Whether the chart draws the account's levels; the person's switch, on by default.
     show_on_chart: bool,
     /// The key's first and last four characters, never the key.
     key_mask: String,
     snapshot: Option<AccountSnapshot>,
     error: Option<String>,
-    pending: Option<Pending<Result<AccountSnapshot, BybitAccountError>>>,
+    pending: Option<Pending<Result<AccountSnapshot, AccountError>>>,
     /// When the last request started, for the fifteen-second rhythm.
     last_started: Option<Instant>,
     /// The Refresh button was pressed: ask again even inside the fifteen seconds.
@@ -57,11 +64,18 @@ pub struct BybitTab {
 
 impl BybitTab {
     pub fn new(id: u64, store: SharedStore) -> Self {
+        let venue = store
+            .lock()
+            .ok()
+            .and_then(|store| store.setting::<String>(VENUE_SETTING))
+            .as_deref()
+            .and_then(Venue::parse)
+            .unwrap_or_default();
         let environment = store
             .lock()
             .ok()
-            .and_then(|store| store.setting::<String>(ENVIRONMENT_SETTING))
-            .and_then(|name| BybitEnvironment::parse(&name))
+            .and_then(|store| store.setting::<String>(NETWORK_SETTING))
+            .and_then(|name| Network::parse(&name))
             .unwrap_or_default();
         let show_on_chart = store
             .lock()
@@ -71,6 +85,7 @@ impl BybitTab {
         Self {
             id,
             store,
+            venue,
             environment,
             show_on_chart,
             key_mask: String::new(),
@@ -88,7 +103,7 @@ impl BybitTab {
     }
 
     pub fn title(&self) -> &'static str {
-        tr!("Bybit Account")
+        tr!("Exchange Account")
     }
 
     /// The next thing the page asked for, once.
@@ -127,7 +142,9 @@ impl BybitTab {
         if self.pending.is_some() {
             return;
         }
-        let due = self.last_started.is_none_or(|started| started.elapsed() >= REFRESH);
+        let due = self
+            .last_started
+            .is_none_or(|started| started.elapsed() >= REFRESH);
         if due || self.refresh {
             self.start(ctx);
         }
@@ -136,7 +153,7 @@ impl BybitTab {
     fn start(&mut self, ctx: &egui::Context) {
         let clicked = std::mem::take(&mut self.refresh);
         self.last_started = Some(Instant::now());
-        let Ok(client) = BybitReadClient::from_saved(self.environment) else {
+        let Ok(client) = venue_account::client(self.venue, self.environment) else {
             // No key: the page says where to add one, and there is nothing to ask.
             self.key_mask.clear();
             self.snapshot = None;
@@ -145,7 +162,7 @@ impl BybitTab {
         };
         self.key_mask = client.key_mask();
         self.pending = Some(work_queue::start(Some(ctx), move || {
-            client.snapshot_cached(Instant::now(), clicked)
+            venue_account::snapshot_cached(client.as_ref(), Instant::now(), clicked)
         }));
     }
 
@@ -162,7 +179,7 @@ impl BybitTab {
                 self.snapshot = Some(snapshot);
                 self.error = None;
             }
-            Err(BybitAccountError::NoKeys) => {
+            Err(AccountError::NoKeys) => {
                 self.snapshot = None;
                 self.error = None;
             }
@@ -170,15 +187,32 @@ impl BybitTab {
         }
     }
 
-    fn set_environment(&mut self, environment: BybitEnvironment) {
+    fn set_environment(&mut self, environment: Network) {
         if self.environment == environment {
             return;
         }
         self.environment = environment;
         if let Ok(store) = self.store.lock() {
-            let _ = store.set_setting(ENVIRONMENT_SETTING, &environment.name().to_owned());
+            let _ = store.set_setting(NETWORK_SETTING, &environment.name().to_owned());
         }
         // The other network has another account: drop what this one showed and ask again now.
+        self.snapshot = None;
+        self.error = None;
+        self.last_started = None;
+        self.refresh = true;
+    }
+
+    /// The exchange is the person's choice and is saved as it is made: another exchange is another
+    /// account, so what the page showed is dropped and the new one is asked for at once.
+    fn set_venue(&mut self, venue: Venue) {
+        if self.venue == venue {
+            return;
+        }
+        self.venue = venue;
+        if let Ok(store) = self.store.lock() {
+            let _ = store.set_setting(VENUE_SETTING, &venue.name().to_owned());
+        }
+        self.key_mask.clear();
         self.snapshot = None;
         self.error = None;
         self.last_started = None;
@@ -220,15 +254,27 @@ impl BybitTab {
                     theme::text_secondary(),
                 ));
                 ui.add_space(12.0);
-                let can_refresh = self.pending.is_none() && bybit_keys::configured();
+                let can_refresh = self.pending.is_none() && key_saved(self.venue);
                 if kit::sheet_button(ui, tr!("Refresh"), false, can_refresh).clicked() {
                     self.refresh = true;
                 }
-                for environment in [BybitEnvironment::Testnet, BybitEnvironment::Mainnet] {
+                for environment in [Network::Testnet, Network::Mainnet] {
                     let selected = self.environment == environment;
                     if kit::sheet_button(ui, environment.label(), selected, !selected).clicked() {
                         self.set_environment(environment);
                     }
+                }
+                ui.add_space(12.0);
+                // Each exchange's name is its own brand: the picker shows it untranslated.
+                let mut venue = self.venue;
+                kit::segmented(
+                    ui,
+                    egui::Id::new(("account-venue", self.id)),
+                    &Venue::ALL.map(|venue| (venue, venue.label())),
+                    &mut venue,
+                );
+                if venue != self.venue {
+                    self.set_venue(venue);
                 }
             });
         });
@@ -247,7 +293,7 @@ impl BybitTab {
     }
 
     fn show_content(&mut self, ui: &mut egui::Ui) {
-        if !bybit_keys::configured() {
+        if !key_saved(self.venue) {
             self.show_no_key(ui);
             return;
         }
@@ -291,7 +337,7 @@ impl BybitTab {
         kit::card_frame(false).show(ui, |ui| {
             ui.set_width(ui.available_width().min(560.0));
             ui.label(kit::text(
-                tr!("No Bybit key yet"),
+                tr!("No {venue} key yet", venue = self.venue.label()),
                 kit::size::TITLE2,
                 kit::BOLD,
                 theme::text_primary(),
@@ -299,7 +345,8 @@ impl BybitTab {
             ui.add_space(6.0);
             ui.label(kit::text(
                 tr!(
-                    "Add a read-only API key in Settings ▸ Bybit to see the balance, the positions and the open orders here."
+                    "Add a read-only {venue} API key in Settings ▸ API keys to see the balance, the positions and the open orders here.",
+                    venue = self.venue.label()
                 ),
                 kit::size::BODY,
                 kit::REGULAR,
@@ -334,7 +381,11 @@ impl BybitTab {
                     ));
                 });
                 ui.add_space(28.0);
-                metric(ui, tr!("Wallet balance"), money(wallet.total_wallet_balance));
+                metric(
+                    ui,
+                    tr!("Wallet balance"),
+                    money(wallet.total_wallet_balance),
+                );
                 ui.add_space(28.0);
                 // A unified account reports no available total; a zero there would say the
                 // account can spend nothing, so the metric shows a dash instead.
@@ -349,7 +400,7 @@ impl BybitTab {
                     ui.label(kit::text(
                         tr!(
                             "{environment} · updated {time} · every 15 seconds",
-                            environment = snapshot.environment.label(),
+                            environment = snapshot.network.label(),
                             time = time_text::time_text(snapshot.fetched_at_ms)
                         ),
                         kit::size::CAPTION + 0.5,
@@ -425,15 +476,12 @@ impl BybitTab {
                 let (label, tone) = if key.read_only {
                     (tr!("Trading is off for this key"), kit::Tone::Good)
                 } else {
-                    (
-                        tr!("This key may trade"),
-                        kit::Tone::Warning,
-                    )
+                    (tr!("This key may trade"), kit::Tone::Warning)
                 };
                 kit::status_badge(ui, label, tone);
             });
             ui.add_space(8.0);
-            let permissions = key.permission_groups();
+            let permissions = key.permissions.clone();
             ui.horizontal_wrapped(|ui| {
                 ui.label(kit::text(
                     tr!("Permissions"),
@@ -463,7 +511,7 @@ impl BybitTab {
                 ));
                 ui.add_space(6.0);
                 ui.label(kit::text(
-                    if key.has_ip_whitelist() {
+                    if key.ip_whitelist {
                         tr!("On")
                     } else {
                         tr!("Off (any address)")
@@ -472,7 +520,7 @@ impl BybitTab {
                     kit::REGULAR,
                     theme::text_primary(),
                 ));
-                if let Some(expiry) = key.expiry() {
+                if let Some(expiry) = key.expiry.clone() {
                     ui.add_space(14.0);
                     ui.label(kit::text(
                         tr!("Expires {date}", date = expiry),
@@ -599,12 +647,7 @@ fn metric_tinted(ui: &mut egui::Ui, title: &str, value: String, color: egui::Col
             kit::REGULAR,
             theme::text_secondary(),
         ));
-        ui.label(kit::text(
-            value,
-            kit::size::BODY + 1.0,
-            kit::MEDIUM,
-            color,
-        ));
+        ui.label(kit::text(value, kit::size::BODY + 1.0, kit::MEDIUM, color));
     });
 }
 
@@ -619,7 +662,11 @@ fn empty_line(ui: &mut egui::Ui, text: &str) {
 
 fn coin_row(ui: &mut egui::Ui, coin: &CoinBalance) {
     cell(ui, coin.coin.clone(), theme::text_primary());
-    cell(ui, crate::format::price(coin.wallet_balance), theme::text_primary());
+    cell(
+        ui,
+        crate::format::price(coin.wallet_balance),
+        theme::text_primary(),
+    );
     cell(ui, crate::format::price(coin.equity), theme::text_primary());
     cell(ui, money(coin.usd_value), theme::text_primary());
     // What the coin holds beyond the part locked for orders: Bybit's unified account reports no
@@ -634,9 +681,21 @@ fn coin_row(ui: &mut egui::Ui, coin: &CoinBalance) {
 fn position_row(ui: &mut egui::Ui, position: &Position) {
     cell(ui, position.symbol.clone(), theme::text_primary());
     cell(ui, position.side_label(), theme::text_primary());
-    cell(ui, crate::format::price(position.size), theme::text_primary());
-    cell(ui, crate::format::price(position.avg_price), theme::text_secondary());
-    cell(ui, crate::format::price(position.mark_price), theme::text_secondary());
+    cell(
+        ui,
+        crate::format::price(position.size),
+        theme::text_primary(),
+    );
+    cell(
+        ui,
+        crate::format::price(position.avg_price),
+        theme::text_secondary(),
+    );
+    cell(
+        ui,
+        crate::format::price(position.mark_price),
+        theme::text_secondary(),
+    );
     let pnl = position.unrealised_pnl;
     cell(ui, signed(pnl), tone_color(pnl));
     cell(
@@ -729,7 +788,11 @@ mod tests {
     #[test]
     fn an_available_the_account_does_not_report_is_a_dash_not_a_zero() {
         assert_eq!(available_text(Some(12000.1)), "12000.10");
-        assert_eq!(available_text(Some(0.0)), "0.00", "a real zero is still a zero");
+        assert_eq!(
+            available_text(Some(0.0)),
+            "0.00",
+            "a real zero is still a zero"
+        );
         assert_eq!(available_text(None), DASH);
     }
 

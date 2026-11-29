@@ -21186,41 +21186,9 @@ msgstr "Marktpreis an diesem Tag: {price} ({deviation})"
 msgid "{environment} · updated {time} · every 15 seconds"
 msgstr "{environment} · aktualisiert {time} · alle 15 Sekunden"
 
-#: src/service/market/bybit_account.rs
-msgid "Add a Bybit API key in Settings ▸ Bybit."
-msgstr "Fügen Sie einen Bybit-API-Schlüssel in Einstellungen ▸ Bybit hinzu."
-
-#: src/ui/bybit/mod.rs
-msgid "Add a read-only API key in Settings ▸ Bybit to see the balance, the positions and the open orders here."
-msgstr "Fügen Sie in Einstellungen ▸ Bybit einen schreibgeschützten API-Schlüssel hinzu, um hier Guthaben, Positionen und offene Orders zu sehen."
-
 #: src/ui/settings/api_keys.rs
 msgid "API Secret"
 msgstr "API-Geheimnis"
-
-#: src/ui/bybit/mod.rs
-msgid "Bybit Account"
-msgstr "Bybit-Konto"
-
-#: src/ui/settings/api_keys.rs
-msgid "Bybit API key"
-msgstr "Bybit-API-Schlüssel"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit could not be reached: {error}"
-msgstr "Bybit ist nicht erreichbar: {error}"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit refused the request ({code}): {message}"
-msgstr "Bybit hat die Anfrage abgelehnt ({code}): {message}"
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit refused the request from this region (HTTP 403). It does not serve every country."
-msgstr "Bybit hat die Anfrage aus dieser Region abgelehnt (HTTP 403). Der Dienst ist nicht in jedem Land verfügbar."
-
-#: src/service/market/bybit_account.rs
-msgid "Bybit sent an answer Svechka could not read: {error}"
-msgstr "Bybit hat eine Antwort gesendet, die Svechka nicht lesen konnte: {error}"
 
 #: src/ui/bybit/mod.rs
 msgid "Coin"
@@ -21239,10 +21207,6 @@ msgid "IP whitelist"
 msgstr "IP-Whitelist"
 
 #: src/ui/settings/api_keys.rs
-msgid "Key removed. The Bybit account tab is empty until a key is added."
-msgstr "Schlüssel entfernt. Der Tab des Bybit-Kontos bleibt leer, bis ein Schlüssel hinzugefügt wird."
-
-#: src/ui/settings/api_keys.rs
 msgid "Key saved"
 msgstr "Schlüssel gespeichert"
 
@@ -21257,10 +21221,6 @@ msgstr "Mainnet"
 #: src/ui/bybit/mod.rs
 msgid "No answer yet."
 msgstr "Noch keine Antwort."
-
-#: src/ui/bybit/mod.rs
-msgid "No Bybit key yet"
-msgstr "Noch kein Bybit-Schlüssel"
 
 #: src/ui/bybit/mod.rs
 msgid "No coin holds a balance."
@@ -21290,17 +21250,9 @@ msgstr "Aus (jede Adresse)"
 msgid "On"
 msgstr "Ein"
 
-#: src/ui/settings/api_keys.rs
-msgid "Open the Bybit API documentation"
-msgstr "Die Bybit-API-Dokumentation öffnen"
-
 #: src/ui/bybit/mod.rs
 msgid "Permissions"
 msgstr "Berechtigungen"
-
-#: src/ui/settings/window.rs
-msgid "Read your Bybit balance, positions and open orders with an API key."
-msgstr "Lesen Sie mit einem API-Schlüssel Ihr Bybit-Guthaben, Ihre Positionen und offenen Orders."
 
 #: src/ui/bybit/mod.rs
 msgid "Reading the account…"
@@ -21810,3 +21762,60 @@ msgstr "behalten, was Svechka Sync gesendet hat"
 msgid "this computer has not been set up for Svechka Sync"
 msgstr "dieser Computer wurde nicht für Svechka Sync eingerichtet"
 
+#: src/ui/bybit/mod.rs
+msgid "Add a read-only {venue} API key in Settings ▸ API keys to see the balance, the positions and the open orders here."
+msgstr "Füge in Einstellungen ▸ API-Schlüssel einen schreibgeschützten {venue}-API-Schlüssel hinzu, um hier Guthaben, Positionen und offene Orders zu sehen."
+
+#: src/service/market/venue_account.rs
+msgid "Add an API key for this exchange in Settings ▸ API keys."
+msgstr "Füge einen API-Schlüssel für diese Börse in Einstellungen ▸ API-Schlüssel hinzu."
+
+#: src/ui/bybit/mod.rs
+msgid "Exchange Account"
+msgstr "Börsenkonto"
+
+msgstr "Börsen"
+
+#: src/ui/bybit/mod.rs
+msgid "No {venue} key yet"
+msgstr "Noch kein {venue}-Schlüssel"
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the {venue} API documentation"
+msgstr "Die {venue}-API-Dokumentation öffnen"
+
+#: src/ui/settings/api_keys.rs
+msgid "Passphrase"
+msgstr "Passphrase"
+
+#: src/ui/settings/window.rs
+msgid "Read your balance, positions and open orders from an exchange with a read-only API key."
+msgstr "Lies Guthaben, Positionen und offene Orders einer Börse mit einem schreibgeschützten API-Schlüssel."
+
+#: src/service/market/venue_account.rs
+msgid "The exchange could not be reached: {error}"
+msgstr "Die Börse ist nicht erreichbar: {error}"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange refused the request ({code}): {message}"
+msgstr "Die Börse hat die Anfrage abgelehnt ({code}): {message}"
+
+#: src/service/market/venue_account.rs
+msgid "The exchange refused the request from this region (HTTP 403). It does not serve every country."
+msgstr "Die Börse hat die Anfrage aus dieser Region abgelehnt (HTTP 403). Der Dienst ist nicht in jedem Land verfügbar."
+
+#: src/service/market/venue_account.rs
+msgid "The exchange sent an answer Svechka could not read: {error}"
+msgstr "Die Börse hat eine Antwort gesendet, die Svechka nicht lesen konnte: {error}"
+
+#: src/ui/settings/api_keys.rs
+msgid "The passphrase chosen when the key was created; OKX asks for it with every request."
+msgstr "Die beim Erstellen des Schlüssels gewählte Passphrase; OKX fragt sie bei jeder Anfrage ab."
+
+#: src/ui/settings/api_keys.rs
+msgid "{venue} key removed. Its account page is empty until a key is added."
+msgstr "{venue}-Schlüssel entfernt. Die Kontoseite bleibt leer, bis ein Schlüssel hinzugefügt wird."
+
+#: src/ui/settings/window.rs
+msgid "API keys"
+msgstr "API-Schlüssel"
