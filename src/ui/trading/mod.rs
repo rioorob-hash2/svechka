@@ -470,8 +470,11 @@ fn action_block(
         if kit::large_prominent_button(ui, &label, enabled, ui.available_width()).clicked()
             && enabled
         {
+            // The check goes with the press: one press arms the ticket, and the exchange's own
+            // verdict decides whether the sending button ever appears.
             state.confirming = true;
             state.checked = false;
+            *action = Some(TileAction::Check);
         }
         return;
     }
@@ -486,13 +489,22 @@ fn action_block(
     );
     ui.add_space(8.0);
     ui.horizontal(|ui| {
-        if kit::destructive_sheet_button(ui, Icon::Triangle, tr!("Send the order")).clicked()
-            && enabled
-        {
-            *action = Some(TileAction::Send);
-            state.confirming = false;
+        if state.checked {
+            if kit::destructive_sheet_button(ui, Icon::Triangle, tr!("Send the order")).clicked()
+                && enabled
+            {
+                *action = Some(TileAction::Send);
+                state.confirming = false;
+            }
+        } else {
+            ui.label(kit::text(
+                tr!("Checking the order…"),
+                kit::size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ));
         }
-        if kit::sheet_button(ui, tr!("Check"), false, enabled).clicked() {
+        if kit::sheet_button(ui, tr!("Check"), false, enabled && !state.checked).clicked() {
             *action = Some(TileAction::Check);
         }
         if kit::sheet_button(ui, tr!("Cancel"), false, true).clicked() {

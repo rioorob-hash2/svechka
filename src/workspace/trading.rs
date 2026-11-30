@@ -300,6 +300,11 @@ impl ChartWorkspace {
         {
             self.trade_tile.order = None;
             self.trade_tile.read_at = None;
+            // A refusal is no ticket to send: the confirmation closes and the words stay.
+            self.trade_tile.state.checked = matches!(&answer, Ok(id) if id.is_empty());
+            if !self.trade_tile.state.checked {
+                self.trade_tile.state.confirming = false;
+            }
             self.trade_tile.message = Some(match answer {
                 Ok(id) if id.is_empty() => {
                     (crate::i18n::tr!("The order checks out.").to_owned(), false)

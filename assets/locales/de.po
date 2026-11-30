@@ -22019,3 +22019,7 @@ msgstr "dieser Schlüssel ist der Börse unbekannt"
 #: src/ui/settings/api_keys.rs
 msgid "A key of this exchange has {expected} characters; this one has {typed}."
 msgstr "Ein Schlüssel dieser Börse hat {expected} Zeichen; dieser hat {typed}."
+
+#: src/ui/trading/mod.rs
+msgid "Checking the order…"
+msgstr "Order wird geprüft…"

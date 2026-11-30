@@ -23729,3 +23729,7 @@ msgstr "этот ключ неизвестен бирже"
 #: src/ui/settings/api_keys.rs
 msgid "A key of this exchange has {expected} characters; this one has {typed}."
 msgstr "У ключа этой биржи {expected} символов, а в этом {typed}."
+
+#: src/ui/trading/mod.rs
+msgid "Checking the order…"
+msgstr "Проверяю ордер…"

@@ -21957,3 +21957,7 @@ msgstr "esta clave es desconocida para el exchange"
 #: src/ui/settings/api_keys.rs
 msgid "A key of this exchange has {expected} characters; this one has {typed}."
 msgstr "Una clave de este exchange tiene {expected} caracteres; esta tiene {typed}."
+
+#: src/ui/trading/mod.rs
+msgid "Checking the order…"
+msgstr "Comprobando la orden…"

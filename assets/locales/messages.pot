@@ -3206,6 +3206,10 @@ msgstr ""
 msgid "Checking the order first."
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Checking the order…"
+msgstr ""
+
 #: src/service/update/install/mod.rs
 msgid "Checking the release signature…"
 msgstr ""
