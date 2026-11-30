@@ -425,6 +425,51 @@ pub fn configured(venue: Venue, network: Network) -> bool {
     crate::service::keychain::exchange_keys::configured(venue, network)
 }
 
+/// A client for a key that is not saved yet: the key card's check asks about the pair that is
+/// typed, before it is trusted with a slot.
+pub fn client_for(
+    venue: Venue,
+    network: Network,
+    credentials: crate::service::keychain::exchange_keys::ExchangeCredentials,
+) -> Result<Box<dyn ReadOnlyAccount>, AccountError> {
+    if !venue.has(network) {
+        return Err(AccountError::Refused(
+            tr!(
+                "{venue} has no account on this network.",
+                venue = venue.label()
+            )
+            .to_owned(),
+        ));
+    }
+    if credentials.api_key.trim().is_empty() || credentials.api_secret.trim().is_empty() {
+        return Err(AccountError::NoKeys);
+    }
+    match venue {
+        Venue::Bybit => Ok(Box::new(
+            crate::service::market::bybit_account::BybitAccount::new(
+                network,
+                credentials.api_key,
+                credentials.api_secret,
+            ),
+        )),
+        Venue::Binance => Ok(Box::new(
+            crate::service::market::binance_account::BinanceAccount::new(
+                network,
+                credentials.api_key,
+                credentials.api_secret,
+            ),
+        )),
+        Venue::Okx => Ok(Box::new(
+            crate::service::market::okx_account::OkxAccount::new(
+                network,
+                credentials.api_key,
+                credentials.api_secret,
+                credentials.passphrase,
+            ),
+        )),
+    }
+}
+
 // MARK: Cache
 
 struct Cached {

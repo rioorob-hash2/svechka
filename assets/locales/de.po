@@ -22012,3 +22012,6 @@ msgstr "Der Schlüssel funktioniert, darf aber nicht handeln: erstelle einen Sch
 msgid "The key works, but it may not trade (permissions: {permissions}): make a key with the trade permission."
 msgstr "Der Schlüssel funktioniert, darf aber nicht handeln (Rechte: {permissions}): erstelle einen Schlüssel mit Handelsrecht."
 
+#: src/service/market/bybit_account.rs
+msgid "this key is unknown to the exchange"
+msgstr "dieser Schlüssel ist der Börse unbekannt"

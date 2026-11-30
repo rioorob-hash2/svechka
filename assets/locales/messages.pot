@@ -20724,6 +20724,10 @@ msgstr ""
 msgid "this computer has not been set up for Svechka Sync"
 msgstr ""
 
+#: src/service/market/bybit_account.rs
+msgid "this key is unknown to the exchange"
+msgstr ""
+
 #: src/ui/portfolio/cmc_import.rs
 msgid "ticker matched"
 msgid_plural "tickers matched"

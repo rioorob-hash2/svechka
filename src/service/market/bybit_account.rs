@@ -17,6 +17,7 @@
 //!
 //! Answers come back with HTTP 200 and a `retCode`; a region that Bybit refuses answers HTTP 403.
 
+use crate::i18n::tr;
 use crate::service::keychain::exchange_keys;
 use crate::service::market::exchange_clock;
 use crate::service::market::venue_account::{
@@ -555,6 +556,12 @@ impl BybitAccount {
         match http::get_text_keeping_refusal(&url, &headers, http::Retry::Transient) {
             Ok(body) => Ok(body),
             Err(http::Error::Status(403)) => Err(AccountError::Forbidden),
+            // Bybit answers an unknown key on this endpoint with a bare 401 and no body, which
+            // reads as "could not be reached" unless it is named.
+            Err(http::Error::Status(401)) => Err(AccountError::Rejected {
+                code: 401,
+                message: tr!("this key is unknown to the exchange").to_owned(),
+            }),
             // Bybit's own sentence: an unknown key and a wrong signature are both "401" at the
             // transport and tell a person nothing.
             Err(http::Error::Refused { body, .. }) => Err(Self::refusal(&body)),

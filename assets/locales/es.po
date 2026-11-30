@@ -21950,3 +21950,6 @@ msgstr "La clave funciona, pero no puede operar: crea una clave con permiso de o
 msgid "The key works, but it may not trade (permissions: {permissions}): make a key with the trade permission."
 msgstr "La clave funciona, pero no puede operar (permisos: {permissions}): crea una clave con permiso de operar."
 
+#: src/service/market/bybit_account.rs
+msgid "this key is unknown to the exchange"
+msgstr "esta clave es desconocida para el exchange"

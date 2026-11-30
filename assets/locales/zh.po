@@ -21748,3 +21748,6 @@ msgstr "密钥可用，但不能交易：请创建一个带有交易权限的密
 msgid "The key works, but it may not trade (permissions: {permissions}): make a key with the trade permission."
 msgstr "密钥可用，但不能交易（权限：{permissions}）：请创建一个带有交易权限的密钥。"
 
+#: src/service/market/bybit_account.rs
+msgid "this key is unknown to the exchange"
+msgstr "交易所不认识该密钥"

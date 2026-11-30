@@ -821,9 +821,21 @@ impl ExchangeForm {
     pub fn check(&mut self, ctx: &egui::Context) {
         let venue = self.venue;
         let network = self.network;
+        // A pair that is typed but not saved is exactly what a person wants checked: the check
+        // reads it, so pressing it before "Save Key" answers about the right key.
+        let typed = self.can_save().then(|| ExchangeCredentials {
+            api_key: self.api_key.trim().to_owned(),
+            api_secret: self.api_secret.trim().to_owned(),
+            passphrase: self.passphrase.trim().to_owned(),
+        });
         self.checking = Some(work_queue::start(Some(ctx), move || {
-            let client = crate::service::market::venue_account::client(venue, network)
-                .map_err(|error| error.to_string())?;
+            let client = match typed {
+                Some(credentials) => {
+                    crate::service::market::venue_account::client_for(venue, network, credentials)
+                }
+                None => crate::service::market::venue_account::client(venue, network),
+            }
+            .map_err(|error| error.to_string())?;
             let snapshot = client.snapshot().map_err(|error| error.to_string())?;
             let key = snapshot.api_key;
             let can_trade = key
