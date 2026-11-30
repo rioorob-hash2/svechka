@@ -33,15 +33,6 @@ use sha2::Sha256;
 /// How long a request stays valid at Bybit's end, in milliseconds (`X-BAPI-RECV-WINDOW`).
 pub const RECV_WINDOW_MS: u64 = 5_000;
 
-/// The header that turns a mainnet request into a demo-trading one. Bybit's demo is not its
-/// testnet: the same address, the same signing, and this flag. It is not part of the signature.
-pub(crate) fn demo_headers(network: Network) -> Vec<(&'static str, String)> {
-    match network {
-        Network::Demo => vec![("x-bapi-simulate", "1".to_owned())],
-        Network::Mainnet | Network::Testnet => Vec::new(),
-    }
-}
-
 /// Where Bybit publishes its own time; public, and signed by nobody.
 pub(crate) const TIME_PATH: &str = "/v5/market/time";
 
@@ -59,9 +50,10 @@ const LINEAR_QUERY: &str = "category=linear&settleCoin=USDT";
 
 pub(crate) fn host(network: Network) -> &'static str {
     match network {
-        // Demo trading is the real host with a header, not the testnet.
-        Network::Mainnet | Network::Demo => "https://api.bybit.com",
+        Network::Mainnet => "https://api.bybit.com",
         Network::Testnet => "https://api-testnet.bybit.com",
+        // Demo trading is its own host: not the mainnet with a flag, and not the testnet.
+        Network::Demo => "https://api-demo.bybit.com",
     }
 }
 
@@ -514,7 +506,7 @@ impl BybitAccount {
         timestamp_ms: i64,
         payload: Payload<'_>,
     ) -> Vec<(&'static str, String)> {
-        let mut headers = vec![
+        let headers = vec![
             ("X-BAPI-API-KEY", self.api_key.clone()),
             ("X-BAPI-TIMESTAMP", timestamp_ms.to_string()),
             ("X-BAPI-RECV-WINDOW", RECV_WINDOW_MS.to_string()),
@@ -529,7 +521,6 @@ impl BybitAccount {
                 ),
             ),
         ];
-        headers.extend(demo_headers(self.network));
         headers
     }
 
@@ -751,16 +742,11 @@ mod tests {
 
     /// The text the documentation signs for this request.
     #[test]
-    fn the_demo_shares_the_mainnet_address_and_says_so_in_a_header() {
-        // Demo trading is not a host: it is the real one with a flag beside the signature.
-        assert_eq!(host(Network::Demo), host(Network::Mainnet));
-        assert_ne!(host(Network::Demo), host(Network::Testnet));
-        assert_eq!(
-            demo_headers(Network::Demo),
-            vec![("x-bapi-simulate", "1".to_owned())]
-        );
-        assert!(demo_headers(Network::Mainnet).is_empty());
-        assert!(demo_headers(Network::Testnet).is_empty());
+    fn the_demo_is_its_own_host_beside_mainnet_and_testnet() {
+        // Verified against Bybit: a demo key answers on api-demo.bybit.com and nowhere else.
+        assert_eq!(host(Network::Demo), "https://api-demo.bybit.com");
+        assert_eq!(host(Network::Mainnet), "https://api.bybit.com");
+        assert_eq!(host(Network::Testnet), "https://api-testnet.bybit.com");
     }
 
     #[test]

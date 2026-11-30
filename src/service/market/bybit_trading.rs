@@ -13,8 +13,7 @@
 use crate::i18n::tr;
 use crate::service::keychain::exchange_keys;
 use crate::service::market::bybit_account::{
-    BybitAccount, Payload, RECV_WINDOW_MS, TIME_PATH, demo_headers, host, parse_server_time,
-    signature,
+    BybitAccount, Payload, RECV_WINDOW_MS, TIME_PATH, host, parse_server_time, signature,
 };
 use crate::service::market::exchange_clock;
 use crate::service::market::venue_account::{AccountError, ApiKeyInfo, Network, Side, Venue};
@@ -272,8 +271,6 @@ impl BybitTrader {
             ("X-BAPI-RECV-WINDOW", RECV_WINDOW_MS.to_string()),
             ("X-BAPI-SIGN", signed),
         ];
-        // A demo order is a mainnet request with Bybit's own flag beside the signature.
-        owned.extend(demo_headers(self.network));
         let headers: Vec<(&str, &str)> = owned
             .iter()
             .map(|(name, value)| (*name, value.as_str()))
