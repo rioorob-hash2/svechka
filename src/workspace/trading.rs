@@ -43,10 +43,10 @@ impl TradePane {
         self.visible = !self.visible;
     }
 
+    /// Whether something is under way. A pending job is one that is held at all: it ends when it is
+    /// polled, not by being asked whether it still runs.
     fn busy(&self) -> bool {
-        self.order.is_some()
-            || self.account.as_ref().is_some_and(Pending::is_pending)
-            || self.rules.as_ref().is_some_and(Pending::is_pending)
+        self.order.is_some() || self.account.is_some() || self.rules.is_some()
     }
 }
 
@@ -140,16 +140,9 @@ impl ChartWorkspace {
         }
     }
 
-    /// Reads the account behind the tile, at most once per [`REFRESH`].
+    /// Reads the account behind the tile, at most once per [`REFRESH`]. The answer is taken first:
+    /// a pending job ends by being polled, so asking whether it still runs would never end.
     fn tick_tile_account(&mut self, ctx: &egui::Context, venue: Venue, network: Network) {
-        if self
-            .trade_tile
-            .account
-            .as_ref()
-            .is_some_and(Pending::is_pending)
-        {
-            return;
-        }
         if let Some(answer) = self
             .trade_tile
             .account
