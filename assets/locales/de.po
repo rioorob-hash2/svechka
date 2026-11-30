@@ -22015,3 +22015,7 @@ msgstr "Der Schlüssel funktioniert, darf aber nicht handeln (Rechte: {permissio
 #: src/service/market/bybit_account.rs
 msgid "this key is unknown to the exchange"
 msgstr "dieser Schlüssel ist der Börse unbekannt"
+
+#: src/ui/settings/api_keys.rs
+msgid "A key of this exchange has {expected} characters; this one has {typed}."
+msgstr "Ein Schlüssel dieser Börse hat {expected} Zeichen; dieser hat {typed}."

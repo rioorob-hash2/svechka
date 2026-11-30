@@ -21751,3 +21751,7 @@ msgstr "密钥可用，但不能交易（权限：{permissions}）：请创建�
 #: src/service/market/bybit_account.rs
 msgid "this key is unknown to the exchange"
 msgstr "交易所不认识该密钥"
+
+#: src/ui/settings/api_keys.rs
+msgid "A key of this exchange has {expected} characters; this one has {typed}."
+msgstr "该交易所的密钥有 {expected} 个字符，而这个有 {typed} 个。"

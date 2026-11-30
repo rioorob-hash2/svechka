@@ -345,6 +345,10 @@ msgstr ""
 msgid "A key is saved in your Keychain. Enter a new one to replace it."
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid "A key of this exchange has {expected} characters; this one has {typed}."
+msgstr ""
+
 #: src/ui/chart/settings/overlay.rs
 msgid "A label at the end of the line with its latest value."
 msgstr ""

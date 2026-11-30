@@ -900,6 +900,15 @@ impl ExchangeForm {
     }
 }
 
+/// How many characters an exchange's key id has. Bybit and OKX hand out eighteen; Binance,
+/// twenty-four. The card only uses it to spot a copy that lost or gained a character.
+fn expected_key_length(venue: Venue) -> usize {
+    match venue {
+        Venue::Bybit | Venue::Okx => 18,
+        Venue::Binance => 24,
+    }
+}
+
 /// One exchange's card: its key fields, the buttons, and the note about what the key may do.
 pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) {
     let form = state.exchange_form(venue);
@@ -948,6 +957,23 @@ pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) 
                     &mut form.api_key,
                     false,
                 );
+                // A key id is a fixed length per exchange, and the mistake a person makes is a
+                // character lost or gained in the copy: say so while the field is still open.
+                let expected = expected_key_length(venue);
+                let typed = form.api_key.trim().chars().count();
+                if typed > 0 && typed != expected {
+                    ui.add_space(4.0);
+                    ui.label(kit::text(
+                        tr!(
+                            "A key of this exchange has {expected} characters; this one has {typed}.",
+                            expected = expected,
+                            typed = typed
+                        ),
+                        kit::size::CAPTION,
+                        kit::REGULAR,
+                        theme::ORANGE,
+                    ));
+                }
                 let secret_id = format!("{}-api-secret", venue.name());
                 field(
                     ui,
