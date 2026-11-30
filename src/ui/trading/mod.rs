@@ -180,7 +180,7 @@ fn body(
     ui.horizontal(|ui| {
         ui.label(kit::text(
             tr!("Limit price"),
-            kit::size::CAPTION + 0.5,
+            kit::size::CALLOUT + 1.0,
             kit::SEMIBOLD,
             theme::text_secondary(),
         ));
@@ -234,7 +234,7 @@ fn body(
     ui.horizontal(|ui| {
         ui.label(kit::text(
             tr!("Quantity"),
-            kit::size::CAPTION + 0.5,
+            kit::size::CALLOUT + 1.0,
             kit::SEMIBOLD,
             theme::text_secondary(),
         ));
@@ -399,7 +399,7 @@ fn protection(ui: &mut egui::Ui, state: &mut TileState) -> bool {
         }
         ui.label(kit::text(
             tr!("Take profit / stop loss"),
-            kit::size::CAPTION + 0.5,
+            kit::size::CALLOUT + 1.0,
             kit::REGULAR,
             theme::text_secondary(),
         ));
@@ -407,50 +407,25 @@ fn protection(ui: &mut egui::Ui, state: &mut TileState) -> bool {
     if !state.form.protection {
         return changed;
     }
-    ui.add_space(6.0);
-    let width = (ui.available_width() - ui.spacing().item_spacing.x) / 2.0;
-    ui.horizontal(|ui| {
-        ui.allocate_ui_with_layout(
-            egui::vec2(width, 0.0),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                kit::field_title(ui, tr!("Take profit"));
-                if kit::field(
-                    ui,
-                    "tile-tp",
-                    "",
-                    None,
-                    "0.00",
-                    &mut state.form.take_profit,
-                    false,
-                )
-                .changed()
-                {
-                    changed = true;
-                }
-            },
-        );
-        ui.allocate_ui_with_layout(
-            egui::vec2(width, 0.0),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                kit::field_title(ui, tr!("Stop loss"));
-                if kit::field(
-                    ui,
-                    "tile-sl",
-                    "",
-                    None,
-                    "0.00",
-                    &mut state.form.stop_loss,
-                    false,
-                )
-                .changed()
-                {
-                    changed = true;
-                }
-            },
-        );
-    });
+    // One field under the other and read at the app's own size: two narrow columns of 10-point
+    // labels were the small print nobody could read.
+    ui.add_space(8.0);
+    for (label, id, value) in [
+        (tr!("Take profit"), "tile-tp", &mut state.form.take_profit),
+        (tr!("Stop loss"), "tile-sl", &mut state.form.stop_loss),
+    ] {
+        ui.label(kit::text(
+            label,
+            kit::size::CALLOUT + 1.0,
+            kit::SEMIBOLD,
+            theme::text_primary(),
+        ));
+        ui.add_space(4.0);
+        if kit::field(ui, id, "", None, "0.00", value, false).changed() {
+            changed = true;
+        }
+        ui.add_space(8.0);
+    }
     changed
 }
 
