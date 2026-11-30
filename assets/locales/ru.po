@@ -22986,7 +22986,6 @@ msgstr "Тейк-профит не может совпадать со входо
 msgid "A take-profit must be greater than zero."
 msgstr "Тейк-профит должен быть больше нуля."
 
-msgstr "Добавить ключ Bybit…"
 
 #: src/ui/risk/mod.rs
 msgid "Deposit"
@@ -23100,7 +23099,6 @@ msgstr "Взять текущую цену {symbol}"
 msgid "Take-profits"
 msgstr "Тейк-профиты"
 
-msgstr "Не удалось прочитать баланс Bybit"
 
 #: src/ui/risk/mod.rs
 msgid "The deposit must be greater than zero."
@@ -23150,7 +23148,6 @@ msgstr "Стоп должен быть не ближе 0,01 % ко входу."
 msgid "Type a number, for example 1000."
 msgstr "Введи число, например 1000."
 
-msgstr "Взять капитал Bybit"
 
 #: src/ui/risk/mod.rs
 msgid "Use chart price"
@@ -23478,7 +23475,6 @@ msgstr "Добавьте API-ключ для этой биржи в Настро
 msgid "Exchange Account"
 msgstr "Счёт биржи"
 
-msgstr "Биржи"
 
 #: src/ui/bybit/mod.rs
 msgid "No {venue} key yet"
@@ -23636,4 +23632,69 @@ msgstr "Демо"
 #: src/service/market/venue_account.rs
 msgid "{venue} has no account on this network."
 msgstr "У {venue} нет счёта в этой сети."
+
+#: src/ui/trading/mod.rs
+msgid "Available {amount} USDT"
+msgstr "Доступно {amount} USDT"
+
+#: src/ui/trading/mod.rs
+msgid "Buy {coin}"
+msgstr "Купить {coin}"
+
+#: src/ui/trading/mod.rs
+msgid "In the base coin, such as 0.001 BTC"
+msgstr "В базовой монете, например 0.001 BTC"
+
+#: src/ui/trading/mod.rs
+msgid "No {venue} key is saved for {network}: add one in Settings ▸ API keys."
+msgstr "Для сети {network} не сохранён ключ {venue}: добавьте его в Настройках ▸ API-ключи."
+
+#: src/ui/trading/mod.rs
+msgid "Nothing has been sent yet."
+msgstr "Пока ничего не отправлено."
+
+#: src/ui/trading/mod.rs
+msgid "Sell {coin}"
+msgstr "Продать {coin}"
+
+#: src/ui/trading/mod.rs
+msgid "The account has not been read yet."
+msgstr "Счёт ещё не прочитан."
+
+#: src/ui/trading/mod.rs
+#: src/workspace/trading.rs
+msgid "The chart's market is not one this exchange trades."
+msgstr "Рынок на графике не торгуется на этой бирже."
+
+#: src/ui/trading/mod.rs
+msgid "{total} USDT"
+msgstr "{total} USDT"
+
+#: src/ui/trading/mod.rs
+msgid "≈ {total} USDT"
+msgstr "≈ {total} USDT"
+
+#: src/ui/workspace/toolbar.rs
+msgid "Hide Order Ticket"
+msgstr "Скрыть плитку ордера"
+
+#: src/ui/workspace/toolbar.rs
+msgid "Show Order Ticket"
+msgstr "Плитка ордера"
+
+#: src/workspace/trading.rs
+msgid "The size is below the market's minimum of {min}."
+msgstr "Размер меньше минимального значения рынка {min}."
+
+#: src/workspace/trading.rs
+msgid "The size must be greater than zero."
+msgstr "Размер должен быть больше нуля."
+
+#: src/service/market/order_form.rs
+msgid "The quantity is not a number."
+msgstr "Количество не является числом."
+
+#: src/service/market/order_form.rs
+msgid "The take profit or the stop loss is not a number."
+msgstr "Тейк-профит или стоп-лосс не является числом."
 

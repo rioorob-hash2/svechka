@@ -21076,7 +21076,6 @@ msgstr "止盈不能等于入场价。"
 msgid "A take-profit must be greater than zero."
 msgstr "止盈必须大于 0。"
 
-msgstr "添加 Bybit 密钥…"
 
 #: src/ui/risk/mod.rs
 msgid "Deposit"
@@ -21190,7 +21189,6 @@ msgstr "使用 {symbol} 的实时价格"
 msgid "Take-profits"
 msgstr "止盈"
 
-msgstr "无法读取 Bybit 余额"
 
 #: src/ui/risk/mod.rs
 msgid "The deposit must be greater than zero."
@@ -21240,7 +21238,6 @@ msgstr "止损必须距入场价至少 0.01%。"
 msgid "Type a number, for example 1000."
 msgstr "输入一个数字，例如 1000。"
 
-msgstr "使用 Bybit 权益"
 
 #: src/ui/risk/mod.rs
 msgid "Use chart price"
@@ -21504,7 +21501,6 @@ msgstr "在“设置 ▸ API 密钥”中添加此交易所的 API 密钥。"
 msgid "Exchange Account"
 msgstr "交易所账户"
 
-msgstr "交易所"
 
 #: src/ui/bybit/mod.rs
 msgid "No {venue} key yet"
@@ -21662,4 +21658,69 @@ msgstr "模拟"
 #: src/service/market/venue_account.rs
 msgid "{venue} has no account on this network."
 msgstr "{venue} 在该网络上没有账户。"
+
+#: src/ui/trading/mod.rs
+msgid "Available {amount} USDT"
+msgstr "可用 {amount} USDT"
+
+#: src/ui/trading/mod.rs
+msgid "Buy {coin}"
+msgstr "买入 {coin}"
+
+#: src/ui/trading/mod.rs
+msgid "In the base coin, such as 0.001 BTC"
+msgstr "以基础币计，例如 0.001 BTC"
+
+#: src/ui/trading/mod.rs
+msgid "No {venue} key is saved for {network}: add one in Settings ▸ API keys."
+msgstr "尚未为 {network} 保存 {venue} 密钥：在“设置 ▸ API 密钥”中添加一个。"
+
+#: src/ui/trading/mod.rs
+msgid "Nothing has been sent yet."
+msgstr "尚未发送任何内容。"
+
+#: src/ui/trading/mod.rs
+msgid "Sell {coin}"
+msgstr "卖出 {coin}"
+
+#: src/ui/trading/mod.rs
+msgid "The account has not been read yet."
+msgstr "尚未读取账户。"
+
+#: src/ui/trading/mod.rs
+#: src/workspace/trading.rs
+msgid "The chart's market is not one this exchange trades."
+msgstr "图表中的市场不在该交易所交易。"
+
+#: src/ui/trading/mod.rs
+msgid "{total} USDT"
+msgstr "{total} USDT"
+
+#: src/ui/trading/mod.rs
+msgid "≈ {total} USDT"
+msgstr "≈ {total} USDT"
+
+#: src/ui/workspace/toolbar.rs
+msgid "Hide Order Ticket"
+msgstr "隐藏下单面板"
+
+#: src/ui/workspace/toolbar.rs
+msgid "Show Order Ticket"
+msgstr "显示下单面板"
+
+#: src/workspace/trading.rs
+msgid "The size is below the market's minimum of {min}."
+msgstr "数量低于该市场的最小值 {min}。"
+
+#: src/workspace/trading.rs
+msgid "The size must be greater than zero."
+msgstr "数量必须大于零。"
+
+#: src/service/market/order_form.rs
+msgid "The quantity is not a number."
+msgstr "数量不是数字。"
+
+#: src/service/market/order_form.rs
+msgid "The take profit or the stop loss is not a number."
+msgstr "止盈或止损不是数字。"
 

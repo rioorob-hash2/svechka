@@ -230,6 +230,7 @@ fn store(symbol: &str, network: Network, rules: TradingRules, now: Instant) {
 
 /// Drops every cached answer, so the next read asks the exchange: a market's rules change when Bybit
 /// changes the contract, and a test has no network to ask.
+#[cfg(test)]
 pub fn forget() {
     lock(&CACHE).clear();
 }

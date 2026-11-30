@@ -34,6 +34,8 @@ pub struct ToolbarInput<'a> {
     pub active_layout: Option<u64>,
     pub watchlist_visible: bool,
     pub market_flow_visible: bool,
+    /// Whether the order ticket is open on the right.
+    pub trade_tile_visible: bool,
     /// The market the focused chart shows, as its exchange names it; `None` with no chart.
     pub symbol: Option<&'a str>,
     /// The focused market chart the chart type, Indicators and settings buttons act on; `None`
@@ -102,6 +104,8 @@ pub enum ToolbarAction {
     DeleteLayout(u64),
     ToggleWatchlist,
     ToggleMarketFlow,
+    /// Open or close the order ticket at the right.
+    ToggleTradeTile,
     OpenPortfolio,
     /// Open the risk calculator tab.
     OpenRisk,
@@ -395,6 +399,11 @@ fn right_items(input: &ToolbarInput) -> Vec<Item> {
     } else {
         tr!("Show Market Flow")
     };
+    let trade_tile_tip = if input.trade_tile_visible {
+        tr!("Hide Order Ticket")
+    } else {
+        tr!("Show Order Ticket")
+    };
     vec![
         Item::Button(grid_preset),
         Item::Button(auto_view),
@@ -428,6 +437,12 @@ fn right_items(input: &ToolbarInput) -> Vec<Item> {
                 .on_click(ToolbarAction::OpenPineStudio),
         ),
         Item::Separator,
+        Item::Button(
+            Button::new("trade-tile", trade_tile_tip)
+                .icon(Icon::Bolt)
+                .active(input.trade_tile_visible)
+                .on_click(ToolbarAction::ToggleTradeTile),
+        ),
         Item::Button(
             Button::new("market-flow", market_flow_tip)
                 .icon(Icon::Flame)
@@ -731,6 +746,7 @@ mod tests {
             active_layout: None,
             watchlist_visible: true,
             market_flow_visible: false,
+            trade_tile_visible: false,
             symbol: focused.then_some("BTCUSDT"),
             chart: focused.then_some(ToolbarChart {
                 id: 1,

@@ -1,0 +1,518 @@
+//! The order ticket's fields, and the numbers they stand for.
+//!
+//! The tile that draws the ticket sits in the view layer and owns no arithmetic: this file turns what
+//! a person typed into the size, the price and the total it means, and builds the request the sheet
+//! would send. It holds no `egui`, opens no socket and starts no thread, so every number a ticket
+//! stands for can be tested without a screen or a key.
+//!
+//! A field is text, because that is what a person types; it becomes a number where it is read, and on
+//! the way it is put on the market's own tick or lot step ([`TradingRules`]), so that the exchange
+//! does not refuse an order over its last decimal.
+//!
+//! One rule decides the size: a slider that was moved is in charge, and the field holds what the
+//! slider wrote; a slider at rest leaves the field in charge. The two are never read together.
+//!
+//! What the exchange insists on — a size above zero, a price on a limit order, the smallest order the
+//! market takes, a key with the trading permission — is [`TradeRequest::validate`]'s business and the
+//! exchange's, not this ticket's. A [`Refusal`] here means only that a field cannot be read at all.
+
+use crate::i18n::tr;
+use crate::service::market::bybit_trading::{Kind, TradeRequest};
+use crate::service::market::instruments::TradingRules;
+use crate::service::market::venue_account::Side;
+
+/// What a person typed into the ticket, and the numbers it stands for.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OrderForm {
+    pub side: Side,
+    pub kind: Kind,
+    /// Typed; rounded to the tick when read.
+    pub price: String,
+    /// Typed, in the base coin; rounded to the lot step when read.
+    pub qty: String,
+    /// The size a slider picked as a share of what the account can spend, 0..=100. Zero means the
+    /// slider is not in charge: the person typed the size.
+    pub percent: f64,
+    pub reduce_only: bool,
+    /// The protection fields are only read when `protection` is on, which is how the toggle is drawn
+    /// ("Take profit / stop loss").
+    pub protection: bool,
+    pub take_profit: String,
+    pub stop_loss: String,
+}
+
+impl Default for OrderForm {
+    /// The ticket a tile opens with: a buy at a limit, every field empty and the slider at rest.
+    ///
+    /// Written out rather than derived because [`Kind`] has no default of its own, and the choice is
+    /// the ticket's: a limit order is the one with a price to type and a total to show before it is
+    /// sent.
+    fn default() -> Self {
+        Self {
+            side: Side::Buy,
+            kind: Kind::Limit,
+            price: String::new(),
+            qty: String::new(),
+            percent: 0.0,
+            reduce_only: false,
+            protection: false,
+            take_profit: String::new(),
+            stop_loss: String::new(),
+        }
+    }
+}
+
+impl OrderForm {
+    /// The number in `price`, rounded to the tick; zero for a market order, which has none.
+    pub fn price_value(&self, rules: &TradingRules) -> f64 {
+        // Text that is not a number is no price to draw with either, and the field keeps showing what
+        // was typed; reading it as a refusal is `request`'s job, not a drawing one.
+        self.read_price(rules).unwrap_or(0.0)
+    }
+
+    /// The size in the base coin, rounded to the lot step. The slider, when it is in charge, turns
+    /// `percent` of `available_usdt` into a size at `price`.
+    pub fn qty_value(&self, rules: &TradingRules, available_usdt: f64, price: f64) -> f64 {
+        // A field that cannot be read is no size at all, which is what a ticket with an empty one
+        // shows before the person types.
+        self.read_qty(rules, available_usdt, price).unwrap_or(0.0)
+    }
+
+    /// The ticket's "Total", in USDT: size × price, or `None` when there is nothing to multiply.
+    pub fn total_usdt(&self, rules: &TradingRules, available_usdt: f64) -> Option<f64> {
+        let price = self.price_value(rules);
+        let qty = self.qty_value(rules, available_usdt, price);
+        // A market order has no price of its own and an empty ticket has no size: either way the
+        // total is not a number this ticket can show, and a zero would read as a total of nothing.
+        if price > 0.0 && qty > 0.0 {
+            Some(qty * price)
+        } else {
+            None
+        }
+    }
+
+    /// Sets `qty` from the slider: percent of what the account can spend, at `price`, rounded down
+    /// to the lot step (rounding up would ask for money that is not there).
+    pub fn set_size_from_percent(&mut self, rules: &TradingRules, available_usdt: f64, price: f64) {
+        let size = self.size_from_percent(rules, available_usdt, price);
+        // The shortest text that reads back as this very number: the field is read again by
+        // `qty_value`, and the size the slider wrote has to be the size the ticket then reads.
+        self.qty = format!("{size}");
+    }
+
+    /// The request the sheet would send, or the reason it cannot be built: a field that is not a
+    /// number. Everything the exchange must accept (a quantity above zero, a price for a limit,
+    /// post-only only on a limit, the minimum size) is checked by [`TradeRequest::validate`], and
+    /// is NOT repeated here.
+    /// `reference_price` is the price a *market* order's size is measured at: a limit reads its
+    /// own, and a market has none but still needs one to turn a share of the wallet into coins.
+    pub fn request(
+        &self,
+        rules: &TradingRules,
+        available_usdt: f64,
+        reference_price: f64,
+        symbol: &str,
+        client_id: &str,
+    ) -> Result<TradeRequest, Refusal> {
+        let price = self.read_price(rules)?;
+        let sized_at = if price > 0.0 { price } else { reference_price };
+        let qty = self.read_qty(rules, available_usdt, sized_at)?;
+        let (take_profit, stop_loss) = if self.protection {
+            // A protection price sits on the same tick as the order's own: the exchange rounds
+            // nothing for the sheet, so both are rounded here or both are refused.
+            (
+                protection_value(&self.take_profit, rules)?,
+                protection_value(&self.stop_loss, rules)?,
+            )
+        } else {
+            (0.0, 0.0)
+        };
+        Ok(TradeRequest {
+            symbol: symbol.trim().to_owned(),
+            side: self.side,
+            kind: self.kind,
+            qty,
+            price,
+            trigger_price: 0.0,
+            take_profit,
+            stop_loss,
+            reduce_only: self.reduce_only,
+            // The ticket has no post-only switch: an order sent from it is an ordinary one.
+            post_only: false,
+            client_id: client_id.trim().to_owned(),
+        })
+    }
+
+    /// The order's price, or the refusal of a limit price that is not a number. Nothing typed is no
+    /// price yet, and whether a limit may be sent without one is [`TradeRequest::validate`]'s rule.
+    fn read_price(&self, rules: &TradingRules) -> Result<f64, Refusal> {
+        match self.kind {
+            // A market order is priced by the book, not by the ticket: the field is not read at all,
+            // so whatever stands in it cannot refuse the order.
+            Kind::Market => Ok(0.0),
+            Kind::Limit => match read(&self.price) {
+                Entry::Unset => Ok(0.0),
+                Entry::Number(value) => Ok(rules.round_price(value)),
+                Entry::Wrong => Err(Refusal::Price),
+            },
+        }
+    }
+
+    /// The order's size, or the refusal of a quantity that is not a number. Only a typed size can be
+    /// unreadable: the one the slider wrote is a number by construction.
+    fn read_qty(
+        &self,
+        rules: &TradingRules,
+        available_usdt: f64,
+        price: f64,
+    ) -> Result<f64, Refusal> {
+        if self.percent > 0.0 {
+            return Ok(self.size_from_percent(rules, available_usdt, price));
+        }
+        match read(&self.qty) {
+            Entry::Number(value) => Ok(rules.round_qty(value)),
+            // Nothing typed is no size to send, and text that is not a number is no size either:
+            // the field has to hold a quantity either way, so both are the one refusal.
+            Entry::Unset | Entry::Wrong => Err(Refusal::Quantity),
+        }
+    }
+
+    /// `percent` of the money, at `price`, as a number of the base coin.
+    fn size_from_percent(&self, rules: &TradingRules, available_usdt: f64, price: f64) -> f64 {
+        let size = (available_usdt * self.percent / 100.0) / price;
+        // A limit order whose price is not filled in yet divides the money by nothing, and a number
+        // that is not one has no size either: zero is what the field shows, and the missing price is
+        // the exchange's to refuse.
+        if !size.is_finite() {
+            return 0.0;
+        }
+        floor_to_step(size, rules)
+    }
+}
+
+/// Why the ticket cannot be read at all.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Refusal {
+    /// The quantity field is not a number (or is negative).
+    Quantity,
+    /// The price field is not a number, for a limit order.
+    Price,
+    /// A take profit or a stop that is not a number.
+    Protection,
+}
+
+impl Refusal {
+    /// The sentence the tile shows beside the field, in the language in use.
+    pub fn text(&self) -> String {
+        match self {
+            Self::Quantity => tr!("The quantity is not a number.").to_owned(),
+            Self::Price => tr!("The price is not a number.").to_owned(),
+            Self::Protection => tr!("The take profit or the stop loss is not a number.").to_owned(),
+        }
+    }
+}
+
+// MARK: Reading a field
+
+/// A field as the ticket reads it.
+enum Entry {
+    /// Nothing typed. A limit order with no price is a price the exchange's own rule refuses
+    /// ([`TradeRequest::validate`]), while text in the field is a typo this module refuses: telling
+    /// the two apart is what keeps the ticket from inventing a price.
+    Unset,
+    Number(f64),
+    /// Text that is not a number: a space inside it, a letter, a minus.
+    Wrong,
+}
+
+fn read(text: &str) -> Entry {
+    let text = text.trim();
+    if text.is_empty() {
+        return Entry::Unset;
+    }
+    match number(text) {
+        Some(value) => Entry::Number(value),
+        None => Entry::Wrong,
+    }
+}
+
+/// The number in `text`, or `None` when it is not one. What a person types is taken as typed: the
+/// edges may carry spaces, a leading `+` is a plus, and a comma stands for the decimal point,
+/// because that is the key a Russian keyboard has. A space *inside* the number is a typo rather than
+/// a thousands separator: guessing which spaces were meant as grouping would accept `1 2` as 12.
+fn number(text: &str) -> Option<f64> {
+    let value: f64 = text.trim().replace(',', ".").parse().ok()?;
+    (value.is_finite() && value >= 0.0).then_some(value)
+}
+
+/// A protection price off its field, on the tick, or the refusal of a field that is not a number.
+/// Whether a protection price should exist at all, and above zero, is the exchange's rule.
+fn protection_value(text: &str, rules: &TradingRules) -> Result<f64, Refusal> {
+    match read(text) {
+        Entry::Unset => Ok(0.0),
+        Entry::Number(value) => Ok(rules.round_price(value)),
+        Entry::Wrong => Err(Refusal::Protection),
+    }
+}
+
+/// `value` written as the largest number of lot steps it covers: the slider rounds down, because a
+/// size rounded up asks for more money than the account holds. [`TradingRules::round_qty`] then
+/// writes the multiple the way it writes a typed size, with the step's own decimals.
+fn floor_to_step(value: f64, rules: &TradingRules) -> f64 {
+    let step = rules.qty_step;
+    // A step nobody read is no step at all: the size stands as the money worked it out.
+    if !(step.is_finite() && step > 0.0) {
+        return value;
+    }
+    rules.round_qty((value / step).floor() * step)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::service::market::bybit_trading::TRADE_PERMISSION;
+    use crate::service::market::venue_account::ApiKeyInfo;
+
+    /// The rules of a contract with a tick of a tenth and a lot of a thousandth, as BTCUSDT has.
+    fn rules() -> TradingRules {
+        TradingRules {
+            tick_size: 0.10,
+            qty_step: 0.001,
+            min_qty: 0.001,
+            max_qty: 100.0,
+        }
+    }
+
+    fn ticket() -> OrderForm {
+        OrderForm {
+            price: "60623,8".to_owned(),
+            qty: "0.001".to_owned(),
+            ..OrderForm::default()
+        }
+    }
+
+    /// A key that may trade the contract markets, and nothing more.
+    fn trading_key() -> ApiKeyInfo {
+        ApiKeyInfo {
+            permissions: vec![TRADE_PERMISSION.to_owned()],
+            ..ApiKeyInfo::default()
+        }
+    }
+
+    fn request(form: &OrderForm) -> Result<TradeRequest, Refusal> {
+        form.request(&rules(), 1_000.0, 0.0, " BTCUSDT ", " svechka-1 ")
+    }
+
+    #[test]
+    fn a_typed_size_rounds_to_the_lot_step() {
+        let form = OrderForm {
+            qty: "12.3456".to_owned(),
+            ..ticket()
+        };
+        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 12.346);
+        let form = OrderForm {
+            qty: "12.3454".to_owned(),
+            ..ticket()
+        };
+        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 12.345);
+        // The request carries the rounded size, not the one that was typed.
+        assert_eq!(request(&ticket()).expect("an order").qty, 0.001);
+    }
+
+    #[test]
+    fn a_comma_is_the_decimal_point_and_the_edges_and_a_plus_are_read() {
+        let form = OrderForm {
+            qty: " 0,5 ".to_owned(),
+            ..ticket()
+        };
+        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.5);
+        let form = OrderForm {
+            qty: "+0.25".to_owned(),
+            ..ticket()
+        };
+        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.25);
+        // A comma in the price too, put on the tick like any other.
+        let form = OrderForm {
+            price: " +60000,04 ".to_owned(),
+            ..ticket()
+        };
+        assert_eq!(form.price_value(&rules()), 60_000.0);
+    }
+
+    #[test]
+    fn a_space_inside_a_number_is_a_typo_and_not_a_thousands_separator() {
+        for typed in ["1 000", "soon", "-1"] {
+            let form = OrderForm {
+                qty: typed.to_owned(),
+                ..ticket()
+            };
+            assert_eq!(request(&form), Err(Refusal::Quantity), "{typed:?}");
+        }
+        for typed in ["60 623.8", "soon", "-1"] {
+            let form = OrderForm {
+                price: typed.to_owned(),
+                ..ticket()
+            };
+            assert_eq!(request(&form), Err(Refusal::Price), "{typed:?}");
+        }
+    }
+
+    #[test]
+    fn the_slider_rounds_the_size_down_and_is_the_only_field_read() {
+        let mut form = ticket();
+        form.percent = 50.0;
+        // Half of 1000 USDT at 60 623.8 is 0.00824… of a coin: eight lots, and not the ninth.
+        form.set_size_from_percent(&rules(), 1_000.0, 60_623.8);
+        assert_eq!(form.qty, "0.008");
+        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.008);
+        // While the slider is in charge the typed size is not read at all.
+        form.qty = "0.5".to_owned();
+        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.008);
+        // At rest it is the field the ticket reads.
+        form.percent = 0.0;
+        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.5);
+    }
+
+    #[test]
+    fn the_total_is_the_size_times_the_price_and_none_without_one() {
+        let total = ticket().total_usdt(&rules(), 1_000.0).expect("a total");
+        assert!((total - 60.6238).abs() < 1e-9, "{total}");
+        // A limit whose price is not filled in has nothing to multiply.
+        let unpriced = OrderForm {
+            price: String::new(),
+            ..ticket()
+        };
+        assert_eq!(unpriced.total_usdt(&rules(), 1_000.0), None);
+        // Neither has a market order, which is priced by the book and not by the ticket.
+        let market = OrderForm {
+            kind: Kind::Market,
+            ..ticket()
+        };
+        assert_eq!(market.total_usdt(&rules(), 1_000.0), None);
+        // Nor one with no size.
+        let empty = OrderForm {
+            qty: String::new(),
+            ..ticket()
+        };
+        assert_eq!(empty.total_usdt(&rules(), 1_000.0), None);
+    }
+
+    #[test]
+    fn a_market_order_ignores_the_price_field_and_carries_zero() {
+        for typed in ["60000", "soon", ""] {
+            let form = OrderForm {
+                kind: Kind::Market,
+                price: typed.to_owned(),
+                ..ticket()
+            };
+            let order = request(&form).expect("an order");
+            assert_eq!(order.price, 0.0, "{typed:?}");
+            assert_eq!(order.kind, Kind::Market);
+            assert_eq!(order.qty, 0.001, "the size is still the ticket's own");
+        }
+        assert_eq!(
+            OrderForm {
+                kind: Kind::Market,
+                price: "60000".to_owned(),
+                ..ticket()
+            }
+            .price_value(&rules()),
+            0.0
+        );
+    }
+
+    #[test]
+    fn the_protection_fields_reach_the_request_only_when_the_toggle_is_on() {
+        let off = OrderForm {
+            take_profit: "62000".to_owned(),
+            stop_loss: "58000".to_owned(),
+            ..ticket()
+        };
+        let order = request(&off).expect("an order");
+        assert_eq!(order.take_profit, 0.0);
+        assert_eq!(order.stop_loss, 0.0);
+
+        let on = OrderForm {
+            protection: true,
+            take_profit: "62000,5".to_owned(),
+            stop_loss: " 58000 ".to_owned(),
+            ..off
+        };
+        let order = request(&on).expect("an order");
+        assert_eq!(order.take_profit, 62_000.5);
+        assert_eq!(order.stop_loss, 58_000.0);
+
+        // A protection field that is not a number refuses the whole ticket, and only while it is
+        // read: the toggle off says the exchange is never told about it.
+        let broken = OrderForm {
+            stop_loss: "soon".to_owned(),
+            ..on.clone()
+        };
+        assert_eq!(request(&broken), Err(Refusal::Protection));
+        assert!(
+            request(&OrderForm {
+                protection: false,
+                ..broken
+            })
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn a_limit_with_no_price_builds_the_request_and_leaves_the_refusal_to_validate() {
+        let form = OrderForm {
+            price: String::new(),
+            ..ticket()
+        };
+        let order = request(&form).expect("a request to check, not a price to invent");
+        assert_eq!(order.price, 0.0);
+        assert_eq!(order.symbol, "BTCUSDT", "trimmed");
+        assert_eq!(order.client_id, "svechka-1", "trimmed");
+        let error = order
+            .validate(&trading_key())
+            .expect_err("a key that may trade, and an order with no price");
+        assert!(error.to_string().contains("price"), "{error}");
+    }
+
+    #[test]
+    fn an_empty_quantity_and_a_negative_one_are_the_one_refusal() {
+        for typed in ["", "   ", "-1"] {
+            let form = OrderForm {
+                qty: typed.to_owned(),
+                ..ticket()
+            };
+            assert_eq!(request(&form), Err(Refusal::Quantity), "{typed:?}");
+        }
+    }
+
+    #[test]
+    fn a_market_order_has_no_price_so_the_slider_cannot_size_it() {
+        // The slider turns money into a size at a price, and a market order's price is the book's:
+        // a ticket that asked for 50% of the account here has no size to send, and the exchange's own
+        // check is the one that says so.
+        let form = OrderForm {
+            kind: Kind::Market,
+            percent: 50.0,
+            ..ticket()
+        };
+        let order = request(&form).expect("a request");
+        assert_eq!(order.qty, 0.0);
+        assert!(order.validate(&trading_key()).is_err());
+    }
+
+    #[test]
+    fn every_refusal_says_what_is_wrong() {
+        let texts: Vec<String> = [Refusal::Quantity, Refusal::Price, Refusal::Protection]
+            .iter()
+            .map(Refusal::text)
+            .collect();
+        for text in &texts {
+            assert!(text.contains("not a number"), "{text}");
+        }
+        assert_eq!(
+            texts.iter().collect::<std::collections::HashSet<_>>().len(),
+            3,
+            "each refusal says which field it is about: {texts:?}"
+        );
+    }
+}

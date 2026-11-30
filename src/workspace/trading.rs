@@ -1,0 +1,365 @@
+//! The order tile of a tab: whether the right-hand panel shows, the account it acts on, and the
+//! two places it can be wrong — a market the exchange does not trade, and a key the exchange does
+//! not accept. The panel itself is drawn in `ui::trading`; this is the half that talks to the
+//! exchange, and it never sends anything without the panel's second press.
+
+use super::ChartWorkspace;
+use crate::service::market::account_levels::venue_symbol;
+use crate::service::market::bybit_trading::BybitTrader;
+use crate::service::market::instruments::{self, TradingRules};
+use crate::service::market::venue_account::{
+    self, AccountSnapshot, NETWORK_SETTING, Network, VENUE_SETTING, Venue,
+};
+use crate::service::work_queue::{self, Pending};
+use crate::ui::trading::{TileAction, TileInput, TileState};
+use eframe::egui;
+use std::time::{Duration, Instant};
+
+/// How often the account behind the tile is read again: the same rhythm the account page keeps.
+const REFRESH: Duration = Duration::from_secs(15);
+
+/// What a tab holds of the panel. A tab always starts with it closed, like the market flow's.
+#[derive(Default)]
+pub(super) struct TradePane {
+    visible: bool,
+    state: TileState,
+    /// The account, the rules and the order in flight, one at a time so two presses cannot race.
+    account: Option<Pending<Result<AccountSnapshot, String>>>,
+    rules: Option<Pending<Result<TradingRules, String>>>,
+    rules_for: Option<(String, Network)>,
+    order: Option<Pending<Result<String, String>>>,
+    snapshot: Option<AccountSnapshot>,
+    rules_value: TradingRules,
+    message: Option<(String, bool)>,
+    read_at: Option<Instant>,
+}
+
+impl TradePane {
+    pub(super) fn is_visible(&self) -> bool {
+        self.visible
+    }
+
+    pub(super) fn toggle(&mut self) {
+        self.visible = !self.visible;
+    }
+
+    fn busy(&self) -> bool {
+        self.order.is_some()
+            || self.account.as_ref().is_some_and(Pending::is_pending)
+            || self.rules.as_ref().is_some_and(Pending::is_pending)
+    }
+}
+
+impl ChartWorkspace {
+    /// The settings the tile acts on: the exchange and the network the account page chose.
+    fn tile_venue(&self) -> (Venue, Network) {
+        let venue = self
+            .store
+            .lock()
+            .ok()
+            .and_then(|store| store.setting::<String>(VENUE_SETTING))
+            .as_deref()
+            .and_then(Venue::parse)
+            .unwrap_or_default();
+        let network = self
+            .store
+            .lock()
+            .ok()
+            .and_then(|store| store.setting::<String>(NETWORK_SETTING))
+            .as_deref()
+            .and_then(Network::parse)
+            .unwrap_or_default();
+        (venue, network)
+    }
+
+    /// The panel at the right while it is shown.
+    pub(super) fn show_trade_tile(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        if !self.trade_tile.visible {
+            return;
+        }
+        let (venue, network) = self.tile_venue();
+        let market = self.focused_market_chart().map(|chart| {
+            (
+                chart.source,
+                chart.symbol.clone(),
+                chart.candles.last().map(|candle| candle.close),
+                chart.chart.visible_change(&chart.candles),
+            )
+        });
+        let symbol = market
+            .as_ref()
+            .and_then(|(source, symbol, _, _)| venue_symbol(venue, *source, symbol));
+        let last = market.as_ref().and_then(|(_, _, last, _)| *last);
+        let change = market.as_ref().and_then(|(_, _, _, change)| *change);
+
+        // The account, read on the same fifteen-second rhythm as the account page.
+        self.tick_tile_account(ctx, venue, network);
+        // The exchange's own rules for this market, once per market and network.
+        if let Some(symbol) = symbol.as_deref() {
+            self.tick_tile_rules(ctx, symbol, network);
+        }
+
+        let available = self.trade_tile.snapshot.as_ref().and_then(available_usdt);
+        let key_present =
+            self.trade_tile.snapshot.is_some() || venue_account::configured(venue, network);
+        let input = TileInput {
+            venue,
+            network,
+            symbol: symbol.as_deref(),
+            last_price: last,
+            change,
+            rules: self.trade_tile.rules_value,
+            available_usdt: available,
+            key_present,
+            busy: self.trade_tile.busy(),
+            message: self.trade_tile.message.clone(),
+        };
+        let id = egui::Id::new(("trade-tile", self.id));
+        let pane = &mut self.trade_tile;
+        let mut action = None;
+        egui::Panel::right(id)
+            .resizable(true)
+            .default_size(360.0)
+            .min_size(320.0)
+            .max_size(560.0)
+            .frame(
+                egui::Frame::new()
+                    .fill(crate::ui::theme::chrome())
+                    .inner_margin(egui::Margin::same(12)),
+            )
+            .show(ui, |ui| {
+                action = crate::ui::trading::show(ui, &mut pane.state, &input);
+            });
+        match action {
+            Some(TileAction::Close) => pane.visible = false,
+            Some(TileAction::Check) => {
+                self.check_tile_order(ctx, venue, network, symbol.as_deref())
+            }
+            Some(TileAction::Send) => self.send_tile_order(ctx, venue, network, symbol.as_deref()),
+            None => {}
+        }
+    }
+
+    /// Reads the account behind the tile, at most once per [`REFRESH`].
+    fn tick_tile_account(&mut self, ctx: &egui::Context, venue: Venue, network: Network) {
+        if self
+            .trade_tile
+            .account
+            .as_ref()
+            .is_some_and(Pending::is_pending)
+        {
+            return;
+        }
+        if let Some(answer) = self
+            .trade_tile
+            .account
+            .as_mut()
+            .and_then(|pending| pending.poll())
+        {
+            self.trade_tile.account = None;
+            match answer {
+                Ok(snapshot) => {
+                    self.trade_tile.snapshot = Some(snapshot);
+                }
+                Err(error) => {
+                    self.trade_tile.snapshot = None;
+                    self.trade_tile.message = Some((error, true));
+                }
+            }
+        }
+        let due = self
+            .trade_tile
+            .read_at
+            .is_none_or(|at| at.elapsed() >= REFRESH);
+        if !due || self.trade_tile.account.is_some() {
+            return;
+        }
+        self.trade_tile.read_at = Some(Instant::now());
+        let ctx = ctx.clone();
+        self.trade_tile.account = Some(work_queue::start(Some(&ctx), move || {
+            let client =
+                venue_account::client(venue, network).map_err(|error| error.to_string())?;
+            venue_account::snapshot_cached(client.as_ref(), Instant::now(), false)
+                .map_err(|error| error.to_string())
+        }));
+    }
+
+    /// Asks for the market's trading rules when the market or the network changed.
+    fn tick_tile_rules(&mut self, ctx: &egui::Context, symbol: &str, network: Network) {
+        if let Some(answer) = self
+            .trade_tile
+            .rules
+            .as_mut()
+            .and_then(|pending| pending.poll())
+        {
+            self.trade_tile.rules = None;
+            match answer {
+                Ok(rules) => self.trade_tile.rules_value = rules,
+                // Unknown rules leave the numbers as they were typed: the exchange says no
+                // sooner than a guess of ours would.
+                Err(_) => self.trade_tile.rules_value = TradingRules::default(),
+            }
+        }
+        let wanted = (symbol.to_owned(), network);
+        if self.trade_tile.rules_for.as_ref() == Some(&wanted) || self.trade_tile.rules.is_some() {
+            return;
+        }
+        self.trade_tile.rules_for = Some(wanted);
+        let ctx = ctx.clone();
+        let symbol = symbol.to_owned();
+        self.trade_tile.rules = Some(work_queue::start(Some(&ctx), move || {
+            instruments::rules_for(&symbol, network).map_err(|error| error.to_string())
+        }));
+    }
+
+    /// The request the ticket describes, or the sentence saying why it cannot be built.
+    fn tile_request(
+        &self,
+        symbol: Option<&str>,
+    ) -> Result<crate::service::market::bybit_trading::TradeRequest, String> {
+        let Some(symbol) = symbol else {
+            return Err(
+                crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
+            );
+        };
+        let available = self
+            .trade_tile
+            .snapshot
+            .as_ref()
+            .and_then(available_usdt)
+            .unwrap_or(0.0);
+        let rules = self.trade_tile.rules_value;
+        let price = self.trade_tile.state.form.price_value(&rules);
+        let size = self
+            .trade_tile
+            .state
+            .form
+            .qty_value(&rules, available, price);
+        if !rules.is_tradable_qty(size) && size <= 0.0 {
+            return Err(crate::i18n::tr!("The size must be greater than zero.").to_owned());
+        }
+        if !rules.is_tradable_qty(size) {
+            return Err(crate::i18n::tr!(
+                "The size is below the market's minimum of {min}.",
+                min = rules.min_qty
+            )
+            .to_owned());
+        }
+        self.trade_tile
+            .state
+            .form
+            .request(&rules, available, price, symbol, &client_id())
+            .map_err(|refusal| refusal.text())
+    }
+
+    fn check_tile_order(
+        &mut self,
+        ctx: &egui::Context,
+        _venue: Venue,
+        network: Network,
+        symbol: Option<&str>,
+    ) {
+        match self.tile_request(symbol) {
+            Err(text) => self.trade_tile.message = Some((text, true)),
+            Ok(request) => {
+                self.trade_tile.message = None;
+                let ctx = ctx.clone();
+                self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
+                    BybitTrader::from_saved(network)
+                        .and_then(|trader| trader.check(&request))
+                        .map(|()| String::new())
+                        .map_err(|error| error.to_string())
+                }));
+            }
+        }
+    }
+
+    fn send_tile_order(
+        &mut self,
+        ctx: &egui::Context,
+        _venue: Venue,
+        network: Network,
+        symbol: Option<&str>,
+    ) {
+        match self.tile_request(symbol) {
+            Err(text) => self.trade_tile.message = Some((text, true)),
+            Ok(request) => {
+                let ctx = ctx.clone();
+                self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
+                    BybitTrader::from_saved(network)
+                        .and_then(|trader| trader.place(&request))
+                        .map(|ack| ack.order_id)
+                        .map_err(|error| error.to_string())
+                }));
+                // The account is read again as soon as the order lands.
+                self.trade_tile.read_at = None;
+            }
+        }
+    }
+
+    /// The answer of the check or the send, once.
+    pub(super) fn tick_trade_tile(&mut self) {
+        if let Some(answer) = self
+            .trade_tile
+            .order
+            .as_mut()
+            .and_then(|pending| pending.poll())
+        {
+            self.trade_tile.order = None;
+            self.trade_tile.read_at = None;
+            self.trade_tile.message = Some(match answer {
+                Ok(id) if id.is_empty() => {
+                    (crate::i18n::tr!("The order checks out.").to_owned(), false)
+                }
+                Ok(id) => (
+                    crate::i18n::tr!("Order sent: {id}", id = id).to_owned(),
+                    false,
+                ),
+                Err(error) => (
+                    crate::i18n::tr!("The order was not sent: {error}", error = error).to_owned(),
+                    true,
+                ),
+            });
+        }
+    }
+}
+
+/// What the account can spend in USDT: the wallet's own available total, or the stable coin's
+/// free balance on a unified account that does not report one.
+fn available_usdt(snapshot: &AccountSnapshot) -> Option<f64> {
+    if let Some(total) = snapshot.wallet.total_available_balance {
+        return Some(total);
+    }
+    snapshot
+        .wallet
+        .coins
+        .iter()
+        .find(|coin| coin.coin.eq_ignore_ascii_case("USDT"))
+        .map(|coin| coin.available())
+}
+
+/// The order's own name, so a resent order is recognisable in Bybit's list.
+fn client_id() -> String {
+    format!("svechka-{}", crate::clock::now_ms())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_panel_starts_closed_and_toggles() {
+        let mut pane = TradePane::default();
+        assert!(!pane.is_visible());
+        pane.toggle();
+        assert!(pane.is_visible());
+        assert!(!pane.busy());
+    }
+
+    #[test]
+    fn an_order_is_named_after_the_moment_it_was_made() {
+        let id = client_id();
+        assert!(id.starts_with("svechka-"), "{id}");
+        assert!(id.len() > "svechka-".len() + 6, "{id}");
+    }
+}

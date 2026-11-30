@@ -21338,7 +21338,6 @@ msgstr "Ein Take-Profit darf nicht auf dem Einstieg liegen."
 msgid "A take-profit must be greater than zero."
 msgstr "Ein Take-Profit muss größer als null sein."
 
-msgstr "Bybit-Schlüssel hinzufügen…"
 
 #: src/ui/risk/mod.rs
 msgid "Deposit"
@@ -21452,7 +21451,6 @@ msgstr "Den Live-Preis von {symbol} übernehmen"
 msgid "Take-profits"
 msgstr "Take-Profits"
 
-msgstr "Der Bybit-Kontostand konnte nicht gelesen werden"
 
 #: src/ui/risk/mod.rs
 msgid "The deposit must be greater than zero."
@@ -21502,7 +21500,6 @@ msgstr "Der Stop muss mindestens 0,01 % vom Einstieg entfernt sein."
 msgid "Type a number, for example 1000."
 msgstr "Gib eine Zahl ein, zum Beispiel 1000."
 
-msgstr "Bybit-Gesamtkapital übernehmen"
 
 #: src/ui/risk/mod.rs
 msgid "Use chart price"
@@ -21768,7 +21765,6 @@ msgstr "Füge einen API-Schlüssel für diese Börse in Einstellungen ▸ API-Sc
 msgid "Exchange Account"
 msgstr "Börsenkonto"
 
-msgstr "Börsen"
 
 #: src/ui/bybit/mod.rs
 msgid "No {venue} key yet"
@@ -21926,4 +21922,69 @@ msgstr "Demo"
 #: src/service/market/venue_account.rs
 msgid "{venue} has no account on this network."
 msgstr "{venue} hat auf diesem Netzwerk kein Konto."
+
+#: src/ui/trading/mod.rs
+msgid "Available {amount} USDT"
+msgstr "{amount} USDT verfügbar"
+
+#: src/ui/trading/mod.rs
+msgid "Buy {coin}"
+msgstr "{coin} kaufen"
+
+#: src/ui/trading/mod.rs
+msgid "In the base coin, such as 0.001 BTC"
+msgstr "In der Basiswährung, zum Beispiel 0,001 BTC"
+
+#: src/ui/trading/mod.rs
+msgid "No {venue} key is saved for {network}: add one in Settings ▸ API keys."
+msgstr "Für {network} ist kein {venue}-Schlüssel gespeichert: Füge ihn in Einstellungen ▸ API-Schlüssel hinzu."
+
+#: src/ui/trading/mod.rs
+msgid "Nothing has been sent yet."
+msgstr "Es wurde noch nichts gesendet."
+
+#: src/ui/trading/mod.rs
+msgid "Sell {coin}"
+msgstr "{coin} verkaufen"
+
+#: src/ui/trading/mod.rs
+msgid "The account has not been read yet."
+msgstr "Das Konto wurde noch nicht gelesen."
+
+#: src/ui/trading/mod.rs
+#: src/workspace/trading.rs
+msgid "The chart's market is not one this exchange trades."
+msgstr "Der Markt im Chart wird an dieser Börse nicht gehandelt."
+
+#: src/ui/trading/mod.rs
+msgid "{total} USDT"
+msgstr "{total} USDT"
+
+#: src/ui/trading/mod.rs
+msgid "≈ {total} USDT"
+msgstr "≈ {total} USDT"
+
+#: src/ui/workspace/toolbar.rs
+msgid "Hide Order Ticket"
+msgstr "Ordermaske ausblenden"
+
+#: src/ui/workspace/toolbar.rs
+msgid "Show Order Ticket"
+msgstr "Ordermaske anzeigen"
+
+#: src/workspace/trading.rs
+msgid "The size is below the market's minimum of {min}."
+msgstr "Die Menge liegt unter dem Marktminimum von {min}."
+
+#: src/workspace/trading.rs
+msgid "The size must be greater than zero."
+msgstr "Die Menge muss größer als null sein."
+
+#: src/service/market/order_form.rs
+msgid "The quantity is not a number."
+msgstr "Die Menge ist keine Zahl."
+
+#: src/service/market/order_form.rs
+msgid "The take profit or the stop loss is not a number."
+msgstr "Take-Profit oder Stop-Loss ist keine Zahl."
 

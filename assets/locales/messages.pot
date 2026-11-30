@@ -1971,6 +1971,10 @@ msgstr ""
 msgid "Available funds as a share of equity"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Available {amount} USDT"
+msgstr ""
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Average"
 msgstr ""
@@ -2548,6 +2552,7 @@ msgstr ""
 #: src/service/market/venue_account.rs
 #: src/ui/bybit/order_card.rs
 #: src/ui/trade/fields.rs
+#: src/ui/trading/mod.rs
 msgid "Buy"
 msgstr ""
 
@@ -2565,6 +2570,10 @@ msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
 msgid "Buy {asset}"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Buy {coin}"
 msgstr ""
 
 #: src/model/chart/context/mod.rs
@@ -2714,6 +2723,7 @@ msgstr ""
 #: src/ui/settings/mcp/mod.rs
 #: src/ui/settings/mcp/permissions_sheet.rs
 #: src/ui/settings/pine_studio/mod.rs
+#: src/ui/trading/mod.rs
 #: src/ui/tradingview/choose/mod.rs
 #: src/ui/tradingview/result.rs
 #: src/ui/tradingview/welcome/mod.rs
@@ -3145,6 +3155,7 @@ msgstr ""
 
 #: src/ui/bybit/order_card.rs
 #: src/ui/trade/tables.rs
+#: src/ui/trading/mod.rs
 msgid "Check"
 msgstr ""
 
@@ -3788,6 +3799,7 @@ msgid "Comments"
 msgstr ""
 
 #: src/ui/paper/account_sheet.rs
+#: src/ui/trading/mod.rs
 msgid "Commission"
 msgstr ""
 
@@ -7340,6 +7352,10 @@ msgstr ""
 msgid "Hide Market Flow"
 msgstr ""
 
+#: src/ui/workspace/toolbar.rs
+msgid "Hide Order Ticket"
+msgstr ""
+
 #: src/native_bridge.rs
 msgid "Hide Others"
 msgstr ""
@@ -7949,6 +7965,10 @@ msgstr ""
 msgid "In profit"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "In the base coin, such as 0.001 BTC"
+msgstr ""
+
 #: src/ui/bybit/order_card.rs
 msgid "In the market's base coin, for example 0.001 BTC."
 msgstr ""
@@ -8463,6 +8483,7 @@ msgid "Largest · {name} {share}"
 msgstr ""
 
 #: src/model/watchlist/mod.rs
+#: src/ui/trading/mod.rs
 msgid "Last"
 msgstr ""
 
@@ -8516,6 +8537,7 @@ msgid "Last value tag"
 msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
+#: src/ui/trading/mod.rs
 msgid "Last {price}"
 msgstr ""
 
@@ -8712,12 +8734,14 @@ msgstr ""
 
 #: src/model/broker/ticket.rs
 #: src/ui/bybit/order_card.rs
+#: src/ui/trading/mod.rs
 msgid "Limit"
 msgstr ""
 
 #: src/trading/confirm.rs
 #: src/trading/edit/mod.rs
 #: src/ui/trade/order_sheet/form.rs
+#: src/ui/trading/mod.rs
 msgid "Limit price"
 msgstr ""
 
@@ -9437,6 +9461,7 @@ msgstr ""
 #: src/ui/bybit/order_card.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/trade/tables.rs
+#: src/ui/trading/mod.rs
 msgid "Market"
 msgstr ""
 
@@ -10691,6 +10716,10 @@ msgstr ""
 msgid "No working orders"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "No {venue} key is saved for {network}: add one in Settings ▸ API keys."
+msgstr ""
+
 #: src/ui/bybit/mod.rs
 msgid "No {venue} key yet"
 msgstr ""
@@ -10883,6 +10912,10 @@ msgstr ""
 msgid ""
 "Nothing has been changed. Approving switches to Edit and makes these changes "
 "as a proposal you review."
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Nothing has been sent yet."
 msgstr ""
 
 #: src/ui/portfolio/empty.rs
@@ -11537,6 +11570,7 @@ msgstr ""
 
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/order_card.rs
+#: src/ui/trading/mod.rs
 msgid "Order"
 msgstr ""
 
@@ -11583,10 +11617,12 @@ msgid ""
 msgstr ""
 
 #: src/ui/bybit/order_card.rs
+#: src/workspace/trading.rs
 msgid "Order sent: {id}"
 msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
+#: src/ui/trading/mod.rs
 msgid "Order value"
 msgstr ""
 
@@ -12786,6 +12822,7 @@ msgstr ""
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/transaction_editor.rs
 #: src/ui/portfolio/transactions.rs
+#: src/ui/trading/mod.rs
 msgid "Quantity"
 msgstr ""
 
@@ -14737,11 +14774,16 @@ msgstr ""
 #: src/service/market/venue_account.rs
 #: src/ui/bybit/order_card.rs
 #: src/ui/trade/fields.rs
+#: src/ui/trading/mod.rs
 msgid "Sell"
 msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
 msgid "Sell {asset}"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Sell {coin}"
 msgstr ""
 
 #: src/model/chart/context/mod.rs
@@ -14806,6 +14848,7 @@ msgid "Send in a custom header…"
 msgstr ""
 
 #: src/ui/bybit/order_card.rs
+#: src/ui/trading/mod.rs
 msgid "Send the order"
 msgstr ""
 
@@ -15058,6 +15101,10 @@ msgstr ""
 
 #: src/native_bridge.rs
 msgid "Show Next Tab"
+msgstr ""
+
+#: src/ui/workspace/toolbar.rs
+msgid "Show Order Ticket"
 msgstr ""
 
 #: src/ui/workspace/tool_sidebar.rs
@@ -15818,6 +15865,7 @@ msgid "Stop is behind the liquidation price"
 msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
+#: src/ui/trading/mod.rs
 msgid "Stop loss"
 msgstr ""
 
@@ -16381,10 +16429,12 @@ msgid "Take a snapshot"
 msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
+#: src/ui/trading/mod.rs
 msgid "Take profit"
 msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
+#: src/ui/trading/mod.rs
 msgid "Take profit / stop loss"
 msgstr ""
 
@@ -16740,6 +16790,10 @@ msgstr ""
 msgid "The account could not be read"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "The account has not been read yet."
+msgstr ""
+
 #: src/ui/broker/panel.rs
 msgid "The account orders go to"
 msgstr ""
@@ -16907,6 +16961,11 @@ msgstr ""
 #: src/ui/kit/dialog/tests.rs
 #: src/workspace/chart/collection.rs
 msgid "The chart leaves this tab. You can add it again from the symbol search."
+msgstr ""
+
+#: src/ui/trading/mod.rs
+#: src/workspace/trading.rs
+msgid "The chart's market is not one this exchange trades."
 msgstr ""
 
 #: src/ui/trade/order_sheet/state.rs
@@ -17362,6 +17421,8 @@ msgid ""
 msgstr ""
 
 #: src/ui/bybit/order_card.rs
+#: src/ui/trading/mod.rs
+#: src/workspace/trading.rs
 msgid "The order checks out."
 msgstr ""
 
@@ -17395,6 +17456,7 @@ msgid "The order was found and is placed."
 msgstr ""
 
 #: src/ui/bybit/order_card.rs
+#: src/workspace/trading.rs
 msgid "The order was not sent: {error}"
 msgstr ""
 
@@ -17485,6 +17547,7 @@ msgstr ""
 msgid "The price each X or O covers."
 msgstr ""
 
+#: src/service/market/order_form.rs
 #: src/trading/edit/mod.rs
 msgid "The price is not a number."
 msgstr ""
@@ -17521,6 +17584,10 @@ msgstr ""
 
 #: src/service/watchlist_quotes/engine.rs
 msgid "The provider returned no quote"
+msgstr ""
+
+#: src/service/market/order_form.rs
+msgid "The quantity is not a number."
 msgstr ""
 
 #: src/service/market/bybit_trading.rs
@@ -17699,6 +17766,10 @@ msgstr ""
 msgid "The size cannot be less than what has already filled."
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid "The size is below the market's minimum of {min}."
+msgstr ""
+
 #: src/trading/edit/mod.rs
 msgid "The size is below the minimum of {minimum}."
 msgstr ""
@@ -17709,6 +17780,10 @@ msgstr ""
 
 #: src/trading/edit/mod.rs
 msgid "The size must be a multiple of {increment}."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The size must be greater than zero."
 msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -17747,6 +17822,10 @@ msgstr ""
 
 #: src/ui/drawing/properties/coordinates.rs
 msgid "The table stays here however the chart is scrolled."
+msgstr ""
+
+#: src/service/market/order_form.rs
+msgid "The take profit or the stop loss is not a number."
 msgstr ""
 
 #: src/ui/settings/provider_card.rs
@@ -18496,6 +18575,7 @@ msgstr ""
 #: src/ui/portfolio/transaction_editor.rs
 #: src/ui/settings/storage.rs
 #: src/ui/trade/order_sheet/form.rs
+#: src/ui/trading/mod.rs
 msgid "Total"
 msgstr ""
 
@@ -22328,10 +22408,12 @@ msgid "{side} at {price}"
 msgstr ""
 
 #: src/ui/bybit/order_card.rs
+#: src/ui/trading/mod.rs
 msgid "{side} {amount} at the market · {network}"
 msgstr ""
 
 #: src/ui/bybit/order_card.rs
+#: src/ui/trading/mod.rs
 msgid "{side} {amount} at {price} · limit · {network}"
 msgstr ""
 
@@ -22599,6 +22681,10 @@ msgstr ""
 msgid "{title}, {scope}: {value}"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "{total} USDT"
+msgstr ""
+
 #: src/ui/paper/panel/mod.rs
 msgid "{total} failed: {first} (and {count} more)"
 msgid_plural "{total} failed: {first} (and {count} more)"
@@ -22757,6 +22843,10 @@ msgstr ""
 
 #: src/ui/drawing/layer/menu.rs
 msgid "− Row"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "≈ {total} USDT"
 msgstr ""
 
 #: src/ui/market_flow/book/state.rs

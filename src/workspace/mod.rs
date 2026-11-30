@@ -59,6 +59,7 @@ mod tab_link;
 mod test_support;
 mod toolbar;
 mod trade;
+mod trading;
 mod tradingview;
 mod undo;
 mod watchlist;
@@ -242,6 +243,8 @@ pub struct ChartWorkspace {
     watchlist_pane: WatchlistPane,
     /// The market-flow panel: shown or not, its mode and filters. A tab starts without it.
     market_flow: market_flow::MarketFlowPane,
+    /// The order ticket at the right, opened from the toolbar.
+    trade_tile: trading::TradePane,
     /// The order sheet and the orders panel, and the venue they trade on.
     trade: TradeSide,
     /// The chart menu's state: the open menu, its messages, and the panels it toggles.
@@ -381,6 +384,7 @@ impl ChartWorkspace {
             quote_coordinator,
             watchlist_pane: WatchlistPane::default(),
             market_flow: market_flow::MarketFlowPane::default(),
+            trade_tile: trading::TradePane::default(),
             trade: TradeSide::default(),
             context: ContextState::default(),
             snapshot: SnapshotState::default(),
@@ -703,6 +707,8 @@ impl ChartWorkspace {
 
         self.show_watchlist_panel(ui, &ctx);
         self.show_market_flow_panel(ui, &ctx);
+        self.show_trade_tile(ui, &ctx);
+        self.tick_trade_tile();
 
         actions.extend(self.show_trade_panels(ui, paper));
 

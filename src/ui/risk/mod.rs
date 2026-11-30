@@ -587,8 +587,26 @@ impl RiskTab {
     }
 
     fn start_equity(&mut self, ctx: &egui::Context) {
-        let venue = self.venue;
-        let environment = self.environment;
+        // Whichever exchange and network the account page is on now: the choice may have changed
+        // since this tab was opened.
+        let (venue, environment) = match self.store.lock() {
+            Ok(store) => {
+                let venue = store
+                    .setting::<String>(VENUE_SETTING)
+                    .as_deref()
+                    .and_then(Venue::parse)
+                    .unwrap_or(self.venue);
+                let environment = store
+                    .setting::<String>(NETWORK_SETTING)
+                    .as_deref()
+                    .and_then(Network::parse)
+                    .unwrap_or(self.environment);
+                (venue, environment)
+            }
+            Err(_) => (self.venue, self.environment),
+        };
+        self.venue = venue;
+        self.environment = environment;
         self.equity_error = None;
         self.equity = Some(work_queue::start(Some(ctx), move || {
             venue_account::client(venue, environment)
