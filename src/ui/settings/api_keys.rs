@@ -837,14 +837,16 @@ pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) 
     form.load();
     // A switch of its own: the mainnet key and the testnet key are two keys of two accounts.
     let mut network = form.network;
+    let networks: Vec<(Network, &'static str)> = venue
+        .networks()
+        .iter()
+        .map(|&network| (network, network.label()))
+        .collect();
     ui.horizontal(|ui| {
         kit::segmented(
             ui,
             egui::Id::new(("exchange-network", venue.name())),
-            &[
-                (Network::Mainnet, Network::Mainnet.label()),
-                (Network::Testnet, Network::Testnet.label()),
-            ],
+            &networks,
             &mut network,
         );
     });

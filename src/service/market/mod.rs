@@ -1,8 +1,8 @@
+pub mod account_levels;
 pub(in crate::service) mod alpaca;
 pub(in crate::service) mod binance;
 pub mod binance_account;
 pub(in crate::service) mod bybit;
-pub mod account_levels;
 pub mod bybit_account;
 pub mod bybit_trading;
 pub(in crate::service) mod candles;
@@ -17,6 +17,7 @@ pub mod exchange_clock;
 pub mod fx_rates;
 pub(in crate::service) mod gateio;
 pub(in crate::service) mod geckoterminal;
+pub mod instruments;
 pub(in crate::service) mod kalshi;
 pub(in crate::service) mod kraken;
 pub mod live;

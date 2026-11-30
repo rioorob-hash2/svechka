@@ -55,6 +55,9 @@ fn host(network: Network) -> &'static str {
     match network {
         Network::Mainnet => "https://fapi.binance.com",
         Network::Testnet => "https://testnet.binancefuture.com",
+        // Binance has no demo account of Bybit's kind, and `Venue::networks` keeps this network
+        // out of the picker; a client for it reads as the testnet rather than inventing a host.
+        Network::Demo => "https://testnet.binancefuture.com",
     }
 }
 
@@ -65,6 +68,7 @@ fn spot_host(network: Network) -> &'static str {
     match network {
         Network::Mainnet => "https://api.binance.com",
         Network::Testnet => "https://testnet.binance.vision",
+        Network::Demo => "https://testnet.binance.vision",
     }
 }
 
@@ -482,7 +486,8 @@ impl BinanceAccount {
     /// saved. This is the only way the interface makes one, so a request cannot be sent with an
     /// empty key.
     pub fn from_saved(network: Network) -> Result<Self, AccountError> {
-        let credentials = exchange_keys::credentials(Venue::Binance, network).ok_or(AccountError::NoKeys)?;
+        let credentials =
+            exchange_keys::credentials(Venue::Binance, network).ok_or(AccountError::NoKeys)?;
         Ok(Self::new(
             network,
             credentials.api_key,

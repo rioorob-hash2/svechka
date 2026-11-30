@@ -286,7 +286,9 @@ impl BybitTab {
                 if kit::sheet_button(ui, tr!("Refresh"), false, can_refresh).clicked() {
                     self.refresh = true;
                 }
-                for environment in [Network::Testnet, Network::Mainnet] {
+                // The networks this exchange has, so the picker never offers a dead one. The
+                // row is laid out right to left, so the list is walked backwards.
+                for &environment in self.venue.networks().iter().rev() {
                     let selected = self.environment == environment;
                     if kit::sheet_button(ui, environment.label(), selected, !selected).clicked() {
                         self.set_environment(environment);

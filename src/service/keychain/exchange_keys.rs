@@ -55,10 +55,13 @@ const fn scope(venue: Venue, network: Network) -> Scope {
     let service = match (venue, network) {
         (Venue::Bybit, Network::Mainnet) => "es.nico.degenview.bybit.mainnet",
         (Venue::Bybit, Network::Testnet) => "es.nico.degenview.bybit.testnet",
+        (Venue::Bybit, Network::Demo) => "es.nico.degenview.bybit.demo",
         (Venue::Binance, Network::Mainnet) => "es.nico.degenview.binance.mainnet",
         (Venue::Binance, Network::Testnet) => "es.nico.degenview.binance.testnet",
+        (Venue::Binance, Network::Demo) => "es.nico.degenview.binance.demo",
         (Venue::Okx, Network::Mainnet) => "es.nico.degenview.okx.mainnet",
         (Venue::Okx, Network::Testnet) => "es.nico.degenview.okx.testnet",
+        (Venue::Okx, Network::Demo) => "es.nico.degenview.okx.demo",
     };
     Scope {
         service,
@@ -82,17 +85,23 @@ const fn scope_before_networks(venue: Venue) -> Scope {
 pub fn store(venue: Venue, network: Network) -> &'static ExchangeKeyStore {
     static BYBIT_MAINNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static BYBIT_TESTNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static BYBIT_DEMO: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static BINANCE_MAINNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static BINANCE_TESTNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static BINANCE_DEMO: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static OKX_MAINNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static OKX_TESTNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static OKX_DEMO: OnceLock<ExchangeKeyStore> = OnceLock::new();
     let store = match (venue, network) {
         (Venue::Bybit, Network::Mainnet) => &BYBIT_MAINNET,
         (Venue::Bybit, Network::Testnet) => &BYBIT_TESTNET,
+        (Venue::Bybit, Network::Demo) => &BYBIT_DEMO,
         (Venue::Binance, Network::Mainnet) => &BINANCE_MAINNET,
         (Venue::Binance, Network::Testnet) => &BINANCE_TESTNET,
+        (Venue::Binance, Network::Demo) => &BINANCE_DEMO,
         (Venue::Okx, Network::Mainnet) => &OKX_MAINNET,
         (Venue::Okx, Network::Testnet) => &OKX_TESTNET,
+        (Venue::Okx, Network::Demo) => &OKX_DEMO,
     };
     store.get_or_init(|| {
         ExchangeKeyStore::new(default_backend(), scope(venue, network), ACCOUNT, None)

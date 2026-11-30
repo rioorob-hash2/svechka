@@ -72,14 +72,33 @@ impl Venue {
     pub fn needs_passphrase(self) -> bool {
         matches!(self, Self::Okx)
     }
+
+    /// The networks this exchange has an account on, in the order a picker shows them. Bybit keeps
+    /// a demo beside its testnet; the other two have only the real one and their testnet.
+    pub fn networks(self) -> &'static [Network] {
+        match self {
+            Self::Bybit => &[Network::Mainnet, Network::Testnet, Network::Demo],
+            Self::Binance | Self::Okx => &[Network::Mainnet, Network::Testnet],
+        }
+    }
+
+    /// Whether this exchange keeps an account on `network` at all.
+    pub fn has(self, network: Network) -> bool {
+        self.networks().contains(&network)
+    }
 }
 
-/// Mainnet or testnet: two accounts, and the panel reads one at a time.
+/// Which account of an exchange is being read: the real one, the exchange's testnet, or Bybit's
+/// demo trading. They are three accounts, three keys, and the panel reads one at a time.
+///
+/// Bybit's demo is not its testnet: the demo runs on the mainnet host and says so in a header, so
+/// the address alone cannot tell them apart.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Network {
     #[default]
     Mainnet,
     Testnet,
+    Demo,
 }
 
 impl Network {
@@ -87,6 +106,7 @@ impl Network {
         match self {
             Self::Mainnet => "mainnet",
             Self::Testnet => "testnet",
+            Self::Demo => "demo",
         }
     }
 
@@ -94,6 +114,7 @@ impl Network {
         match name.trim().to_ascii_lowercase().as_str() {
             "mainnet" => Some(Self::Mainnet),
             "testnet" => Some(Self::Testnet),
+            "demo" => Some(Self::Demo),
             _ => None,
         }
     }
@@ -102,6 +123,7 @@ impl Network {
         match self {
             Self::Mainnet => tr!("Mainnet"),
             Self::Testnet => tr!("Testnet"),
+            Self::Demo => tr!("Demo"),
         }
     }
 }
@@ -375,6 +397,15 @@ pub trait ReadOnlyAccount: Send {
 /// saved. This is the only way the interface makes one, so a request cannot be sent with an empty
 /// key.
 pub fn client(venue: Venue, network: Network) -> Result<Box<dyn ReadOnlyAccount>, AccountError> {
+    if !venue.has(network) {
+        return Err(AccountError::Refused(
+            tr!(
+                "{venue} has no account on this network.",
+                venue = venue.label()
+            )
+            .to_owned(),
+        ));
+    }
     match venue {
         Venue::Bybit => Ok(Box::new(
             crate::service::market::bybit_account::BybitAccount::from_saved(network)?,
@@ -477,10 +508,20 @@ mod tests {
 
     #[test]
     fn the_network_round_trips_and_toggles() {
-        for network in [Network::Mainnet, Network::Testnet] {
+        for network in [Network::Mainnet, Network::Testnet, Network::Demo] {
             assert_eq!(Network::parse(network.name()), Some(network));
         }
-        assert_eq!(Network::parse("demo"), None);
+        assert_eq!(Network::parse(" DEMO "), Some(Network::Demo));
+        assert_eq!(Network::parse("paper"), None);
+        // Every exchange has a mainnet and a testnet; only Bybit keeps a demo beside them.
+        for venue in Venue::ALL {
+            assert!(venue.has(Network::Mainnet), "{venue:?}");
+            assert!(venue.has(Network::Testnet), "{venue:?}");
+        }
+        assert!(Venue::Bybit.has(Network::Demo));
+        assert!(!Venue::Binance.has(Network::Demo));
+        assert!(!Venue::Okx.has(Network::Demo));
+        assert_eq!(Venue::Bybit.networks().len(), 3);
     }
 
     #[test]

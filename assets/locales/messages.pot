@@ -5171,6 +5171,10 @@ msgstr ""
 msgid "Delta"
 msgstr ""
 
+#: src/service/market/venue_account.rs
+msgid "Demo"
+msgstr ""
+
 #: src/model/cursor/mod.rs
 msgid "Demonstration"
 msgstr ""
@@ -17087,6 +17091,7 @@ msgid ""
 "lost, not the planned risk."
 msgstr ""
 
+#: src/service/market/instruments.rs
 #: src/service/market/venue_account.rs
 msgid "The exchange could not be reached: {error}"
 msgstr ""
@@ -17095,6 +17100,7 @@ msgstr ""
 msgid "The exchange rate for this alert is not available yet."
 msgstr ""
 
+#: src/service/market/instruments.rs
 #: src/service/market/venue_account.rs
 msgid "The exchange refused the request ({code}): {message}"
 msgstr ""
@@ -17105,6 +17111,7 @@ msgid ""
 "serve every country."
 msgstr ""
 
+#: src/service/market/instruments.rs
 #: src/service/market/venue_account.rs
 msgid "The exchange sent an answer Svechka could not read: {error}"
 msgstr ""
@@ -22608,6 +22615,10 @@ msgstr ""
 
 #: src/ui/chart/symbol_picker/results.rs
 msgid "{venue} could not be searched"
+msgstr ""
+
+#: src/service/market/venue_account.rs
+msgid "{venue} has no account on this network."
 msgstr ""
 
 #: src/ui/chart/symbol_picker/results.rs

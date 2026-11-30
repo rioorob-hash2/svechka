@@ -21857,3 +21857,11 @@ msgstr "La orden no se envió: {error}"
 msgid "This is Bybit mainnet: the order spends real money."
 msgstr "Esto es Bybit mainnet: la orden gasta dinero real."
 
+#: src/service/market/venue_account.rs
+msgid "Demo"
+msgstr "Demo"
+
+#: src/service/market/venue_account.rs
+msgid "{venue} has no account on this network."
+msgstr "{venue} no tiene cuenta en esta red."
+

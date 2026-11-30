@@ -21655,3 +21655,11 @@ msgstr "订单未发送：{error}"
 msgid "This is Bybit mainnet: the order spends real money."
 msgstr "这是 Bybit 主网：该订单会花费真实资金。"
 
+#: src/service/market/venue_account.rs
+msgid "Demo"
+msgstr "模拟"
+
+#: src/service/market/venue_account.rs
+msgid "{venue} has no account on this network."
+msgstr "{venue} 在该网络上没有账户。"
+

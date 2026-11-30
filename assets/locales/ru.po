@@ -23629,3 +23629,11 @@ msgstr "Ордер не отправлен: {error}"
 msgid "This is Bybit mainnet: the order spends real money."
 msgstr "Это Bybit mainnet: ордер тратит настоящие деньги."
 
+#: src/service/market/venue_account.rs
+msgid "Demo"
+msgstr "Демо"
+
+#: src/service/market/venue_account.rs
+msgid "{venue} has no account on this network."
+msgstr "У {venue} нет счёта в этой сети."
+

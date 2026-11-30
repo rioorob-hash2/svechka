@@ -32,6 +32,15 @@ use sha2::Sha256;
 /// How long a request stays valid at Bybit's end, in milliseconds (`X-BAPI-RECV-WINDOW`).
 pub const RECV_WINDOW_MS: u64 = 5_000;
 
+/// The header that turns a mainnet request into a demo-trading one. Bybit's demo is not its
+/// testnet: the same address, the same signing, and this flag. It is not part of the signature.
+pub(crate) fn demo_headers(network: Network) -> Vec<(&'static str, String)> {
+    match network {
+        Network::Demo => vec![("x-bapi-simulate", "1".to_owned())],
+        Network::Mainnet | Network::Testnet => Vec::new(),
+    }
+}
+
 /// Where Bybit publishes its own time; public, and signed by nobody.
 pub(crate) const TIME_PATH: &str = "/v5/market/time";
 
@@ -49,7 +58,8 @@ const LINEAR_QUERY: &str = "category=linear&settleCoin=USDT";
 
 pub(crate) fn host(network: Network) -> &'static str {
     match network {
-        Network::Mainnet => "https://api.bybit.com",
+        // Demo trading is the real host with a header, not the testnet.
+        Network::Mainnet | Network::Demo => "https://api.bybit.com",
         Network::Testnet => "https://api-testnet.bybit.com",
     }
 }
@@ -488,7 +498,8 @@ impl BybitAccount {
     /// This is the only way the interface makes one, so a request cannot be sent with an empty
     /// key.
     pub fn from_saved(network: Network) -> Result<Self, AccountError> {
-        let credentials = exchange_keys::credentials(Venue::Bybit, network).ok_or(AccountError::NoKeys)?;
+        let credentials =
+            exchange_keys::credentials(Venue::Bybit, network).ok_or(AccountError::NoKeys)?;
         Ok(Self::new(
             network,
             credentials.api_key,
@@ -502,7 +513,7 @@ impl BybitAccount {
         timestamp_ms: i64,
         payload: Payload<'_>,
     ) -> Vec<(&'static str, String)> {
-        vec![
+        let mut headers = vec![
             ("X-BAPI-API-KEY", self.api_key.clone()),
             ("X-BAPI-TIMESTAMP", timestamp_ms.to_string()),
             ("X-BAPI-RECV-WINDOW", RECV_WINDOW_MS.to_string()),
@@ -516,7 +527,9 @@ impl BybitAccount {
                     payload,
                 ),
             ),
-        ]
+        ];
+        headers.extend(demo_headers(self.network));
+        headers
     }
 
     /// A signed GET. This is the only request this module makes.
@@ -549,26 +562,26 @@ impl BybitAccount {
         }
     }
 
-/// Bybit's refusal, read from the body it sends: the code and the message a person can act on.
-fn refusal(body: &str) -> AccountError {
-    let value: Value = match serde_json::from_str(body) {
-        Ok(value) => value,
-        Err(_) => return AccountError::Network(format!("HTTP 401: {body}")),
-    };
-    let Some(code) = value.get("retCode").and_then(Value::as_i64) else {
-        return AccountError::Network(format!("HTTP 401: {body}"));
-    };
-    let message = value
-        .get("retMsg")
-        .and_then(Value::as_str)
-        .unwrap_or("the exchange refused the request")
-        .to_owned();
-    if code == 0 {
-        // A refusal whose body says "OK": the status is all we have.
-        return AccountError::Network(format!("HTTP 401: {body}"));
+    /// Bybit's refusal, read from the body it sends: the code and the message a person can act on.
+    fn refusal(body: &str) -> AccountError {
+        let value: Value = match serde_json::from_str(body) {
+            Ok(value) => value,
+            Err(_) => return AccountError::Network(format!("HTTP 401: {body}")),
+        };
+        let Some(code) = value.get("retCode").and_then(Value::as_i64) else {
+            return AccountError::Network(format!("HTTP 401: {body}"));
+        };
+        let message = value
+            .get("retMsg")
+            .and_then(Value::as_str)
+            .unwrap_or("the exchange refused the request")
+            .to_owned();
+        if code == 0 {
+            // A refusal whose body says "OK": the status is all we have.
+            return AccountError::Network(format!("HTTP 401: {body}"));
+        }
+        AccountError::Rejected { code, message }
     }
-    AccountError::Rejected { code, message }
-}
 
     pub fn wallet_balance(&self) -> Result<WalletBalance, AccountError> {
         parse_wallet(&self.get(WALLET_PATH, ACCOUNT_TYPE)?)
@@ -730,6 +743,19 @@ mod tests {
     // MARK: Signing
 
     /// The text the documentation signs for this request.
+    #[test]
+    fn the_demo_shares_the_mainnet_address_and_says_so_in_a_header() {
+        // Demo trading is not a host: it is the real one with a flag beside the signature.
+        assert_eq!(host(Network::Demo), host(Network::Mainnet));
+        assert_ne!(host(Network::Demo), host(Network::Testnet));
+        assert_eq!(
+            demo_headers(Network::Demo),
+            vec![("x-bapi-simulate", "1".to_owned())]
+        );
+        assert!(demo_headers(Network::Mainnet).is_empty());
+        assert!(demo_headers(Network::Testnet).is_empty());
+    }
+
     #[test]
     fn the_signed_text_is_the_documented_one() {
         assert_eq!(
