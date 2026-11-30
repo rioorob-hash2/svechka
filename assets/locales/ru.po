@@ -23698,3 +23698,27 @@ msgstr "Количество не является числом."
 msgid "The take profit or the stop loss is not a number."
 msgstr "Тейк-профит или стоп-лосс не является числом."
 
+#: src/ui/settings/api_keys.rs
+msgid "Check the key"
+msgstr "Проверить ключ"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key does not work: {error}"
+msgstr "Ключ не работает: {error}"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade."
+msgstr "Ключ работает и может торговать."
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade (permissions: {permissions})."
+msgstr "Ключ работает и может торговать (права: {permissions})."
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works, but it may not trade: make a key with the trade permission."
+msgstr "Ключ работает, но торговать им нельзя: сделайте ключ с правом торговли."
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works, but it may not trade (permissions: {permissions}): make a key with the trade permission."
+msgstr "Ключ работает, но торговать им нельзя (права: {permissions}): сделайте ключ с правом торговли."
+

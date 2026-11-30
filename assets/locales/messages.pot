@@ -3163,6 +3163,10 @@ msgstr ""
 msgid "Check Again"
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid "Check the key"
+msgstr ""
+
 #: src/ui/settings/brokers.rs
 msgid "Check the key, then try again"
 msgstr ""
@@ -17243,6 +17247,10 @@ msgid ""
 "Svechka."
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid "The key does not work: {error}"
+msgstr ""
+
 #: src/platform.rs
 msgid ""
 "The key in secure storage that protects the saved MCP credentials could not be"
@@ -17271,6 +17279,25 @@ msgstr ""
 
 #: src/platform.rs
 msgid "The key stays in this computer's secure storage."
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade (permissions: {permissions})."
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade."
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid ""
+"The key works, but it may not trade (permissions: {permissions}): make a key "
+"with the trade permission."
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid ""
+"The key works, but it may not trade: make a key with the trade permission."
 msgstr ""
 
 #: src/ui/workspace/toolbar.rs

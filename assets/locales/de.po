@@ -21988,3 +21988,27 @@ msgstr "Die Menge ist keine Zahl."
 msgid "The take profit or the stop loss is not a number."
 msgstr "Take-Profit oder Stop-Loss ist keine Zahl."
 
+#: src/ui/settings/api_keys.rs
+msgid "Check the key"
+msgstr "Schlüssel prüfen"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key does not work: {error}"
+msgstr "Der Schlüssel funktioniert nicht: {error}"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade."
+msgstr "Der Schlüssel funktioniert und darf handeln."
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade (permissions: {permissions})."
+msgstr "Der Schlüssel funktioniert und darf handeln (Rechte: {permissions})."
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works, but it may not trade: make a key with the trade permission."
+msgstr "Der Schlüssel funktioniert, darf aber nicht handeln: erstelle einen Schlüssel mit Handelsrecht."
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works, but it may not trade (permissions: {permissions}): make a key with the trade permission."
+msgstr "Der Schlüssel funktioniert, darf aber nicht handeln (Rechte: {permissions}): erstelle einen Schlüssel mit Handelsrecht."
+

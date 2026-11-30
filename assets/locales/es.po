@@ -21926,3 +21926,27 @@ msgstr "La cantidad no es un número."
 msgid "The take profit or the stop loss is not a number."
 msgstr "El take profit o el stop loss no es un número."
 
+#: src/ui/settings/api_keys.rs
+msgid "Check the key"
+msgstr "Comprobar la clave"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key does not work: {error}"
+msgstr "La clave no funciona: {error}"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade."
+msgstr "La clave funciona y puede operar."
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade (permissions: {permissions})."
+msgstr "La clave funciona y puede operar (permisos: {permissions})."
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works, but it may not trade: make a key with the trade permission."
+msgstr "La clave funciona, pero no puede operar: crea una clave con permiso de operar."
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works, but it may not trade (permissions: {permissions}): make a key with the trade permission."
+msgstr "La clave funciona, pero no puede operar (permisos: {permissions}): crea una clave con permiso de operar."
+

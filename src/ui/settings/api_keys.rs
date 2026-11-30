@@ -719,6 +719,8 @@ pub struct ExchangeForm {
     /// The saved key's first and last four characters, never the key.
     mask: String,
     pub status: Option<StatusMessage>,
+    /// The check in flight, and what it answered: the exchange's own verdict on this key.
+    checking: Option<Pending<Result<(String, bool), String>>>,
 }
 
 impl ExchangeForm {
@@ -733,6 +735,7 @@ impl ExchangeForm {
             configured: false,
             mask: String::new(),
             status: None,
+            checking: None,
         }
     }
 
@@ -812,6 +815,60 @@ impl ExchangeForm {
         });
     }
 
+    /// Asks the exchange whether this key works at all, and whether it may trade. A key that
+    /// cannot answer is the mistake a person makes most often, and the panel's error comes too
+    /// late: here the exchange's own words are one press away.
+    pub fn check(&mut self, ctx: &egui::Context) {
+        let venue = self.venue;
+        let network = self.network;
+        self.checking = Some(work_queue::start(Some(ctx), move || {
+            let client = crate::service::market::venue_account::client(venue, network)
+                .map_err(|error| error.to_string())?;
+            let snapshot = client.snapshot().map_err(|error| error.to_string())?;
+            let key = snapshot.api_key;
+            let can_trade = key
+                .permissions
+                .iter()
+                .any(|group| group == crate::service::market::bybit_trading::TRADE_PERMISSION);
+            Ok((key.permissions.join(", "), key.read_only || !can_trade))
+        }));
+    }
+
+    /// Ends the check that answered, if any.
+    fn poll_check(&mut self) {
+        let Some(answer) = self.checking.as_mut().and_then(|pending| pending.poll()) else {
+            return;
+        };
+        self.checking = None;
+        // Two whole sentences each, never one assembled from pieces: the catalogue keeps them.
+        self.status = Some(match answer {
+            Ok((permissions, read_only)) if read_only => {
+                StatusMessage::error(if permissions.is_empty() {
+                    tr!(
+                        "The key works, but it may not trade: make a key with the trade permission."
+                    )
+                    .to_owned()
+                } else {
+                    tr!(
+                        "The key works, but it may not trade (permissions: {permissions}): make a key with the trade permission.",
+                        permissions = permissions
+                    )
+                })
+            }
+            Ok((permissions, _)) => StatusMessage::ok(if permissions.is_empty() {
+                tr!("The key works and may trade.").to_owned()
+            } else {
+                tr!(
+                    "The key works and may trade (permissions: {permissions}).",
+                    permissions = permissions
+                )
+            }),
+            Err(error) => {
+                StatusMessage::error(tr!("The key does not work: {error}", error = error))
+            }
+        });
+    }
+
     pub fn remove(&mut self) {
         let store = exchange_keys::store(self.venue, self.network);
         self.status = Some(match store.save(&ExchangeCredentials::default()) {
@@ -835,6 +892,7 @@ impl ExchangeForm {
 pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) {
     let form = state.exchange_form(venue);
     form.load();
+    form.poll_check();
     // A switch of its own: the mainnet key and the testnet key are two keys of two accounts.
     let mut network = form.network;
     let networks: Vec<(Network, &'static str)> = venue
@@ -909,6 +967,12 @@ pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) 
                 ui.spacing_mut().item_spacing.x = 10.0;
                 if kit::sheet_button(ui, tr!("Save Key"), true, form.can_save()).clicked() {
                     form.save();
+                }
+                if form.configured
+                    && kit::sheet_button(ui, tr!("Check the key"), false, form.checking.is_none())
+                        .clicked()
+                {
+                    form.check(ui.ctx());
                 }
                 if form.configured && destructive_button(ui, tr!("Remove Key")).clicked() {
                     form.remove();

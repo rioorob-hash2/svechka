@@ -21724,3 +21724,27 @@ msgstr "数量不是数字。"
 msgid "The take profit or the stop loss is not a number."
 msgstr "止盈或止损不是数字。"
 
+#: src/ui/settings/api_keys.rs
+msgid "Check the key"
+msgstr "检查密钥"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key does not work: {error}"
+msgstr "密钥无法使用：{error}"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade."
+msgstr "密钥可用，且可以交易。"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works and may trade (permissions: {permissions})."
+msgstr "密钥可用，且可以交易（权限：{permissions}）。"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works, but it may not trade: make a key with the trade permission."
+msgstr "密钥可用，但不能交易：请创建一个带有交易权限的密钥。"
+
+#: src/ui/settings/api_keys.rs
+msgid "The key works, but it may not trade (permissions: {permissions}): make a key with the trade permission."
+msgstr "密钥可用，但不能交易（权限：{permissions}）：请创建一个带有交易权限的密钥。"
+
