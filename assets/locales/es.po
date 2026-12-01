@@ -21961,3 +21961,23 @@ msgstr "Una clave de este exchange tiene {expected} caracteres; esta tiene {type
 #: src/ui/trading/mod.rs
 msgid "Checking the order…"
 msgstr "Comprobando la orden…"
+
+#: src/ui/trading/mod.rs
+msgid "A take profit and a stop loss cannot both be empty."
+msgstr "El take profit y el stop loss no pueden estar ambos vacíos."
+
+#: src/ui/trading/mod.rs
+msgid "Close at the market"
+msgstr "Cerrar a mercado"
+
+#: src/ui/trading/mod.rs
+msgid "Close the position"
+msgstr "Cerrar la posición"
+
+#: src/ui/trading/mod.rs
+msgid "No open position on this market."
+msgstr "No hay posición abierta en este mercado."
+
+#: src/ui/trading/mod.rs
+msgid "Take profit / stop loss of the position"
+msgstr "Take profit / stop loss de la posición"

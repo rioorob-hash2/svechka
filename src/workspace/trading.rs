@@ -12,7 +12,7 @@ use crate::service::market::venue_account::{
     self, AccountSnapshot, NETWORK_SETTING, Network, VENUE_SETTING, Venue,
 };
 use crate::service::work_queue::{self, Pending};
-use crate::ui::trading::{ProtectionLevel, TicketLevels};
+use crate::ui::trading::{PositionRow, ProtectionLevel, TicketLevels};
 use crate::ui::trading::{TileAction, TileInput, TileState};
 use eframe::egui;
 use std::time::{Duration, Instant};
@@ -37,6 +37,27 @@ pub(super) struct TradePane {
 }
 
 impl TradePane {
+    /// The open position on `symbol`, as the panel shows it: the account's own last answer, or
+    /// nothing when this market holds none.
+    pub(super) fn position_row(&self, symbol: Option<&str>) -> Option<PositionRow> {
+        let symbol = symbol?;
+        let position = self
+            .snapshot
+            .as_ref()?
+            .open_positions()
+            .into_iter()
+            .find(|position| position.symbol == symbol)?;
+        Some(PositionRow {
+            side: position.side_label().into(),
+            size: position.size.abs(),
+            coin: symbol.split_once('-').map_or("", |(coin, _)| coin).into(),
+            avg_price: position.avg_price,
+            mark_price: position.mark_price,
+            pnl: position.unrealised_pnl,
+            liq_price: position.liq_price,
+        })
+    }
+
     /// A level moved by dragging its line on the chart: the ticket writes the number the chart
     /// reports, on the chart's own places, and arms itself again as after any other edit.
     pub(super) fn set_ticket_level(&mut self, level: ProtectionLevel, price: f64) {
@@ -123,6 +144,8 @@ impl ChartWorkspace {
         }
 
         let available = self.trade_tile.snapshot.as_ref().and_then(available_usdt);
+        // A copy, so the panel's own mutable borrow of the ticket starts after this borrow ends.
+        let position = self.trade_tile.position_row(symbol.as_deref());
         let key_present =
             self.trade_tile.snapshot.is_some() || venue_account::configured(venue, network);
         let input = TileInput {
@@ -136,6 +159,7 @@ impl ChartWorkspace {
             key_present,
             busy: self.trade_tile.busy(),
             message: self.trade_tile.message.clone(),
+            position,
         };
         let id = egui::Id::new(("trade-tile", self.id));
         let pane = &mut self.trade_tile;
@@ -159,8 +183,70 @@ impl ChartWorkspace {
                 self.check_tile_order(ctx, venue, network, symbol.as_deref())
             }
             Some(TileAction::Send) => self.send_tile_order(ctx, venue, network, symbol.as_deref()),
+            Some(TileAction::ClosePosition) => {
+                self.close_tile_position(ctx, network, symbol.as_deref())
+            }
+            Some(TileAction::SetStops) => self.set_tile_stops(ctx, network, symbol.as_deref()),
             None => {}
         }
+    }
+
+    /// Closes the position on the ticket's market at the market price, reduce-only: the same order
+    /// path as any other, with the opposite side and the whole size.
+    fn close_tile_position(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+        let Some(symbol) = symbol else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let Some((side, size)) = self.trade_tile.snapshot.as_ref().and_then(|snapshot| {
+            snapshot
+                .open_positions()
+                .into_iter()
+                .find(|position| position.symbol == symbol)
+                .map(|position| (position.side, position.size.abs()))
+        }) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("No open position on this market.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let symbol = symbol.to_owned();
+        let ctx = ctx.clone();
+        self.trade_tile.message = None;
+        self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
+            BybitTrader::from_saved(network)
+                .and_then(|trader| trader.close_position(&symbol, side, size))
+                .map(|ack| ack.order_id)
+                .map_err(|error| error.to_string())
+        }));
+        self.trade_tile.read_at = None;
+    }
+
+    /// Sets the position's own take profit and stop loss: the two numbers the exchange keeps for a
+    /// position, changed on the position itself rather than on an order.
+    fn set_tile_stops(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+        let Some(symbol) = symbol.map(str::to_owned) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let take_profit = typed_money(&self.trade_tile.state.position_take_profit);
+        let stop_loss = typed_money(&self.trade_tile.state.position_stop_loss);
+        let ctx = ctx.clone();
+        self.trade_tile.message = None;
+        self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
+            BybitTrader::from_saved(network)
+                .and_then(|trader| trader.set_trading_stop(&symbol, take_profit, stop_loss))
+                .map(|()| String::new())
+                .map_err(|error| error.to_string())
+        }));
+        self.trade_tile.read_at = None;
     }
 
     /// Reads the account behind the tile, at most once per [`REFRESH`]. The answer is taken first:
@@ -347,6 +433,16 @@ impl ChartWorkspace {
 
 /// What the account can spend in USDT: the wallet's own available total, or the stable coin's
 /// free balance on a unified account that does not report one.
+/// A typed price, zero when the field is empty: Bybit reads zero as "no level here".
+fn typed_money(typed: &str) -> f64 {
+    typed
+        .trim()
+        .parse::<f64>()
+        .ok()
+        .filter(|value| value.is_finite() && *value >= 0.0)
+        .unwrap_or(0.0)
+}
+
 /// A typed protection price, or `None` for an empty field: a level is a number or nothing.
 fn price(typed: &str) -> Option<f64> {
     typed

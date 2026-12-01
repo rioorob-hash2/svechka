@@ -36,6 +36,22 @@ pub struct TileInput<'a> {
     pub busy: bool,
     /// The last check or send's answer, and whether it failed.
     pub message: Option<(String, bool)>,
+    /// The open position on this market, as the account last described it.
+    pub position: Option<PositionRow>,
+}
+
+/// The open position of the ticket's market, as the panel shows it. Labels are ready-made text:
+/// the panel formats nothing about a position, it only puts it on screen.
+#[derive(Clone, Debug)]
+pub struct PositionRow {
+    pub side: String,
+    /// In the base coin, with the coin's own name for the row.
+    pub size: f64,
+    pub coin: String,
+    pub avg_price: f64,
+    pub mark_price: f64,
+    pub pnl: f64,
+    pub liq_price: f64,
 }
 
 /// The ticket's protection levels as prices, for the chart: an empty field has no level, and no
@@ -89,6 +105,10 @@ pub enum TileAction {
     Check,
     /// Send it: the second press.
     Send,
+    /// Close the position on this market at the market, reduce-only.
+    ClosePosition,
+    /// Set the position's own take profit and stop loss.
+    SetStops,
     Close,
 }
 
@@ -100,6 +120,12 @@ pub struct TileState {
     pub confirming: bool,
     /// The check came back well.
     pub checked: bool,
+    /// The position's own take profit and stop loss, typed, and whether their block is open.
+    pub position_take_profit: String,
+    pub position_stop_loss: String,
+    pub stops_open: bool,
+    /// The close button was pressed once: the market order waits for its second press.
+    pub closing: bool,
 }
 
 impl TileState {
@@ -313,6 +339,7 @@ fn body(
     }
     ui.add_space(12.0);
     action_block(ui, state, input, symbol, &mut action);
+    position_block(ui, state, input, &mut action);
     ui.add_space(8.0);
     ui.label(kit::text(
         match input.available_usdt {
@@ -472,6 +499,144 @@ fn protection(ui: &mut egui::Ui, state: &mut TileState) -> bool {
         ui.add_space(8.0);
     }
     changed
+}
+
+/// The position this market holds, under the order ticket: what it is, one button that closes it,
+/// and the two levels the exchange keeps for it. Drawn only when there is a position: an empty
+/// space says nothing, and a ticket is not a position panel.
+fn position_block(
+    ui: &mut egui::Ui,
+    state: &mut TileState,
+    input: &TileInput,
+    action: &mut Option<TileAction>,
+) {
+    let Some(position) = input.position.as_ref() else {
+        return;
+    };
+    ui.add_space(14.0);
+    ui.separator();
+    ui.add_space(10.0);
+    ui.label(kit::text(
+        tr!("Position"),
+        kit::size::HEADLINE,
+        kit::SEMIBOLD,
+        theme::text_primary(),
+    ));
+    ui.add_space(6.0);
+    ui.label(kit::text(
+        format!(
+            "{} {} {}",
+            position.side,
+            crate::format::price(position.size),
+            position.coin
+        ),
+        kit::size::CALLOUT + 1.0,
+        kit::SEMIBOLD,
+        theme::text_primary(),
+    ));
+    ui.add_space(6.0);
+    for (label, value, tint) in [
+        (
+            tr!("Entry"),
+            crate::format::price(position.avg_price),
+            theme::text_secondary(),
+        ),
+        (
+            tr!("Mark"),
+            crate::format::price(position.mark_price),
+            theme::text_secondary(),
+        ),
+        (
+            tr!("Unrealised P&L"),
+            format!("{:+}", position.pnl),
+            if position.pnl < 0.0 {
+                theme::DOWN
+            } else {
+                theme::UP
+            },
+        ),
+        (
+            tr!("Liquidation"),
+            crate::format::price(position.liq_price),
+            theme::text_secondary(),
+        ),
+    ] {
+        ui.horizontal(|ui| {
+            ui.label(kit::text(
+                label,
+                kit::size::CALLOUT,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ));
+            ui.label(kit::text(value, kit::size::CALLOUT, kit::SEMIBOLD, tint));
+        });
+    }
+    ui.add_space(8.0);
+    let enabled = input.key_present && !input.busy;
+    ui.horizontal(|ui| {
+        let label = if state.closing {
+            tr!("Close at the market")
+        } else {
+            tr!("Close the position")
+        };
+        if kit::destructive_sheet_button(ui, Icon::Triangle, label).clicked() && enabled {
+            if state.closing {
+                *action = Some(TileAction::ClosePosition);
+                state.closing = false;
+            } else {
+                state.closing = true;
+            }
+        }
+        if state.closing && kit::sheet_button(ui, tr!("Cancel"), false, true).clicked() {
+            state.closing = false;
+        }
+    });
+    ui.add_space(8.0);
+    let mut open = state.stops_open;
+    if kit::switch(
+        ui,
+        &mut open,
+        tr!("Take profit / stop loss of the position"),
+    )
+    .clicked()
+    {
+        state.stops_open = open;
+    }
+    ui.label(kit::text(
+        tr!("Take profit / stop loss of the position"),
+        kit::size::CALLOUT + 1.0,
+        kit::REGULAR,
+        theme::text_secondary(),
+    ));
+    if !state.stops_open {
+        return;
+    }
+    ui.add_space(6.0);
+    for (label, id, value) in [
+        (
+            tr!("Take profit"),
+            "position-tp",
+            &mut state.position_take_profit,
+        ),
+        (
+            tr!("Stop loss"),
+            "position-sl",
+            &mut state.position_stop_loss,
+        ),
+    ] {
+        ui.label(kit::text(
+            label,
+            kit::size::CALLOUT,
+            kit::SEMIBOLD,
+            theme::text_primary(),
+        ));
+        ui.add_space(2.0);
+        kit::field(ui, id, "", None, "0.00", value, false);
+        ui.add_space(6.0);
+    }
+    if kit::sheet_button(ui, tr!("Apply"), false, enabled).clicked() {
+        *action = Some(TileAction::SetStops);
+    }
 }
 
 fn action_block(

@@ -22,6 +22,7 @@ use serde_json::{Value, json};
 
 const CREATE_PATH: &str = "/v5/order/create";
 const CANCEL_PATH: &str = "/v5/order/cancel";
+const TRADING_STOP_PATH: &str = "/v5/position/trading-stop";
 /// The wallet the orders are sent on: the USDT perpetuals, the only market this app trades.
 const CATEGORY: &str = "linear";
 /// The permission group a key needs to send an order on those markets.
@@ -69,33 +70,9 @@ pub struct TradeRequest {
 impl TradeRequest {
     /// Whether this key may send this order at all. Pure: it reads no network and sends nothing.
     pub fn validate(&self, key: &ApiKeyInfo) -> Result<(), AccountError> {
-        if key.read_only
-            || !key
-                .permissions
-                .iter()
-                .any(|group| group == TRADE_PERMISSION)
-        {
-            return Err(AccountError::Refused(
-                tr!(
-                    "This key may not trade: give it the {permission} permission (Trade) at {venue} first.",
-                    permission = TRADE_PERMISSION,
-                    venue = Venue::Bybit.label()
-                )
-                .to_owned(),
-            ));
-        }
-        if key
-            .permissions
-            .iter()
-            .any(|group| group == WITHDRAW_PERMISSION)
-        {
-            return Err(AccountError::Refused(
-                tr!(
-                    "This key can also withdraw funds, so Svechka will not trade with it. Make a key with the trade permission only."
-                )
-                .to_owned(),
-            ));
-        }
+        // A key that is read-only or cannot trade at all is refused before anything else: the rest
+        // of the check is about the order, and there is no order to discuss without it.
+        trading_key(key)?;
         if self.symbol.trim().is_empty() {
             return Err(AccountError::Refused(
                 tr!("Choose the market this order is for.").to_owned(),
@@ -160,6 +137,38 @@ impl TradeRequest {
         }
         body.to_string()
     }
+}
+
+/// Whether this key may move money at all: it must carry the trading permission, and it must not
+/// be able to withdraw. Read from the exchange's own answer, never assumed.
+fn trading_key(key: &ApiKeyInfo) -> Result<(), AccountError> {
+    if !key
+        .permissions
+        .iter()
+        .any(|group| group == TRADE_PERMISSION)
+    {
+        return Err(AccountError::Refused(
+            tr!(
+                "This key may not trade: give it the {permission} permission (Trade) at {venue} first.",
+                permission = TRADE_PERMISSION,
+                venue = Venue::Bybit.label()
+            )
+            .to_owned(),
+        ));
+    }
+    if key
+        .permissions
+        .iter()
+        .any(|group| group == WITHDRAW_PERMISSION)
+    {
+        return Err(AccountError::Refused(
+            tr!(
+                "This key can also withdraw funds, so Svechka will not trade with it. Make a key with the trade permission only."
+            )
+            .to_owned(),
+        ));
+    }
+    Ok(())
 }
 
 /// A number as Bybit writes it: the shortest text that reads back as the same value.
@@ -249,6 +258,74 @@ impl BybitTrader {
         let answer = self.post(CANCEL_PATH, &body)?;
         result_of(&answer)?;
         Ok(())
+    }
+
+    /// Sets the take profit and stop loss of an open position; zero clears that level, which is
+    /// how Bybit documents it. The key's permissions are checked first, as for an order: these two
+    /// numbers move money when the market reaches them.
+    pub fn set_trading_stop(
+        &self,
+        symbol: &str,
+        take_profit: f64,
+        stop_loss: f64,
+    ) -> Result<(), AccountError> {
+        let key = self.account().api_key_info()?;
+        trading_key(&key)?;
+        if symbol.trim().is_empty() {
+            return Err(AccountError::Refused(
+                tr!("Choose the market this order is for.").to_owned(),
+            ));
+        }
+        if !(take_profit.is_finite() && take_profit >= 0.0)
+            || !(stop_loss.is_finite() && stop_loss >= 0.0)
+        {
+            return Err(AccountError::Refused(
+                tr!("A trigger, a take profit and a stop cannot be negative.").to_owned(),
+            ));
+        }
+        if take_profit == 0.0 && stop_loss == 0.0 {
+            return Err(AccountError::Refused(
+                tr!("A take profit and a stop loss cannot both be empty.").to_owned(),
+            ));
+        }
+        let body = json!({
+            "category": CATEGORY,
+            "symbol": symbol.trim(),
+            "takeProfit": number(take_profit),
+            "stopLoss": number(stop_loss),
+        })
+        .to_string();
+        let answer = self.post(TRADING_STOP_PATH, &body)?;
+        result_of(&answer)?;
+        Ok(())
+    }
+
+    /// Closes a position at the market: the same order path, the opposite side, reduce-only, so it
+    /// can only shrink the position it was meant for.
+    pub fn close_position(
+        &self,
+        symbol: &str,
+        position_side: Side,
+        qty: f64,
+    ) -> Result<OrderAck, AccountError> {
+        let request = TradeRequest {
+            symbol: symbol.to_owned(),
+            // `Side` is the order's own word: a long is held by a buy, so closing it sells.
+            side: match position_side {
+                Side::Buy => Side::Sell,
+                Side::Sell => Side::Buy,
+            },
+            kind: Kind::Market,
+            qty,
+            price: 0.0,
+            trigger_price: 0.0,
+            take_profit: 0.0,
+            stop_loss: 0.0,
+            reduce_only: true,
+            post_only: false,
+            client_id: format!("svechka-close-{}", crate::clock::now_ms()),
+        };
+        self.place(&request)
     }
 
     /// A signed POST with `body`, and the answer's text.

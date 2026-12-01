@@ -23733,3 +23733,23 @@ msgstr "У ключа этой биржи {expected} символов, а в э�
 #: src/ui/trading/mod.rs
 msgid "Checking the order…"
 msgstr "Проверяю ордер…"
+
+#: src/ui/trading/mod.rs
+msgid "A take profit and a stop loss cannot both be empty."
+msgstr "Тейк-профит и стоп-лосс не могут быть пустыми одновременно."
+
+#: src/ui/trading/mod.rs
+msgid "Close at the market"
+msgstr "Закрыть по рынку"
+
+#: src/ui/trading/mod.rs
+msgid "Close the position"
+msgstr "Закрыть позицию"
+
+#: src/ui/trading/mod.rs
+msgid "No open position on this market."
+msgstr "По этому рынку открытой позиции нет."
+
+#: src/ui/trading/mod.rs
+msgid "Take profit / stop loss of the position"
+msgstr "Тейк-профит / стоп-лосс позиции"

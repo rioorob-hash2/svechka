@@ -482,6 +482,10 @@ msgstr ""
 msgid "A tag with the time on the time axis."
 msgstr ""
 
+#: src/service/market/bybit_trading.rs
+msgid "A take profit and a stop loss cannot both be empty."
+msgstr ""
+
 #: src/ui/risk/mod.rs
 msgid "A take-profit cannot equal the entry."
 msgstr ""
@@ -1654,6 +1658,7 @@ msgstr ""
 #: src/ui/pine/settings_popover.rs
 #: src/ui/settings/mcp/security.rs
 #: src/ui/settings/mcp/server.rs
+#: src/ui/trading/mod.rs
 msgid "Apply"
 msgstr ""
 
@@ -3592,6 +3597,10 @@ msgstr ""
 msgid "Close at market"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Close at the market"
+msgstr ""
+
 #: src/model/chart/context/mod.rs
 msgid "Close chart"
 msgstr ""
@@ -3642,6 +3651,10 @@ msgstr ""
 
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Close the order sheet"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Close the position"
 msgstr ""
 
 #: src/ui/trade/panel_header.rs
@@ -6128,6 +6141,7 @@ msgstr ""
 #: src/ui/bybit/mod.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/paper/tables.rs
+#: src/ui/trading/mod.rs
 msgid "Entry"
 msgstr ""
 
@@ -9014,6 +9028,7 @@ msgid "Liq. {price}"
 msgstr ""
 
 #: src/ui/bybit/mod.rs
+#: src/ui/trading/mod.rs
 msgid "Liquidation"
 msgstr ""
 
@@ -9455,6 +9470,7 @@ msgstr ""
 
 #: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
+#: src/ui/trading/mod.rs
 msgid "Mark"
 msgstr ""
 
@@ -10558,6 +10574,10 @@ msgstr ""
 
 #: src/ui/bybit/mod.rs
 msgid "No open order."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "No open position on this market."
 msgstr ""
 
 #: src/ui/portfolio/asset_detail.rs
@@ -12396,6 +12416,7 @@ msgstr ""
 
 #: src/ui/drawing/properties/style.rs
 #: src/ui/drawing/properties/text.rs
+#: src/ui/trading/mod.rs
 msgid "Position"
 msgstr ""
 
@@ -16450,6 +16471,10 @@ msgstr ""
 msgid "Take profit / stop loss"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Take profit / stop loss of the position"
+msgstr ""
+
 #: src/ui/risk/mod.rs
 msgid "Take profit {number}"
 msgstr ""
@@ -19077,6 +19102,7 @@ msgid "Unpin"
 msgstr ""
 
 #: src/ui/bybit/mod.rs
+#: src/ui/trading/mod.rs
 msgid "Unrealised P&L"
 msgstr ""
 

@@ -21759,3 +21759,23 @@ msgstr "该交易所的密钥有 {expected} 个字符，而这个有 {typed} 个
 #: src/ui/trading/mod.rs
 msgid "Checking the order…"
 msgstr "正在检查订单…"
+
+#: src/ui/trading/mod.rs
+msgid "A take profit and a stop loss cannot both be empty."
+msgstr "止盈和止损不能同时为空。"
+
+#: src/ui/trading/mod.rs
+msgid "Close at the market"
+msgstr "市价平仓"
+
+#: src/ui/trading/mod.rs
+msgid "Close the position"
+msgstr "平仓"
+
+#: src/ui/trading/mod.rs
+msgid "No open position on this market."
+msgstr "该市场没有持仓。"
+
+#: src/ui/trading/mod.rs
+msgid "Take profit / stop loss of the position"
+msgstr "持仓的止盈/止损"

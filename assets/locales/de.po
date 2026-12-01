@@ -22023,3 +22023,23 @@ msgstr "Ein Schlüssel dieser Börse hat {expected} Zeichen; dieser hat {typed}.
 #: src/ui/trading/mod.rs
 msgid "Checking the order…"
 msgstr "Order wird geprüft…"
+
+#: src/ui/trading/mod.rs
+msgid "A take profit and a stop loss cannot both be empty."
+msgstr "Take Profit und Stop Loss können nicht beide leer sein."
+
+#: src/ui/trading/mod.rs
+msgid "Close at the market"
+msgstr "Zum Markt schließen"
+
+#: src/ui/trading/mod.rs
+msgid "Close the position"
+msgstr "Position schließen"
+
+#: src/ui/trading/mod.rs
+msgid "No open position on this market."
+msgstr "Keine offene Position auf diesem Markt."
+
+#: src/ui/trading/mod.rs
+msgid "Take profit / stop loss of the position"
+msgstr "Take Profit / Stop Loss der Position"
