@@ -38,6 +38,50 @@ pub struct TileInput<'a> {
     pub message: Option<(String, bool)>,
 }
 
+/// The ticket's protection levels as prices, for the chart: an empty field has no level, and no
+/// level draws no line.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct TicketLevels {
+    pub take_profit: Option<f64>,
+    pub stop_loss: Option<f64>,
+}
+
+impl TicketLevels {
+    /// The levels that carry a price, in the order the panel draws them.
+    pub fn pairs(self) -> impl Iterator<Item = (ProtectionLevel, f64)> {
+        [
+            (ProtectionLevel::TakeProfit, self.take_profit),
+            (ProtectionLevel::StopLoss, self.stop_loss),
+        ]
+        .into_iter()
+        .filter_map(|(level, price)| price.map(|price| (level, price)))
+    }
+}
+
+/// Which of the ticket's two levels a line on the chart is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProtectionLevel {
+    TakeProfit,
+    StopLoss,
+}
+
+impl ProtectionLevel {
+    /// The short word a line's plate carries, as the account's own levels write theirs.
+    pub fn short(self) -> &'static str {
+        match self {
+            Self::TakeProfit => "TP",
+            Self::StopLoss => "SL",
+        }
+    }
+}
+
+/// A level dropped on a new price: the ticket writes the number the chart reports.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ProtectionMove {
+    pub level: ProtectionLevel,
+    pub price: f64,
+}
+
 /// What the panel asks its owner to do.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum TileAction {
@@ -59,8 +103,9 @@ pub struct TileState {
 }
 
 impl TileState {
-    /// Every field changed under the confirmation: arm it again before anything is sent.
-    fn disarm(&mut self) {
+    /// Every field changed under the confirmation: arm it again before anything is sent. A level
+    /// moved by dragging its line on the chart arrives through the same door.
+    pub fn disarm(&mut self) {
         self.confirming = false;
         self.checked = false;
     }

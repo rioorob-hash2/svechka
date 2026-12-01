@@ -18,6 +18,7 @@ pub(super) struct LiveOverlays<'a> {
     pub pane_actions: Vec<(u64, PaneAction)>,
     pub alert_menu: Option<lines::LineMenu>,
     pub alert_moves: Vec<lines::AlertMove>,
+    pub ticket_moves: Vec<super::ticket_levels::Moved>,
     pub alert_toggled: Vec<crate::model::alert::AlertId>,
     pub alert_deleted: Vec<crate::model::alert::AlertId>,
     pub paper: (Vec<PaperOverlayAction>, Option<MarkerMenu>),
@@ -138,6 +139,16 @@ impl Overlays for LiveOverlays<'_> {
             &self.card.account_levels,
             self.card.appearance.price_format(),
         );
+        // The ticket's levels above the account's: they are what the pointer can still move.
+        self.ticket_moves.extend(super::ticket_levels::show(
+            self.ui,
+            self.chart_id,
+            plot,
+            scale,
+            self.card.appearance.price_format(),
+            self.card.ticket_tick,
+            self.card.ticket_levels,
+        ));
         let alerts = lines::show(
             self.ui,
             plot,

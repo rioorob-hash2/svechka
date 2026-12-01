@@ -4,6 +4,7 @@
 //! exchange, and it never sends anything without the panel's second press.
 
 use super::ChartWorkspace;
+use crate::model::PriceFormat;
 use crate::service::market::account_levels::venue_symbol;
 use crate::service::market::bybit_trading::BybitTrader;
 use crate::service::market::instruments::{self, TradingRules};
@@ -11,6 +12,7 @@ use crate::service::market::venue_account::{
     self, AccountSnapshot, NETWORK_SETTING, Network, VENUE_SETTING, Venue,
 };
 use crate::service::work_queue::{self, Pending};
+use crate::ui::trading::{ProtectionLevel, TicketLevels};
 use crate::ui::trading::{TileAction, TileInput, TileState};
 use eframe::egui;
 use std::time::{Duration, Instant};
@@ -35,6 +37,27 @@ pub(super) struct TradePane {
 }
 
 impl TradePane {
+    /// A level moved by dragging its line on the chart: the ticket writes the number the chart
+    /// reports, on the chart's own places, and arms itself again as after any other edit.
+    pub(super) fn set_ticket_level(&mut self, level: ProtectionLevel, price: f64) {
+        let written = PriceFormat::AUTO.plain(price);
+        match level {
+            ProtectionLevel::TakeProfit => self.state.form.take_profit = written,
+            ProtectionLevel::StopLoss => self.state.form.stop_loss = written,
+        }
+        self.state.disarm();
+    }
+    /// The protection levels the chart draws for this ticket: only while the ticket is open and its
+    /// toggle is on. An empty field has no level, and no level means no line.
+    pub(super) fn ticket_levels(&self) -> TicketLevels {
+        if !self.visible || !self.state.form.protection {
+            return TicketLevels::default();
+        }
+        TicketLevels {
+            take_profit: price(&self.state.form.take_profit),
+            stop_loss: price(&self.state.form.stop_loss),
+        }
+    }
     pub(super) fn is_visible(&self) -> bool {
         self.visible
     }
@@ -324,6 +347,15 @@ impl ChartWorkspace {
 
 /// What the account can spend in USDT: the wallet's own available total, or the stable coin's
 /// free balance on a unified account that does not report one.
+/// A typed protection price, or `None` for an empty field: a level is a number or nothing.
+fn price(typed: &str) -> Option<f64> {
+    typed
+        .trim()
+        .parse::<f64>()
+        .ok()
+        .filter(|price| price.is_finite() && *price > 0.0)
+}
+
 fn available_usdt(snapshot: &AccountSnapshot) -> Option<f64> {
     if let Some(total) = snapshot.wallet.total_available_balance {
         return Some(total);

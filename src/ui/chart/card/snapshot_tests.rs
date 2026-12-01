@@ -452,34 +452,32 @@ fn with_account(harness: &mut Harness) {
     // Open, so the pill is in both frames and in the check below.
     harness.card.set_alert_open(7, true);
     // The Bybit account's own levels: the entry, the liquidation and a working limit.
-    harness
-        .card
-        .set_account_levels(vec![
-            crate::service::market::account_levels::AccountLevel {
-                kind: crate::service::market::account_levels::LevelKind::Entry,
-                price: 240.0,
-                side: crate::service::market::account_levels::LevelSide::Buy,
-                qty: 0.0,
-                coin: "BTC".to_owned(),
-                pnl: Some(12.5),
-            },
-            crate::service::market::account_levels::AccountLevel {
-                kind: crate::service::market::account_levels::LevelKind::Liquidation,
-                price: 215.0,
-                side: crate::service::market::account_levels::LevelSide::Buy,
-                qty: 0.0,
-                coin: "BTC".to_owned(),
-                pnl: None,
-            },
-            crate::service::market::account_levels::AccountLevel {
-                kind: crate::service::market::account_levels::LevelKind::Limit,
-                price: 245.0,
-                side: crate::service::market::account_levels::LevelSide::Sell,
-                qty: 0.5,
-                coin: "BTC".to_owned(),
-                pnl: None,
-            },
-        ]);
+    harness.card.set_account_levels(vec![
+        crate::service::market::account_levels::AccountLevel {
+            kind: crate::service::market::account_levels::LevelKind::Entry,
+            price: 240.0,
+            side: crate::service::market::account_levels::LevelSide::Buy,
+            qty: 0.0,
+            coin: "BTC".to_owned(),
+            pnl: Some(12.5),
+        },
+        crate::service::market::account_levels::AccountLevel {
+            kind: crate::service::market::account_levels::LevelKind::Liquidation,
+            price: 215.0,
+            side: crate::service::market::account_levels::LevelSide::Buy,
+            qty: 0.0,
+            coin: "BTC".to_owned(),
+            pnl: None,
+        },
+        crate::service::market::account_levels::AccountLevel {
+            kind: crate::service::market::account_levels::LevelKind::Limit,
+            price: 245.0,
+            side: crate::service::market::account_levels::LevelSide::Sell,
+            qty: 0.5,
+            coin: "BTC".to_owned(),
+            pnl: None,
+        },
+    ]);
 }
 
 #[test]

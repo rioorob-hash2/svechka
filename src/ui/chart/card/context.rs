@@ -78,6 +78,8 @@ pub(super) fn request(
     }
 }
 
+use super::ticket_levels;
+
 impl ChartCard {
     /// The request for this frame's right-click, if the chart's menu is to answer it. This is the
     /// one place that decides what a right-click on the chart does, so exactly one thing answers
@@ -201,6 +203,18 @@ impl ChartCard {
         if self.alert_lines != lines {
             self.alert_lines = lines;
         }
+    }
+
+    /// Sets the ticket's protection levels this chart draws: the take profit and the stop loss of
+    /// an order that has not been sent, with the tick a drag lands on. `None` fields draw nothing.
+    pub fn set_ticket_levels(&mut self, levels: ticket_levels::TicketLevels, tick: f64) {
+        self.ticket_levels = levels;
+        self.ticket_tick = tick;
+    }
+
+    /// The ticket's levels dropped on a new price since the last call.
+    pub fn take_ticket_moves(&mut self) -> Vec<ticket_levels::Moved> {
+        std::mem::take(&mut self.ticket_moves)
     }
 
     /// Sets the Bybit account's levels this chart draws for its market. They belong to the

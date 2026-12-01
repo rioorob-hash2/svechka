@@ -387,6 +387,10 @@ pub struct ChartCard {
     /// workspace last took them.
     alert_market: lines::Market,
     alert_moves: Vec<lines::AlertMove>,
+    /// The ticket's protection levels (drawn, draggable) and the drags since the last call.
+    ticket_levels: ticket_levels::TicketLevels,
+    ticket_tick: f64,
+    ticket_moves: Vec<ticket_levels::Moved>,
     /// The alerts whose pill is open (the rest show only their arrow), and the ones deleted from
     /// their pill since the workspace last took them. Never saved.
     alert_open: std::collections::HashSet<crate::model::alert::AlertId>,
@@ -474,6 +478,9 @@ impl Default for ChartCard {
             alert_menu: None,
             alert_market: lines::Market::default(),
             alert_moves: Vec::new(),
+            ticket_levels: ticket_levels::TicketLevels::default(),
+            ticket_tick: 0.0,
+            ticket_moves: Vec::new(),
             alert_open: std::collections::HashSet::new(),
             alert_deletes: Vec::new(),
             scale_menu: true,
@@ -829,6 +836,7 @@ mod snapshot;
 mod snapshot_select;
 mod sync;
 mod table;
+mod ticket_levels;
 mod values_tooltip;
 mod view;
 mod zoom_rect;

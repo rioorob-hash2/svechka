@@ -10,6 +10,7 @@
 //! message.
 
 use crate::i18n::{tr, tr_n};
+use crate::model::PriceFormat;
 use crate::model::alert::AlertCondition;
 use crate::model::chart;
 use crate::model::chart::clipboard::DrawingClip;
@@ -28,6 +29,7 @@ use crate::ui::chart::object_tree::{self as tree_view, TreeAction, TreeState};
 use crate::ui::chart::session_stats_view::{self, StatsViewState};
 use crate::ui::chart::settings::templates::{self, TemplateState};
 use crate::ui::chart::table_view::{self, TableAction, TableViewState};
+use crate::ui::trading::{ProtectionLevel, TicketLevels};
 use crate::workspace::alerts::AlertRequest;
 use crate::workspace::overlay::actions::reverts_to_regular;
 use crate::workspace::undo::Snapshot;
@@ -351,6 +353,7 @@ impl ChartWorkspace {
         host: &mut PaperHost,
     ) -> Vec<WorkspaceAction> {
         let mut actions = self.apply_alert_moves();
+        self.apply_ticket_moves();
         self.apply_scale_requests();
         if let Some(mut open) = self.context.menu.take() {
             match self.context_facts(ctx, &open.context, &open.templates) {
@@ -840,6 +843,10 @@ impl ChartWorkspace {
         let table = self.context.table_chart;
         let replay_ms = self.replay.cut_ms();
         let replaying = self.replay.is_engaged();
+        // The ticket's protection levels: the focused chart draws them, because the ticket takes its
+        // market from there, and the ticket keeps the numbers a drag reports.
+        let ticket = self.trade_tile.ticket_levels();
+        let focused = self.focused;
         for chart in &mut self.charts {
             chart.chart.set_table_wanted(table == Some(chart.id));
             let mut lines = if chart.is_market() {
@@ -868,6 +875,14 @@ impl ChartWorkspace {
             chart
                 .chart
                 .set_account_levels(self.bybit.levels(chart.source, &chart.symbol));
+            chart.chart.set_ticket_levels(
+                if focused == Some(chart.id) {
+                    ticket
+                } else {
+                    TicketLevels::default()
+                },
+                Self::paper_instrument(chart).tick_size,
+            );
         }
     }
 
@@ -882,6 +897,19 @@ impl ChartWorkspace {
         for (chart_id, mode) in picks {
             self.set_scale_mode(chart_id, mode);
             self.focused = Some(chart_id);
+        }
+    }
+
+    /// Turns the ticket's levels dropped on a new price into the ticket's own fields. Nothing is
+    /// sent: a moved level only changes what the panel would send if its button were pressed.
+    fn apply_ticket_moves(&mut self) {
+        let moved: Vec<_> = self
+            .charts
+            .iter_mut()
+            .flat_map(|chart| chart.chart.take_ticket_moves())
+            .collect();
+        for line in moved {
+            self.trade_tile.set_ticket_level(line.level, line.price);
         }
     }
 
