@@ -205,6 +205,15 @@ impl ChartCard {
         }
     }
 
+    /// Sets the colours the account's levels are drawn in. They are a preference, not data: a
+    /// snapshot keeps the palette the card had when the picture was taken.
+    pub fn set_account_palette(
+        &mut self,
+        palette: crate::service::market::account_levels::Palette,
+    ) {
+        self.account_palette = palette;
+    }
+
     /// Sets the ticket's protection levels this chart draws: the take profit and the stop loss of
     /// an order that has not been sent, with the tick a drag lands on. `None` fields draw nothing.
     pub fn set_ticket_levels(&mut self, levels: ticket_levels::TicketLevels, tick: f64) {

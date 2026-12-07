@@ -140,6 +140,7 @@ impl Overlays for SnapshotOverlays<'_> {
             &view.scale,
             &self.card.account_levels,
             self.card.appearance.price_format(),
+            &self.card.account_palette,
         );
         lines::paint(
             &painter,

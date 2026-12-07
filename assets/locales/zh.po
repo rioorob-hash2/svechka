@@ -21779,3 +21779,15 @@ msgstr "该市场没有持仓。"
 #: src/ui/trading/mod.rs
 msgid "Take profit / stop loss of the position"
 msgstr "持仓的止盈/止损"
+
+#: src/ui/bybit/mod.rs
+msgid "Buy limits"
+msgstr "买入限价单"
+
+#: src/ui/bybit/mod.rs
+msgid "Sell limits"
+msgstr "卖出限价单"
+
+#: src/ui/bybit/mod.rs
+msgid "Colours of the account's lines"
+msgstr "账户线条颜色"

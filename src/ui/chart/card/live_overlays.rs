@@ -138,6 +138,7 @@ impl Overlays for LiveOverlays<'_> {
             scale,
             &self.card.account_levels,
             self.card.appearance.price_format(),
+            &self.card.account_palette,
         );
         // The ticket's levels above the account's: they are what the pointer can still move.
         self.ticket_moves.extend(super::ticket_levels::show(

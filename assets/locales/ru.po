@@ -23753,3 +23753,15 @@ msgstr "По этому рынку открытой позиции нет."
 #: src/ui/trading/mod.rs
 msgid "Take profit / stop loss of the position"
 msgstr "Тейк-профит / стоп-лосс позиции"
+
+#: src/ui/bybit/mod.rs
+msgid "Buy limits"
+msgstr "Лимиты на покупку"
+
+#: src/ui/bybit/mod.rs
+msgid "Sell limits"
+msgstr "Лимиты на продажу"
+
+#: src/ui/bybit/mod.rs
+msgid "Colours of the account's lines"
+msgstr "Цвета линий счёта"

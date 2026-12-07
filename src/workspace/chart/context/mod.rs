@@ -875,6 +875,7 @@ impl ChartWorkspace {
             chart
                 .chart
                 .set_account_levels(self.bybit.levels(chart.source, &chart.symbol));
+            chart.chart.set_account_palette(self.bybit.palette());
             chart.chart.set_ticket_levels(
                 if focused == Some(chart.id) {
                     ticket

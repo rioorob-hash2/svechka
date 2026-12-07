@@ -132,6 +132,7 @@ impl BybitTab {
             .frame(egui::Frame::new().fill(theme::chrome()))
             .show(ui, |ui| self.show_bar(ui));
 
+        self.show_line_colours(ui);
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme::background()))
             .show(ui, |ui| {
@@ -255,6 +256,64 @@ impl BybitTab {
         self.show_on_chart = on;
         if let Ok(store) = self.store.lock() {
             let _ = store.set_setting(SHOW_ON_CHART_SETTING, &on);
+        }
+    }
+
+    /// The colours the account's lines take on a chart: four wells, saved as the person picks them,
+    /// and read back by the chart on its next frame. Shown only while the account is on the charts
+    /// at all — colours for lines nobody draws are noise.
+    fn show_line_colours(&mut self, ui: &mut egui::Ui) {
+        if !self.show_on_chart {
+            return;
+        }
+        let palette = crate::service::market::account_levels::Palette::saved(&self.store);
+        let mut picked: Option<(&str, egui::Color32)> = None;
+        ui.horizontal(|ui| {
+            ui.add_space(12.0);
+            ui.label(kit::text(
+                tr!("Colours of the account's lines"),
+                kit::size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme::text_tertiary(),
+            ));
+            ui.add_space(4.0);
+            for (key, label, colour) in [
+                (
+                    crate::service::market::account_levels::LIMIT_BUY_SETTING,
+                    tr!("Buy limits"),
+                    palette.limit_buy,
+                ),
+                (
+                    crate::service::market::account_levels::LIMIT_SELL_SETTING,
+                    tr!("Sell limits"),
+                    palette.limit_sell,
+                ),
+                (
+                    crate::service::market::account_levels::TAKE_PROFIT_SETTING,
+                    tr!("Take profit"),
+                    palette.take_profit,
+                ),
+                (
+                    crate::service::market::account_levels::STOP_LOSS_SETTING,
+                    tr!("Stop loss"),
+                    palette.stop_loss,
+                ),
+            ] {
+                if let Some(chosen) = kit::color_well(
+                    ui,
+                    egui::vec2(18.0, 18.0),
+                    label,
+                    colour,
+                    egui::color_picker::Alpha::Opaque,
+                ) {
+                    picked = Some((key, chosen));
+                }
+            }
+        });
+        if let Some((key, colour)) = picked
+            && let Ok(store) = self.store.lock()
+        {
+            let _ = store.set_setting(key, &crate::service::market::account_levels::hex(colour));
         }
     }
 

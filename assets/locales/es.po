@@ -21981,3 +21981,15 @@ msgstr "No hay posición abierta en este mercado."
 #: src/ui/trading/mod.rs
 msgid "Take profit / stop loss of the position"
 msgstr "Take profit / stop loss de la posición"
+
+#: src/ui/bybit/mod.rs
+msgid "Buy limits"
+msgstr "Límites de compra"
+
+#: src/ui/bybit/mod.rs
+msgid "Sell limits"
+msgstr "Límites de venta"
+
+#: src/ui/bybit/mod.rs
+msgid "Colours of the account's lines"
+msgstr "Colores de las líneas de la cuenta"

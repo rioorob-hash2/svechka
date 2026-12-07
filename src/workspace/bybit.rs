@@ -27,6 +27,7 @@ use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
 use crate::store::frame_cache::ChangeCached;
 use eframe::egui;
+use eframe::egui::Color32;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -38,6 +39,8 @@ const REFRESH: Duration = Duration::from_secs(15);
 struct Preferences {
     /// "Show the account on the chart", on until the person says otherwise.
     show_on_chart: bool,
+    /// The colours the levels are drawn in, as the person picked them.
+    palette: account_levels::Palette,
     venue: Venue,
     network: Network,
 }
@@ -46,9 +49,29 @@ impl Default for Preferences {
     fn default() -> Self {
         Self {
             show_on_chart: true,
+            palette: account_levels::Palette::default(),
             venue: Venue::default(),
             network: Network::default(),
         }
+    }
+}
+
+/// The colours saved for the account's lines. One lock, four reads, and the theme's own colour for
+/// whatever was never picked.
+fn read_palette(store: &crate::store::Store) -> account_levels::Palette {
+    let read = |key: &str, fallback: Color32| {
+        store
+            .setting::<String>(key)
+            .as_deref()
+            .and_then(|text| crate::ui::kit::color_picker::parse_hex(text, false))
+            .unwrap_or(fallback)
+    };
+    let default = account_levels::Palette::default();
+    account_levels::Palette {
+        limit_buy: read(account_levels::LIMIT_BUY_SETTING, default.limit_buy),
+        limit_sell: read(account_levels::LIMIT_SELL_SETTING, default.limit_sell),
+        take_profit: read(account_levels::TAKE_PROFIT_SETTING, default.take_profit),
+        stop_loss: read(account_levels::STOP_LOSS_SETTING, default.stop_loss),
     }
 }
 
@@ -61,6 +84,8 @@ pub(in crate::workspace) struct AccountOnCharts {
     preferences: ChangeCached<Preferences>,
     /// "Show the account on the chart", as the panel keeps it.
     enabled: bool,
+    /// The colours its lines are drawn in.
+    palette: account_levels::Palette,
     /// The exchange and the network the answer came from.
     venue: Venue,
     network: Network,
@@ -86,6 +111,7 @@ impl AccountOnCharts {
                 let stamp = store.change_stamp();
                 *self.preferences.get(stamp, || Preferences {
                     show_on_chart: store.setting::<bool>(SHOW_ON_CHART_SETTING).unwrap_or(true),
+                    palette: read_palette(&store),
                     venue: store
                         .setting::<String>(VENUE_SETTING)
                         .as_deref()
@@ -106,6 +132,9 @@ impl AccountOnCharts {
             self.last_started = None;
         }
         self.enabled = preferences.show_on_chart;
+        // The colours the person picked for the account's lines, read in the same answer as the
+        // switch: a pick shows on the next frame on every chart.
+        self.palette = preferences.palette;
         self.venue = preferences.venue;
         self.network = preferences.network;
 
@@ -170,6 +199,11 @@ impl AccountOnCharts {
         // Every market this app charts is a spot market: the candles come from the exchanges'
         // spot endpoints, so the spot orders are what a chart's market holds.
         account_levels::levels(snapshot, source, symbol, OrderCategory::Spot)
+    }
+
+    /// The colours the account's lines are drawn in.
+    pub(in crate::workspace) fn palette(&self) -> account_levels::Palette {
+        self.palette
     }
 
     /// The venues the panel offers, so a workspace test can name them.

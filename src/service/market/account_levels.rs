@@ -15,10 +15,83 @@ use crate::model::kraken_asset;
 use crate::service::market::venue_account::{
     AccountSnapshot, OpenOrder, OrderCategory, Position, Side, Venue,
 };
+use crate::ui::theme;
+use eframe::egui::Color32;
 
 /// Where the person's switch "Show the account on the chart" is kept (this computer only: it is a
 /// preference about this screen, like the Bybit environment beside it).
 pub const SHOW_ON_CHART_SETTING: &str = "bybit.showOnChart";
+
+/// The colours of the account's lines, as `#RRGGBB`, one setting each: these lines share a chart
+/// with the person's own drawings, and the colour that reads best on one market's candles is not
+/// the one that reads best on another's.
+pub const LIMIT_BUY_SETTING: &str = "bybit.colour.limitBuy";
+pub const LIMIT_SELL_SETTING: &str = "bybit.colour.limitSell";
+pub const TAKE_PROFIT_SETTING: &str = "bybit.colour.takeProfit";
+pub const STOP_LOSS_SETTING: &str = "bybit.colour.stopLoss";
+
+/// The colours the account's lines are drawn in. The entry and the liquidation are not here: the
+/// first is the market's own muted ink, the second is the exchange's warning, and neither is a
+/// level a person aims at.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Palette {
+    pub limit_buy: Color32,
+    pub limit_sell: Color32,
+    pub take_profit: Color32,
+    pub stop_loss: Color32,
+}
+
+impl Default for Palette {
+    fn default() -> Self {
+        Self {
+            limit_buy: theme::pick(
+                Color32::from_rgb(0, 199, 255),
+                Color32::from_rgb(0, 112, 168),
+            ),
+            limit_sell: theme::ORANGE,
+            take_profit: theme::UP,
+            stop_loss: theme::pick(
+                Color32::from_rgb(150, 33, 36),
+                Color32::from_rgb(160, 42, 46),
+            ),
+        }
+    }
+}
+
+/// `#RRGGBB` as the setting keeps it.
+pub fn hex(colour: Color32) -> String {
+    format!("#{:02X}{:02X}{:02X}", colour.r(), colour.g(), colour.b())
+}
+
+impl Palette {
+    /// The palette saved on this computer, with the theme's colour for whatever was never picked.
+    pub fn saved(store: &crate::store::SharedStore) -> Self {
+        // The store is shared and locked: one lock for all four reads rather than one each.
+        let held = store.lock().ok();
+        let read = |key: &str, fallback: Color32| {
+            held.as_ref()
+                .and_then(|store| store.setting::<String>(key))
+                .as_deref()
+                .and_then(|text| crate::ui::kit::color_picker::parse_hex(text, false))
+                .unwrap_or(fallback)
+        };
+        let default = Self::default();
+        Self {
+            limit_buy: read(LIMIT_BUY_SETTING, default.limit_buy),
+            limit_sell: read(LIMIT_SELL_SETTING, default.limit_sell),
+            take_profit: read(TAKE_PROFIT_SETTING, default.take_profit),
+            stop_loss: read(STOP_LOSS_SETTING, default.stop_loss),
+        }
+    }
+
+    /// The colour of a limit, which is the side's: a buy rests under the market, a sell over it.
+    pub fn limit(&self, side: LevelSide) -> Color32 {
+        match side {
+            LevelSide::Buy => self.limit_buy,
+            LevelSide::Sell => self.limit_sell,
+        }
+    }
+}
 
 /// The exchange's own name for a chart market, when the chart's market is a USDT pair the exchange
 /// can hold: `BTCUSDT` on Bybit and Binance for `BTCUSDT`, `BTC-USDT`, `BTC_USDT` and `XBT/USDT`,

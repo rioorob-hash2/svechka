@@ -12,48 +12,33 @@
 use super::PriceScale;
 use crate::i18n::tr;
 use crate::model::PriceFormat;
-use crate::service::market::account_levels::{AccountLevel, LevelKind, LevelSide};
+use crate::service::market::account_levels::{AccountLevel, LevelKind, LevelSide, Palette};
 use crate::ui::theme;
 use eframe::egui::{Color32, FontId, Painter, Rect, Shape, Stroke, Vec2, pos2, vec2};
 
-/// The label's type and padding: small enough to sit on a line without hiding it.
-const LABEL_SIZE: f32 = 10.0;
-const LABEL_PAD: Vec2 = Vec2::new(5.0, 2.0);
+/// The label's type and padding: the level's own colour fills the plate, so the words are white
+/// on it and readable over a candle at a glance.
+const LABEL_SIZE: f32 = 12.0;
+const LABEL_PAD: Vec2 = Vec2::new(6.0, 3.0);
 const LABEL_RADIUS: f32 = 3.0;
 /// The gap between the plot's left edge and a label.
 const LABEL_MARGIN: f32 = 6.0;
 /// The least air between two labels of close levels.
 const LABEL_GAP: f32 = 1.0;
-/// The dashes of an entry, which marks where a position began rather than a level to hit.
-const ENTRY_DASH: (f32, f32) = (4.0, 3.0);
+/// The dashes of a level: a level is a line to reach, not a border of the market, so every one but
+/// the liquidation is broken. The liquidation stays solid: it is the one nobody asked for.
+const LEVEL_DASH: (f32, f32) = (5.0, 4.0);
 
-/// A stop is a darker red than the liquidation, which is the exchange's own doing.
-fn stop_color() -> Color32 {
-    theme::pick(
-        Color32::from_rgb(150, 33, 36),
-        Color32::from_rgb(160, 42, 46),
-    )
-}
-
-/// A buy limit sits under the market, a sell limit over it: two sides, two colours, as an order
-/// book shows them without calling one of them a gain.
-fn limit_color(side: LevelSide) -> Color32 {
-    match side {
-        LevelSide::Buy => theme::pick(
-            Color32::from_rgb(0, 199, 255),
-            Color32::from_rgb(0, 112, 168),
-        ),
-        LevelSide::Sell => theme::ORANGE,
-    }
-}
-
-fn color(level: &AccountLevel) -> Color32 {
+/// What colour a level is drawn in: the palette's for the levels a person aims at (they picked
+/// those colours), the theme's for the entry — the market's own ink — and the liquidation, which is
+/// the exchange's warning and nobody's choice.
+fn color(level: &AccountLevel, palette: &Palette) -> Color32 {
     match level.kind {
         LevelKind::Entry => theme::text_secondary(),
         LevelKind::Liquidation => theme::DOWN,
-        LevelKind::StopLoss | LevelKind::Trigger => stop_color(),
-        LevelKind::TakeProfit => theme::UP,
-        LevelKind::Limit => limit_color(level.side),
+        LevelKind::StopLoss | LevelKind::Trigger => palette.stop_loss,
+        LevelKind::TakeProfit => palette.take_profit,
+        LevelKind::Limit => palette.limit(level.side),
     }
 }
 
@@ -100,6 +85,7 @@ pub(in crate::ui) fn paint(
     scale: &PriceScale,
     levels: &[AccountLevel],
     format: PriceFormat,
+    palette: &Palette,
 ) {
     let clip = painter.with_clip_rect(plot);
     let mut labels: Vec<(f32, String, Color32)> = Vec::new();
@@ -108,18 +94,18 @@ pub(in crate::ui) fn paint(
         if !y.is_finite() || !plot.y_range().contains(y) {
             continue;
         }
-        let tint = color(level);
+        let tint = color(level, palette);
         let stroke = Stroke::new(theme::pick_value(1.0, 1.25), tint.gamma_multiply(0.8));
         let ends = [pos2(plot.left(), y), pos2(plot.right(), y)];
-        if level.kind == LevelKind::Entry {
+        if level.kind == LevelKind::Liquidation {
+            clip.line_segment(ends, stroke);
+        } else {
             clip.extend(Shape::dashed_line(
                 &ends,
                 stroke,
-                ENTRY_DASH.0,
-                ENTRY_DASH.1,
+                LEVEL_DASH.0,
+                LEVEL_DASH.1,
             ));
-        } else {
-            clip.line_segment(ends, stroke);
         }
         labels.push((y, text(level, format), tint));
     }
@@ -132,7 +118,7 @@ fn paint_labels(painter: &Painter, plot: Rect, mut labels: Vec<(f32, String, Col
     labels.sort_by(|a, b| a.0.total_cmp(&b.0));
     let mut top = plot.top();
     for (y, text, tint) in labels {
-        let galley = painter.layout_no_wrap(text, FontId::proportional(LABEL_SIZE), tint);
+        let galley = painter.layout_no_wrap(text, FontId::proportional(LABEL_SIZE), Color32::WHITE);
         let plate = galley.size() + LABEL_PAD * 2.0;
         let half = plate.y / 2.0;
         let plate_top = (y - half).max(top);
@@ -144,12 +130,8 @@ fn paint_labels(painter: &Painter, plot: Rect, mut labels: Vec<(f32, String, Col
             pos2(plot.left() + LABEL_MARGIN, plate_top),
             vec2(plate.x, plate.y),
         );
-        painter.rect_filled(
-            rect,
-            LABEL_RADIUS,
-            theme::with_alpha(theme::surface(), 0.82),
-        );
-        painter.galley(rect.min + LABEL_PAD, galley, tint);
+        painter.rect_filled(rect, LABEL_RADIUS, tint);
+        painter.galley(rect.min + LABEL_PAD, galley, Color32::WHITE);
     }
 }
 
@@ -217,13 +199,41 @@ mod tests {
     #[test]
     fn a_side_colours_its_limit_and_a_stop_stays_darker_than_a_liquidation() {
         let _restore = theme::RestoreDefaultTheme;
-        assert_ne!(limit_color(LevelSide::Buy), limit_color(LevelSide::Sell));
-        assert_eq!(color(&level(LevelKind::Liquidation, 1.0)), theme::DOWN);
-        assert_ne!(color(&level(LevelKind::StopLoss, 1.0)), theme::DOWN);
-        assert_eq!(color(&level(LevelKind::TakeProfit, 1.0)), theme::UP);
+        let palette = Palette::default();
+        assert_ne!(
+            palette.limit(LevelSide::Buy),
+            palette.limit(LevelSide::Sell)
+        );
         assert_eq!(
-            color(&level(LevelKind::Entry, 1.0)),
+            color(&level(LevelKind::Liquidation, 1.0), &palette),
+            theme::DOWN
+        );
+        assert_ne!(
+            color(&level(LevelKind::StopLoss, 1.0), &palette),
+            theme::DOWN
+        );
+        assert_eq!(
+            color(&level(LevelKind::TakeProfit, 1.0), &palette),
+            palette.take_profit
+        );
+        assert_eq!(
+            color(&level(LevelKind::Entry, 1.0), &palette),
             theme::text_secondary()
+        );
+        // A picked colour is the one drawn.
+        let picked = Palette {
+            limit_buy: Color32::from_rgb(1, 2, 3),
+            limit_sell: Color32::from_rgb(4, 5, 6),
+            take_profit: Color32::from_rgb(7, 8, 9),
+            stop_loss: Color32::from_rgb(10, 11, 12),
+        };
+        assert_eq!(
+            color(&level(LevelKind::Limit, 1.0), &picked),
+            Color32::from_rgb(1, 2, 3)
+        );
+        assert_eq!(
+            color(&level(LevelKind::StopLoss, 1.0), &picked),
+            Color32::from_rgb(10, 11, 12)
         );
     }
 
@@ -309,7 +319,14 @@ mod tests {
                             },
                         );
                     }
-                    paint(ui.painter(), plot, &scale, &levels, PriceFormat::AUTO);
+                    paint(
+                        ui.painter(),
+                        plot,
+                        &scale,
+                        &levels,
+                        PriceFormat::AUTO,
+                        &Palette::default(),
+                    );
                 }));
             }
             screen.save(name, last.expect("a frame"));

@@ -403,6 +403,8 @@ pub struct ChartCard {
     /// the entry, the liquidation, the stop and take profit and the working limits. The account's,
     /// never the chart's own drawings.
     account_levels: Vec<crate::service::market::account_levels::AccountLevel>,
+    /// The colours those levels are drawn in, as the person picked them.
+    account_palette: crate::service::market::account_levels::Palette,
 }
 
 /// A saved bullish/bearish colour as an opaque `Rgba`.
@@ -486,6 +488,7 @@ impl Default for ChartCard {
             scale_menu: true,
             scale_request: None,
             account_levels: Vec::new(),
+            account_palette: crate::service::market::account_levels::Palette::default(),
         }
     }
 }

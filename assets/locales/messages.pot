@@ -2573,6 +2573,10 @@ msgstr ""
 msgid "Buy an asset, or import a ledger."
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "Buy limits"
+msgstr ""
+
 #: src/ui/settings/about.rs
 msgid "Buy me a coffee. It keeps development going"
 msgstr ""
@@ -3799,6 +3803,10 @@ msgstr ""
 
 #: src/ui/chart/settings/overlay.rs
 msgid "Colour {hex}"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Colours of the account's lines"
 msgstr ""
 
 #: src/model/chart/kind.rs
@@ -14812,6 +14820,10 @@ msgstr ""
 msgid "Sell"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "Sell limits"
+msgstr ""
+
 #: src/ui/trade/order_sheet/form.rs
 msgid "Sell {asset}"
 msgstr ""
@@ -15899,6 +15911,7 @@ msgstr ""
 msgid "Stop is behind the liquidation price"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/trade/order_sheet/form.rs
 #: src/ui/trading/mod.rs
 msgid "Stop loss"
@@ -16463,6 +16476,7 @@ msgstr ""
 msgid "Take a snapshot"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/trade/order_sheet/form.rs
 #: src/ui/trading/mod.rs
 msgid "Take profit"
