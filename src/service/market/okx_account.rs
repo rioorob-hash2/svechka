@@ -29,8 +29,8 @@
 use crate::service::keychain::exchange_keys;
 use crate::service::market::exchange_clock;
 use crate::service::market::venue_account::{
-    AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, Network, OpenOrder, Position,
-    ReadOnlyAccount, Side, Venue, WalletBalance,
+    AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, Network, OpenOrder, OrderCategory,
+    Position, ReadOnlyAccount, Side, Venue, WalletBalance,
 };
 use crate::service::net::http;
 use base64::Engine as _;
@@ -270,12 +270,16 @@ struct RawPosition {
     u_time: i64,
 }
 
-/// One working order, as OKX spells it. `sz` is in contracts for a SWAP.
+/// One working order, as OKX spells it. `sz` is in contracts for a SWAP, and `instType` says which
+/// market the order works in: the pending list holds every instrument type unless a read narrows
+/// it, and this one does not.
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct RawOrder {
     #[serde(default)]
     inst_id: String,
+    #[serde(default)]
+    inst_type: String,
     #[serde(default)]
     ord_id: String,
     #[serde(default)]
@@ -416,6 +420,7 @@ fn order_of(raw: RawOrder) -> OpenOrder {
     OpenOrder {
         symbol: raw.inst_id,
         order_id: raw.ord_id,
+        category: category_of(&raw.inst_type),
         side: Side::of(&raw.side),
         order_type: raw.ord_type,
         order_status: raw.state,
@@ -431,6 +436,15 @@ fn order_of(raw: RawOrder) -> OpenOrder {
         reduce_only: raw.reduce_only,
         created_time: raw.c_time,
         updated_time: raw.u_time,
+    }
+}
+
+/// Which market an instrument type is: a coin traded for a coin — OKX's spot, and its margin
+/// trading, which is spot with leverage — or a derivative, `SWAP` and `FUTURES` among them.
+fn category_of(inst_type: &str) -> OrderCategory {
+    match inst_type.trim().to_ascii_uppercase().as_str() {
+        "SPOT" | "MARGIN" => OrderCategory::Spot,
+        _ => OrderCategory::Linear,
     }
 }
 
@@ -643,14 +657,18 @@ pub(crate) mod fixtures {
          "cTime":"1672383903000","uTime":"1672383960000"}
     ]}"#;
 
-    /// A buy limit, and a sell whose price is the trigger that fires it.
+    /// A buy limit, a sell whose price is the trigger that fires it, and a spot order beside them:
+    /// the pending list is not narrowed by instrument type, so a row says which market it is.
     pub(crate) const ORDERS: &str = r#"{"code":"0","msg":"","data":[
-        {"instId":"BTC-USDT-SWAP","ordId":"612345678901234567","side":"buy","ordType":"limit",
-         "state":"live","sz":"5","px":"59000","triggerPx":"","reduceOnly":"false",
+        {"instId":"BTC-USDT-SWAP","instType":"SWAP","ordId":"612345678901234567","side":"buy",
+         "ordType":"limit","state":"live","sz":"5","px":"59000","triggerPx":"","reduceOnly":"false",
          "cTime":"1672383903000","uTime":"1672383960000"},
-        {"instId":"ETH-USDT-SWAP","ordId":"612345678901234568","side":"sell","ordType":"conditional",
-         "state":"live","sz":"2","px":"","triggerPx":"1800","reduceOnly":"true",
-         "cTime":"1672383903000","uTime":"1672383960000"}
+        {"instId":"ETH-USDT-SWAP","instType":"SWAP","ordId":"612345678901234568","side":"sell",
+         "ordType":"conditional","state":"live","sz":"2","px":"","triggerPx":"1800",
+         "reduceOnly":"true","cTime":"1672383903000","uTime":"1672383960000"},
+        {"instId":"BTC-USDT","instType":"SPOT","ordId":"612345678901234569","side":"buy",
+         "ordType":"limit","state":"live","sz":"0.01","px":"55000","triggerPx":"",
+         "cTime":"1672383999000","uTime":"1672383999000"}
     ]}"#;
 
     /// A key that may only read.
@@ -903,11 +921,12 @@ mod tests {
     #[test]
     fn open_orders_keep_their_ids_and_triggers() {
         let orders = parse_orders(fixtures::ORDERS).expect("orders");
-        assert_eq!(orders.len(), 2);
+        assert_eq!(orders.len(), 3);
 
         let limit = &orders[0];
         assert_eq!(limit.order_id, "612345678901234567", "ordId is a string");
         assert_eq!(limit.symbol, "BTC-USDT-SWAP");
+        assert_eq!(limit.category, OrderCategory::Linear, "a SWAP");
         assert_eq!(limit.side_label(), "Buy");
         assert_eq!(limit.order_type, "limit");
         assert_eq!(limit.order_status, "live");
@@ -923,12 +942,19 @@ mod tests {
 
         let stop = &orders[1];
         assert_eq!(stop.order_id, "612345678901234568");
+        assert_eq!(stop.category, OrderCategory::Linear);
         assert_eq!(stop.side_label(), "Sell");
         assert_eq!(stop.order_type, "conditional");
         assert_eq!(stop.trigger_price, 1_800.0);
         assert_eq!(stop.price, 0.0, "a triggered order has no limit price");
         assert_eq!(stop.qty, 2.0);
         assert!(stop.reduce_only);
+
+        // The pending list holds spot orders beside the contracts': a row says which it is.
+        let spot = &orders[2];
+        assert_eq!(spot.symbol, "BTC-USDT");
+        assert_eq!(spot.category, OrderCategory::Spot);
+        assert_eq!(spot.created_time, 1_672_383_999_000);
     }
 
     #[test]

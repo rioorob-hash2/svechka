@@ -21,7 +21,7 @@
 use crate::model::DataSource;
 use crate::service::market::account_levels::{self, AccountLevel, SHOW_ON_CHART_SETTING};
 use crate::service::market::venue_account::{
-    self, AccountError, AccountSnapshot, Network, VENUE_SETTING, Venue,
+    self, AccountError, AccountSnapshot, Network, OrderCategory, VENUE_SETTING, Venue,
 };
 use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
@@ -167,7 +167,9 @@ impl AccountOnCharts {
         let Some(snapshot) = &self.snapshot else {
             return Vec::new();
         };
-        account_levels::levels(snapshot, source, symbol)
+        // Every market this app charts is a spot market: the candles come from the exchanges'
+        // spot endpoints, so the spot orders are what a chart's market holds.
+        account_levels::levels(snapshot, source, symbol, OrderCategory::Spot)
     }
 
     /// The venues the panel offers, so a workspace test can name them.

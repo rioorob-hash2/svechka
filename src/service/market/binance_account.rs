@@ -24,8 +24,8 @@
 use crate::service::keychain::exchange_keys;
 use crate::service::market::exchange_clock;
 use crate::service::market::venue_account::{
-    AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, Network, OpenOrder, Position,
-    ReadOnlyAccount, Side, Venue, WalletBalance,
+    AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, Network, OpenOrder, OrderCategory,
+    Position, ReadOnlyAccount, Side, Venue, WalletBalance,
 };
 use crate::service::net::http;
 use hmac::{Hmac, Mac};
@@ -410,6 +410,9 @@ pub fn parse_orders(body: &str) -> Result<Vec<OpenOrder>, AccountError> {
             Ok(OpenOrder {
                 symbol: raw.symbol,
                 order_id: raw.order_id,
+                // Every order here comes from the USDⓈ-M futures endpoint: this account trades
+                // contracts, and a spot order is not among what it reads.
+                category: OrderCategory::Linear,
                 side: Side::of(&raw.side),
                 order_type: raw.order_type,
                 order_status: raw.status,

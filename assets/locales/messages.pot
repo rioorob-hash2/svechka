@@ -12113,6 +12113,7 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/chart/symbol_picker/columns.rs
 #: src/ui/chart/symbol_picker/search.rs
 msgid "Perpetual"
@@ -15598,6 +15599,7 @@ msgstr ""
 msgid "Spend an amount of {unit}"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
 #: src/ui/chart/symbol_picker/search.rs
 #: src/ui/risk/mod.rs
 msgid "Spot"

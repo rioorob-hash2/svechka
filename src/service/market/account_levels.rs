@@ -12,7 +12,9 @@
 
 use crate::model::DataSource;
 use crate::model::kraken_asset;
-use crate::service::market::venue_account::{AccountSnapshot, OpenOrder, Position, Side, Venue};
+use crate::service::market::venue_account::{
+    AccountSnapshot, OpenOrder, OrderCategory, Position, Side, Venue,
+};
 
 /// Where the person's switch "Show the account on the chart" is kept (this computer only: it is a
 /// preference about this screen, like the Bybit environment beside it).
@@ -93,7 +95,17 @@ pub struct AccountLevel {
 
 /// Every level of `symbol` the account holds, cheapest first. Empty when the chart's market is not
 /// a Bybit USDT pair, and when the account has nothing on it.
-pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> Vec<AccountLevel> {
+///
+/// `orders` is the market the chart shows: a spot chart reads the spot orders, a perpetuals' one the
+/// perpetuals', so the two markets that share a symbol (`BTCUSDT` is both) never draw each other's
+/// lines. The positions and their stops are the perpetuals' by nature and are drawn whatever the
+/// chart, because that is the only market a position lives in.
+pub fn levels(
+    snapshot: &AccountSnapshot,
+    source: DataSource,
+    symbol: &str,
+    orders: OrderCategory,
+) -> Vec<AccountLevel> {
     let Some(exchange) = venue_symbol(snapshot.venue, source, symbol) else {
         return Vec::new();
     };
@@ -143,7 +155,7 @@ pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> V
     for order in snapshot
         .orders
         .iter()
-        .filter(|order| order.symbol.eq_ignore_ascii_case(&exchange))
+        .filter(|order| order.symbol.eq_ignore_ascii_case(&exchange) && order.category == orders)
     {
         add_order(&mut levels, &positions, order, &coin);
     }
@@ -316,6 +328,47 @@ mod tests {
     // MARK: The levels
 
     #[test]
+    fn a_chart_draws_the_orders_of_its_own_market_and_the_positions_of_both() {
+        // The same symbol is two markets at Bybit: a spot order and a perpetual's rule the same
+        // pair, and a chart that shows the spot market must not draw the perpetuals' limits.
+        let spot = r#"{"retCode":0,"result":{"category":"spot","list":[
+            {"symbol":"BTCUSDT","orderId":"111","side":"Buy","orderType":"Limit",
+             "orderStatus":"New","price":"55000","qty":"0.01"}
+        ]}}"#;
+        let perpetuals = r#"{"retCode":0,"result":{"category":"linear","list":[
+            {"symbol":"BTCUSDT","orderId":"222","side":"Buy","orderType":"Limit",
+             "orderStatus":"New","price":"54000","qty":"0.02"}
+        ]}}"#;
+        let mut account = snapshot(fixtures::POSITIONS, perpetuals);
+        account
+            .orders
+            .extend(parse_orders(spot).expect("spot orders"));
+
+        let prices = |orders: OrderCategory| -> Vec<f64> {
+            levels(&account, DataSource::Bybit, "BTCUSDT", orders)
+                .into_iter()
+                .filter(|level| level.kind == LevelKind::Limit)
+                .map(|level| level.price)
+                .collect()
+        };
+        assert_eq!(prices(OrderCategory::Spot), [55_000.0]);
+        assert_eq!(prices(OrderCategory::Linear), [54_000.0]);
+
+        // A position lives in the perpetuals alone: its lines are drawn on either chart, because
+        // that is the only market it can be in.
+        for orders in OrderCategory::ALL {
+            let kinds: Vec<LevelKind> = levels(&account, DataSource::Bybit, "BTCUSDT", orders)
+                .into_iter()
+                .map(|level| level.kind)
+                .collect();
+            assert!(
+                kinds.contains(&LevelKind::Entry),
+                "{orders:?} draws the position: {kinds:?}"
+            );
+        }
+    }
+
+    #[test]
     fn a_position_gives_its_entry_its_liquidation_and_its_attached_stop_and_target() {
         let positions = r#"{"retCode":0,"result":{"list":[
             {"symbol":"BTCUSDT","side":"Buy","size":"0.5","avgPrice":"60000","markPrice":"61000",
@@ -325,6 +378,7 @@ mod tests {
             &snapshot(positions, fixtures::NO_ORDERS),
             DataSource::Binance,
             "BTCUSDT",
+            OrderCategory::Linear,
         );
         let found: Vec<(LevelKind, f64)> = levels.iter().map(|l| (l.kind, l.price)).collect();
         assert_eq!(
@@ -357,14 +411,36 @@ mod tests {
         // The fixtures hold a position and an order on BTCUSDT, and one untriggered ETHUSDT order
         // whose position is closed.
         let account = snapshot(fixtures::POSITIONS, fixtures::ORDERS);
-        assert!(levels(&account, DataSource::Binance, "SOLUSDT").is_empty());
-        assert!(levels(&account, DataSource::Alpaca, "AAPL").is_empty());
-        assert!(levels(&account, DataSource::Binance, "BTCUSDT").len() > 1);
+        assert!(
+            levels(
+                &account,
+                DataSource::Binance,
+                "SOLUSDT",
+                OrderCategory::Linear
+            )
+            .is_empty()
+        );
+        assert!(levels(&account, DataSource::Alpaca, "AAPL", OrderCategory::Linear).is_empty());
+        assert!(
+            levels(
+                &account,
+                DataSource::Binance,
+                "BTCUSDT",
+                OrderCategory::Linear
+            )
+            .len()
+                > 1
+        );
         // An order alone is still a level: the closed position behind it is not.
-        let eth: Vec<(LevelKind, f64)> = levels(&account, DataSource::Binance, "ETHUSDT")
-            .iter()
-            .map(|level| (level.kind, level.price))
-            .collect();
+        let eth: Vec<(LevelKind, f64)> = levels(
+            &account,
+            DataSource::Binance,
+            "ETHUSDT",
+            OrderCategory::Linear,
+        )
+        .iter()
+        .map(|level| (level.kind, level.price))
+        .collect();
         assert_eq!(eth, [(LevelKind::Trigger, 2_900.0)]);
     }
 
@@ -379,7 +455,8 @@ mod tests {
             levels(
                 &snapshot(closed, fixtures::NO_ORDERS),
                 DataSource::Binance,
-                "ETHUSDT"
+                "ETHUSDT",
+                OrderCategory::Linear,
             )
             .is_empty()
         );
@@ -388,7 +465,12 @@ mod tests {
     #[test]
     fn an_order_is_drawn_by_its_own_kind_and_side() {
         let account = snapshot(fixtures::POSITIONS, fixtures::ORDERS);
-        let btc = levels(&account, DataSource::Binance, "BTCUSDT");
+        let btc = levels(
+            &account,
+            DataSource::Binance,
+            "BTCUSDT",
+            OrderCategory::Linear,
+        );
         let limit = btc
             .iter()
             .find(|level| level.kind == LevelKind::Limit)
@@ -411,17 +493,22 @@ mod tests {
         let positions = r#"{"retCode":0,"result":{"list":[
             {"symbol":"BTCUSDT","side":"Buy","size":"1","avgPrice":"60000","liqPrice":"0"}
         ]}}"#;
-        let orders = r#"{"retCode":0,"result":{"list":[
+        let orders = r#"{"retCode":0,"result":{"category":"linear","list":[
             {"symbol":"BTCUSDT","orderId":"1","side":"Sell","orderType":"Market",
              "orderStatus":"Untriggered","qty":"1","price":"","triggerPrice":"58000","reduceOnly":true},
             {"symbol":"BTCUSDT","orderId":"2","side":"Sell","orderType":"Market",
              "orderStatus":"Untriggered","qty":"1","price":"","triggerPrice":"62000","reduceOnly":true}
         ]}}"#;
         let account = snapshot(positions, orders);
-        let found: Vec<(LevelKind, f64)> = levels(&account, DataSource::Binance, "BTCUSDT")
-            .iter()
-            .map(|level| (level.kind, level.price))
-            .collect();
+        let found: Vec<(LevelKind, f64)> = levels(
+            &account,
+            DataSource::Binance,
+            "BTCUSDT",
+            OrderCategory::Linear,
+        )
+        .iter()
+        .map(|level| (level.kind, level.price))
+        .collect();
         assert_eq!(
             found,
             [
@@ -436,17 +523,21 @@ mod tests {
         let short = r#"{"retCode":0,"result":{"list":[
             {"symbol":"BTCUSDT","side":"Sell","size":"1","avgPrice":"60000","liqPrice":"0"}
         ]}}"#;
-        let closing = r#"{"retCode":0,"result":{"list":[
+        let closing = r#"{"retCode":0,"result":{"category":"linear","list":[
             {"symbol":"BTCUSDT","orderId":"1","side":"Buy","orderType":"Market",
              "orderStatus":"Untriggered","qty":"1","price":"","triggerPrice":"58000","reduceOnly":true},
             {"symbol":"BTCUSDT","orderId":"2","side":"Buy","orderType":"Market",
              "orderStatus":"Untriggered","qty":"1","price":"","triggerPrice":"62000","reduceOnly":true}
         ]}}"#;
-        let found: Vec<(LevelKind, f64)> =
-            levels(&snapshot(short, closing), DataSource::Binance, "BTCUSDT")
-                .iter()
-                .map(|level| (level.kind, level.price))
-                .collect();
+        let found: Vec<(LevelKind, f64)> = levels(
+            &snapshot(short, closing),
+            DataSource::Binance,
+            "BTCUSDT",
+            OrderCategory::Linear,
+        )
+        .iter()
+        .map(|level| (level.kind, level.price))
+        .collect();
         assert_eq!(
             found,
             [
@@ -460,7 +551,7 @@ mod tests {
     #[test]
     fn a_conditional_order_with_no_position_is_no_stop_loss_yet() {
         // Nothing is open, so a trigger is an entry stop: neither protecting nor taking profit.
-        let orders = r#"{"retCode":0,"result":{"list":[
+        let orders = r#"{"retCode":0,"result":{"category":"linear","list":[
             {"symbol":"BTCUSDT","orderId":"3","side":"Buy","orderType":"Market",
              "orderStatus":"Untriggered","qty":"1","triggerPrice":"59000"}
         ]}}"#;
@@ -468,6 +559,7 @@ mod tests {
             &snapshot(fixtures::NO_POSITIONS, orders),
             DataSource::Binance,
             "BTCUSDT",
+            OrderCategory::Linear,
         )
         .iter()
         .map(|level| (level.kind, level.price))
@@ -478,15 +570,20 @@ mod tests {
     #[test]
     fn one_stop_named_twice_is_one_level() {
         // The position's stop and the order's are the same stop; the entry is named by no order.
-        let orders = r#"{"retCode":0,"result":{"list":[
+        let orders = r#"{"retCode":0,"result":{"category":"linear","list":[
             {"symbol":"BTCUSDT","orderId":"4","side":"Sell","orderType":"Market",
              "orderStatus":"Untriggered","qty":"1","triggerPrice":"58000","stopLoss":"58000"}
         ]}}"#;
         let account = snapshot(fixtures::POSITIONS, orders);
-        let stops = levels(&account, DataSource::Binance, "BTCUSDT")
-            .into_iter()
-            .filter(|level| level.kind == LevelKind::StopLoss)
-            .count();
+        let stops = levels(
+            &account,
+            DataSource::Binance,
+            "BTCUSDT",
+            OrderCategory::Linear,
+        )
+        .into_iter()
+        .filter(|level| level.kind == LevelKind::StopLoss)
+        .count();
         assert_eq!(stops, 1);
     }
 
@@ -500,6 +597,7 @@ mod tests {
             &snapshot(positions, fixtures::NO_ORDERS),
             DataSource::Binance,
             "BTCUSDT",
+            OrderCategory::Linear,
         );
         let entries: Vec<(LevelSide, f64, Option<f64>)> = levels
             .iter()

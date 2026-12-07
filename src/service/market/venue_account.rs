@@ -238,11 +238,47 @@ impl Position {
     }
 }
 
+/// Which market of the exchange an order works in. Bybit keeps the perpetuals and spot on one
+/// endpoint and names the category in every answer (`linear`, `spot`), so an account's orders are
+/// two lists that have to stay tellable apart: a spot order trades a coin and has no position to
+/// close, while a perpetual's protects one.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+pub enum OrderCategory {
+    /// A derivative: Bybit's `linear` perpetuals, Binance's USDⓈ-M futures, OKX's swaps.
+    #[default]
+    Linear,
+    /// A trade of a coin itself; spot margin is this category with leverage, as Bybit has it.
+    Spot,
+}
+
+impl OrderCategory {
+    /// Both categories, in the order an account reads them.
+    pub const ALL: [Self; 2] = [Self::Linear, Self::Spot];
+
+    /// The word the exchange's API uses, and the one a request names.
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Linear => "linear",
+            Self::Spot => "spot",
+        }
+    }
+
+    pub fn parse(name: &str) -> Option<Self> {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "linear" => Some(Self::Linear),
+            "spot" => Some(Self::Spot),
+            _ => None,
+        }
+    }
+}
+
 /// One working order.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct OpenOrder {
     pub symbol: String,
     pub order_id: String,
+    /// The market the order works in, as the exchange stated it for this order.
+    pub category: OrderCategory,
     pub side: Side,
     /// `Limit`, `Market`, or the exchange's own word for a conditional order.
     pub order_type: String,
@@ -579,6 +615,18 @@ mod tests {
         }
         assert_eq!(Side::Buy.position_label(), "Long");
         assert_eq!(Side::Sell.label(), "Sell");
+    }
+
+    #[test]
+    fn an_order_category_round_trips_through_the_word_a_request_names() {
+        for category in OrderCategory::ALL {
+            assert_eq!(OrderCategory::parse(category.name()), Some(category));
+        }
+        assert_eq!(OrderCategory::parse(" SPOT "), Some(OrderCategory::Spot));
+        assert_eq!(OrderCategory::parse("inverse"), None);
+        // The perpetuals are what an account has been read as until spot was read too.
+        assert_eq!(OrderCategory::default(), OrderCategory::Linear);
+        assert_eq!(OpenOrder::default().category, OrderCategory::Linear);
     }
 
     #[test]

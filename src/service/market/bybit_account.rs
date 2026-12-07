@@ -1,6 +1,11 @@
 //! Bybit's account, read-only: the wallet's balances, the open positions, the open orders and what
 //! the API key itself is allowed to do (`/v5/user/query-api`).
 //!
+//! Positions belong to the USDT perpetuals. Orders are the perpetuals' and the spot markets';
+//! Bybit keeps both categories on one endpoint and names the category in the answer, so the account
+//! reads the two and hands one list to whoever draws them, every order saying which market it works
+//! in ([`OrderCategory`]).
+//!
 //! This is one adapter of [`venue_account`], which the panel and the chart read: what comes back
 //! from here is Bybit's answer in the shapes every exchange's answer takes. Every request is a
 //! signed GET. The signing rule is written once and knows both bodies Bybit signs —
@@ -21,8 +26,8 @@ use crate::i18n::tr;
 use crate::service::keychain::exchange_keys;
 use crate::service::market::exchange_clock;
 use crate::service::market::venue_account::{
-    AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, Network, OpenOrder, Position,
-    ReadOnlyAccount, Side, Venue, WalletBalance,
+    AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, Network, OpenOrder, OrderCategory,
+    Position, ReadOnlyAccount, Side, Venue, WalletBalance,
 };
 use crate::service::net::http;
 use hmac::{Hmac, Mac};
@@ -43,8 +48,31 @@ const API_KEY_PATH: &str = "/v5/user/query-api";
 
 /// The wallet the balance is read from: Bybit's unified trading account.
 const ACCOUNT_TYPE: &str = "accountType=UNIFIED";
-/// Positions and orders of the USDT perpetuals, the markets a chart here trades.
-const LINEAR_QUERY: &str = "category=linear&settleCoin=USDT";
+/// How many orders one category's read holds: Bybit's own maximum for [`ORDERS_PATH`]. A spot
+/// answer and a perpetuals' answer are pages of the same size.
+const ORDER_LIMIT: usize = 50;
+
+/// The orders a realtime read keeps: the working ones. Bybit's scale runs the other way — `1`, and
+/// any other value, lists the finished orders — so the working ones are asked for by name rather
+/// than left to the default.
+const OPEN_ONLY: &str = "openOnly=0";
+
+/// How Bybit names a category in a read, with the coin the perpetuals alone are settled in. A spot
+/// read names no settle coin: a spot order trades the coin itself.
+fn category_query(category: OrderCategory) -> String {
+    match category {
+        OrderCategory::Linear => format!("category={}&settleCoin=USDT", category.name()),
+        OrderCategory::Spot => format!("category={}", category.name()),
+    }
+}
+
+/// One category's working orders, as one request asks for them.
+fn orders_query(category: OrderCategory) -> String {
+    format!(
+        "{}&{OPEN_ONLY}&limit={ORDER_LIMIT}",
+        category_query(category)
+    )
+}
 
 // MARK: Environment
 
@@ -396,8 +424,25 @@ pub fn parse_positions(body: &str) -> Result<Vec<Position>, AccountError> {
         .collect()
 }
 
+/// The category an answer names for its own rows. A list answer states it once, in
+/// `result.category` — `linear` or `spot` — and every row of that answer is that category, so the
+/// parse never has to guess from a symbol what an order trades.
+fn category_of(result: &Value) -> Result<OrderCategory, AccountError> {
+    let stated = result
+        .get("category")
+        .and_then(Value::as_str)
+        .ok_or_else(|| AccountError::Data("expected a category".to_owned()))?;
+    OrderCategory::parse(stated)
+        .ok_or_else(|| AccountError::Data(format!("an unknown category `{stated}`")))
+}
+
+/// Every order of an answer, every one of them in the answer's own category. A spot row carries no
+/// `tpslMode` and no position to close, and it may state `reduceOnly`, `takeProfit` and `stopLoss`
+/// as zeros or leave them out: a field that is not there reads as its empty value, as everywhere in
+/// this adapter.
 pub fn parse_orders(body: &str) -> Result<Vec<OpenOrder>, AccountError> {
     let result: Value = result_of(body)?;
+    let category = category_of(&result)?;
     let list = result
         .get("list")
         .and_then(Value::as_array)
@@ -409,6 +454,7 @@ pub fn parse_orders(body: &str) -> Result<Vec<OpenOrder>, AccountError> {
             Ok(OpenOrder {
                 symbol: raw.symbol,
                 order_id: raw.order_id,
+                category,
                 side: Side::of(&raw.side),
                 order_type: raw.order_type,
                 order_status: raw.order_status,
@@ -462,6 +508,31 @@ pub fn parse_api_key(body: &str) -> Result<ApiKeyInfo, AccountError> {
         ip_whitelist,
         expiry,
     })
+}
+
+/// The categories' answers as one list, in the order they were read. A category whose read failed
+/// costs its own list and nothing else — an account whose spot markets refused still shows its
+/// perpetuals — but an answer that could read neither is an error rather than an empty list.
+fn merged_orders(
+    answers: impl IntoIterator<Item = Result<Vec<OpenOrder>, AccountError>>,
+) -> Result<Vec<OpenOrder>, AccountError> {
+    let mut orders = Vec::new();
+    let mut failure: Option<AccountError> = None;
+    let mut answered = false;
+    for answer in answers {
+        match answer {
+            Ok(list) => {
+                answered = true;
+                orders.extend(list);
+            }
+            // The first failure is the one reported: it is the one the read met first.
+            Err(error) => failure = failure.or(Some(error)),
+        }
+    }
+    match failure {
+        Some(error) if !answered => Err(error),
+        _ => Ok(orders),
+    }
 }
 
 // MARK: The client
@@ -587,13 +658,20 @@ impl BybitAccount {
 
     /// The USDT perpetual positions; closed ones are on the list with `size` 0.
     pub fn positions(&self) -> Result<Vec<Position>, AccountError> {
-        let query = format!("{LINEAR_QUERY}&limit=200");
+        let query = format!("{}&limit=200", category_query(OrderCategory::Linear));
         parse_positions(&self.get(POSITIONS_PATH, &query)?)
     }
 
+    /// One category's working orders: Bybit keeps them a page at a time, so this is one answer of
+    /// at most [`ORDER_LIMIT`] of them.
+    fn orders_of(&self, category: OrderCategory) -> Result<Vec<OpenOrder>, AccountError> {
+        parse_orders(&self.get(ORDERS_PATH, &orders_query(category))?)
+    }
+
+    /// Every working order the account has: the perpetuals' and spot's, read one category at a
+    /// time and answered as one list.
     pub fn open_orders(&self) -> Result<Vec<OpenOrder>, AccountError> {
-        let query = format!("{LINEAR_QUERY}&limit=50");
-        parse_orders(&self.get(ORDERS_PATH, &query)?)
+        merged_orders(OrderCategory::ALL.map(|category| self.orders_of(category)))
     }
 
     /// What the key may do: the panel shows it so a key without trading rights is visible.
@@ -721,6 +799,23 @@ pub(crate) mod fixtures {
          "stopLoss":"","reduceOnly":"false","createdTime":"1672383903000","updatedTime":"1672383903000"},
         {"symbol":"ETHUSDT","orderId":"5f1b","side":"Sell","orderType":"Market","orderStatus":"Untriggered",
          "qty":"1","price":"","triggerPrice":"2900","reduceOnly":true}
+    ]}}"#;
+
+    /// A spot answer, as Bybit sent one for `/v5/order/realtime?category=spot&openOnly=0`: the first
+    /// row is a live spot order (a resting BTCUSDT sell), the fields this adapter does not read
+    /// trimmed out, and the second keeps only what every answer carries. A spot order states
+    /// `reduceOnly`, `takeProfit` and `stopLoss` — `false`, `"0"`, `"0"` — and has no `tpslMode`,
+    /// and the answer's own `category` is the only thing that tells the two markets apart.
+    pub(crate) const SPOT_ORDERS: &str = r#"{"retCode":0,"retMsg":"OK","result":{"category":"spot","list":[
+        {"symbol":"BTCUSDT","orderId":"2364636260137702912","orderLinkId":"CAPISA7lriw","side":"Sell",
+         "orderType":"Limit","orderStatus":"New","timeInForce":"GTC","qty":"0.001591",
+         "price":"53310.1","avgPrice":"0.0","triggerPrice":"0.0","takeProfit":"0","stopLoss":"0",
+         "cumExecQty":"0","leavesQty":"0.001591","cumFeeDetail":{},"reduceOnly":false,
+         "positionIdx":0,"isLeverage":"0","basePrice":"47681.4",
+         "createdTime":"1796622608617","updatedTime":"1796622608619"},
+        {"symbol":"ETHUSDT","orderId":"2357086793670855936","side":"Buy","orderType":"Limit",
+         "orderStatus":"New","timeInForce":"GTC","qty":"0.05","price":"1900",
+         "createdTime":"1795722642083","updatedTime":"1795722642399"}
     ]}}"#;
 
     /// An answer with no position on it.
@@ -887,7 +982,7 @@ mod tests {
         assert_eq!(wallet.coins[1].available(), 0.0);
     }
 
-    use super::fixtures::{ORDERS, POSITIONS};
+    use super::fixtures::{NO_ORDERS, ORDERS, POSITIONS, SPOT_ORDERS};
 
     #[test]
     fn positions_keep_closed_ones_apart_and_read_the_numbers() {
@@ -922,6 +1017,13 @@ mod tests {
     fn open_orders_read_their_own_fields() {
         let orders = parse_orders(ORDERS).expect("orders");
         assert_eq!(orders.len(), 2);
+        for order in &orders {
+            assert_eq!(
+                order.category,
+                OrderCategory::Linear,
+                "the answer says `linear`"
+            );
+        }
         assert_eq!(orders[0].side_label(), "Buy");
         assert_eq!(orders[0].order_type, "Limit");
         assert_eq!(orders[0].time_in_force, "GTC");
@@ -934,6 +1036,147 @@ mod tests {
         assert!(orders[1].reduce_only);
         assert_eq!(orders[1].trigger_price, 2_900.0);
         assert_eq!(orders[1].created_time, 0, "the field is absent");
+    }
+
+    /// A spot order carries no `tpslMode` and no position to close, and the answer may state
+    /// `reduceOnly`, `takeProfit` and `stopLoss` as zeros or leave them out: neither shape is a
+    /// parse failure, and both are orders of the answer's own category.
+    #[test]
+    fn a_spot_order_reads_as_spot_without_the_fields_only_a_contract_has() {
+        let orders = parse_orders(SPOT_ORDERS).expect("spot orders");
+        assert_eq!(orders.len(), 2);
+        for order in &orders {
+            assert_eq!(
+                order.category,
+                OrderCategory::Spot,
+                "the answer says `spot`"
+            );
+        }
+        let resting = &orders[0];
+        assert_eq!(resting.symbol, "BTCUSDT");
+        // A spot order's id is a number wider than a double: it stays the string Bybit sent.
+        assert_eq!(resting.order_id, "2364636260137702912");
+        assert_eq!(resting.side_label(), "Sell");
+        assert_eq!(resting.order_type, "Limit");
+        assert_eq!(resting.order_status, "New");
+        assert_eq!(resting.qty, 0.001591);
+        assert_eq!(resting.price, 53_310.1);
+        assert_eq!(resting.created_time, 1_796_622_608_617);
+        // The zeros a spot answer states read as zeros, not as a missing field.
+        assert_eq!(resting.take_profit, 0.0);
+        assert_eq!(resting.stop_loss, 0.0);
+        assert!(!resting.reduce_only);
+        // The row that omits them reads as one more spot order, with every absent field empty.
+        let minimal = &orders[1];
+        assert_eq!(minimal.symbol, "ETHUSDT");
+        assert_eq!(minimal.side_label(), "Buy");
+        assert_eq!(minimal.take_profit, 0.0);
+        assert_eq!(minimal.stop_loss, 0.0);
+        assert!(!minimal.reduce_only);
+        assert_eq!(minimal.trigger_price, 0.0);
+        assert_eq!(minimal.updated_time, 1_795_722_642_399);
+    }
+
+    /// The account reads both categories and hands one list to the chart: every order says which
+    /// market it works in, so the spot ones can be told from the perpetuals' at any later point.
+    #[test]
+    fn the_two_categories_make_one_snapshot() {
+        let linear = parse_orders(ORDERS).expect("linear");
+        let spot = parse_orders(SPOT_ORDERS).expect("spot");
+        let merged = merged_orders([Ok(linear.clone()), Ok(spot.clone())]).expect("both answers");
+        assert_eq!(merged.len(), linear.len() + spot.len());
+        assert_eq!(
+            merged
+                .iter()
+                .filter(|order| order.category == OrderCategory::Linear)
+                .count(),
+            linear.len()
+        );
+        assert_eq!(
+            merged
+                .iter()
+                .filter(|order| order.category == OrderCategory::Spot)
+                .count(),
+            spot.len()
+        );
+        let snapshot = AccountSnapshot {
+            venue: Venue::Bybit,
+            network: Network::Mainnet,
+            wallet: WalletBalance::default(),
+            positions: Vec::new(),
+            orders: merged,
+            api_key: ApiKeyInfo::default(),
+            fetched_at_ms: 0,
+        };
+        assert_eq!(snapshot.orders.len(), 4);
+        assert!(
+            snapshot
+                .orders
+                .iter()
+                .any(|order| order.symbol == "BTCUSDT" && order.category == OrderCategory::Spot)
+        );
+    }
+
+    /// A category that could not be read costs its own list; reading neither is the error, and it
+    /// is reported rather than answered with an empty account.
+    #[test]
+    fn one_refused_category_keeps_the_other_and_a_total_refusal_is_an_error() {
+        let refused = AccountError::Rejected {
+            code: 10_006,
+            message: "Spot trading is not enabled for this account".to_owned(),
+        };
+        let linear = parse_orders(ORDERS).expect("linear");
+        let spot = parse_orders(SPOT_ORDERS).expect("spot");
+        assert_eq!(
+            merged_orders([Ok(linear.clone()), Err(refused.clone())]),
+            Ok(linear.clone())
+        );
+        assert_eq!(
+            merged_orders([Err(refused.clone()), Ok(spot.clone())]),
+            Ok(spot.clone())
+        );
+        // An empty answer of one category is an answer, not a failure.
+        let none = parse_orders(NO_ORDERS).expect("no orders");
+        assert_eq!(merged_orders([Ok(linear.clone()), Ok(none)]), Ok(linear));
+        assert_eq!(
+            merged_orders([Err(refused.clone()), Err(refused.clone())]),
+            Err(refused)
+        );
+    }
+
+    /// The requests themselves: the perpetuals' read is narrowed to the USDT-settled markets, a
+    /// spot read names no settle coin, and both ask for the working orders alone.
+    #[test]
+    fn each_category_asks_for_itself() {
+        assert_eq!(
+            orders_query(OrderCategory::Linear),
+            "category=linear&settleCoin=USDT&openOnly=0&limit=50"
+        );
+        assert_eq!(
+            orders_query(OrderCategory::Spot),
+            "category=spot&openOnly=0&limit=50"
+        );
+        assert!(
+            !orders_query(OrderCategory::Spot).contains("settleCoin"),
+            "a spot order trades the coin itself: no settle coin narrows it"
+        );
+        // `openOnly` runs the other way at Bybit (`1` is the finished orders): the working ones are
+        // asked for by name.
+        for category in OrderCategory::ALL {
+            assert!(orders_query(category).contains(OPEN_ONLY), "{category:?}");
+        }
+    }
+
+    /// An answer that does not say which category its rows are is not readable as either.
+    #[test]
+    fn an_order_answer_without_a_category_is_not_read() {
+        let unlabelled = r#"{"retCode":0,"retMsg":"OK","result":{"list":[
+            {"symbol":"BTCUSDT","orderId":"5f1a","side":"Buy","orderType":"Limit","qty":"1"}
+        ]}}"#;
+        assert!(parse_orders(unlabelled).is_err());
+        let unknown = r#"{"retCode":0,"retMsg":"OK","result":{"category":"inverse","list":[]}}"#;
+        let error = parse_orders(unknown).expect_err("`inverse` is not a category here");
+        assert!(error.to_string().contains("inverse"), "{error}");
     }
 
     const API_KEY: &str = r#"{"retCode":0,"retMsg":"OK","result":{

@@ -632,12 +632,13 @@ impl BybitTab {
                 return;
             }
             egui::Grid::new(("bybit-orders", self.id))
-                .num_columns(8)
+                .num_columns(9)
                 .striped(true)
                 .spacing([18.0, 6.0])
                 .show(ui, |ui| {
                     for title in [
                         tr!("Symbol"),
+                        tr!("Market"),
                         tr!("Side"),
                         tr!("Type"),
                         tr!("Quantity"),
@@ -787,6 +788,13 @@ fn default_symbol(snapshot: &AccountSnapshot) -> Option<String> {
 
 fn order_row(ui: &mut egui::Ui, order: &OpenOrder) {
     cell(ui, order.symbol.clone(), theme::text_primary());
+    // Bybit keeps the spot orders and the perpetuals' on one list and one symbol names both: the
+    // row says which market it works in, so two orders at one price stay tellable apart.
+    let market = match order.category {
+        crate::service::market::venue_account::OrderCategory::Spot => tr!("Spot"),
+        crate::service::market::venue_account::OrderCategory::Linear => tr!("Perpetual"),
+    };
+    cell(ui, market, theme::text_secondary());
     cell(ui, order.side_label(), theme::text_primary());
     cell(ui, order.order_type.clone(), theme::text_secondary());
     cell(ui, crate::format::price(order.qty), theme::text_primary());
