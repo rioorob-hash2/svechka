@@ -51,7 +51,11 @@ fn color(level: Level) -> Color32 {
 
 /// A plate's text: the short word and the price, at the chart's format.
 fn text(level: Level, price: f64, format: PriceFormat) -> String {
-    format!("{} {}", level.short(), format.format(price))
+    tr!(
+        "Ticket {kind} {price}",
+        kind = level.short(),
+        price = format.format(price)
+    )
 }
 
 /// Draws the ticket's levels and reports the ones the pointer dropped on a new price.
@@ -157,8 +161,11 @@ mod tests {
     #[test]
     fn a_plate_says_which_level_it_is_and_where() {
         let format = PriceFormat::AUTO;
-        assert_eq!(text(Level::TakeProfit, 62_000.0, format), "TP 62,000");
-        assert_eq!(text(Level::StopLoss, 59_400.0, format), "SL 59,400");
+        assert_eq!(
+            text(Level::TakeProfit, 62_000.0, format),
+            "Ticket TP 62,000"
+        );
+        assert_eq!(text(Level::StopLoss, 59_400.0, format), "Ticket SL 59,400");
         assert_eq!(color(Level::TakeProfit), theme::UP);
         assert_eq!(color(Level::StopLoss), theme::DOWN);
     }

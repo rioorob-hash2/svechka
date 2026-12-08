@@ -18498,6 +18498,10 @@ msgstr ""
 msgid "Ticker symbol (e.g. BTC or PEPE)"
 msgstr ""
 
+#: src/ui/chart/card/ticket_levels.rs
+msgid "Ticket {kind} {price}"
+msgstr ""
+
 #: src/model/forecast/style.rs
 msgid "Ticks per row"
 msgstr ""

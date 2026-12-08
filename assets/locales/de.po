@@ -22063,3 +22063,7 @@ msgstr "Perp-Limit {price} · {qty} {coin}"
 #: src/ui/trading/mod.rs
 msgid "The ticket sends to the perpetuals; the chart draws a spot market."
 msgstr "Der Auftrag geht an die Perpetuals; im Chart steht der Spotmarkt."
+
+#: src/ui/chart/card/ticket_levels.rs
+msgid "Ticket {kind} {price}"
+msgstr "Ticket · {kind} {price}"

@@ -21799,3 +21799,7 @@ msgstr "永续限价 {price} · {qty} {coin}"
 #: src/ui/trading/mod.rs
 msgid "The ticket sends to the perpetuals; the chart draws a spot market."
 msgstr "订单发送到永续合约，图表显示的是现货市场。"
+
+#: src/ui/chart/card/ticket_levels.rs
+msgid "Ticket {kind} {price}"
+msgstr "订单 · {kind} {price}"

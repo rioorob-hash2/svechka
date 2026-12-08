@@ -23773,3 +23773,7 @@ msgstr "Контракт · лимит {price} · {qty} {coin}"
 #: src/ui/trading/mod.rs
 msgid "The ticket sends to the perpetuals; the chart draws a spot market."
 msgstr "Ордер уйдёт в контракты (перпетуалы) — график показывает спот."
+
+#: src/ui/chart/card/ticket_levels.rs
+msgid "Ticket {kind} {price}"
+msgstr "Тикет · {kind} {price}"

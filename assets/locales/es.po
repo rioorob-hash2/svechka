@@ -22001,3 +22001,7 @@ msgstr "Límite de perpetuo {price} · {qty} {coin}"
 #: src/ui/trading/mod.rs
 msgid "The ticket sends to the perpetuals; the chart draws a spot market."
 msgstr "La orden va a los perpetuos; el gráfico muestra el mercado spot."
+
+#: src/ui/chart/card/ticket_levels.rs
+msgid "Ticket {kind} {price}"
+msgstr "Ticket · {kind} {price}"
