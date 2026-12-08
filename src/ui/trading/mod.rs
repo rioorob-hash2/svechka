@@ -431,7 +431,8 @@ fn side_row(ui: &mut egui::Ui, side: &mut Side) -> bool {
     before != *side
 }
 
-/// The share buttons. Returns whether one was pressed.
+/// The share slider: the size as a percent of what the account can spend, dragged rather than
+/// picked from a row of steps. Moving it picks a size; a size typed by hand leaves it alone.
 fn percent_row(
     ui: &mut egui::Ui,
     state: &mut TileState,
@@ -439,22 +440,25 @@ fn percent_row(
     price: f64,
     available: f64,
 ) -> bool {
-    let mut pressed = false;
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 6.0;
-        for percent in [10.0, 25.0, 50.0, 75.0, 100.0] {
-            let label = format!("{}%", percent as i64);
-            let selected = (state.form.percent - percent).abs() < f64::EPSILON;
-            if kit::sheet_button(ui, &label, selected, available > 0.0 && price > 0.0).clicked() {
-                state.form.percent = percent;
-                state
-                    .form
-                    .set_size_from_percent(&input.rules, available, price);
-                pressed = true;
-            }
-        }
-    });
-    pressed
+    // Nothing to take a share of: the slider sits at nothing and does not answer.
+    if available <= 0.0 || price <= 0.0 {
+        return false;
+    }
+    let mut percent = state.form.percent;
+    let response = ui.add(
+        egui::Slider::new(&mut percent, 0.0..=100.0)
+            .suffix("%")
+            .step_by(1.0)
+            .show_value(true),
+    );
+    if !response.changed() {
+        return false;
+    }
+    state.form.percent = percent;
+    state
+        .form
+        .set_size_from_percent(&input.rules, available, price);
+    true
 }
 
 /// The market's leverage: what the exchange has now, and a number to change it to. Left empty it
