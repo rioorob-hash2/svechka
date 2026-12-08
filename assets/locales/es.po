@@ -21464,10 +21464,6 @@ msgid "Liq. {price}"
 msgstr "Liq. {price}"
 
 #: src/ui/chart/card/account_levels.rs
-msgid "Limit {price} ({qty} {coin})"
-msgstr "Límite {price} ({qty} {coin})"
-
-#: src/ui/chart/card/account_levels.rs
 msgid "SL {price}"
 msgstr "SL {price}"
 
@@ -21993,3 +21989,15 @@ msgstr "Límites de venta"
 #: src/ui/bybit/mod.rs
 msgid "Colours of the account's lines"
 msgstr "Colores de las líneas de la cuenta"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Limit {price} · {qty} {coin}"
+msgstr "Límite {price} · {qty} {coin}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Perp limit {price} · {qty} {coin}"
+msgstr "Límite de perpetuo {price} · {qty} {coin}"
+
+#: src/ui/trading/mod.rs
+msgid "The ticket sends to the perpetuals; the chart draws a spot market."
+msgstr "La orden va a los perpetuos; el gráfico muestra el mercado spot."

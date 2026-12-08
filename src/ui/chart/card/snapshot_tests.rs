@@ -460,6 +460,7 @@ fn with_account(harness: &mut Harness) {
             qty: 0.0,
             coin: "BTC".to_owned(),
             pnl: Some(12.5),
+            market: None,
         },
         crate::service::market::account_levels::AccountLevel {
             kind: crate::service::market::account_levels::LevelKind::Liquidation,
@@ -468,6 +469,7 @@ fn with_account(harness: &mut Harness) {
             qty: 0.0,
             coin: "BTC".to_owned(),
             pnl: None,
+            market: None,
         },
         crate::service::market::account_levels::AccountLevel {
             kind: crate::service::market::account_levels::LevelKind::Limit,
@@ -476,6 +478,7 @@ fn with_account(harness: &mut Harness) {
             qty: 0.5,
             coin: "BTC".to_owned(),
             pnl: None,
+            market: None,
         },
     ]);
 }

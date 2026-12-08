@@ -172,6 +172,8 @@ fn header(ui: &mut egui::Ui, input: &TileInput) -> bool {
         ));
         ui.add_space(6.0);
         kit::status_badge(ui, input.network.label(), kit::Tone::Neutral);
+        ui.add_space(4.0);
+        kit::status_badge(ui, tr!("Perpetual"), kit::Tone::Neutral);
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             if kit::push_button(ui, Some(Icon::Xmark), "", true).clicked() {
                 closed = true;
@@ -204,6 +206,11 @@ fn header(ui: &mut egui::Ui, input: &TileInput) -> bool {
             ));
         }
     });
+    ui.add_space(4.0);
+    hint(
+        ui,
+        tr!("The ticket sends to the perpetuals; the chart draws a spot market.").to_owned(),
+    );
     if !input.key_present {
         ui.add_space(6.0);
         hint(

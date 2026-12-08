@@ -21264,10 +21264,6 @@ msgid "Liq. {price}"
 msgstr "强平 {price}"
 
 #: src/ui/chart/card/account_levels.rs
-msgid "Limit {price} ({qty} {coin})"
-msgstr "限价 {price}（{qty} {coin}）"
-
-#: src/ui/chart/card/account_levels.rs
 msgid "SL {price}"
 msgstr "止损 {price}"
 
@@ -21791,3 +21787,15 @@ msgstr "卖出限价单"
 #: src/ui/bybit/mod.rs
 msgid "Colours of the account's lines"
 msgstr "账户线条颜色"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Limit {price} · {qty} {coin}"
+msgstr "限价 {price} · {qty} {coin}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Perp limit {price} · {qty} {coin}"
+msgstr "永续限价 {price} · {qty} {coin}"
+
+#: src/ui/trading/mod.rs
+msgid "The ticket sends to the perpetuals; the chart draws a spot market."
+msgstr "订单发送到永续合约，图表显示的是现货市场。"

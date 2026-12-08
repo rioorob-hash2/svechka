@@ -59,12 +59,22 @@ fn text(level: &AccountLevel, format: PriceFormat) -> String {
         LevelKind::StopLoss => tr!("SL {price}", price = price),
         LevelKind::TakeProfit => tr!("TP {price}", price = price),
         LevelKind::Trigger => tr!("Stop {price}", price = price),
-        LevelKind::Limit => tr!(
-            "Limit {price} ({qty} {coin})",
-            price = price,
-            qty = quantity(level.qty),
-            coin = level.coin.clone()
-        ),
+        // The two markets share a symbol, and the chart shows one of them: a limit of the other
+        // says so, so two orders at one price stay tellable apart.
+        LevelKind::Limit => match level.market {
+            Some(crate::service::market::venue_account::OrderCategory::Linear) => tr!(
+                "Perp limit {price} · {qty} {coin}",
+                price = price,
+                qty = quantity(level.qty),
+                coin = level.coin.clone()
+            ),
+            _ => tr!(
+                "Limit {price} · {qty} {coin}",
+                price = price,
+                qty = quantity(level.qty),
+                coin = level.coin.clone()
+            ),
+        },
     }
 }
 
@@ -148,6 +158,7 @@ mod tests {
             qty: 0.0,
             coin: "BTC".to_owned(),
             pnl: None,
+            market: None,
         }
     }
 
@@ -192,7 +203,7 @@ mod tests {
                 },
                 format
             ),
-            "Limit 60,500 (0.5 BTC)"
+            "Limit 60,500 · 0.5 BTC"
         );
     }
 
@@ -251,6 +262,7 @@ mod tests {
                 qty: 0.25,
                 coin: "BTC".to_owned(),
                 pnl: None,
+                market: None,
             },
             AccountLevel {
                 kind: LevelKind::TakeProfit,
@@ -259,6 +271,7 @@ mod tests {
                 qty: 0.0,
                 coin: "BTC".to_owned(),
                 pnl: None,
+                market: None,
             },
             AccountLevel {
                 kind: LevelKind::Entry,
@@ -267,6 +280,7 @@ mod tests {
                 qty: 0.0,
                 coin: "BTC".to_owned(),
                 pnl: Some(842.5),
+                market: None,
             },
             AccountLevel {
                 kind: LevelKind::StopLoss,
@@ -275,6 +289,7 @@ mod tests {
                 qty: 0.0,
                 coin: "BTC".to_owned(),
                 pnl: None,
+                market: None,
             },
             AccountLevel {
                 kind: LevelKind::Limit,
@@ -283,6 +298,7 @@ mod tests {
                 qty: 0.5,
                 coin: "BTC".to_owned(),
                 pnl: None,
+                market: None,
             },
             AccountLevel {
                 kind: LevelKind::Liquidation,
@@ -291,6 +307,7 @@ mod tests {
                 qty: 0.0,
                 coin: "BTC".to_owned(),
                 pnl: None,
+                market: None,
             },
         ];
         let plot = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 400.0));

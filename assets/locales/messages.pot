@@ -8780,7 +8780,7 @@ msgid "Limit price"
 msgstr ""
 
 #: src/ui/chart/card/account_levels.rs
-msgid "Limit {price} ({qty} {coin})"
+msgid "Limit {price} · {qty} {coin}"
 msgstr ""
 
 #: src/model/broker/ticket.rs
@@ -12121,9 +12121,14 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
+#: src/ui/chart/card/account_levels.rs
+msgid "Perp limit {price} · {qty} {coin}"
+msgstr ""
+
 #: src/ui/bybit/mod.rs
 #: src/ui/chart/symbol_picker/columns.rs
 #: src/ui/chart/symbol_picker/search.rs
+#: src/ui/trading/mod.rs
 msgid "Perpetual"
 msgstr ""
 
@@ -17906,6 +17911,10 @@ msgstr ""
 
 #: src/ui/settings/provider_card.rs
 msgid "The test stopped unexpectedly."
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "The ticket sends to the perpetuals; the chart draws a spot market."
 msgstr ""
 
 #: src/ui/chart/settings/canvas.rs

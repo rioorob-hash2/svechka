@@ -23174,10 +23174,6 @@ msgid "Liq. {price}"
 msgstr "Ликв. {price}"
 
 #: src/ui/chart/card/account_levels.rs
-msgid "Limit {price} ({qty} {coin})"
-msgstr "Лимит {price} ({qty} {coin})"
-
-#: src/ui/chart/card/account_levels.rs
 msgid "SL {price}"
 msgstr "SL {price}"
 
@@ -23765,3 +23761,15 @@ msgstr "Лимиты на продажу"
 #: src/ui/bybit/mod.rs
 msgid "Colours of the account's lines"
 msgstr "Цвета линий счёта"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Limit {price} · {qty} {coin}"
+msgstr "Лимит {price} · {qty} {coin}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Perp limit {price} · {qty} {coin}"
+msgstr "Контракт · лимит {price} · {qty} {coin}"
+
+#: src/ui/trading/mod.rs
+msgid "The ticket sends to the perpetuals; the chart draws a spot market."
+msgstr "Ордер уйдёт в контракты (перпетуалы) — график показывает спот."

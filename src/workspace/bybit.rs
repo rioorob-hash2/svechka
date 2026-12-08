@@ -196,9 +196,9 @@ impl AccountOnCharts {
         let Some(snapshot) = &self.snapshot else {
             return Vec::new();
         };
-        // Every market this app charts is a spot market: the candles come from the exchanges'
-        // spot endpoints, so the spot orders are what a chart's market holds.
-        account_levels::levels(snapshot, source, symbol, OrderCategory::Spot)
+        // Both markets are drawn and every order's label says which one it is: the chart's candles
+        // are a spot market's, but the person trades the perpetuals too.
+        account_levels::levels(snapshot, source, symbol)
     }
 
     /// The colours the account's lines are drawn in.
