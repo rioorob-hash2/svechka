@@ -482,6 +482,10 @@ msgstr ""
 msgid "A tag with the time on the time axis."
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid "A take needs its price and its share of the size."
+msgstr ""
+
 #: src/service/market/bybit_trading.rs
 msgid "A take profit and a stop loss cannot both be empty."
 msgstr ""
@@ -5766,6 +5770,10 @@ msgstr ""
 msgid ""
 "Each script's conversation with the assistant is kept on this computer so it "
 "is there after a restart. It is never synced."
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Each share is a reduce-only limit of its own: one target, one order."
 msgstr ""
 
 #: src/pine_studio/drawer/trades.rs
@@ -12230,6 +12238,10 @@ msgstr ""
 msgid "Pivot names"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Place"
+msgstr ""
+
 #: src/model/mcp/operation.rs
 msgid "Place a paper order"
 msgstr ""
@@ -15616,6 +15628,10 @@ msgstr ""
 msgid "Spend an amount of {unit}"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Split take profits"
+msgstr ""
+
 #: src/ui/bybit/mod.rs
 #: src/ui/chart/symbol_picker/search.rs
 #: src/ui/risk/mod.rs
@@ -16504,6 +16520,10 @@ msgstr ""
 msgid "Take the live price of {symbol}"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Take {number}"
+msgstr ""
+
 #: src/ui/risk/mod.rs
 msgid "Take-profits"
 msgstr ""
@@ -16757,6 +16777,10 @@ msgstr ""
 
 #: src/pine_studio/open_script.rs
 msgid "That script is no longer in the Pine Studio."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "That share is smaller than the market's step."
 msgstr ""
 
 #: src/host/snapshot/mod.rs

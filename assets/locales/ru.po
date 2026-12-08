@@ -23777,3 +23777,27 @@ msgstr "Ордер уйдёт в контракты (перпетуалы) — �
 #: src/ui/chart/card/ticket_levels.rs
 msgid "Ticket {kind} {price}"
 msgstr "Тикет · {kind} {price}"
+
+#: src/ui/trading/mod.rs
+msgid "Split take profits"
+msgstr "Тейки по частям"
+
+#: src/ui/trading/mod.rs
+msgid "Each share is a reduce-only limit of its own: one target, one order."
+msgstr "Каждая доля — отдельный reduce-only лимит: одна цель, один ордер."
+
+#: src/ui/trading/mod.rs
+msgid "Take {number}"
+msgstr "Тейк {number}"
+
+#: src/ui/trading/mod.rs
+msgid "Place"
+msgstr "Поставить"
+
+#: src/ui/trading/mod.rs
+msgid "A take needs its price and its share of the size."
+msgstr "Тейку нужны цена и доля от размера."
+
+#: src/ui/trading/mod.rs
+msgid "That share is smaller than the market's step."
+msgstr "Эта доля меньше шага объёма на рынке."

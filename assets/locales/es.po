@@ -22005,3 +22005,27 @@ msgstr "La orden va a los perpetuos; el gráfico muestra el mercado spot."
 #: src/ui/chart/card/ticket_levels.rs
 msgid "Ticket {kind} {price}"
 msgstr "Ticket · {kind} {price}"
+
+#: src/ui/trading/mod.rs
+msgid "Split take profits"
+msgstr "Tomas de ganancia por partes"
+
+#: src/ui/trading/mod.rs
+msgid "Each share is a reduce-only limit of its own: one target, one order."
+msgstr "Cada parte es una orden límite reduce-only propia: un objetivo, una orden."
+
+#: src/ui/trading/mod.rs
+msgid "Take {number}"
+msgstr "Toma {number}"
+
+#: src/ui/trading/mod.rs
+msgid "Place"
+msgstr "Colocar"
+
+#: src/ui/trading/mod.rs
+msgid "A take needs its price and its share of the size."
+msgstr "Una toma necesita precio y parte del tamaño."
+
+#: src/ui/trading/mod.rs
+msgid "That share is smaller than the market's step."
+msgstr "Esa parte es menor que el paso de volumen del mercado."

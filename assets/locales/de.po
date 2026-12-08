@@ -22067,3 +22067,27 @@ msgstr "Der Auftrag geht an die Perpetuals; im Chart steht der Spotmarkt."
 #: src/ui/chart/card/ticket_levels.rs
 msgid "Ticket {kind} {price}"
 msgstr "Ticket · {kind} {price}"
+
+#: src/ui/trading/mod.rs
+msgid "Split take profits"
+msgstr "Teilgewinnmitnahmen"
+
+#: src/ui/trading/mod.rs
+msgid "Each share is a reduce-only limit of its own: one target, one order."
+msgstr "Jeder Anteil ist ein eigener Reduce-only-Limitauftrag: ein Ziel, ein Auftrag."
+
+#: src/ui/trading/mod.rs
+msgid "Take {number}"
+msgstr "Ziel {number}"
+
+#: src/ui/trading/mod.rs
+msgid "Place"
+msgstr "Setzen"
+
+#: src/ui/trading/mod.rs
+msgid "A take needs its price and its share of the size."
+msgstr "Ein Ziel braucht Preis und Anteil an der Größe."
+
+#: src/ui/trading/mod.rs
+msgid "That share is smaller than the market's step."
+msgstr "Dieser Anteil ist kleiner als die Volumenschrittweite des Markts."

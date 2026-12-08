@@ -21803,3 +21803,27 @@ msgstr "订单发送到永续合约，图表显示的是现货市场。"
 #: src/ui/chart/card/ticket_levels.rs
 msgid "Ticket {kind} {price}"
 msgstr "订单 · {kind} {price}"
+
+#: src/ui/trading/mod.rs
+msgid "Split take profits"
+msgstr "分批止盈"
+
+#: src/ui/trading/mod.rs
+msgid "Each share is a reduce-only limit of its own: one target, one order."
+msgstr "每份是独立的只减仓限价单：一个目标，一笔订单。"
+
+#: src/ui/trading/mod.rs
+msgid "Take {number}"
+msgstr "止盈 {number}"
+
+#: src/ui/trading/mod.rs
+msgid "Place"
+msgstr "下单"
+
+#: src/ui/trading/mod.rs
+msgid "A take needs its price and its share of the size."
+msgstr "止盈需要价格和持仓占比。"
+
+#: src/ui/trading/mod.rs
+msgid "That share is smaller than the market's step."
+msgstr "该占比小于市场的数量步长。"

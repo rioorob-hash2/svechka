@@ -109,6 +109,10 @@ pub enum TileAction {
     ClosePosition,
     /// Set the position's own take profit and stop loss.
     SetStops,
+    /// Take `share` of the position off at `price`, as a reduce-only limit of its own.
+    PlaceTake {
+        index: usize,
+    },
     Close,
 }
 
@@ -126,6 +130,19 @@ pub struct TileState {
     pub stops_open: bool,
     /// The close button was pressed once: the market order waits for its second press.
     pub closing: bool,
+    /// The shares a position is taken off in: a price and a percent of the size each, three rows
+    /// as a person sets them. They are orders of their own when placed, not levels of the position.
+    pub takes: [TakeRow; TAKE_ROWS],
+}
+
+/// How many take profits a position may be split into.
+pub const TAKE_ROWS: usize = 3;
+
+/// One share: a typed price and a typed percent of the position's size.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TakeRow {
+    pub price: String,
+    pub percent: String,
 }
 
 impl TileState {
@@ -643,6 +660,70 @@ fn position_block(
     }
     if kit::sheet_button(ui, tr!("Apply"), false, enabled).clicked() {
         *action = Some(TileAction::SetStops);
+    }
+    ui.add_space(12.0);
+    ui.label(kit::text(
+        tr!("Split take profits"),
+        kit::size::HEADLINE,
+        kit::SEMIBOLD,
+        theme::text_primary(),
+    ));
+    ui.add_space(2.0);
+    ui.label(kit::text(
+        tr!("Each share is a reduce-only limit of its own: one target, one order."),
+        kit::size::CAPTION + 0.5,
+        kit::REGULAR,
+        theme::text_tertiary(),
+    ));
+    for index in 0..TAKE_ROWS {
+        let row = &mut state.takes[index];
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.label(kit::text(
+                tr!("Take {number}", number = index + 1),
+                kit::size::CALLOUT + 1.0,
+                kit::SEMIBOLD,
+                theme::text_primary(),
+            ));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if kit::sheet_button(ui, tr!("Place"), false, enabled).clicked() {
+                    *action = Some(TileAction::PlaceTake { index });
+                }
+                ui.add_space(4.0);
+                let percent_width = 62.0;
+                ui.allocate_ui_with_layout(
+                    egui::vec2(percent_width, 0.0),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        kit::field(
+                            ui,
+                            &format!("take-percent-{index}"),
+                            "",
+                            None,
+                            "33",
+                            &mut row.percent,
+                            false,
+                        );
+                    },
+                );
+                let price_width = (ui.available_width() - percent_width - 8.0).max(80.0);
+                ui.allocate_ui_with_layout(
+                    egui::vec2(price_width, 0.0),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        kit::field(
+                            ui,
+                            &format!("take-price-{index}"),
+                            "",
+                            None,
+                            "0.00",
+                            &mut row.price,
+                            false,
+                        );
+                    },
+                );
+            });
+        });
     }
 }
 

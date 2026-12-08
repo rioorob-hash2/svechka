@@ -187,8 +187,94 @@ impl ChartWorkspace {
                 self.close_tile_position(ctx, network, symbol.as_deref())
             }
             Some(TileAction::SetStops) => self.set_tile_stops(ctx, network, symbol.as_deref()),
+            Some(TileAction::PlaceTake { index }) => {
+                self.place_tile_take(ctx, network, symbol.as_deref(), index)
+            }
             None => {}
         }
+    }
+
+    /// Takes one share of the position off at its price: a reduce-only limit of its own, sized by
+    /// the share's percent of the position. Splitting a position into several targets is several
+    /// orders, which is what an exchange can hold: the position's own stop stays on the position.
+    fn place_tile_take(
+        &mut self,
+        ctx: &egui::Context,
+        network: Network,
+        symbol: Option<&str>,
+        index: usize,
+    ) {
+        let Some(symbol) = symbol.map(str::to_owned) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let Some(row) = self.trade_tile.state.takes.get(index) else {
+            return;
+        };
+        let price = typed_money(&row.price);
+        let share = typed_money(&row.percent);
+        if price <= 0.0 || share <= 0.0 {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("A take needs its price and its share of the size.").to_owned(),
+                true,
+            ));
+            return;
+        }
+        let Some((side, size)) = self.trade_tile.snapshot.as_ref().and_then(|snapshot| {
+            snapshot
+                .open_positions()
+                .into_iter()
+                .find(|position| position.symbol == symbol)
+                .map(|position| (position.side, position.size.abs()))
+        }) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("No open position on this market.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let rules = self.trade_tile.rules_value;
+        let qty = rules.round_qty(size * (share / 100.0).min(1.0));
+        if !rules.is_tradable_qty(qty) {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("That share is smaller than the market's step.").to_owned(),
+                true,
+            ));
+            return;
+        }
+        let request = crate::service::market::bybit_trading::TradeRequest {
+            symbol,
+            // A long is taken off by selling into it, a short by buying back.
+            side: match side {
+                crate::service::market::venue_account::Side::Buy => {
+                    crate::service::market::venue_account::Side::Sell
+                }
+                crate::service::market::venue_account::Side::Sell => {
+                    crate::service::market::venue_account::Side::Buy
+                }
+            },
+            kind: crate::service::market::bybit_trading::Kind::Limit,
+            qty,
+            price: rules.round_price(price),
+            trigger_price: 0.0,
+            take_profit: 0.0,
+            stop_loss: 0.0,
+            reduce_only: true,
+            post_only: false,
+            client_id: client_id(),
+        };
+        let ctx = ctx.clone();
+        self.trade_tile.message = None;
+        self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
+            BybitTrader::from_saved(network)
+                .and_then(|trader| trader.place(&request))
+                .map(|ack| ack.order_id)
+                .map_err(|error| error.to_string())
+        }));
+        self.trade_tile.read_at = None;
     }
 
     /// Closes the position on the ticket's market at the market price, reduce-only: the same order
