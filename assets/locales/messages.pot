@@ -5772,10 +5772,6 @@ msgid ""
 "is there after a restart. It is never synced."
 msgstr ""
 
-#: src/ui/trading/mod.rs
-msgid "Each share is a reduce-only limit of its own: one target, one order."
-msgstr ""
-
 #: src/pine_studio/drawer/trades.rs
 msgid "Each trade is listed here once the strategy closes it."
 msgstr ""
@@ -8722,6 +8718,7 @@ msgstr ""
 #: src/ui/drawing/properties/tests.rs
 #: src/ui/paper/account_sheet.rs
 #: src/ui/risk/mod.rs
+#: src/ui/trading/mod.rs
 msgid "Leverage"
 msgstr ""
 
@@ -17394,6 +17391,11 @@ msgstr ""
 msgid "The left tick is the open, the right the close."
 msgstr ""
 
+#: src/service/market/bybit_trading.rs
+#: src/workspace/trading.rs
+msgid "The leverage is a number from 1 to 100."
+msgstr ""
+
 #: src/ui/risk/mod.rs
 msgid "The leverage must be a whole number."
 msgstr ""
@@ -20701,6 +20703,10 @@ msgstr ""
 msgid "now"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "now {value}×"
+msgstr ""
+
 #: src/ui/portfolio/cloud_import.rs
 msgid "of {count} in the backup"
 msgstr ""
@@ -20789,6 +20795,10 @@ msgstr[1] ""
 
 #: src/model/editor_theme/roles.rs
 msgid "ta.sma, plot, input.int and the other functions Pine provides."
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "the account's own"
 msgstr ""
 
 #: src/host/tradingview/mod.rs

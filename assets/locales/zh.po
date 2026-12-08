@@ -21809,10 +21809,6 @@ msgid "Split take profits"
 msgstr "分批止盈"
 
 #: src/ui/trading/mod.rs
-msgid "Each share is a reduce-only limit of its own: one target, one order."
-msgstr "每份是独立的只减仓限价单：一个目标，一笔订单。"
-
-#: src/ui/trading/mod.rs
 msgid "Take {number}"
 msgstr "止盈 {number}"
 
@@ -21827,3 +21823,15 @@ msgstr "止盈需要价格和持仓占比。"
 #: src/ui/trading/mod.rs
 msgid "That share is smaller than the market's step."
 msgstr "该占比小于市场的数量步长。"
+
+#: src/ui/trading/mod.rs
+msgid "now {value}×"
+msgstr "当前 {value}×"
+
+#: src/ui/trading/mod.rs
+msgid "the account's own"
+msgstr "跟随账户"
+
+#: src/service/market/bybit_trading.rs
+msgid "The leverage is a number from 1 to 100."
+msgstr "杠杆是 1 到 100 的数字。"

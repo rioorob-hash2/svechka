@@ -23783,10 +23783,6 @@ msgid "Split take profits"
 msgstr "Тейки по частям"
 
 #: src/ui/trading/mod.rs
-msgid "Each share is a reduce-only limit of its own: one target, one order."
-msgstr "Каждая доля — отдельный reduce-only лимит: одна цель, один ордер."
-
-#: src/ui/trading/mod.rs
 msgid "Take {number}"
 msgstr "Тейк {number}"
 
@@ -23801,3 +23797,15 @@ msgstr "Тейку нужны цена и доля от размера."
 #: src/ui/trading/mod.rs
 msgid "That share is smaller than the market's step."
 msgstr "Эта доля меньше шага объёма на рынке."
+
+#: src/ui/trading/mod.rs
+msgid "now {value}×"
+msgstr "сейчас {value}×"
+
+#: src/ui/trading/mod.rs
+msgid "the account's own"
+msgstr "как на счёте"
+
+#: src/service/market/bybit_trading.rs
+msgid "The leverage is a number from 1 to 100."
+msgstr "Плечо — число от 1 до 100."

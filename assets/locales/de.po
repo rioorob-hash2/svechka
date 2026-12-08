@@ -22073,10 +22073,6 @@ msgid "Split take profits"
 msgstr "Teilgewinnmitnahmen"
 
 #: src/ui/trading/mod.rs
-msgid "Each share is a reduce-only limit of its own: one target, one order."
-msgstr "Jeder Anteil ist ein eigener Reduce-only-Limitauftrag: ein Ziel, ein Auftrag."
-
-#: src/ui/trading/mod.rs
 msgid "Take {number}"
 msgstr "Ziel {number}"
 
@@ -22091,3 +22087,15 @@ msgstr "Ein Ziel braucht Preis und Anteil an der Größe."
 #: src/ui/trading/mod.rs
 msgid "That share is smaller than the market's step."
 msgstr "Dieser Anteil ist kleiner als die Volumenschrittweite des Markts."
+
+#: src/ui/trading/mod.rs
+msgid "now {value}×"
+msgstr "aktuell {value}×"
+
+#: src/ui/trading/mod.rs
+msgid "the account's own"
+msgstr "wie im Konto"
+
+#: src/service/market/bybit_trading.rs
+msgid "The leverage is a number from 1 to 100."
+msgstr "Der Hebel ist eine Zahl von 1 bis 100."

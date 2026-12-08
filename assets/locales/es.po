@@ -22011,10 +22011,6 @@ msgid "Split take profits"
 msgstr "Tomas de ganancia por partes"
 
 #: src/ui/trading/mod.rs
-msgid "Each share is a reduce-only limit of its own: one target, one order."
-msgstr "Cada parte es una orden límite reduce-only propia: un objetivo, una orden."
-
-#: src/ui/trading/mod.rs
 msgid "Take {number}"
 msgstr "Toma {number}"
 
@@ -22029,3 +22025,15 @@ msgstr "Una toma necesita precio y parte del tamaño."
 #: src/ui/trading/mod.rs
 msgid "That share is smaller than the market's step."
 msgstr "Esa parte es menor que el paso de volumen del mercado."
+
+#: src/ui/trading/mod.rs
+msgid "now {value}×"
+msgstr "ahora {value}×"
+
+#: src/ui/trading/mod.rs
+msgid "the account's own"
+msgstr "la del cuenta"
+
+#: src/service/market/bybit_trading.rs
+msgid "The leverage is a number from 1 to 100."
+msgstr "El apalancamiento es un número de 1 a 100."

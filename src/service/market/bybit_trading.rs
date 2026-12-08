@@ -23,6 +23,7 @@ use serde_json::{Value, json};
 const CREATE_PATH: &str = "/v5/order/create";
 const CANCEL_PATH: &str = "/v5/order/cancel";
 const TRADING_STOP_PATH: &str = "/v5/position/trading-stop";
+const LEVERAGE_PATH: &str = "/v5/position/set-leverage";
 /// The wallet the orders are sent on: the USDT perpetuals, the only market this app trades.
 const CATEGORY: &str = "linear";
 /// The permission group a key needs to send an order on those markets.
@@ -256,6 +257,34 @@ impl BybitTrader {
         })
         .to_string();
         let answer = self.post(CANCEL_PATH, &body)?;
+        result_of(&answer)?;
+        Ok(())
+    }
+
+    /// Sets the leverage of a market, on both sides at once: Bybit keeps one number per side, and a
+    /// ticket that took a long at 10× and a short at 3× would be a surprise, not a feature.
+    pub fn set_leverage(&self, symbol: &str, leverage: f64) -> Result<(), AccountError> {
+        let key = self.account().api_key_info()?;
+        trading_key(&key)?;
+        if symbol.trim().is_empty() {
+            return Err(AccountError::Refused(
+                tr!("Choose the market this order is for.").to_owned(),
+            ));
+        }
+        if !(leverage.is_finite() && leverage >= 1.0 && leverage <= 100.0) {
+            return Err(AccountError::Refused(
+                tr!("The leverage is a number from 1 to 100.").to_owned(),
+            ));
+        }
+        let side = number(leverage);
+        let body = json!({
+            "category": CATEGORY,
+            "symbol": symbol.trim(),
+            "buyLeverage": side,
+            "sellLeverage": side,
+        })
+        .to_string();
+        let answer = self.post(LEVERAGE_PATH, &body)?;
         result_of(&answer)?;
         Ok(())
     }

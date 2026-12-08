@@ -146,6 +146,18 @@ impl ChartWorkspace {
         let available = self.trade_tile.snapshot.as_ref().and_then(available_usdt);
         // A copy, so the panel's own mutable borrow of the ticket starts after this borrow ends.
         let position = self.trade_tile.position_row(symbol.as_deref());
+        let leverage = self
+            .trade_tile
+            .snapshot
+            .as_ref()
+            .and_then(|snapshot| {
+                snapshot
+                    .positions
+                    .iter()
+                    .find(|held| held.is_open() && Some(held.symbol.as_str()) == symbol.as_deref())
+                    .map(|held| held.leverage)
+            })
+            .filter(|value| *value > 0.0);
         let key_present =
             self.trade_tile.snapshot.is_some() || venue_account::configured(venue, network);
         let input = TileInput {
@@ -160,6 +172,7 @@ impl ChartWorkspace {
             busy: self.trade_tile.busy(),
             message: self.trade_tile.message.clone(),
             position,
+            leverage,
         };
         let id = egui::Id::new(("trade-tile", self.id));
         let pane = &mut self.trade_tile;
@@ -187,11 +200,43 @@ impl ChartWorkspace {
                 self.close_tile_position(ctx, network, symbol.as_deref())
             }
             Some(TileAction::SetStops) => self.set_tile_stops(ctx, network, symbol.as_deref()),
+            Some(TileAction::SetLeverage) => {
+                self.set_tile_leverage(ctx, network, symbol.as_deref())
+            }
             Some(TileAction::PlaceTake { index }) => {
                 self.place_tile_take(ctx, network, symbol.as_deref(), index)
             }
             None => {}
         }
+    }
+
+    /// Sets the market's leverage from the ticket's field. It changes what a position costs in
+    /// margin, so it is the account's own number on the exchange, not something the app keeps.
+    fn set_tile_leverage(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+        let Some(symbol) = symbol.map(str::to_owned) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let typed = self.trade_tile.state.leverage.trim().parse::<f64>();
+        let Ok(leverage) = typed else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("The leverage is a number from 1 to 100.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let ctx = ctx.clone();
+        self.trade_tile.message = None;
+        self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
+            BybitTrader::from_saved(network)
+                .and_then(|trader| trader.set_leverage(&symbol, leverage))
+                .map(|()| String::new())
+                .map_err(|error| error.to_string())
+        }));
+        self.trade_tile.read_at = None;
     }
 
     /// Takes one share of the position off at its price: a reduce-only limit of its own, sized by
