@@ -21863,3 +21863,7 @@ msgstr "持仓的止损和止盈已设置。"
 #: src/workspace/trading.rs
 msgid "The position's stops were not changed: {error}"
 msgstr "持仓的止损和止盈未更改：{error}"
+
+#: src/ui/trading/mod.rs
+msgid "At {leverage}× the margin allows {capacity} USDT."
+msgstr "在 {leverage}× 杠杆下，保证金最多可开 {capacity} USDT。"

@@ -9,7 +9,7 @@
 use crate::i18n::tr;
 use crate::service::market::bybit_trading::Kind;
 use crate::service::market::instruments::TradingRules;
-use crate::service::market::order_form::OrderForm;
+use crate::service::market::order_form::{Budget, OrderForm};
 use crate::service::market::venue_account::{Network, Side, Venue};
 use crate::ui::icons::Icon;
 use crate::ui::{kit, theme};
@@ -56,6 +56,9 @@ pub struct TileInput<'a> {
     pub position: Option<PositionRow>,
     /// The leverage this market stands at on the exchange, when the account said so.
     pub leverage: Option<f64>,
+    /// What the ticket may spend: the free money and the leverage it is spent with. Worked out by
+    /// the owner once a frame, so the size drawn and the size sent are the same number.
+    pub budget: Budget,
 }
 
 /// The open position of the ticket's market, as the panel shows it. Labels are ready-made text:
@@ -277,19 +280,19 @@ fn body(
     ui.add_space(6.0);
 
     let price = price_of(state, input);
-    let available = input.available_usdt.unwrap_or(0.0);
+    let budget = input.budget;
 
     if price_row(ui, state, input) {
         state.disarm();
     }
     ui.add_space(6.0);
-    if quantity_row(ui, state, input, price, available) {
+    if quantity_row(ui, state, input, price, budget) {
         state.disarm();
     }
     ui.add_space(6.0);
     leverage_row(ui, state, input, &mut action);
     ui.add_space(8.0);
-    summary(ui, state, input, available, price);
+    summary(ui, state, input, budget, price);
     if protection_fields(ui, state) {
         state.disarm();
     }
@@ -457,7 +460,7 @@ fn quantity_row(
     state: &mut TileState,
     input: &TileInput,
     price: f64,
-    available: f64,
+    budget: Budget,
 ) -> bool {
     let mut picked = false;
     ui.horizontal(|ui| {
@@ -468,17 +471,24 @@ fn quantity_row(
             Some(amount) => tr!("Available {amount} USDT", amount = usdt(amount)),
             None => tr!("The account has not been read yet.").to_owned(),
         };
+        // The multiplication the slider makes, in words: a share is a share of what the margin
+        // buys, not of the free money alone.
+        let capacity = tr!(
+            "At {leverage}× the margin allows {capacity} USDT.",
+            leverage = number(budget.leverage),
+            capacity = usdt(budget.capacity())
+        );
         let label = ui.label(kit::text(
             tr!("Quantity"),
             kit::size::CALLOUT,
             kit::SEMIBOLD,
             theme::text_secondary(),
         ));
-        label.on_hover_text(format!("{money}\n{}", tr!("In the base coin")));
+        label.on_hover_text(format!("{money}\n{capacity}\n{}", tr!("In the base coin")));
         let field = (ui.available_width() * 0.38).clamp(76.0, 120.0);
         kit::inline_field(ui, "tile-qty", "0.001", &mut state.form.qty, field);
         let room = ui.available_width() - ui.spacing().item_spacing.x;
-        picked = percent_slider(ui, state, input, price, available, room);
+        picked = percent_slider(ui, state, input, price, budget, room);
     });
     picked
 }
@@ -491,11 +501,11 @@ fn percent_slider(
     state: &mut TileState,
     input: &TileInput,
     price: f64,
-    available: f64,
+    budget: Budget,
     room: f32,
 ) -> bool {
     // Nothing to take a share of: no slider, and the row keeps its field alone.
-    if available <= 0.0 || price <= 0.0 || room < SLIDER_MIN_WIDTH {
+    if budget.capacity() <= 0.0 || price <= 0.0 || room < SLIDER_MIN_WIDTH {
         return false;
     }
     // The slider shows its own percent to the right of the track, and the row must end where the
@@ -515,7 +525,7 @@ fn percent_slider(
     state.form.percent = percent;
     state
         .form
-        .set_size_from_percent(&input.rules, available, price);
+        .set_size_from_percent(&input.rules, budget, price);
     true
 }
 
@@ -563,12 +573,12 @@ fn leverage_row(
 
 /// What the order costs, under the fields it is read from: the value, the commission the exchange
 /// charges on the fill, and what the staged levels would cost or pay. Nothing here sends anything.
-fn summary(ui: &mut egui::Ui, state: &TileState, input: &TileInput, available: f64, price: f64) {
+fn summary(ui: &mut egui::Ui, state: &TileState, input: &TileInput, budget: Budget, price: f64) {
     let form = &state.form;
-    let value = form.order_value(&input.rules, available, price);
-    let risk = form.risk_usdt(&input.rules, available, price);
-    let share = form.risk_share(&input.rules, available, price);
-    let ratio = form.reward_ratio(&input.rules, available, price);
+    let value = form.order_value(&input.rules, budget, price);
+    let risk = form.risk_usdt(&input.rules, budget, price);
+    let share = form.risk_share(&input.rules, budget, price);
+    let ratio = form.reward_ratio(&input.rules, budget, price);
     kit::card_frame(false).show(ui, |ui| {
         ui.set_width(ui.available_width());
         let dollars =
@@ -917,11 +927,9 @@ fn action_block(
 
 /// The line that spells out what will be sent: the same words the account page's card uses.
 fn confirmation(state: &TileState, input: &TileInput, symbol: &str) -> String {
-    let size = state.form.qty_value(
-        &input.rules,
-        input.available_usdt.unwrap_or(0.0),
-        price_of(state, input),
-    );
+    let size = state
+        .form
+        .qty_value(&input.rules, input.budget, price_of(state, input));
     let amount = format!("{size} {symbol}", size = number(size));
     match state.form.kind {
         Kind::Limit => tr!(

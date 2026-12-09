@@ -21,6 +21,41 @@ use crate::service::market::bybit_trading::{Kind, TradeRequest};
 use crate::service::market::instruments::TradingRules;
 use crate::service::market::venue_account::Side;
 
+/// What a ticket may spend: the account's free money, and the leverage that money is spent with.
+///
+/// The two are one value because neither is an answer alone: a size is a share of the money *at*
+/// the market's leverage (the margin the exchange holds is the value divided by it), and the risk
+/// a ticket warns about is a share of the money, not of what the leverage would allow.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Budget {
+    /// What the account can put into a position, in USDT.
+    pub available: f64,
+    /// The market's leverage, at least 1×: the exchange's own number, or 1× when it has not said,
+    /// because a ticket never invents a leverage the person has not set.
+    pub leverage: f64,
+}
+
+impl Budget {
+    pub fn new(available: f64, leverage: Option<f64>) -> Self {
+        Self {
+            available,
+            leverage: leverage
+                .filter(|value| value.is_finite() && *value >= 1.0)
+                .unwrap_or(1.0),
+        }
+    }
+
+    /// What an order may be worth at the leverage: the money, times it. Nothing to spend is nothing
+    /// to multiply.
+    pub fn capacity(&self) -> f64 {
+        if self.available > 0.0 {
+            self.available * self.leverage
+        } else {
+            0.0
+        }
+    }
+}
+
 /// What a person typed into the ticket, and the numbers it stands for.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OrderForm {
@@ -71,21 +106,21 @@ impl OrderForm {
     }
 
     /// The size in the base coin, rounded to the lot step. The slider, when it is in charge, turns
-    /// `percent` of `available_usdt` into a size at `price`.
-    pub fn qty_value(&self, rules: &TradingRules, available_usdt: f64, price: f64) -> f64 {
+    /// `percent` of what the budget buys into a size at `price`.
+    pub fn qty_value(&self, rules: &TradingRules, budget: Budget, price: f64) -> f64 {
         // A field that cannot be read is no size at all, which is what a ticket with an empty one
         // shows before the person types.
-        self.read_qty(rules, available_usdt, price).unwrap_or(0.0)
+        self.read_qty(rules, budget, price).unwrap_or(0.0)
     }
 
     /// The order's value in USDT: its size at the price it is measured at.
     pub fn order_value(
         &self,
         rules: &TradingRules,
-        available_usdt: f64,
+        budget: Budget,
         reference_price: f64,
     ) -> Option<f64> {
-        self.sizing(rules, available_usdt, reference_price)
+        self.sizing(rules, budget, reference_price)
             .map(|sizing| sizing.size * sizing.entry)
     }
 
@@ -95,31 +130,31 @@ impl OrderForm {
     pub fn risk_usdt(
         &self,
         rules: &TradingRules,
-        available_usdt: f64,
+        budget: Budget,
         reference_price: f64,
     ) -> Option<f64> {
-        self.distance(rules, available_usdt, reference_price, &self.stop_loss)
+        self.distance(rules, budget, reference_price, &self.stop_loss)
     }
 
     /// What the staged take profit would pay, by the same measure.
     pub fn reward_usdt(
         &self,
         rules: &TradingRules,
-        available_usdt: f64,
+        budget: Budget,
         reference_price: f64,
     ) -> Option<f64> {
-        self.distance(rules, available_usdt, reference_price, &self.take_profit)
+        self.distance(rules, budget, reference_price, &self.take_profit)
     }
 
     /// The risk as a percentage of what the account can spend: `0.4` for 0.4 %.
     pub fn risk_share(
         &self,
         rules: &TradingRules,
-        available_usdt: f64,
+        budget: Budget,
         reference_price: f64,
     ) -> Option<f64> {
-        let risk = self.risk_usdt(rules, available_usdt, reference_price)?;
-        (available_usdt > 0.0).then(|| risk / available_usdt * 100.0)
+        let risk = self.risk_usdt(rules, budget, reference_price)?;
+        (budget.available > 0.0).then(|| risk / budget.available * 100.0)
     }
 
     /// The take profit counted in risks: `2.3` for the "1 : 2.3" a ticket shows. `None` without both
@@ -127,29 +162,24 @@ impl OrderForm {
     pub fn reward_ratio(
         &self,
         rules: &TradingRules,
-        available_usdt: f64,
+        budget: Budget,
         reference_price: f64,
     ) -> Option<f64> {
-        let risk = self.risk_usdt(rules, available_usdt, reference_price)?;
-        let reward = self.reward_usdt(rules, available_usdt, reference_price)?;
+        let risk = self.risk_usdt(rules, budget, reference_price)?;
+        let reward = self.reward_usdt(rules, budget, reference_price)?;
         (risk > 0.0).then(|| reward / risk)
     }
 
     /// The size the ticket would send, and the price it is measured at: a limit reads its own price,
     /// a market order is measured at `reference_price`. `None` while the fields do not describe an
     /// order at all — no size, or nothing to price it by.
-    fn sizing(
-        &self,
-        rules: &TradingRules,
-        available_usdt: f64,
-        reference_price: f64,
-    ) -> Option<Sizing> {
+    fn sizing(&self, rules: &TradingRules, budget: Budget, reference_price: f64) -> Option<Sizing> {
         let typed = self.price_value(rules);
         let entry = if typed > 0.0 { typed } else { reference_price };
         if !(entry.is_finite() && entry > 0.0) {
             return None;
         }
-        let size = self.qty_value(rules, available_usdt, entry);
+        let size = self.qty_value(rules, budget, entry);
         (size > 0.0).then_some(Sizing { size, entry })
     }
 
@@ -158,14 +188,14 @@ impl OrderForm {
     fn distance(
         &self,
         rules: &TradingRules,
-        available_usdt: f64,
+        budget: Budget,
         reference_price: f64,
         level: &str,
     ) -> Option<f64> {
         if !self.protection {
             return None;
         }
-        let sizing = self.sizing(rules, available_usdt, reference_price)?;
+        let sizing = self.sizing(rules, budget, reference_price)?;
         let Entry::Number(level) = read(level) else {
             return None;
         };
@@ -173,10 +203,10 @@ impl OrderForm {
         (distance > 0.0).then(|| sizing.size * distance)
     }
 
-    /// Sets `qty` from the slider: percent of what the account can spend, at `price`, rounded down
-    /// to the lot step (rounding up would ask for money that is not there).
-    pub fn set_size_from_percent(&mut self, rules: &TradingRules, available_usdt: f64, price: f64) {
-        let size = self.size_from_percent(rules, available_usdt, price);
+    /// Sets `qty` from the slider: percent of what the budget buys, at `price`, rounded down to the
+    /// lot step (rounding up would ask for money that is not there).
+    pub fn set_size_from_percent(&mut self, rules: &TradingRules, budget: Budget, price: f64) {
+        let size = self.size_from_percent(rules, budget, price);
         // The shortest text that reads back as this very number: the field is read again by
         // `qty_value`, and the size the slider wrote has to be the size the ticket then reads.
         self.qty = format!("{size}");
@@ -191,14 +221,14 @@ impl OrderForm {
     pub fn request(
         &self,
         rules: &TradingRules,
-        available_usdt: f64,
+        budget: Budget,
         reference_price: f64,
         symbol: &str,
         client_id: &str,
     ) -> Result<TradeRequest, Refusal> {
         let price = self.read_price(rules)?;
         let sized_at = if price > 0.0 { price } else { reference_price };
-        let qty = self.read_qty(rules, available_usdt, sized_at)?;
+        let qty = self.read_qty(rules, budget, sized_at)?;
         let (take_profit, stop_loss) = if self.protection {
             // A protection price sits on the same tick as the order's own: the exchange rounds
             // nothing for the sheet, so both are rounded here or both are refused.
@@ -242,14 +272,9 @@ impl OrderForm {
 
     /// The order's size, or the refusal of a quantity that is not a number. Only a typed size can be
     /// unreadable: the one the slider wrote is a number by construction.
-    fn read_qty(
-        &self,
-        rules: &TradingRules,
-        available_usdt: f64,
-        price: f64,
-    ) -> Result<f64, Refusal> {
+    fn read_qty(&self, rules: &TradingRules, budget: Budget, price: f64) -> Result<f64, Refusal> {
         if self.percent > 0.0 {
-            return Ok(self.size_from_percent(rules, available_usdt, price));
+            return Ok(self.size_from_percent(rules, budget, price));
         }
         match read(&self.qty) {
             Entry::Number(value) => Ok(rules.round_qty(value)),
@@ -259,9 +284,10 @@ impl OrderForm {
         }
     }
 
-    /// `percent` of the money, at `price`, as a number of the base coin.
-    fn size_from_percent(&self, rules: &TradingRules, available_usdt: f64, price: f64) -> f64 {
-        let size = (available_usdt * self.percent / 100.0) / price;
+    /// `percent` of what the budget buys at `price`, as a number of the base coin: the free money,
+    /// times the market's leverage, divided by the price.
+    fn size_from_percent(&self, rules: &TradingRules, budget: Budget, price: f64) -> f64 {
+        let size = (budget.capacity() * self.percent / 100.0) / price;
         // A limit order whose price is not filled in yet divides the money by nothing, and a number
         // that is not one has no size either: zero is what the field shows, and the missing price is
         // the exchange's to refuse.
@@ -391,8 +417,18 @@ mod tests {
         }
     }
 
+    /// A thousand USDT and no leverage the exchange told us about: the money alone.
+    fn money() -> Budget {
+        Budget::new(1_000.0, None)
+    }
+
+    /// A thousand USDT at a market that stands at `leverage`.
+    fn leveraged(leverage: f64) -> Budget {
+        Budget::new(1_000.0, Some(leverage))
+    }
+
     fn request(form: &OrderForm) -> Result<TradeRequest, Refusal> {
-        form.request(&rules(), 1_000.0, 0.0, " BTCUSDT ", " svechka-1 ")
+        form.request(&rules(), money(), 0.0, " BTCUSDT ", " svechka-1 ")
     }
 
     #[test]
@@ -401,12 +437,12 @@ mod tests {
             qty: "12.3456".to_owned(),
             ..ticket()
         };
-        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 12.346);
+        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 12.346);
         let form = OrderForm {
             qty: "12.3454".to_owned(),
             ..ticket()
         };
-        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 12.345);
+        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 12.345);
         // The request carries the rounded size, not the one that was typed.
         assert_eq!(request(&ticket()).expect("an order").qty, 0.001);
     }
@@ -417,12 +453,12 @@ mod tests {
             qty: " 0,5 ".to_owned(),
             ..ticket()
         };
-        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.5);
+        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.5);
         let form = OrderForm {
             qty: "+0.25".to_owned(),
             ..ticket()
         };
-        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.25);
+        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.25);
         // A comma in the price too, put on the tick like any other.
         let form = OrderForm {
             price: " +60000,04 ".to_owned(),
@@ -450,25 +486,63 @@ mod tests {
     }
 
     #[test]
+    fn a_share_of_the_money_is_spent_at_the_market_s_leverage() {
+        // A hundred per cent at 10× is the whole money times ten: 10 000 USDT, 0.1649… of a coin,
+        // and the ticket floors that to a whole lot rather than ask for money that is not there.
+        let mut form = ticket();
+        form.percent = 100.0;
+        form.set_size_from_percent(&rules(), leveraged(10.0), 60_623.8);
+        assert_eq!(form.qty, "0.164");
+        // Without a leverage the exchange has told us, a share is a share of the money itself: the
+        // ticket never multiplies by a number nobody set.
+        let mut plain = ticket();
+        plain.percent = 100.0;
+        plain.set_size_from_percent(&rules(), money(), 60_623.8);
+        assert_eq!(plain.qty, "0.016");
+        assert_eq!(money().leverage, 1.0);
+        // A leverage of nonsense is the money alone as well.
+        assert_eq!(Budget::new(1_000.0, Some(0.0)).leverage, 1.0);
+        assert_eq!(Budget::new(1_000.0, Some(f64::NAN)).capacity(), 1_000.0);
+    }
+
+    #[test]
+    fn the_risk_stays_a_share_of_the_account_however_much_the_leverage_buys() {
+        // The same ticket at 10× holds ten times the size, so ten times the money is at risk: the
+        // share the ticket warns about is of the account, never of what the margin allows.
+        let form = OrderForm {
+            percent: 100.0,
+            protection: true,
+            stop_loss: "60000".to_owned(),
+            ..ticket()
+        };
+        let share = form
+            .risk_share(&rules(), leveraged(10.0), 0.0)
+            .expect("a share");
+        assert!((share - 10.23).abs() < 0.02, "{share}");
+        let plain = form.risk_share(&rules(), money(), 0.0).expect("a share");
+        assert!((plain - 1.0).abs() < 0.02, "{plain}");
+    }
+
+    #[test]
     fn the_slider_rounds_the_size_down_and_is_the_only_field_read() {
         let mut form = ticket();
         form.percent = 50.0;
         // Half of 1000 USDT at 60 623.8 is 0.00824… of a coin: eight lots, and not the ninth.
-        form.set_size_from_percent(&rules(), 1_000.0, 60_623.8);
+        form.set_size_from_percent(&rules(), money(), 60_623.8);
         assert_eq!(form.qty, "0.008");
-        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.008);
+        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.008);
         // While the slider is in charge the typed size is not read at all.
         form.qty = "0.5".to_owned();
-        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.008);
+        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.008);
         // At rest it is the field the ticket reads.
         form.percent = 0.0;
-        assert_eq!(form.qty_value(&rules(), 1_000.0, 60_623.8), 0.5);
+        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.5);
     }
 
     #[test]
     fn the_total_is_the_size_times_the_price_and_none_without_one() {
         let total = ticket()
-            .order_value(&rules(), 1_000.0, 0.0)
+            .order_value(&rules(), money(), 0.0)
             .expect("a total");
         assert!((total - 60.6238).abs() < 1e-9, "{total}");
         // A limit whose price is not filled in has nothing to multiply.
@@ -476,13 +550,13 @@ mod tests {
             price: String::new(),
             ..ticket()
         };
-        assert_eq!(unpriced.order_value(&rules(), 1_000.0, 0.0), None);
+        assert_eq!(unpriced.order_value(&rules(), money(), 0.0), None);
         // Neither has an order with no size.
         let empty = OrderForm {
             qty: String::new(),
             ..ticket()
         };
-        assert_eq!(empty.order_value(&rules(), 1_000.0, 0.0), None);
+        assert_eq!(empty.order_value(&rules(), money(), 0.0), None);
     }
 
     #[test]
@@ -496,11 +570,11 @@ mod tests {
             ..ticket()
         };
         let value = market
-            .order_value(&rules(), 1_000.0, 60_623.8)
+            .order_value(&rules(), money(), 60_623.8)
             .expect("a value");
         assert!((value - 121.2476).abs() < 1e-9, "{value}");
         // Without one there is nothing to measure by, and a zero would read as a value of nothing.
-        assert_eq!(market.order_value(&rules(), 1_000.0, 0.0), None);
+        assert_eq!(market.order_value(&rules(), money(), 0.0), None);
     }
 
     #[test]
@@ -512,16 +586,16 @@ mod tests {
             ..ticket()
         };
         // One thousandth of a coin, 623.8 USDT from 60 623.8 down to 60 000: 0.6238 USDT.
-        let risk = form.risk_usdt(&rules(), 1_000.0, 0.0).expect("a risk");
+        let risk = form.risk_usdt(&rules(), money(), 0.0).expect("a risk");
         assert!((risk - 0.6238).abs() < 1e-9, "{risk}");
         // The take is the same measure the other way: 1 376.2 USDT of distance, 1.3762 USDT.
-        let reward = form.reward_usdt(&rules(), 1_000.0, 0.0).expect("a reward");
+        let reward = form.reward_usdt(&rules(), money(), 0.0).expect("a reward");
         assert!((reward - 1.3762).abs() < 1e-9, "{reward}");
         // And the ratio between them, which is what a person reads as "1 : 2.2".
-        let ratio = form.reward_ratio(&rules(), 1_000.0, 0.0).expect("a ratio");
+        let ratio = form.reward_ratio(&rules(), money(), 0.0).expect("a ratio");
         assert!((ratio - 2.2061).abs() < 1e-3, "{ratio}");
         // The risk is a share of what the account can spend: 0.06238 % of 1 000.
-        let share = form.risk_share(&rules(), 1_000.0, 0.0).expect("a share");
+        let share = form.risk_share(&rules(), money(), 0.0).expect("a share");
         assert!((share - 0.06238).abs() < 1e-9, "{share}");
     }
 
@@ -534,7 +608,7 @@ mod tests {
             stop_loss: "61247.6".to_owned(),
             ..ticket()
         };
-        let risk = form.risk_usdt(&rules(), 1_000.0, 0.0).expect("a risk");
+        let risk = form.risk_usdt(&rules(), money(), 0.0).expect("a risk");
         assert!((risk - 0.6238).abs() < 1e-9, "{risk}");
     }
 
@@ -545,25 +619,25 @@ mod tests {
             stop_loss: "60000".to_owned(),
             ..ticket()
         };
-        assert!(typed.risk_usdt(&rules(), 1_000.0, 0.0).is_some());
+        assert!(typed.risk_usdt(&rules(), money(), 0.0).is_some());
         // The toggle off says the exchange is never told about the level: no risk to count.
         assert_eq!(
             OrderForm {
                 protection: false,
                 ..typed.clone()
             }
-            .risk_usdt(&rules(), 1_000.0, 0.0),
+            .risk_usdt(&rules(), money(), 0.0),
             None
         );
         // A take on its own has no risk to be counted against.
-        assert_eq!(typed.reward_ratio(&rules(), 1_000.0, 0.0), None);
+        assert_eq!(typed.reward_ratio(&rules(), money(), 0.0), None);
         // A stop on the entry is no distance at all.
         assert_eq!(
             OrderForm {
                 stop_loss: "60623.8".to_owned(),
                 ..typed.clone()
             }
-            .risk_usdt(&rules(), 1_000.0, 0.0),
+            .risk_usdt(&rules(), money(), 0.0),
             None
         );
         // And a field that is not a number is no level, as everywhere else on the ticket.
@@ -572,7 +646,7 @@ mod tests {
                 stop_loss: "soon".to_owned(),
                 ..typed
             }
-            .risk_usdt(&rules(), 1_000.0, 0.0),
+            .risk_usdt(&rules(), money(), 0.0),
             None
         );
     }

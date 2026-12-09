@@ -1927,6 +1927,10 @@ msgid_plural "At the start: {count} lines deleted since last save"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/ui/trading/mod.rs
+msgid "At {leverage}× the margin allows {capacity} USDT."
+msgstr ""
+
 #: src/model/drawings/style.rs
 msgid "Atom"
 msgstr ""

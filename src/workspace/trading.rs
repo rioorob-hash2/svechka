@@ -8,6 +8,7 @@ use crate::model::PriceFormat;
 use crate::service::market::account_levels::venue_symbol;
 use crate::service::market::bybit_trading::{BybitTrader, TradingStop};
 use crate::service::market::instruments::{self, TradingRules};
+use crate::service::market::order_form::Budget;
 use crate::service::market::venue_account::{
     self, AccountSnapshot, NETWORK_SETTING, Network, VENUE_SETTING, Venue,
 };
@@ -173,6 +174,13 @@ impl ChartWorkspace {
             .filter(|value| *value > 0.0);
         let key_present =
             self.trade_tile.snapshot.is_some() || venue_account::configured(venue, network);
+        // What the ticket may spend, worked out here once: the panel draws it and the check and the
+        // send are built from the very same number. A leverage typed into the field counts before
+        // the exchange confirms it, because that is the one the person is sizing at.
+        let budget = Budget::new(
+            available.unwrap_or(0.0),
+            leverage.or_else(|| typed_leverage(&self.trade_tile.state.leverage)),
+        );
         let input = TileInput {
             venue,
             network,
@@ -186,6 +194,7 @@ impl ChartWorkspace {
             message: self.trade_tile.message.clone(),
             position,
             leverage,
+            budget,
         };
         let id = egui::Id::new(("trade-tile", self.id));
         let pane = &mut self.trade_tile;
@@ -206,9 +215,11 @@ impl ChartWorkspace {
         match action {
             Some(TileAction::Close) => pane.visible = false,
             Some(TileAction::Check) => {
-                self.check_tile_order(ctx, venue, network, symbol.as_deref())
+                self.check_tile_order(ctx, venue, network, symbol.as_deref(), budget)
             }
-            Some(TileAction::Send) => self.send_tile_order(ctx, venue, network, symbol.as_deref()),
+            Some(TileAction::Send) => {
+                self.send_tile_order(ctx, venue, network, symbol.as_deref(), budget)
+            }
             Some(TileAction::ClosePosition) => {
                 self.close_tile_position(ctx, network, symbol.as_deref())
             }
@@ -476,25 +487,16 @@ impl ChartWorkspace {
     fn tile_request(
         &self,
         symbol: Option<&str>,
+        budget: Budget,
     ) -> Result<crate::service::market::bybit_trading::TradeRequest, String> {
         let Some(symbol) = symbol else {
             return Err(
                 crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
             );
         };
-        let available = self
-            .trade_tile
-            .snapshot
-            .as_ref()
-            .and_then(available_usdt)
-            .unwrap_or(0.0);
         let rules = self.trade_tile.rules_value;
         let price = self.trade_tile.state.form.price_value(&rules);
-        let size = self
-            .trade_tile
-            .state
-            .form
-            .qty_value(&rules, available, price);
+        let size = self.trade_tile.state.form.qty_value(&rules, budget, price);
         if !rules.is_tradable_qty(size) && size <= 0.0 {
             return Err(crate::i18n::tr!("The size must be greater than zero.").to_owned());
         }
@@ -508,7 +510,7 @@ impl ChartWorkspace {
         self.trade_tile
             .state
             .form
-            .request(&rules, available, price, symbol, &client_id())
+            .request(&rules, budget, price, symbol, &client_id())
             .map_err(|refusal| refusal.text())
     }
 
@@ -518,8 +520,9 @@ impl ChartWorkspace {
         _venue: Venue,
         network: Network,
         symbol: Option<&str>,
+        budget: Budget,
     ) {
-        match self.tile_request(symbol) {
+        match self.tile_request(symbol, budget) {
             Err(text) => self.trade_tile.message = Some((text, true)),
             Ok(request) => {
                 self.trade_tile.message = None;
@@ -540,8 +543,9 @@ impl ChartWorkspace {
         _venue: Venue,
         network: Network,
         symbol: Option<&str>,
+        budget: Budget,
     ) {
-        match self.tile_request(symbol) {
+        match self.tile_request(symbol, budget) {
             Err(text) => self.trade_tile.message = Some((text, true)),
             Ok(request) => {
                 let ctx = ctx.clone();
@@ -619,6 +623,16 @@ impl ChartWorkspace {
             });
         }
     }
+}
+
+/// The leverage the ticket's own field names, when it names one: a number from 1 to 100, the same
+/// range the exchange takes. Empty or nonsense is no leverage to size with.
+fn typed_leverage(typed: &str) -> Option<f64> {
+    typed
+        .trim()
+        .parse::<f64>()
+        .ok()
+        .filter(|value| value.is_finite() && (1.0..=100.0).contains(value))
 }
 
 /// What the account can spend in USDT: the wallet's own available total, or the stable coin's

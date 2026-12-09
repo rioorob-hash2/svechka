@@ -23837,3 +23837,7 @@ msgstr "Стопы позиции установлены."
 #: src/workspace/trading.rs
 msgid "The position's stops were not changed: {error}"
 msgstr "Стопы позиции не изменены: {error}"
+
+#: src/ui/trading/mod.rs
+msgid "At {leverage}× the margin allows {capacity} USDT."
+msgstr "С плечом {leverage}× маржа позволяет до {capacity} USDT."
