@@ -228,6 +228,50 @@ pub fn field(
     edit.expect("the field's text edit ran")
 }
 
+/// A field with no title of its own, for a row that carries the label beside it: a panel of numbers
+/// rather than a form. `width` is the whole field, its frame included; the height is
+/// [`FIELD_HEIGHT`], so a row mixing a field with labels and buttons lines up.
+pub fn inline_field(
+    ui: &mut Ui,
+    id_salt: impl std::hash::Hash + std::fmt::Debug,
+    prompt: &str,
+    value: &mut String,
+    width: f32,
+) -> egui::Response {
+    let id = field_id(id_salt);
+    let focused = ui.memory(|memory| memory.has_focus(id));
+    let mut edit = None;
+    ui.allocate_ui_with_layout(
+        vec2(width, FIELD_HEIGHT),
+        egui::Layout::top_down(egui::Align::Min),
+        |ui| {
+            input_frame(focused).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.set_height(FIELD_HEIGHT);
+                ui.horizontal_centered(|ui| {
+                    edit = Some(
+                        ui.add(
+                            egui::TextEdit::singleline(value)
+                                .id(id)
+                                .frame(egui::Frame::NONE)
+                                .font(FontId::proportional(size::BODY))
+                                .text_color(theme::text_primary())
+                                .hint_text(text(
+                                    prompt,
+                                    size::BODY,
+                                    REGULAR,
+                                    theme::text_tertiary(),
+                                ))
+                                .desired_width(ui.available_width()),
+                        ),
+                    );
+                });
+            });
+        },
+    );
+    edit.expect("the field's text edit ran")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

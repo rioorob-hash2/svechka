@@ -112,6 +112,10 @@ msgstr ""
 msgid "0  Bitcoin Season"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "1 : {ratio}"
+msgstr ""
+
 #: src/model/chart/replay.rs
 msgid "1 bar"
 msgstr ""
@@ -8004,7 +8008,7 @@ msgid "In profit"
 msgstr ""
 
 #: src/ui/trading/mod.rs
-msgid "In the base coin, such as 0.001 BTC"
+msgid "In the base coin"
 msgstr ""
 
 #: src/ui/bybit/order_card.rs
@@ -11615,7 +11619,6 @@ msgstr ""
 
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/order_card.rs
-#: src/ui/trading/mod.rs
 msgid "Order"
 msgstr ""
 
@@ -12903,6 +12906,10 @@ msgstr ""
 msgid "R:R"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "R:R to the take"
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid "RSI"
 msgstr ""
@@ -14098,6 +14105,10 @@ msgstr ""
 
 #: src/ui/risk/mod.rs
 msgid "Risk preset"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Risk to the stop"
 msgstr ""
 
 #: src/ui/drawing/layer/forecast_shapes.rs
@@ -16459,6 +16470,10 @@ msgstr ""
 
 #: src/ui/trade/venue_pill.rs
 msgid "TEST · {name}"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "TP / SL"
 msgstr ""
 
 #: src/ui/chart/card/account_levels.rs
@@ -22813,6 +22828,10 @@ msgstr ""
 msgid "{total} USDT"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "{total} USDT ({percent}% of the account)"
+msgstr ""
+
 #: src/ui/paper/panel/mod.rs
 msgid "{total} failed: {first} (and {count} more)"
 msgid_plural "{total} failed: {first} (and {count} more)"
@@ -22971,10 +22990,6 @@ msgstr ""
 
 #: src/ui/drawing/layer/menu.rs
 msgid "− Row"
-msgstr ""
-
-#: src/ui/trading/mod.rs
-msgid "≈ {total} USDT"
 msgstr ""
 
 #: src/ui/market_flow/book/state.rs

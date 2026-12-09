@@ -146,6 +146,10 @@ msgstr "//@version=6 и другие директивы //@."
 msgid "0  Bitcoin Season"
 msgstr "0  Сезон Bitcoin"
 
+#: src/ui/trading/mod.rs
+msgid "1 : {ratio}"
+msgstr "1 : {ratio}"
+
 #: src/model/chart/replay.rs
 msgid "1 bar"
 msgstr "1 бар"
@@ -21403,6 +21407,10 @@ msgstr "{title}, {scope}: {parts}"
 msgid "{title}, {scope}: {value}"
 msgstr "{title}, {scope}: {value}"
 
+#: src/ui/trading/mod.rs
+msgid "{total} USDT ({percent}% of the account)"
+msgstr "{total} USDT ({percent} % от счёта)"
+
 #: src/ui/paper/panel/mod.rs
 msgid "{total} failed: {first} (and {count} more)"
 msgid_plural "{total} failed: {first} (and {count} more)"
@@ -23063,6 +23071,10 @@ msgstr "R:R"
 msgid "Reading the balance…"
 msgstr "Читаю баланс…"
 
+#: src/ui/trading/mod.rs
+msgid "R:R to the take"
+msgstr "R:R до тейка"
+
 #: src/ui/risk/mod.rs
 msgid "Risk %"
 msgstr "Риск %"
@@ -23074,6 +23086,10 @@ msgstr "Калькулятор риска"
 #: src/ui/risk/mod.rs
 msgid "Risk preset"
 msgstr "Пресет риска"
+
+#: src/ui/trading/mod.rs
+msgid "Risk to the stop"
+msgstr "Риск до стопа"
 
 #: src/ui/risk/mod.rs
 msgid "Spot cannot be liquidated: the whole position is paid from the deposit."
@@ -23180,6 +23196,10 @@ msgstr "SL {price}"
 #: src/ui/chart/card/account_levels.rs
 msgid "Stop {price}"
 msgstr "Стоп {price}"
+
+#: src/ui/trading/mod.rs
+msgid "TP / SL"
+msgstr "TP / SL"
 
 #: src/ui/chart/card/account_levels.rs
 msgid "TP {price}"
@@ -23638,8 +23658,8 @@ msgid "Buy {coin}"
 msgstr "Купить {coin}"
 
 #: src/ui/trading/mod.rs
-msgid "In the base coin, such as 0.001 BTC"
-msgstr "В базовой монете, например 0.001 BTC"
+msgid "In the base coin"
+msgstr "В базовой монете"
 
 #: src/ui/trading/mod.rs
 msgid "No {venue} key is saved for {network}: add one in Settings ▸ API keys."
@@ -23665,10 +23685,6 @@ msgstr "Рынок на графике не торгуется на этой б�
 #: src/ui/trading/mod.rs
 msgid "{total} USDT"
 msgstr "{total} USDT"
-
-#: src/ui/trading/mod.rs
-msgid "≈ {total} USDT"
-msgstr "≈ {total} USDT"
 
 #: src/ui/workspace/toolbar.rs
 msgid "Hide Order Ticket"

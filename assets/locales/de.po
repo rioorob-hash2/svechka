@@ -118,6 +118,10 @@ msgstr "//@version=6 und die anderen //@-Direktiven."
 msgid "0  Bitcoin Season"
 msgstr "0  Bitcoin-Season"
 
+#: src/ui/trading/mod.rs
+msgid "1 : {ratio}"
+msgstr "1 : {ratio}"
+
 #: src/model/chart/replay.rs
 msgid "1 bar"
 msgstr "1 Balken"
@@ -19800,6 +19804,10 @@ msgstr "{title}, {scope}: {parts}"
 msgid "{title}, {scope}: {value}"
 msgstr "{title}, {scope}: {value}"
 
+#: src/ui/trading/mod.rs
+msgid "{total} USDT ({percent}% of the account)"
+msgstr "{total} USDT ({percent} % des Kontos)"
+
 #: src/ui/paper/panel/mod.rs
 msgid "{total} failed: {first} (and {count} more)"
 msgid_plural "{total} failed: {first} (and {count} more)"
@@ -21415,6 +21423,10 @@ msgstr "R:R"
 msgid "Reading the balance…"
 msgstr "Kontostand wird gelesen…"
 
+#: src/ui/trading/mod.rs
+msgid "R:R to the take"
+msgstr "R:R bis zum Ziel"
+
 #: src/ui/risk/mod.rs
 msgid "Risk %"
 msgstr "Risiko %"
@@ -21426,6 +21438,10 @@ msgstr "Risikorechner"
 #: src/ui/risk/mod.rs
 msgid "Risk preset"
 msgstr "Risiko-Voreinstellung"
+
+#: src/ui/trading/mod.rs
+msgid "Risk to the stop"
+msgstr "Risiko bis zum Stop"
 
 #: src/ui/risk/mod.rs
 msgid "Spot cannot be liquidated: the whole position is paid from the deposit."
@@ -21532,6 +21548,10 @@ msgstr "SL {price}"
 #: src/ui/chart/card/account_levels.rs
 msgid "Stop {price}"
 msgstr "Stop {price}"
+
+#: src/ui/trading/mod.rs
+msgid "TP / SL"
+msgstr "TP / SL"
 
 #: src/ui/chart/card/account_levels.rs
 msgid "TP {price}"
@@ -21928,8 +21948,8 @@ msgid "Buy {coin}"
 msgstr "{coin} kaufen"
 
 #: src/ui/trading/mod.rs
-msgid "In the base coin, such as 0.001 BTC"
-msgstr "In der Basiswährung, zum Beispiel 0,001 BTC"
+msgid "In the base coin"
+msgstr "In der Basiswährung"
 
 #: src/ui/trading/mod.rs
 msgid "No {venue} key is saved for {network}: add one in Settings ▸ API keys."
@@ -21955,10 +21975,6 @@ msgstr "Der Markt im Chart wird an dieser Börse nicht gehandelt."
 #: src/ui/trading/mod.rs
 msgid "{total} USDT"
 msgstr "{total} USDT"
-
-#: src/ui/trading/mod.rs
-msgid "≈ {total} USDT"
-msgstr "≈ {total} USDT"
 
 #: src/ui/workspace/toolbar.rs
 msgid "Hide Order Ticket"

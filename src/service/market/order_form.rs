@@ -78,17 +78,99 @@ impl OrderForm {
         self.read_qty(rules, available_usdt, price).unwrap_or(0.0)
     }
 
-    /// The ticket's "Total", in USDT: size × price, or `None` when there is nothing to multiply.
-    pub fn total_usdt(&self, rules: &TradingRules, available_usdt: f64) -> Option<f64> {
-        let price = self.price_value(rules);
-        let qty = self.qty_value(rules, available_usdt, price);
-        // A market order has no price of its own and an empty ticket has no size: either way the
-        // total is not a number this ticket can show, and a zero would read as a total of nothing.
-        if price > 0.0 && qty > 0.0 {
-            Some(qty * price)
-        } else {
-            None
+    /// The order's value in USDT: its size at the price it is measured at.
+    pub fn order_value(
+        &self,
+        rules: &TradingRules,
+        available_usdt: f64,
+        reference_price: f64,
+    ) -> Option<f64> {
+        self.sizing(rules, available_usdt, reference_price)
+            .map(|sizing| sizing.size * sizing.entry)
+    }
+
+    /// What the staged stop would cost, in USDT: the size × the distance from the entry to the stop.
+    /// A stop that is not part of the order — the toggle off, or the field empty — is no risk this
+    /// ticket can show.
+    pub fn risk_usdt(
+        &self,
+        rules: &TradingRules,
+        available_usdt: f64,
+        reference_price: f64,
+    ) -> Option<f64> {
+        self.distance(rules, available_usdt, reference_price, &self.stop_loss)
+    }
+
+    /// What the staged take profit would pay, by the same measure.
+    pub fn reward_usdt(
+        &self,
+        rules: &TradingRules,
+        available_usdt: f64,
+        reference_price: f64,
+    ) -> Option<f64> {
+        self.distance(rules, available_usdt, reference_price, &self.take_profit)
+    }
+
+    /// The risk as a percentage of what the account can spend: `0.4` for 0.4 %.
+    pub fn risk_share(
+        &self,
+        rules: &TradingRules,
+        available_usdt: f64,
+        reference_price: f64,
+    ) -> Option<f64> {
+        let risk = self.risk_usdt(rules, available_usdt, reference_price)?;
+        (available_usdt > 0.0).then(|| risk / available_usdt * 100.0)
+    }
+
+    /// The take profit counted in risks: `2.3` for the "1 : 2.3" a ticket shows. `None` without both
+    /// levels, or with the stop on the entry, where there is no risk to count against.
+    pub fn reward_ratio(
+        &self,
+        rules: &TradingRules,
+        available_usdt: f64,
+        reference_price: f64,
+    ) -> Option<f64> {
+        let risk = self.risk_usdt(rules, available_usdt, reference_price)?;
+        let reward = self.reward_usdt(rules, available_usdt, reference_price)?;
+        (risk > 0.0).then(|| reward / risk)
+    }
+
+    /// The size the ticket would send, and the price it is measured at: a limit reads its own price,
+    /// a market order is measured at `reference_price`. `None` while the fields do not describe an
+    /// order at all — no size, or nothing to price it by.
+    fn sizing(
+        &self,
+        rules: &TradingRules,
+        available_usdt: f64,
+        reference_price: f64,
+    ) -> Option<Sizing> {
+        let typed = self.price_value(rules);
+        let entry = if typed > 0.0 { typed } else { reference_price };
+        if !(entry.is_finite() && entry > 0.0) {
+            return None;
         }
+        let size = self.qty_value(rules, available_usdt, entry);
+        (size > 0.0).then_some(Sizing { size, entry })
+    }
+
+    /// The money between the entry and a staged level: `None` while that level is not part of the
+    /// order, is not a number, or sits on the entry itself.
+    fn distance(
+        &self,
+        rules: &TradingRules,
+        available_usdt: f64,
+        reference_price: f64,
+        level: &str,
+    ) -> Option<f64> {
+        if !self.protection {
+            return None;
+        }
+        let sizing = self.sizing(rules, available_usdt, reference_price)?;
+        let Entry::Number(level) = read(level) else {
+            return None;
+        };
+        let distance = (sizing.entry - rules.round_price(level)).abs();
+        (distance > 0.0).then(|| sizing.size * distance)
     }
 
     /// Sets `qty` from the slider: percent of what the account can spend, at `price`, rounded down
@@ -188,6 +270,16 @@ impl OrderForm {
         }
         floor_to_step(size, rules)
     }
+}
+
+/// The share of the account above which a ticket's risk is worth a warning, in per cent.
+pub const RISK_WARNING_SHARE: f64 = 2.0;
+
+/// The size a ticket would send and the price every figure under it is measured at.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Sizing {
+    size: f64,
+    entry: f64,
 }
 
 /// Why the ticket cannot be read at all.
@@ -375,26 +467,114 @@ mod tests {
 
     #[test]
     fn the_total_is_the_size_times_the_price_and_none_without_one() {
-        let total = ticket().total_usdt(&rules(), 1_000.0).expect("a total");
+        let total = ticket()
+            .order_value(&rules(), 1_000.0, 0.0)
+            .expect("a total");
         assert!((total - 60.6238).abs() < 1e-9, "{total}");
         // A limit whose price is not filled in has nothing to multiply.
         let unpriced = OrderForm {
             price: String::new(),
             ..ticket()
         };
-        assert_eq!(unpriced.total_usdt(&rules(), 1_000.0), None);
-        // Neither has a market order, which is priced by the book and not by the ticket.
-        let market = OrderForm {
-            kind: Kind::Market,
-            ..ticket()
-        };
-        assert_eq!(market.total_usdt(&rules(), 1_000.0), None);
-        // Nor one with no size.
+        assert_eq!(unpriced.order_value(&rules(), 1_000.0, 0.0), None);
+        // Neither has an order with no size.
         let empty = OrderForm {
             qty: String::new(),
             ..ticket()
         };
-        assert_eq!(empty.total_usdt(&rules(), 1_000.0), None);
+        assert_eq!(empty.order_value(&rules(), 1_000.0, 0.0), None);
+    }
+
+    #[test]
+    fn a_market_order_is_measured_at_the_price_it_is_given() {
+        // A market order has no price of its own: the chart's last price sizes it and gives it a
+        // value, which is what a ticket shows before the press.
+        let market = OrderForm {
+            kind: Kind::Market,
+            price: String::new(),
+            qty: "0.002".to_owned(),
+            ..ticket()
+        };
+        let value = market
+            .order_value(&rules(), 1_000.0, 60_623.8)
+            .expect("a value");
+        assert!((value - 121.2476).abs() < 1e-9, "{value}");
+        // Without one there is nothing to measure by, and a zero would read as a value of nothing.
+        assert_eq!(market.order_value(&rules(), 1_000.0, 0.0), None);
+    }
+
+    #[test]
+    fn the_stop_is_the_size_times_its_distance_from_the_entry() {
+        let form = OrderForm {
+            protection: true,
+            stop_loss: "60000".to_owned(),
+            take_profit: "62000".to_owned(),
+            ..ticket()
+        };
+        // One thousandth of a coin, 623.8 USDT from 60 623.8 down to 60 000: 0.6238 USDT.
+        let risk = form.risk_usdt(&rules(), 1_000.0, 0.0).expect("a risk");
+        assert!((risk - 0.6238).abs() < 1e-9, "{risk}");
+        // The take is the same measure the other way: 1 376.2 USDT of distance, 1.3762 USDT.
+        let reward = form.reward_usdt(&rules(), 1_000.0, 0.0).expect("a reward");
+        assert!((reward - 1.3762).abs() < 1e-9, "{reward}");
+        // And the ratio between them, which is what a person reads as "1 : 2.2".
+        let ratio = form.reward_ratio(&rules(), 1_000.0, 0.0).expect("a ratio");
+        assert!((ratio - 2.2061).abs() < 1e-3, "{ratio}");
+        // The risk is a share of what the account can spend: 0.06238 % of 1 000.
+        let share = form.risk_share(&rules(), 1_000.0, 0.0).expect("a share");
+        assert!((share - 0.06238).abs() < 1e-9, "{share}");
+    }
+
+    #[test]
+    fn a_stop_is_a_risk_a_short_takes_too() {
+        // A stop above the entry is the same money on a sell as one below it on a buy.
+        let form = OrderForm {
+            side: Side::Sell,
+            protection: true,
+            stop_loss: "61247.6".to_owned(),
+            ..ticket()
+        };
+        let risk = form.risk_usdt(&rules(), 1_000.0, 0.0).expect("a risk");
+        assert!((risk - 0.6238).abs() < 1e-9, "{risk}");
+    }
+
+    #[test]
+    fn a_ticket_without_both_levels_has_no_risk_and_no_ratio() {
+        let typed = OrderForm {
+            protection: true,
+            stop_loss: "60000".to_owned(),
+            ..ticket()
+        };
+        assert!(typed.risk_usdt(&rules(), 1_000.0, 0.0).is_some());
+        // The toggle off says the exchange is never told about the level: no risk to count.
+        assert_eq!(
+            OrderForm {
+                protection: false,
+                ..typed.clone()
+            }
+            .risk_usdt(&rules(), 1_000.0, 0.0),
+            None
+        );
+        // A take on its own has no risk to be counted against.
+        assert_eq!(typed.reward_ratio(&rules(), 1_000.0, 0.0), None);
+        // A stop on the entry is no distance at all.
+        assert_eq!(
+            OrderForm {
+                stop_loss: "60623.8".to_owned(),
+                ..typed.clone()
+            }
+            .risk_usdt(&rules(), 1_000.0, 0.0),
+            None
+        );
+        // And a field that is not a number is no level, as everywhere else on the ticket.
+        assert_eq!(
+            OrderForm {
+                stop_loss: "soon".to_owned(),
+                ..typed
+            }
+            .risk_usdt(&rules(), 1_000.0, 0.0),
+            None
+        );
     }
 
     #[test]

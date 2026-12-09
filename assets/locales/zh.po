@@ -115,6 +115,10 @@ msgstr "//@version=6 及其他 //@ 指令。"
 msgid "0  Bitcoin Season"
 msgstr "0  比特币季"
 
+#: src/ui/trading/mod.rs
+msgid "1 : {ratio}"
+msgstr "1 : {ratio}"
+
 #: src/model/chart/replay.rs
 msgid "1 bar"
 msgstr "1 根K线"
@@ -19633,6 +19637,10 @@ msgstr "{title}，{scope}：{parts}"
 msgid "{title}, {scope}: {value}"
 msgstr "{title}，{scope}：{value}"
 
+#: src/ui/trading/mod.rs
+msgid "{total} USDT ({percent}% of the account)"
+msgstr "{total} USDT（占账户 {percent}%）"
+
 #: src/ui/paper/panel/mod.rs
 msgid "{total} failed: {first} (and {count} more)"
 msgid_plural "{total} failed: {first} (and {count} more)"
@@ -21153,6 +21161,10 @@ msgstr "盈亏比"
 msgid "Reading the balance…"
 msgstr "正在读取余额…"
 
+#: src/ui/trading/mod.rs
+msgid "R:R to the take"
+msgstr "到止盈的 R:R"
+
 #: src/ui/risk/mod.rs
 msgid "Risk %"
 msgstr "风险 %"
@@ -21164,6 +21176,10 @@ msgstr "风险计算器"
 #: src/ui/risk/mod.rs
 msgid "Risk preset"
 msgstr "风险预设"
+
+#: src/ui/trading/mod.rs
+msgid "Risk to the stop"
+msgstr "到止损的风险"
 
 #: src/ui/risk/mod.rs
 msgid "Spot cannot be liquidated: the whole position is paid from the deposit."
@@ -21270,6 +21286,10 @@ msgstr "止损 {price}"
 #: src/ui/chart/card/account_levels.rs
 msgid "Stop {price}"
 msgstr "触发 {price}"
+
+#: src/ui/trading/mod.rs
+msgid "TP / SL"
+msgstr "止盈 / 止损"
 
 #: src/ui/chart/card/account_levels.rs
 msgid "TP {price}"
@@ -21664,8 +21684,8 @@ msgid "Buy {coin}"
 msgstr "买入 {coin}"
 
 #: src/ui/trading/mod.rs
-msgid "In the base coin, such as 0.001 BTC"
-msgstr "以基础币计，例如 0.001 BTC"
+msgid "In the base coin"
+msgstr "以基础币计"
 
 #: src/ui/trading/mod.rs
 msgid "No {venue} key is saved for {network}: add one in Settings ▸ API keys."
@@ -21691,10 +21711,6 @@ msgstr "图表中的市场不在该交易所交易。"
 #: src/ui/trading/mod.rs
 msgid "{total} USDT"
 msgstr "{total} USDT"
-
-#: src/ui/trading/mod.rs
-msgid "≈ {total} USDT"
-msgstr "≈ {total} USDT"
 
 #: src/ui/workspace/toolbar.rs
 msgid "Hide Order Ticket"

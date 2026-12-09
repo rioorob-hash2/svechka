@@ -18,6 +18,22 @@ use crate::ui::{kit, theme};
 const DASH: &str = "\u{2014}";
 use eframe::egui;
 
+/// The narrowest a field on a row is drawn: below this the number inside is longer than the box.
+const MIN_FIELD_WIDTH: f32 = 64.0;
+
+/// The room the share slider needs beside the size's own field; less and it is left out rather than
+/// drawn as a stub.
+const SLIDER_MIN_WIDTH: f32 = 84.0;
+
+/// What the slider's own percent takes beside its track: the widest it prints, "100%".
+const SLIDER_VALUE_WIDTH: f32 = 44.0;
+
+/// The leverage's own field: a number from 1 to 100, and no wider than that needs.
+const LEVERAGE_FIELD_WIDTH: f32 = 56.0;
+
+/// The width of a take's percent field, beside its price.
+const TAKE_SHARE_WIDTH: f32 = 48.0;
+
 /// What the panel knows about the world it is drawn in.
 pub struct TileInput<'a> {
     pub venue: Venue,
@@ -201,13 +217,6 @@ fn header(ui: &mut egui::Ui, input: &TileInput) -> bool {
             if kit::push_button(ui, Some(Icon::Xmark), "", true).clicked() {
                 closed = true;
             }
-            ui.add_space(6.0);
-            ui.label(kit::text(
-                tr!("Order"),
-                kit::size::CAPTION,
-                kit::REGULAR,
-                theme::text_tertiary(),
-            ));
         });
     });
     ui.horizontal(|ui| {
@@ -259,128 +268,34 @@ fn body(
     if side_row(ui, &mut state.form.side) {
         state.disarm();
     }
-    ui.add_space(8.0);
-    let before = state.form.kind;
-    kit::segmented(
-        ui,
-        egui::Id::new("tile-kind"),
-        &[(Kind::Limit, tr!("Limit")), (Kind::Market, tr!("Market"))],
-        &mut state.form.kind,
-    );
-    if before != state.form.kind {
-        // A size a slider picked belongs to the price it was picked at.
-        state.form.percent = 0.0;
+    ui.add_space(6.0);
+    // What the order is and whether it carries protection: two choices about one order, so they
+    // share a row and the ticket keeps its height.
+    if kind_row(ui, state) {
         state.disarm();
     }
-    ui.add_space(10.0);
+    ui.add_space(6.0);
 
     let price = price_of(state, input);
     let available = input.available_usdt.unwrap_or(0.0);
 
-    // The limit price, with the chart's own price one press away.
-    ui.horizontal(|ui| {
-        ui.label(kit::text(
-            tr!("Limit price"),
-            kit::size::CALLOUT + 1.0,
-            kit::SEMIBOLD,
-            theme::text_secondary(),
-        ));
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if kit::push_button(
-                ui,
-                Some(Icon::Bolt),
-                tr!("Last"),
-                input.last_price.is_some(),
-            )
-            .clicked()
-                && let Some(last) = input.last_price
-            {
-                state.form.price = number(last);
-                state.form.percent = 0.0;
-                state.disarm();
-            }
-            ui.add_space(6.0);
-            ui.label(kit::text(
-                tr!(
-                    "Last {price}",
-                    price = input
-                        .last_price
-                        .map(crate::format::price)
-                        .unwrap_or_else(|| "—".to_owned())
-                ),
-                kit::size::CAPTION,
-                kit::REGULAR,
-                theme::text_tertiary(),
-            ));
-        });
-    });
-    ui.add_enabled_ui(state.form.kind == Kind::Limit, |ui| {
-        kit::field(
-            ui,
-            "tile-price",
-            "",
-            None,
-            "0.00",
-            &mut state.form.price,
-            false,
-        );
-    });
-
-    ui.add_space(8.0);
-    let quote = state
-        .form
-        .total_usdt(&input.rules, available)
-        .map(|total| tr!("≈ {total} USDT", total = usdt(total)))
-        .unwrap_or_default();
-    ui.horizontal(|ui| {
-        ui.label(kit::text(
-            tr!("Quantity"),
-            kit::size::CALLOUT + 1.0,
-            kit::SEMIBOLD,
-            theme::text_secondary(),
-        ));
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(kit::text(
-                quote,
-                kit::size::CAPTION,
-                kit::REGULAR,
-                theme::text_tertiary(),
-            ));
-        });
-    });
-    kit::field(
-        ui,
-        "tile-qty",
-        "",
-        None,
-        tr!("In the base coin, such as 0.001 BTC"),
-        &mut state.form.qty,
-        false,
-    );
-    ui.add_space(8.0);
-    if percent_row(ui, state, input, price, available) {
+    if price_row(ui, state, input) {
         state.disarm();
     }
+    ui.add_space(6.0);
+    if quantity_row(ui, state, input, price, available) {
+        state.disarm();
+    }
+    ui.add_space(6.0);
     leverage_row(ui, state, input, &mut action);
-    ui.add_space(10.0);
+    ui.add_space(8.0);
     summary(ui, state, input, available, price);
-    ui.add_space(10.0);
-    if protection(ui, state) {
+    if protection_fields(ui, state) {
         state.disarm();
     }
-    ui.add_space(12.0);
+    ui.add_space(10.0);
     action_block(ui, state, input, symbol, &mut action);
     position_block(ui, state, input, &mut action);
-    ui.add_space(8.0);
-    ui.label(kit::text(
-        match input.available_usdt {
-            Some(available) => tr!("Available {amount} USDT", amount = usdt(available)),
-            None => tr!("The account has not been read yet.").to_owned(),
-        },
-        kit::size::CAPTION,
-        kit::REGULAR,
-        theme::text_tertiary(),
-    ));
     if let Some((message, failed)) = &input.message {
         ui.add_space(6.0);
         ui.label(kit::text(
@@ -395,6 +310,45 @@ fn body(
         ));
     }
     action
+}
+
+/// The kind of order and whether it carries protection: one row for the two choices that say what
+/// the order is. Returns whether either changed.
+fn kind_row(ui: &mut egui::Ui, state: &mut TileState) -> bool {
+    let mut changed = false;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        let before = state.form.kind;
+        kit::segmented(
+            ui,
+            egui::Id::new("tile-kind"),
+            &[(Kind::Limit, tr!("Limit")), (Kind::Market, tr!("Market"))],
+            &mut state.form.kind,
+        );
+        if before != state.form.kind {
+            // A size a slider picked belongs to the price it was picked at.
+            state.form.percent = 0.0;
+            changed = true;
+        }
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let mut on = state.form.protection;
+            let switch = kit::switch(ui, &mut on, tr!("Take profit / stop loss"));
+            if switch.clicked() {
+                state.form.protection = on;
+                changed = true;
+            }
+            // The chart's own two letters: a sentence beside the switch would push the kind of
+            // order off a narrow panel, and the fields below say the rest.
+            switch.on_hover_text(tr!("Take profit / stop loss"));
+            ui.label(kit::text(
+                tr!("TP / SL"),
+                kit::size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ));
+        });
+    });
+    changed
 }
 
 /// The price the ticket works with: the typed one, or the chart's while a limit is unpriced.
@@ -418,12 +372,12 @@ fn side_row(ui: &mut egui::Ui, side: &mut Side) -> bool {
         ] {
             let selected = *side == value;
             let text = egui::RichText::new(label)
-                .size(kit::size::HEADLINE)
+                .size(kit::size::CALLOUT + 1.0)
                 .color(if selected { theme::background() } else { tint });
             let button = egui::Button::new(text)
                 .fill(if selected { tint } else { theme::surface() })
                 .stroke(egui::Stroke::new(1.0, tint));
-            if ui.add_sized([width, 30.0], button).clicked() {
+            if ui.add_sized([width, 26.0], button).clicked() {
                 *side = value;
             }
         }
@@ -431,24 +385,128 @@ fn side_row(ui: &mut egui::Ui, side: &mut Side) -> bool {
     before != *side
 }
 
-/// The share slider: the size as a percent of what the account can spend, dragged rather than
-/// picked from a row of steps. Moving it picks a size; a size typed by hand leaves it alone.
-fn percent_row(
+/// The limit price, its field, and the chart's own price one press away — on one row, so the ticket
+/// costs a line rather than three. Returns whether the press wrote a price.
+fn price_row(ui: &mut egui::Ui, state: &mut TileState, input: &TileInput) -> bool {
+    let mut written = false;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        ui.label(kit::text(
+            tr!("Limit price"),
+            kit::size::CALLOUT,
+            kit::SEMIBOLD,
+            theme::text_secondary(),
+        ));
+        let last = tr!(
+            "Last {price}",
+            price = input
+                .last_price
+                .map(crate::format::price)
+                .unwrap_or_else(|| DASH.to_owned())
+        );
+        let button = kit::push_button_width(ui, None, tr!("Last"));
+        let text = kit::galley(
+            ui,
+            &last,
+            kit::size::CAPTION,
+            kit::REGULAR,
+            theme::text_tertiary(),
+            f32::INFINITY,
+        )
+        .size()
+        .x;
+        let room = ui.available_width();
+        // The price beside the field is the first thing to go on a narrow panel: the field and the
+        // press that fills it are what the row is for.
+        let noted = room >= button + text + 6.0 + MIN_FIELD_WIDTH;
+        let field = (room
+            - button
+            - if noted { text + 6.0 } else { 0.0 }
+            - 3.0 * ui.spacing().item_spacing.x)
+            .max(MIN_FIELD_WIDTH);
+        ui.add_enabled_ui(state.form.kind == Kind::Limit, |ui| {
+            kit::inline_field(ui, "tile-price", "0.00", &mut state.form.price, field);
+        });
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 6.0;
+            if kit::push_button(ui, None, tr!("Last"), input.last_price.is_some()).clicked()
+                && let Some(last) = input.last_price
+            {
+                state.form.price = number(last);
+                state.form.percent = 0.0;
+                written = true;
+            }
+            if noted {
+                ui.label(kit::text(
+                    last,
+                    kit::size::CAPTION,
+                    kit::REGULAR,
+                    theme::text_tertiary(),
+                ));
+            }
+        });
+    });
+    written
+}
+
+/// The size, its field and the share slider that writes it — on one row. What the account can spend
+/// is the slider's subject, so it is said on the label rather than in a line under the ticket.
+/// Returns whether the slider picked a size.
+fn quantity_row(
     ui: &mut egui::Ui,
     state: &mut TileState,
     input: &TileInput,
     price: f64,
     available: f64,
 ) -> bool {
-    // Nothing to take a share of: the slider sits at nothing and does not answer.
-    if available <= 0.0 || price <= 0.0 {
+    let mut picked = false;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        // What the row's numbers are, and what the account can spend, without a line of small print
+        // under the ticket: the field shows a size, and the coin it is in is said here.
+        let money = match input.available_usdt {
+            Some(amount) => tr!("Available {amount} USDT", amount = usdt(amount)),
+            None => tr!("The account has not been read yet.").to_owned(),
+        };
+        let label = ui.label(kit::text(
+            tr!("Quantity"),
+            kit::size::CALLOUT,
+            kit::SEMIBOLD,
+            theme::text_secondary(),
+        ));
+        label.on_hover_text(format!("{money}\n{}", tr!("In the base coin")));
+        let field = (ui.available_width() * 0.38).clamp(76.0, 120.0);
+        kit::inline_field(ui, "tile-qty", "0.001", &mut state.form.qty, field);
+        let room = ui.available_width() - ui.spacing().item_spacing.x;
+        picked = percent_slider(ui, state, input, price, available, room);
+    });
+    picked
+}
+
+/// The share slider in the row the size is typed in: the size as a percent of what the account can
+/// spend, dragged rather than picked from a row of steps. Moving it picks a size; a size typed by
+/// hand leaves it alone. Returns whether it picked one.
+fn percent_slider(
+    ui: &mut egui::Ui,
+    state: &mut TileState,
+    input: &TileInput,
+    price: f64,
+    available: f64,
+    room: f32,
+) -> bool {
+    // Nothing to take a share of: no slider, and the row keeps its field alone.
+    if available <= 0.0 || price <= 0.0 || room < SLIDER_MIN_WIDTH {
         return false;
     }
+    // The slider shows its own percent to the right of the track, and the row must end where the
+    // panel does: a row wider than the panel widens the panel itself.
+    ui.spacing_mut().slider_width = (room - SLIDER_VALUE_WIDTH).max(24.0);
     let mut percent = state.form.percent;
     let response = ui.add(
         egui::Slider::new(&mut percent, 0.0..=100.0)
             .suffix("%")
             .step_by(1.0)
+            .max_decimals(0)
             .show_value(true),
     );
     if !response.changed() {
@@ -461,8 +519,8 @@ fn percent_row(
     true
 }
 
-/// The market's leverage: what the exchange has now, and a number to change it to. Left empty it
-/// keeps whatever the account stands at.
+/// The market's leverage: what the exchange has now, and a number to change it to, on one row. Left
+/// empty it keeps whatever the account stands at.
 fn leverage_row(
     ui: &mut egui::Ui,
     state: &mut TileState,
@@ -470,12 +528,11 @@ fn leverage_row(
     action: &mut Option<TileAction>,
 ) {
     let enabled = input.key_present && !input.busy;
-    ui.add_space(6.0);
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
         ui.label(kit::text(
             tr!("Leverage"),
-            kit::size::CALLOUT + 1.0,
+            kit::size::CALLOUT,
             kit::SEMIBOLD,
             theme::text_secondary(),
         ));
@@ -489,100 +546,120 @@ fn leverage_row(
             theme::text_tertiary(),
         ));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 6.0;
             if kit::sheet_button(ui, tr!("Apply"), false, enabled).clicked() {
                 *action = Some(TileAction::SetLeverage);
             }
-            ui.allocate_ui_with_layout(
-                egui::vec2(64.0, 0.0),
-                egui::Layout::top_down(egui::Align::Min),
-                |ui| {
-                    kit::field(
-                        ui,
-                        "tile-leverage",
-                        "",
-                        None,
-                        "10",
-                        &mut state.leverage,
-                        false,
-                    );
-                },
+            kit::inline_field(
+                ui,
+                "tile-leverage",
+                "10",
+                &mut state.leverage,
+                LEVERAGE_FIELD_WIDTH,
             );
         });
     });
 }
 
+/// What the order costs, under the fields it is read from: the value, the commission the exchange
+/// charges on the fill, and what the staged levels would cost or pay. Nothing here sends anything.
 fn summary(ui: &mut egui::Ui, state: &TileState, input: &TileInput, available: f64, price: f64) {
+    let form = &state.form;
+    let value = form.order_value(&input.rules, available, price);
+    let risk = form.risk_usdt(&input.rules, available, price);
+    let share = form.risk_share(&input.rules, available, price);
+    let ratio = form.reward_ratio(&input.rules, available, price);
     kit::card_frame(false).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        let size = state.form.qty_value(&input.rules, available, price);
-        let value = (size > 0.0 && price > 0.0).then(|| size * price);
+        let dollars =
+            |amount: Option<f64>| amount.map(|amount| tr!("{total} USDT", total = usdt(amount)));
         for (label, amount) in [
             (tr!("Order value"), value),
             // The exchange charges it on the fill, not on the ticket.
             (tr!("Commission"), None),
             (tr!("Total"), value),
         ] {
-            ui.horizontal(|ui| {
-                ui.label(kit::text(
-                    label,
-                    kit::size::CAPTION + 0.5,
-                    kit::REGULAR,
-                    theme::text_secondary(),
-                ));
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(kit::text(
-                        match amount {
-                            Some(amount) => tr!("{total} USDT", total = usdt(amount)),
-                            None => DASH.to_owned(),
-                        },
-                        kit::size::CAPTION + 0.5,
-                        kit::MEDIUM,
-                        theme::text_primary(),
-                    ));
-                });
-            });
+            summary_row(ui, label, dollars(amount), theme::text_primary());
         }
+        summary_row(
+            ui,
+            tr!("Risk to the stop"),
+            risk.map(|risk| {
+                tr!(
+                    "{total} USDT ({percent}% of the account)",
+                    total = usdt(risk),
+                    percent = format!("{:.1}", share.unwrap_or(0.0))
+                )
+            }),
+            // A risk past the warning share is the one number on the ticket that asks to be looked
+            // at before the press.
+            match share {
+                Some(share) if share > crate::service::market::order_form::RISK_WARNING_SHARE => {
+                    theme::ORANGE
+                }
+                _ => theme::text_primary(),
+            },
+        );
+        summary_row(
+            ui,
+            tr!("R:R to the take"),
+            ratio.map(|ratio| tr!("1 : {ratio}", ratio = format!("{ratio:.1}"))),
+            theme::text_primary(),
+        );
     });
 }
 
-/// The take-profit/stop-loss toggle and its two fields. Returns whether anything changed.
-fn protection(ui: &mut egui::Ui, state: &mut TileState) -> bool {
-    let mut changed = false;
+/// One line of [`summary`]: its label on the left, its figure on the right.
+fn summary_row(ui: &mut egui::Ui, label: &str, figure: Option<String>, tint: egui::Color32) {
     ui.horizontal(|ui| {
-        let mut on = state.form.protection;
-        if kit::switch(ui, &mut on, tr!("Take profit / stop loss")).clicked() {
-            state.form.protection = on;
-            changed = true;
-        }
         ui.label(kit::text(
-            tr!("Take profit / stop loss"),
-            kit::size::CALLOUT + 1.0,
+            label,
+            kit::size::CAPTION + 0.5,
             kit::REGULAR,
             theme::text_secondary(),
         ));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            ui.label(kit::text(
+                figure.unwrap_or_else(|| DASH.to_owned()),
+                kit::size::CAPTION + 0.5,
+                kit::MEDIUM,
+                tint,
+            ));
+        });
     });
+}
+
+/// The two protection fields, once the ticket carries protection: a level and its number on one
+/// row, the labels in a column of their own so the two fields line up. Returns whether anything
+/// changed.
+fn protection_fields(ui: &mut egui::Ui, state: &mut TileState) -> bool {
     if !state.form.protection {
-        return changed;
+        return false;
     }
-    // One field under the other and read at the app's own size: two narrow columns of 10-point
-    // labels were the small print nobody could read.
-    ui.add_space(8.0);
-    for (label, id, value) in [
-        (tr!("Take profit"), "tile-tp", &mut state.form.take_profit),
-        (tr!("Stop loss"), "tile-sl", &mut state.form.stop_loss),
-    ] {
-        ui.label(kit::text(
-            label,
-            kit::size::CALLOUT + 1.0,
-            kit::SEMIBOLD,
-            theme::text_primary(),
-        ));
-        ui.add_space(4.0);
-        if kit::field(ui, id, "", None, "0.00", value, false).changed() {
-            changed = true;
-        }
-        ui.add_space(8.0);
-    }
+    let mut changed = false;
+    ui.add_space(6.0);
+    // The risk they make is counted above, in the block the order's own numbers are in.
+    egui::Grid::new("tile-protection")
+        .num_columns(2)
+        .spacing(egui::vec2(8.0, 6.0))
+        .show(ui, |ui| {
+            for (label, id, value) in [
+                (tr!("Take profit"), "tile-tp", &mut state.form.take_profit),
+                (tr!("Stop loss"), "tile-sl", &mut state.form.stop_loss),
+            ] {
+                ui.label(kit::text(
+                    label,
+                    kit::size::CALLOUT,
+                    kit::SEMIBOLD,
+                    theme::text_secondary(),
+                ));
+                let width = ui.available_width();
+                if kit::inline_field(ui, id, "0.00", value, width).changed() {
+                    changed = true;
+                }
+                ui.end_row();
+            }
+        });
     changed
 }
 
@@ -699,32 +776,28 @@ fn position_block(
     // Two numbers and the press that sends them on one line: this is a panel of numbers, not a form.
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
-        for (label, id, value) in [
+        let button = kit::sheet_button_width(ui, tr!("Apply"), false);
+        let field = ((ui.available_width() - button - 2.0 * 22.0 - 4.0 * 6.0) / 2.0).max(56.0);
+        for (level, id, value) in [
             (
-                tr!("Take profit"),
+                ProtectionLevel::TakeProfit,
                 "position-tp",
                 &mut state.position_take_profit,
             ),
             (
-                tr!("Stop loss"),
+                ProtectionLevel::StopLoss,
                 "position-sl",
                 &mut state.position_stop_loss,
             ),
         ] {
-            let width = (ui.available_width() * 0.42).max(64.0);
-            ui.vertical(|ui| {
-                ui.label(kit::text(
-                    label,
-                    kit::size::CAPTION + 0.5,
-                    kit::SEMIBOLD,
-                    theme::text_secondary(),
-                ));
-                ui.allocate_ui_with_layout(
-                    egui::vec2(width, 0.0),
-                    egui::Layout::top_down(egui::Align::Min),
-                    |ui| kit::field(ui, id, "", None, "0.00", value, false),
-                );
-            });
+            // The chart's own short words for the two levels, so the row stays a line.
+            ui.label(kit::text(
+                level.short(),
+                kit::size::CAPTION + 0.5,
+                kit::SEMIBOLD,
+                theme::text_secondary(),
+            ));
+            kit::inline_field(ui, id, "0.00", value, field);
         }
         if kit::sheet_button(ui, tr!("Apply"), false, enabled).clicked() {
             *action = Some(TileAction::SetStops);
@@ -747,36 +820,25 @@ fn position_block(
                 kit::SEMIBOLD,
                 theme::text_secondary(),
             ));
-            let price_width = (ui.available_width() * 0.5).max(70.0);
-            ui.allocate_ui_with_layout(
-                egui::vec2(price_width, 0.0),
-                egui::Layout::top_down(egui::Align::Min),
-                |ui| {
-                    kit::field(
-                        ui,
-                        &format!("take-price-{index}"),
-                        "",
-                        None,
-                        "0.00",
-                        &mut row.price,
-                        false,
-                    );
-                },
+            let button = kit::sheet_button_width(ui, tr!("Place"), false);
+            let price = (ui.available_width()
+                - button
+                - TAKE_SHARE_WIDTH
+                - 3.0 * ui.spacing().item_spacing.x)
+                .max(MIN_FIELD_WIDTH);
+            kit::inline_field(
+                ui,
+                format!("take-price-{index}"),
+                "0.00",
+                &mut row.price,
+                price,
             );
-            ui.allocate_ui_with_layout(
-                egui::vec2(52.0, 0.0),
-                egui::Layout::top_down(egui::Align::Min),
-                |ui| {
-                    kit::field(
-                        ui,
-                        &format!("take-percent-{index}"),
-                        "",
-                        None,
-                        "33",
-                        &mut row.percent,
-                        false,
-                    );
-                },
+            kit::inline_field(
+                ui,
+                format!("take-percent-{index}"),
+                "33",
+                &mut row.percent,
+                TAKE_SHARE_WIDTH,
             );
             if kit::sheet_button(ui, tr!("Place"), false, enabled).clicked() {
                 *action = Some(TileAction::PlaceTake { index });
