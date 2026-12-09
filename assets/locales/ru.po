@@ -23825,3 +23825,15 @@ msgstr "как на счёте"
 #: src/service/market/bybit_trading.rs
 msgid "The leverage is a number from 1 to 100."
 msgstr "Плечо — число от 1 до 100."
+
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the stop was not moved."
+msgstr "Запрос ещё в пути: стоп не изменён."
+
+#: src/workspace/trading.rs
+msgid "The position's stops are set."
+msgstr "Стопы позиции установлены."
+
+#: src/workspace/trading.rs
+msgid "The position's stops were not changed: {error}"
+msgstr "Стопы позиции не изменены: {error}"

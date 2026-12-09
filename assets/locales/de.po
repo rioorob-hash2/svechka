@@ -22115,3 +22115,15 @@ msgstr "wie im Konto"
 #: src/service/market/bybit_trading.rs
 msgid "The leverage is a number from 1 to 100."
 msgstr "Der Hebel ist eine Zahl von 1 bis 100."
+
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the stop was not moved."
+msgstr "Eine Anfrage ist noch unterwegs: der Stopp wurde nicht verschoben."
+
+#: src/workspace/trading.rs
+msgid "The position's stops are set."
+msgstr "Die Stopps der Position sind gesetzt."
+
+#: src/workspace/trading.rs
+msgid "The position's stops were not changed: {error}"
+msgstr "Die Stopps der Position wurden nicht geändert: {error}"

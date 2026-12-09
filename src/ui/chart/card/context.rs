@@ -236,6 +236,19 @@ impl ChartCard {
             self.account_levels = levels;
         }
     }
+
+    /// Sets what the pointer may do to those levels: the tick a dropped stop lands on, and whether
+    /// the key on file may move one at all. Read from the exchange's own description of the key, so
+    /// a read-only key draws the lines without offering to change them.
+    pub fn set_account_stops_movable(&mut self, tick: f64, movable: bool) {
+        self.account_tick = tick;
+        self.account_movable = movable;
+    }
+
+    /// The position's stops dropped on new prices since the last call.
+    pub fn take_account_moves(&mut self) -> Vec<crate::service::market::account_levels::StopMoved> {
+        std::mem::take(&mut self.account_moves)
+    }
 }
 
 #[cfg(test)]

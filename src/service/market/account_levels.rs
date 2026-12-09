@@ -152,6 +152,41 @@ impl LevelSide {
     }
 }
 
+/// Which of a position's two protection levels a person can move. The exchange keeps the take
+/// profit and the stop loss on the position itself, one number each, and the chart draws each as
+/// its own line: these are the only levels on a chart that are the account's to change.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+pub enum Stop {
+    TakeProfit,
+    StopLoss,
+}
+
+impl Stop {
+    /// The stop a line is, or `None` for anything else on the chart. An order carries its own take
+    /// profit and stop loss, which are drawn too and look the same, but moving one is a different
+    /// request: only a line of the position (`market: None`) is one of these.
+    pub fn of(level: &AccountLevel) -> Option<Self> {
+        if level.market.is_some() {
+            return None;
+        }
+        match level.kind {
+            LevelKind::TakeProfit => Some(Self::TakeProfit),
+            LevelKind::StopLoss => Some(Self::StopLoss),
+            LevelKind::Entry | LevelKind::Liquidation | LevelKind::Limit | LevelKind::Trigger => {
+                None
+            }
+        }
+    }
+}
+
+/// A position's stop dropped on a new price on the chart: which of the two, and where it landed.
+/// The exchange has not been told yet, and may refuse.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StopMoved {
+    pub stop: Stop,
+    pub price: f64,
+}
+
 /// One line the account puts on the chart.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AccountLevel {
@@ -232,6 +267,18 @@ pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> V
     }
     levels.sort_by(|a, b| a.price.total_cmp(&b.price));
     levels
+}
+
+/// `levels` with one of the position's stops at `price`, in the order a chart reads them. What a
+/// person sees between letting go of a line and the exchange answering for it: the account's own
+/// numbers are the truth, and this is the one the person just chose.
+pub fn move_stop(levels: &mut [AccountLevel], stop: Stop, price: f64) {
+    for level in levels.iter_mut() {
+        if Stop::of(level) == Some(stop) {
+            level.price = price;
+        }
+    }
+    levels.sort_by(|a, b| a.price.total_cmp(&b.price));
 }
 
 fn add_order(
@@ -473,6 +520,108 @@ mod tests {
                 .filter(|level| level.kind != LevelKind::Entry)
                 .all(|level| level.pnl.is_none())
         );
+    }
+
+    #[test]
+    fn only_the_two_stops_of_the_position_are_lines_a_person_can_move() {
+        // The position's own stop and target: the two numbers the exchange keeps on it. The order
+        // beside them carries the same take profit, and the two are one line, the position's.
+        let positions = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","side":"Buy","size":"0.5","avgPrice":"60000","markPrice":"61000",
+             "unrealisedPnl":"500.25","liqPrice":"55000","stopLoss":"58000","takeProfit":"62000"}
+        ]}}"#;
+        let btc = levels(
+            &snapshot(positions, fixtures::ORDERS),
+            DataSource::Binance,
+            "BTCUSDT",
+        );
+        let movable: Vec<(f64, Stop)> = btc
+            .iter()
+            .filter_map(|level| Stop::of(level).map(|stop| (level.price, stop)))
+            .collect();
+        assert_eq!(
+            movable,
+            [(58_000.0, Stop::StopLoss), (62_000.0, Stop::TakeProfit)]
+        );
+        // What is read and never moved: where the position was opened, where it dies, and an
+        // order that rests on its own.
+        for kind in [LevelKind::Entry, LevelKind::Liquidation, LevelKind::Limit] {
+            let level = btc
+                .iter()
+                .find(|level| level.kind == kind)
+                .unwrap_or_else(|| panic!("{kind:?} is on the chart: {btc:?}"));
+            assert_eq!(
+                Stop::of(level),
+                None,
+                "{kind:?} is not the person's to move"
+            );
+        }
+    }
+
+    #[test]
+    fn an_orders_own_protection_is_not_the_positions_to_move() {
+        // A resting order carries its own take profit and stop loss: both are drawn, and neither
+        // is the position's, so a drag cannot reach them.
+        let orders = r#"{"retCode":0,"result":{"category":"linear","list":[
+            {"symbol":"BTCUSDT","orderId":"9","side":"Buy","orderType":"Limit","orderStatus":"New",
+             "qty":"0.2","price":"59000","takeProfit":"62000","stopLoss":"57000"}
+        ]}}"#;
+        let btc = levels(
+            &snapshot(fixtures::NO_POSITIONS, orders),
+            DataSource::Binance,
+            "BTCUSDT",
+        );
+        assert!(
+            btc.iter()
+                .any(|level| level.kind == LevelKind::TakeProfit && level.market.is_some()),
+            "{btc:?}"
+        );
+        assert!(btc.iter().all(|level| Stop::of(level).is_none()), "{btc:?}");
+    }
+
+    #[test]
+    fn a_dropped_stop_takes_its_place_among_the_levels() {
+        let positions = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","side":"Buy","size":"0.5","avgPrice":"60000","markPrice":"61000",
+             "unrealisedPnl":"500.25","liqPrice":"55000","stopLoss":"58000","takeProfit":"62000"}
+        ]}}"#;
+        let mut btc = levels(
+            &snapshot(positions, fixtures::NO_ORDERS),
+            DataSource::Binance,
+            "BTCUSDT",
+        );
+        move_stop(&mut btc, Stop::StopLoss, 59_400.0);
+        let found: Vec<(LevelKind, f64)> = btc.iter().map(|l| (l.kind, l.price)).collect();
+        // Above the liquidation, under the entry: the order a chart reads them in is kept.
+        assert_eq!(
+            found,
+            [
+                (LevelKind::Liquidation, 55_000.0),
+                (LevelKind::StopLoss, 59_400.0),
+                (LevelKind::Entry, 60_000.0),
+                (LevelKind::TakeProfit, 62_000.0),
+            ]
+        );
+        // A market that carries no such stop is left exactly as it was.
+        move_stop(&mut btc, Stop::TakeProfit, 63_000.0);
+        assert_eq!(
+            btc.iter()
+                .find(|level| level.kind == LevelKind::TakeProfit)
+                .map(|level| level.price),
+            Some(63_000.0)
+        );
+        // And there is no line to move where the position carries no other stop.
+        let no_stop = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","side":"Buy","size":"0.5","avgPrice":"60000","liqPrice":"55000"}
+        ]}}"#;
+        let mut bare = levels(
+            &snapshot(no_stop, fixtures::NO_ORDERS),
+            DataSource::Binance,
+            "BTCUSDT",
+        );
+        let untouched = bare.clone();
+        move_stop(&mut bare, Stop::StopLoss, 59_000.0);
+        assert_eq!(bare, untouched);
     }
 
     #[test]

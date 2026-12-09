@@ -22053,3 +22053,15 @@ msgstr "la del cuenta"
 #: src/service/market/bybit_trading.rs
 msgid "The leverage is a number from 1 to 100."
 msgstr "El apalancamiento es un número de 1 a 100."
+
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the stop was not moved."
+msgstr "Una solicitud sigue en camino: el stop no se movió."
+
+#: src/workspace/trading.rs
+msgid "The position's stops are set."
+msgstr "Los stops de la posición están puestos."
+
+#: src/workspace/trading.rs
+msgid "The position's stops were not changed: {error}"
+msgstr "Los stops de la posición no se cambiaron: {error}"

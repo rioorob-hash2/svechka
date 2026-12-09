@@ -19,6 +19,7 @@ pub(super) struct LiveOverlays<'a> {
     pub alert_menu: Option<lines::LineMenu>,
     pub alert_moves: Vec<lines::AlertMove>,
     pub ticket_moves: Vec<super::ticket_levels::Moved>,
+    pub account_moves: Vec<crate::service::market::account_levels::StopMoved>,
     pub alert_toggled: Vec<crate::model::alert::AlertId>,
     pub alert_deleted: Vec<crate::model::alert::AlertId>,
     pub paper: (Vec<PaperOverlayAction>, Option<MarkerMenu>),
@@ -131,15 +132,21 @@ impl Overlays for LiveOverlays<'_> {
     ) {
         let (plot, scale) = (layout.plot, &view.scale);
         // The account's levels first: they are lines to read, and what the user can point at
-        // (alerts, orders) is drawn over them.
-        account_levels::paint(
-            &self.ui.painter(),
+        // (alerts, orders) is drawn over them. The position's two stops are also the two the
+        // pointer may move, so the frame reports them and the workspace asks the exchange.
+        if let Some(moved) = account_levels::show(
+            self.ui,
+            self.chart_id,
             plot,
             scale,
-            &self.card.account_levels,
             self.card.appearance.price_format(),
+            self.card.account_tick,
+            &self.card.account_levels,
             &self.card.account_palette,
-        );
+            self.card.account_movable,
+        ) {
+            self.account_moves.push(moved);
+        }
         // The ticket's levels above the account's: they are what the pointer can still move.
         self.ticket_moves.extend(super::ticket_levels::show(
             self.ui,

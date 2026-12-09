@@ -405,6 +405,12 @@ pub struct ChartCard {
     account_levels: Vec<crate::service::market::account_levels::AccountLevel>,
     /// The colours those levels are drawn in, as the person picked them.
     account_palette: crate::service::market::account_levels::Palette,
+    /// The tick a stop of that account lands on when the pointer drops it, and whether the key on
+    /// file may move a stop at all: without the right to trade, the lines are only read.
+    account_tick: f64,
+    account_movable: bool,
+    /// The position's stops dropped on new prices since the workspace last took them.
+    account_moves: Vec<crate::service::market::account_levels::StopMoved>,
 }
 
 /// A saved bullish/bearish colour as an opaque `Rgba`.
@@ -489,6 +495,9 @@ impl Default for ChartCard {
             scale_request: None,
             account_levels: Vec::new(),
             account_palette: crate::service::market::account_levels::Palette::default(),
+            account_tick: 0.0,
+            account_movable: false,
+            account_moves: Vec::new(),
         }
     }
 }
@@ -827,6 +836,7 @@ mod cursor;
 mod demonstration;
 mod frame;
 mod header;
+mod level_drag;
 mod live_overlays;
 mod navigation;
 mod overlay_card;

@@ -1,20 +1,28 @@
 //! The Bybit account's lines on a chart: the entry with its unrealised P&L, the liquidation, the
 //! stop and the take profit, and the working limits of the market on screen.
 //!
-//! They are not drawings. Nothing here takes a pointer, a selection or an id, nothing is saved and
-//! nothing is mirrored to another tab: the levels are read from the account every frame and drawn
-//! over the plot, on the chart's own price scale, so each stays on its price through zooms and
-//! axis drags. A level outside the plot is not drawn at all.
+//! They are not drawings. Nothing here takes a selection or an id, nothing is saved and nothing is
+//! mirrored to another tab: the levels are read from the account every frame and drawn over the
+//! plot, on the chart's own price scale, so each stays on its price through zooms and axis drags. A
+//! level outside the plot is not drawn at all.
+//!
+//! Two of them are the person's to move: the stop loss and the take profit of an open position are
+//! lines the pointer takes hold of and drops on a new price, and the release is reported for the
+//! workspace to ask the exchange. The entry and the liquidation are the market's and nobody's, and
+//! an order's own protection belongs to the order: none of those is grabbed.
 //!
 //! The labels sit in a column at the left of the plot, pushed apart where two levels are close, and
 //! clear of the price axis' own tags and the alert tags on the right.
 
 use super::PriceScale;
+use super::level_drag;
 use crate::i18n::tr;
 use crate::model::PriceFormat;
-use crate::service::market::account_levels::{AccountLevel, LevelKind, LevelSide, Palette};
+use crate::service::market::account_levels::{AccountLevel, LevelKind, Palette, Stop, StopMoved};
 use crate::ui::theme;
-use eframe::egui::{Color32, FontId, Painter, Rect, Shape, Stroke, Vec2, pos2, vec2};
+use eframe::egui::{
+    Color32, FontId, Id, Painter, Rect, Shape, Stroke, Ui, Vec2, WidgetInfo, WidgetType, pos2, vec2,
+};
 
 /// The label's type and padding: the level's own colour fills the plate, so the words are white
 /// on it and readable over a candle at a glance.
@@ -43,9 +51,10 @@ fn color(level: &AccountLevel, palette: &Palette) -> Color32 {
 }
 
 /// What a level says: its kind and its price, and an order's size or a position's P&L where there
-/// is one. One message per kind, so a language writes the whole label its own way.
-fn text(level: &AccountLevel, format: PriceFormat) -> String {
-    let price = format.format(level.price);
+/// is one. One message per kind, so a language writes the whole label its own way. `price` is the
+/// level's own, or where the pointer is holding it.
+fn text(level: &AccountLevel, price: f64, format: PriceFormat) -> String {
+    let price = format.format(price);
     match level.kind {
         LevelKind::Entry => match level.pnl {
             Some(pnl) if pnl.is_finite() => tr!(
@@ -87,8 +96,9 @@ fn quantity(qty: f64) -> String {
     }
 }
 
-/// Draws every level that is on the plot, line and label. What a picture of the chart shows too:
-/// the levels are the account's, not the user's, and a snapshot of the screen has them on it.
+/// Draws every level that is on the plot, line and label, and nothing else. What a picture of the
+/// chart shows: the levels are the account's, not the user's, and a snapshot of the screen has them
+/// on it.
 pub(in crate::ui) fn paint(
     painter: &Painter,
     plot: Rect,
@@ -97,15 +107,109 @@ pub(in crate::ui) fn paint(
     format: PriceFormat,
     palette: &Palette,
 ) {
+    draw(painter, plot, scale, levels, format, palette, None, None);
+}
+
+/// Draws the levels on the live chart and takes hold of the two a person may move: a position's
+/// stop loss and take profit. A line the pointer drags follows it, says the price it would land on,
+/// and is reported when it is let go. Nothing is written from here: the workspace asks the
+/// exchange, and until it answers the line stays where it was dropped.
+#[allow(clippy::too_many_arguments)]
+pub(in crate::ui) fn show(
+    ui: &mut Ui,
+    chart: u64,
+    plot: Rect,
+    scale: &PriceScale,
+    format: PriceFormat,
+    tick: f64,
+    levels: &[AccountLevel],
+    palette: &Palette,
+    movable: bool,
+) -> Option<StopMoved> {
+    let mut dragged = None;
+    let mut released = None;
+    let mut held = None;
+    if movable {
+        for level in levels {
+            let Some(stop) = Stop::of(level) else {
+                continue;
+            };
+            let y = scale.y(level.price);
+            if !y.is_finite() || !plot.y_range().contains(y) {
+                continue;
+            }
+            let grab = level_drag::grab(
+                ui,
+                Id::new(("account-stop", chart, stop)),
+                plot,
+                y,
+                scale,
+                tick,
+                format,
+            );
+            if grab.active() {
+                held = Some(stop);
+            }
+            let moved = grab
+                .price
+                .filter(|price| *price != level.price)
+                .map(|price| StopMoved { stop, price });
+            if moved.is_some() {
+                dragged = moved;
+                if grab.released {
+                    released = moved;
+                }
+            }
+            // A screen reader hears the line as it is drawn, not as the pointer holds it.
+            let label = text(level, level.price, format);
+            grab.response
+                .widget_info(|| WidgetInfo::labeled(WidgetType::Other, ui.is_enabled(), &label));
+        }
+    }
+    draw(
+        ui.painter(),
+        plot,
+        scale,
+        levels,
+        format,
+        palette,
+        dragged,
+        held,
+    );
+    released
+}
+
+/// Every level that is on the plot, line and label. `dragged` is the stop the pointer holds, drawn
+/// where it is held and saying the price it lands on; `held` is that stop's line, drawn heavier so
+/// the one being taken is tellable from the ones merely read.
+#[allow(clippy::too_many_arguments)]
+fn draw(
+    painter: &Painter,
+    plot: Rect,
+    scale: &PriceScale,
+    levels: &[AccountLevel],
+    format: PriceFormat,
+    palette: &Palette,
+    dragged: Option<StopMoved>,
+    held: Option<Stop>,
+) {
     let clip = painter.with_clip_rect(plot);
     let mut labels: Vec<(f32, String, Color32)> = Vec::new();
     for level in levels {
-        let y = scale.y(level.price);
+        let stop = Stop::of(level);
+        let moving = dragged.filter(|moved| Some(moved.stop) == stop);
+        let price = moving.map_or(level.price, |moved| moved.price);
+        let y = scale.y(price);
         if !y.is_finite() || !plot.y_range().contains(y) {
             continue;
         }
         let tint = color(level, palette);
-        let stroke = Stroke::new(theme::pick_value(1.0, 1.25), tint.gamma_multiply(0.8));
+        let grabbed = held.is_some() && held == stop;
+        let width = if grabbed { 1.75 } else { 1.0 };
+        let stroke = Stroke::new(
+            theme::pick_value(width, width + 0.25),
+            tint.gamma_multiply(0.8),
+        );
         let ends = [pos2(plot.left(), y), pos2(plot.right(), y)];
         if level.kind == LevelKind::Liquidation {
             clip.line_segment(ends, stroke);
@@ -117,7 +221,7 @@ pub(in crate::ui) fn paint(
                 LEVEL_DASH.1,
             ));
         }
-        labels.push((y, text(level, format), tint));
+        labels.push((y, text(level, price, format), tint));
     }
     paint_labels(&clip, plot, labels);
 }
@@ -149,6 +253,7 @@ fn paint_labels(painter: &Painter, plot: Rect, mut labels: Vec<(f32, String, Col
 mod tests {
     use super::*;
     use crate::service::market::account_levels::LevelSide;
+    use eframe::egui;
 
     fn level(kind: LevelKind, price: f64) -> AccountLevel {
         AccountLevel {
@@ -165,45 +270,232 @@ mod tests {
     #[test]
     fn every_kind_says_what_it_is_at_the_chart_s_price_format() {
         let format = PriceFormat::AUTO;
+        let said = |level: &AccountLevel| text(level, level.price, format);
+        assert_eq!(said(&level(LevelKind::Entry, 60_000.0)), "Entry 60,000");
         assert_eq!(
-            text(&level(LevelKind::Entry, 60_000.0), format),
-            "Entry 60,000"
-        );
-        assert_eq!(
-            text(
-                &AccountLevel {
-                    pnl: Some(500.25),
-                    ..level(LevelKind::Entry, 60_000.0)
-                },
-                format
-            ),
+            said(&AccountLevel {
+                pnl: Some(500.25),
+                ..level(LevelKind::Entry, 60_000.0)
+            }),
             "Entry 60,000 · +500.25"
         );
         assert_eq!(
-            text(&level(LevelKind::Liquidation, 55_000.0), format),
+            said(&level(LevelKind::Liquidation, 55_000.0)),
             "Liq. 55,000"
         );
+        assert_eq!(said(&level(LevelKind::StopLoss, 58_000.0)), "SL 58,000");
+        assert_eq!(said(&level(LevelKind::TakeProfit, 62_000.0)), "TP 62,000");
+        assert_eq!(said(&level(LevelKind::Trigger, 59_000.0)), "Stop 59,000");
         assert_eq!(
-            text(&level(LevelKind::StopLoss, 58_000.0), format),
-            "SL 58,000"
-        );
-        assert_eq!(
-            text(&level(LevelKind::TakeProfit, 62_000.0), format),
-            "TP 62,000"
-        );
-        assert_eq!(
-            text(&level(LevelKind::Trigger, 59_000.0), format),
-            "Stop 59,000"
-        );
-        assert_eq!(
-            text(
-                &AccountLevel {
-                    qty: 0.5,
-                    ..level(LevelKind::Limit, 60_500.0)
-                },
-                format
-            ),
+            said(&AccountLevel {
+                qty: 0.5,
+                ..level(LevelKind::Limit, 60_500.0)
+            }),
             "Limit 60,500 · 0.5 BTC"
+        );
+        // A level the pointer holds says the price it would land on, not the one it came from.
+        let held = level(LevelKind::StopLoss, 58_000.0);
+        assert_eq!(text(&held, 59_400.0, format), "SL 59,400");
+    }
+
+    /// The live chart with the account's lines, driven by the pointer: what one frame reports.
+    fn frame(
+        screen: &mut crate::ui::render_tests::Screen,
+        events: Vec<egui::Event>,
+        plot: Rect,
+        scale: &PriceScale,
+        levels: &[AccountLevel],
+        movable: bool,
+    ) -> Option<StopMoved> {
+        let mut moved = None;
+        screen.run(events, |ui| {
+            moved = show(
+                ui,
+                1,
+                plot,
+                scale,
+                PriceFormat::AUTO,
+                0.1,
+                levels,
+                &Palette::default(),
+                movable,
+            );
+        });
+        moved
+    }
+
+    fn pointer(at: egui::Pos2, pressed: bool) -> egui::Event {
+        egui::Event::PointerButton {
+            pos: at,
+            button: egui::PointerButton::Primary,
+            pressed,
+            modifiers: egui::Modifiers::NONE,
+        }
+    }
+
+    /// The chart the drag test works on: 54,000 at the bottom of the plot, 63,000 at the top.
+    fn chart() -> (Rect, PriceScale, Vec<AccountLevel>) {
+        let plot = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 400.0));
+        let scale = PriceScale::linear(54_000.0, 63_000.0, plot.top(), plot.bottom());
+        let levels = vec![
+            level(LevelKind::TakeProfit, 62_400.0),
+            level(LevelKind::Entry, 60_000.0),
+            level(LevelKind::StopLoss, 58_600.0),
+            level(LevelKind::Liquidation, 55_000.0),
+        ];
+        (plot, scale, levels)
+    }
+
+    #[test]
+    fn a_stop_follows_the_pointer_and_is_reported_when_it_is_let_go() {
+        let (plot, scale, levels) = chart();
+        let mut screen = crate::ui::render_tests::Screen::new(vec2(700.0, 500.0));
+        let at = pos2(300.0, scale.y(58_600.0));
+        let dropped = at.y + 40.0;
+
+        frame(
+            &mut screen,
+            vec![egui::Event::PointerMoved(at)],
+            plot,
+            &scale,
+            &levels,
+            true,
+        );
+        // Nothing is reported while the pointer is down and moving: only letting go is a level.
+        assert_eq!(
+            frame(
+                &mut screen,
+                vec![pointer(at, true)],
+                plot,
+                &scale,
+                &levels,
+                true
+            ),
+            None
+        );
+        for step in 1..=4 {
+            let y = at.y + (dropped - at.y) * step as f32 / 4.0;
+            assert_eq!(
+                frame(
+                    &mut screen,
+                    vec![egui::Event::PointerMoved(pos2(at.x, y))],
+                    plot,
+                    &scale,
+                    &levels,
+                    true,
+                ),
+                None,
+                "a line still held is not a change"
+            );
+        }
+        let moved = frame(
+            &mut screen,
+            vec![pointer(pos2(at.x, dropped), false)],
+            plot,
+            &scale,
+            &levels,
+            true,
+        )
+        .expect("the stop let go on a new price is reported");
+        assert_eq!(moved.stop, Stop::StopLoss);
+        // It lands on the market's tick, where the pointer let go.
+        let expected = (scale.price(dropped) / 0.1).round() * 0.1;
+        assert!(
+            (moved.price - expected).abs() < 0.05,
+            "{moved:?} {expected}"
+        );
+        assert!(moved.price < 58_600.0, "the line went down: {moved:?}");
+    }
+
+    #[test]
+    fn what_is_not_the_position_s_own_stop_is_not_grabbed() {
+        let (plot, scale, levels) = chart();
+        for price in [60_000.0, 55_000.0] {
+            let mut screen = crate::ui::render_tests::Screen::new(vec2(700.0, 500.0));
+            let at = pos2(300.0, scale.y(price));
+            frame(
+                &mut screen,
+                vec![egui::Event::PointerMoved(at)],
+                plot,
+                &scale,
+                &levels,
+                true,
+            );
+            frame(
+                &mut screen,
+                vec![pointer(at, true)],
+                plot,
+                &scale,
+                &levels,
+                true,
+            );
+            for step in 1..=4 {
+                frame(
+                    &mut screen,
+                    vec![egui::Event::PointerMoved(pos2(
+                        at.x,
+                        at.y + 10.0 * step as f32,
+                    ))],
+                    plot,
+                    &scale,
+                    &levels,
+                    true,
+                );
+            }
+            assert_eq!(
+                frame(
+                    &mut screen,
+                    vec![pointer(pos2(at.x, at.y + 40.0), false)],
+                    plot,
+                    &scale,
+                    &levels,
+                    true,
+                ),
+                None,
+                "{price} is read, never moved"
+            );
+        }
+    }
+
+    #[test]
+    fn a_key_that_may_not_trade_draws_the_lines_and_moves_none() {
+        let (plot, scale, levels) = chart();
+        let mut screen = crate::ui::render_tests::Screen::new(vec2(700.0, 500.0));
+        let at = pos2(300.0, scale.y(58_600.0));
+        frame(
+            &mut screen,
+            vec![egui::Event::PointerMoved(at)],
+            plot,
+            &scale,
+            &levels,
+            false,
+        );
+        frame(
+            &mut screen,
+            vec![pointer(at, true)],
+            plot,
+            &scale,
+            &levels,
+            false,
+        );
+        frame(
+            &mut screen,
+            vec![egui::Event::PointerMoved(pos2(at.x, at.y + 20.0))],
+            plot,
+            &scale,
+            &levels,
+            false,
+        );
+        assert_eq!(
+            frame(
+                &mut screen,
+                vec![pointer(pos2(at.x, at.y + 40.0), false)],
+                plot,
+                &scale,
+                &levels,
+                false,
+            ),
+            None
         );
     }
 

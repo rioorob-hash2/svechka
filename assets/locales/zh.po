@@ -21851,3 +21851,15 @@ msgstr "跟随账户"
 #: src/service/market/bybit_trading.rs
 msgid "The leverage is a number from 1 to 100."
 msgstr "杠杆是 1 到 100 的数字。"
+
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the stop was not moved."
+msgstr "上一个请求尚未返回：止损止盈未移动。"
+
+#: src/workspace/trading.rs
+msgid "The position's stops are set."
+msgstr "持仓的止损和止盈已设置。"
+
+#: src/workspace/trading.rs
+msgid "The position's stops were not changed: {error}"
+msgstr "持仓的止损和止盈未更改：{error}"

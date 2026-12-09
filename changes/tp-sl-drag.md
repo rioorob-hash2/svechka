@@ -1,0 +1,1 @@
+new: The take profit and stop loss of an open position can be dragged on the chart: the line lands on the market's price step, and letting go sends both numbers to Bybit at once, so the one that is not moving stays as it is. The line stays where it was dropped until the exchange answers, and comes back with the reason in the order panel if it refuses.

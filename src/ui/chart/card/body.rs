@@ -27,6 +27,7 @@ pub(super) struct OverlayResults {
     pub alert_menu: Option<lines::LineMenu>,
     pub alert_moves: Vec<lines::AlertMove>,
     pub ticket_moves: Vec<ticket_levels::Moved>,
+    pub account_moves: Vec<crate::service::market::account_levels::StopMoved>,
     pub alert_toggled: Vec<crate::model::alert::AlertId>,
     pub alert_deleted: Vec<crate::model::alert::AlertId>,
     pub paper: (Vec<PaperOverlayAction>, Option<MarkerMenu>),
@@ -268,6 +269,7 @@ impl ChartCard {
             alert_menu,
             alert_moves,
             ticket_moves,
+            account_moves,
             alert_toggled,
             alert_deleted,
             paper,
@@ -283,6 +285,7 @@ impl ChartCard {
         }
         self.alert_moves.extend(alert_moves);
         self.ticket_moves.extend(ticket_moves);
+        self.account_moves.extend(account_moves);
         for id in alert_toggled {
             if !self.alert_open.remove(&id) {
                 self.alert_open.insert(id);
@@ -522,6 +525,7 @@ impl ChartCard {
             alert_menu: None,
             alert_moves: Vec::new(),
             ticket_moves: Vec::new(),
+            account_moves: Vec::new(),
             alert_toggled: Vec::new(),
             alert_deleted: Vec::new(),
             paper: (Vec::new(), None),
@@ -551,6 +555,7 @@ impl ChartCard {
             alert_menu,
             alert_moves,
             ticket_moves,
+            account_moves,
             alert_toggled,
             alert_deleted,
             paper,
@@ -574,6 +579,7 @@ impl ChartCard {
                 alert_menu,
                 alert_moves,
                 ticket_moves,
+                account_moves,
                 alert_toggled,
                 alert_deleted,
                 paper,

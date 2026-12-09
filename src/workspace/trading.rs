@@ -6,7 +6,7 @@
 use super::ChartWorkspace;
 use crate::model::PriceFormat;
 use crate::service::market::account_levels::venue_symbol;
-use crate::service::market::bybit_trading::BybitTrader;
+use crate::service::market::bybit_trading::{BybitTrader, TradingStop};
 use crate::service::market::instruments::{self, TradingRules};
 use crate::service::market::venue_account::{
     self, AccountSnapshot, NETWORK_SETTING, Network, VENUE_SETTING, Venue,
@@ -25,11 +25,14 @@ const REFRESH: Duration = Duration::from_secs(15);
 pub(super) struct TradePane {
     visible: bool,
     state: TileState,
-    /// The account, the rules and the order in flight, one at a time so two presses cannot race.
+    /// The account, the rules and the writes in flight, one at a time so two presses cannot race.
     account: Option<Pending<Result<AccountSnapshot, String>>>,
     rules: Option<Pending<Result<TradingRules, String>>>,
     rules_for: Option<(String, Network)>,
     order: Option<Pending<Result<String, String>>>,
+    /// The position's take profit and stop loss being set: from the panel's fields, or a line
+    /// dropped on a chart. Both numbers went in one request.
+    stops: Option<Pending<Result<(), String>>>,
     snapshot: Option<AccountSnapshot>,
     rules_value: TradingRules,
     message: Option<(String, bool)>,
@@ -90,13 +93,23 @@ impl TradePane {
     /// Whether something is under way. A pending job is one that is held at all: it ends when it is
     /// polled, not by being asked whether it still runs.
     fn busy(&self) -> bool {
-        self.order.is_some() || self.account.is_some() || self.rules.is_some()
+        self.writing() || self.account.is_some() || self.rules.is_some()
+    }
+
+    /// Whether a write is on its way to the exchange: an order, or a change to a position's stops.
+    pub(super) fn writing(&self) -> bool {
+        self.order.is_some() || self.stops.is_some()
+    }
+
+    /// Says in the panel why what was asked for did not happen.
+    pub(super) fn refuse(&mut self, text: String) {
+        self.message = Some((text, true));
     }
 }
 
 impl ChartWorkspace {
     /// The settings the tile acts on: the exchange and the network the account page chose.
-    fn tile_venue(&self) -> (Venue, Network) {
+    pub(super) fn tile_venue(&self) -> (Venue, Network) {
         let venue = self
             .store
             .lock()
@@ -360,21 +373,35 @@ impl ChartWorkspace {
     /// Sets the position's own take profit and stop loss: the two numbers the exchange keeps for a
     /// position, changed on the position itself rather than on an order.
     fn set_tile_stops(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
-        let Some(symbol) = symbol.map(str::to_owned) else {
+        let Some(symbol) = symbol else {
             self.trade_tile.message = Some((
                 crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
                 true,
             ));
             return;
         };
-        let take_profit = typed_money(&self.trade_tile.state.position_take_profit);
-        let stop_loss = typed_money(&self.trade_tile.state.position_stop_loss);
+        let stop = TradingStop {
+            symbol: symbol.to_owned(),
+            take_profit: typed_money(&self.trade_tile.state.position_take_profit),
+            stop_loss: typed_money(&self.trade_tile.state.position_stop_loss),
+        };
+        self.set_position_stops(ctx, network, stop);
+    }
+
+    /// Sends a position's two stops as one request: the exchange clears a level a request leaves
+    /// out, so both always go, and the one that is not moving goes as the exchange has it. The
+    /// account is read again after an answer, so the lines on the charts are the exchange's own.
+    pub(super) fn set_position_stops(
+        &mut self,
+        ctx: &egui::Context,
+        network: Network,
+        stop: TradingStop,
+    ) {
         let ctx = ctx.clone();
         self.trade_tile.message = None;
-        self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
+        self.trade_tile.stops = Some(work_queue::start(Some(&ctx), move || {
             BybitTrader::from_saved(network)
-                .and_then(|trader| trader.set_trading_stop(&symbol, take_profit, stop_loss))
-                .map(|()| String::new())
+                .and_then(|trader| trader.set_trading_stop(&stop))
                 .map_err(|error| error.to_string())
         }));
         self.trade_tile.read_at = None;
@@ -532,6 +559,38 @@ impl ChartWorkspace {
 
     /// The answer of the check or the send, once.
     pub(super) fn tick_trade_tile(&mut self) {
+        if let Some(answer) = self
+            .trade_tile
+            .stops
+            .as_mut()
+            .and_then(|pending| pending.poll())
+        {
+            self.trade_tile.stops = None;
+            self.trade_tile.read_at = None;
+            self.trade_tile.message = Some(match &answer {
+                Ok(()) => {
+                    // The exchange has the new numbers: read them back rather than keep the ones
+                    // the chart was told while the request was flying.
+                    self.bybit.refresh();
+                    (
+                        crate::i18n::tr!("The position's stops are set.").to_owned(),
+                        false,
+                    )
+                }
+                Err(error) => {
+                    // The line on the chart goes back to what the account last said.
+                    self.bybit.drop_hold();
+                    (
+                        crate::i18n::tr!(
+                            "The position's stops were not changed: {error}",
+                            error = error
+                        )
+                        .to_owned(),
+                        true,
+                    )
+                }
+            });
+        }
         if let Some(answer) = self
             .trade_tile
             .order

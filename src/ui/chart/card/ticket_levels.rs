@@ -10,35 +10,20 @@
 //! drags, and a drag lands on the instrument's tick and on the places the chart can write.
 
 use super::PriceScale;
+use super::level_drag;
 use crate::i18n::tr;
 use crate::model::PriceFormat;
 use crate::ui::theme;
 pub(crate) use crate::ui::trading::{
     ProtectionLevel as Level, ProtectionMove as Moved, TicketLevels,
 };
-use eframe::egui::{
-    self, Color32, CursorIcon, Id, Rect, Response, Sense, Shape, Stroke, Ui, pos2, vec2,
-};
+use eframe::egui::{self, Color32, Id, Rect, Shape, Stroke, Ui, pos2, vec2};
 
 /// The plate's type and padding: the same as the account's levels, so the two read as one family.
 const LABEL_SIZE: f32 = 10.0;
 const LABEL_PAD: egui::Vec2 = egui::Vec2::new(5.0, 2.0);
 const LABEL_RADIUS: f32 = 3.0;
 const LABEL_MARGIN: f32 = 6.0;
-/// How far from a line the pointer still grabs it. A line is a hairline; a finger is not.
-const GRAB: f32 = 6.0;
-
-/// `price` on `tick` and on the chart's own places, or `None` when the result is not a price an
-/// order can carry: the same judgement a dropped alert level gets.
-fn snap(price: f64, tick: f64, format: PriceFormat) -> Option<f64> {
-    let stepped = if tick > 0.0 {
-        (price / tick).round() * tick
-    } else {
-        price
-    };
-    let written = format.plain(stepped).parse::<f64>().ok()?;
-    (written > 0.0).then_some(written)
-}
 
 /// A take profit is the chart's gain colour and a stop its loss colour, as the account's own
 /// levels are drawn.
@@ -75,32 +60,23 @@ pub(in crate::ui) fn show(
         if !y.is_finite() || !plot.y_range().contains(y) {
             continue;
         }
-        let grabbed = plot.contains(pos2(plot.center().x, y));
-        let hit = Rect::from_min_max(pos2(plot.left(), y - GRAB), pos2(plot.right(), y + GRAB));
-        let response: Response = ui.interact(
-            hit,
+        let grab = level_drag::grab(
+            ui,
             Id::new(("ticket-level", chart, level.short())),
-            if grabbed {
-                Sense::click_and_drag()
-            } else {
-                Sense::hover()
-            },
+            plot,
+            y,
+            scale,
+            tick,
+            format,
         );
-        if response.hovered() || response.dragged() {
-            ui.ctx().set_cursor_icon(CursorIcon::ResizeVertical);
-        }
-        if response.dragged()
-            && let Some(pointer) = ui.ctx().pointer_latest_pos()
-            && let Some(snapped) = snap(scale.price(pointer.y), tick, format)
-            && snapped != price
-        {
+        if let Some(dropped) = grab.price.filter(|dropped| *dropped != price) {
             moved.push(Moved {
                 level,
-                price: snapped,
+                price: dropped,
             });
         }
         let tint = color(level);
-        let active = response.hovered() || response.dragged();
+        let active = grab.active();
         let width = if active { 1.75 } else { 1.0 };
         painter.line_segment(
             [pos2(plot.left(), y), pos2(plot.right(), y)],
@@ -138,7 +114,7 @@ pub(in crate::ui) fn show(
                 1.0,
             ));
         }
-        response.widget_info(|| {
+        grab.response.widget_info(|| {
             egui::WidgetInfo::labeled(egui::WidgetType::Other, ui.is_enabled(), &label)
         });
     }
@@ -148,15 +124,6 @@ pub(in crate::ui) fn show(
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_price_lands_on_the_tick_and_on_the_places_the_chart_writes() {
-        let format = PriceFormat::AUTO;
-        assert_eq!(snap(58_273.7, 0.1, format), Some(58_273.7));
-        assert_eq!(snap(58_273.74, 1.0, format), Some(58_274.0));
-        assert_eq!(snap(-5.0, 1.0, format), None);
-        assert_eq!(snap(0.0, 1.0, format), None);
-    }
 
     #[test]
     fn a_plate_says_which_level_it_is_and_where() {

@@ -23,6 +23,7 @@ use crate::model::chart::template::ApplyScope;
 use crate::model::overlay::{Move, OverlayCommand};
 use crate::model::paper::{PaperOrderSide, PaperOrderType};
 use crate::model::session_stats;
+use crate::service::market::account_levels::StopMoved as AccountMove;
 use crate::ui::ContextRequest;
 use crate::ui::chart::context_menu::{self, MenuState, Outcome};
 use crate::ui::chart::object_tree::{self as tree_view, TreeAction, TreeState};
@@ -354,6 +355,7 @@ impl ChartWorkspace {
     ) -> Vec<WorkspaceAction> {
         let mut actions = self.apply_alert_moves();
         self.apply_ticket_moves();
+        self.apply_account_moves(ctx);
         self.apply_scale_requests();
         if let Some(mut open) = self.context.menu.take() {
             match self.context_facts(ctx, &open.context, &open.templates) {
@@ -876,6 +878,13 @@ impl ChartWorkspace {
                 .chart
                 .set_account_levels(self.bybit.levels(chart.source, &chart.symbol));
             chart.chart.set_account_palette(self.bybit.palette());
+            // The position's two stops are lines the pointer may move when the key on file has the
+            // right to trade: the tick a drop lands on is the chart's own. A replay rewinds the
+            // market past the price the exchange would judge the drop against, so nothing moves.
+            chart.chart.set_account_stops_movable(
+                Self::paper_instrument(chart).tick_size,
+                !replaying && self.bybit.may_move_stops(chart.source, &chart.symbol),
+            );
             chart.chart.set_ticket_levels(
                 if focused == Some(chart.id) {
                     ticket
@@ -911,6 +920,46 @@ impl ChartWorkspace {
             .collect();
         for line in moved {
             self.trade_tile.set_ticket_level(line.level, line.price);
+        }
+    }
+
+    /// Turns the position's stops dropped on new prices into requests to the exchange. Nothing is
+    /// sent while the pointer is still holding a line: only letting go counts. The line stays where
+    /// it was dropped until the account is read after the answer, and goes back if the exchange
+    /// refused.
+    fn apply_account_moves(&mut self, ctx: &Context) {
+        let moved: Vec<(crate::model::DataSource, String, AccountMove)> = self
+            .charts
+            .iter_mut()
+            .flat_map(|chart| {
+                let (source, symbol) = (chart.source, chart.symbol.clone());
+                chart
+                    .chart
+                    .take_account_moves()
+                    .into_iter()
+                    .map(move |moved| (source, symbol.clone(), moved))
+            })
+            .collect();
+        if moved.is_empty() {
+            return;
+        }
+        let (_, network) = self.tile_venue();
+        for (source, symbol, moved) in moved {
+            if self.trade_tile.writing() {
+                self.trade_tile.refuse(
+                    tr!("A request is still on its way: the stop was not moved.").to_owned(),
+                );
+                break;
+            }
+            // A market that holds no single position has no stop this request could name.
+            let Some(stop) = self
+                .bybit
+                .stop_request(source, &symbol, moved.stop, moved.price)
+            else {
+                continue;
+            };
+            self.bybit.hold_stop(&stop.symbol, moved.stop, moved.price);
+            self.set_position_stops(ctx, network, stop);
         }
     }
 

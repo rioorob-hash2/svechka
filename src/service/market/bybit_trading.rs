@@ -1,4 +1,5 @@
-//! Bybit orders, sent from this app: one request to place one, one to cancel it, and nothing else.
+//! Bybit, written from this app: an order placed or cancelled, a market's leverage, and the stop
+//! loss and take profit a position carries. Nothing else writes to an exchange.
 //!
 //! This is the only place in Svechka that writes to an exchange. It is deliberately small: a
 //! request is checked against the key's own permissions before a byte is sent, the body is the
@@ -138,6 +139,68 @@ impl TradeRequest {
         }
         body.to_string()
     }
+}
+
+/// The two numbers a position's protection is made of, as one request. Bybit keeps them on the
+/// position and reads them together: a level left out of the request is a level the exchange
+/// clears, so both always go, and the one that is not moving goes as the exchange has it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct TradingStop {
+    pub symbol: String,
+    pub take_profit: f64,
+    pub stop_loss: f64,
+}
+
+impl TradingStop {
+    /// The same two numbers with one of them moved.
+    pub fn moved(mut self, stop: crate::service::market::account_levels::Stop, price: f64) -> Self {
+        match stop {
+            crate::service::market::account_levels::Stop::TakeProfit => self.take_profit = price,
+            crate::service::market::account_levels::Stop::StopLoss => self.stop_loss = price,
+        }
+        self
+    }
+
+    /// Whether this key may move these stops at all. Pure: it reads no network and sends nothing.
+    pub fn validate(&self, key: &ApiKeyInfo) -> Result<(), AccountError> {
+        trading_key(key)?;
+        if self.symbol.trim().is_empty() {
+            return Err(AccountError::Refused(
+                tr!("Choose the market this order is for.").to_owned(),
+            ));
+        }
+        if !(self.take_profit.is_finite() && self.take_profit >= 0.0)
+            || !(self.stop_loss.is_finite() && self.stop_loss >= 0.0)
+        {
+            return Err(AccountError::Refused(
+                tr!("A trigger, a take profit and a stop cannot be negative.").to_owned(),
+            ));
+        }
+        if self.take_profit == 0.0 && self.stop_loss == 0.0 {
+            return Err(AccountError::Refused(
+                tr!("A take profit and a stop loss cannot both be empty.").to_owned(),
+            ));
+        }
+        Ok(())
+    }
+
+    /// The JSON body Bybit signs and reads, exactly as it is sent: both levels, as the strings it
+    /// takes, and zero for a level the position does not carry.
+    pub fn body(&self) -> String {
+        json!({
+            "category": CATEGORY,
+            "symbol": self.symbol.trim(),
+            "takeProfit": number(self.take_profit),
+            "stopLoss": number(self.stop_loss),
+        })
+        .to_string()
+    }
+}
+
+/// Whether this key may move money at all, as far as the exchange's own description of it says:
+/// what a chart checks before it offers to drag a position's stop.
+pub fn may_trade(key: &ApiKeyInfo) -> bool {
+    trading_key(key).is_ok()
 }
 
 /// Whether this key may move money at all: it must carry the trading permission, and it must not
@@ -292,39 +355,10 @@ impl BybitTrader {
     /// Sets the take profit and stop loss of an open position; zero clears that level, which is
     /// how Bybit documents it. The key's permissions are checked first, as for an order: these two
     /// numbers move money when the market reaches them.
-    pub fn set_trading_stop(
-        &self,
-        symbol: &str,
-        take_profit: f64,
-        stop_loss: f64,
-    ) -> Result<(), AccountError> {
+    pub fn set_trading_stop(&self, stop: &TradingStop) -> Result<(), AccountError> {
         let key = self.account().api_key_info()?;
-        trading_key(&key)?;
-        if symbol.trim().is_empty() {
-            return Err(AccountError::Refused(
-                tr!("Choose the market this order is for.").to_owned(),
-            ));
-        }
-        if !(take_profit.is_finite() && take_profit >= 0.0)
-            || !(stop_loss.is_finite() && stop_loss >= 0.0)
-        {
-            return Err(AccountError::Refused(
-                tr!("A trigger, a take profit and a stop cannot be negative.").to_owned(),
-            ));
-        }
-        if take_profit == 0.0 && stop_loss == 0.0 {
-            return Err(AccountError::Refused(
-                tr!("A take profit and a stop loss cannot both be empty.").to_owned(),
-            ));
-        }
-        let body = json!({
-            "category": CATEGORY,
-            "symbol": symbol.trim(),
-            "takeProfit": number(take_profit),
-            "stopLoss": number(stop_loss),
-        })
-        .to_string();
-        let answer = self.post(TRADING_STOP_PATH, &body)?;
+        stop.validate(&key)?;
+        let answer = self.post(TRADING_STOP_PATH, &stop.body())?;
         result_of(&answer)?;
         Ok(())
     }
@@ -577,6 +611,78 @@ mod tests {
         assert_eq!(body["takeProfit"], json!("62000"));
         assert_eq!(body["stopLoss"], json!("58000"));
         assert_eq!(body["reduceOnly"], json!(true));
+    }
+
+    #[test]
+    fn a_position_s_stop_request_carries_both_numbers_whichever_one_moved() {
+        use crate::service::market::account_levels::Stop;
+        let held = TradingStop {
+            symbol: " BTCUSDT ".to_owned(),
+            take_profit: 62_000.0,
+            stop_loss: 58_000.0,
+        };
+        // A stop is dropped on a new price: the target goes as the exchange has it, so the exchange
+        // cannot read the request as "clear it".
+        let moved = held.clone().moved(Stop::StopLoss, 59_400.0);
+        assert_eq!(moved.take_profit, 62_000.0);
+        assert_eq!(moved.stop_loss, 59_400.0);
+        let body: Value = serde_json::from_str(&moved.body()).expect("json");
+        assert_eq!(
+            body,
+            json!({
+                "category": "linear",
+                "symbol": "BTCUSDT",
+                "takeProfit": "62000",
+                "stopLoss": "59400",
+            })
+        );
+        // The other way round, and a level the position does not carry is zero, not dropped.
+        let take = held
+            .clone()
+            .moved(Stop::TakeProfit, 63_000.5)
+            .moved(Stop::StopLoss, 0.0);
+        let body: Value = serde_json::from_str(&take.body()).expect("json");
+        assert_eq!(body["takeProfit"], json!("63000.5"));
+        assert_eq!(body["stopLoss"], json!("0"));
+        assert!(body.get("price").is_none(), "a stop is not priced");
+
+        // What the exchange would refuse never leaves the machine.
+        let trading = key(&["ContractTrade"]);
+        assert_eq!(held.validate(&trading), Ok(()));
+        for broken in [
+            TradingStop {
+                symbol: " ".to_owned(),
+                ..held.clone()
+            },
+            TradingStop {
+                take_profit: -1.0,
+                ..held.clone()
+            },
+            TradingStop {
+                stop_loss: f64::NAN,
+                ..held.clone()
+            },
+            TradingStop {
+                take_profit: 0.0,
+                stop_loss: 0.0,
+                ..held.clone()
+            },
+        ] {
+            assert!(
+                broken.validate(&trading).is_err(),
+                "{broken:?} was accepted"
+            );
+        }
+        // A key that may only read, or one that can withdraw, moves no stop.
+        assert!(!may_trade(&key(&["Spot"])));
+        assert!(!may_trade(&key(&["ContractTrade", WITHDRAW_PERMISSION])));
+        assert!(may_trade(&trading));
+        assert!(
+            held.validate(&key(&["Spot"]))
+                .unwrap_err()
+                .to_string()
+                .contains("may not trade")
+        );
     }
 
     #[test]

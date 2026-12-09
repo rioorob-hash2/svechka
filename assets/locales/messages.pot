@@ -444,6 +444,10 @@ msgstr ""
 msgid "A replay started, so the live order was closed unsent."
 msgstr ""
 
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the stop was not moved."
+msgstr ""
+
 #: src/ui/drawing/properties/fib_pages.rs
 msgid "A second background, behind the other set of levels."
 msgstr ""
@@ -17625,6 +17629,14 @@ msgstr ""
 
 #: src/host/portfolio/card.rs
 msgid "The portfolio database is unavailable."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The position's stops are set."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The position's stops were not changed: {error}"
 msgstr ""
 
 #: src/pine_studio/drawer/logs/mod.rs
