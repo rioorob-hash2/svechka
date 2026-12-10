@@ -22101,3 +22101,7 @@ msgstr "交易所在五秒内没有显示持仓"
 #: src/service/market/deal_plan.rs
 msgid "Each take needs its distance from the entry."
 msgstr "每个止盈都需要离入场价的距离。"
+
+#: src/ui/trading/plan.rs
+msgid "price"
+msgstr "价格"

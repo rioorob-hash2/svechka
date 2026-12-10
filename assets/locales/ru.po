@@ -24080,3 +24080,7 @@ msgstr "биржа не показала позицию за пять секун
 #: src/service/market/deal_plan.rs
 msgid "Each take needs its distance from the entry."
 msgstr "Каждому тейку нужна его дистанция от входа."
+
+#: src/ui/trading/plan.rs
+msgid "price"
+msgstr "цена"

@@ -20990,6 +20990,10 @@ msgstr ""
 msgid "partial"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "price"
+msgstr ""
+
 #: src/model/session_stats/mod.rs
 msgid "prior day down"
 msgstr ""

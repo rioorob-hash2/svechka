@@ -18,6 +18,32 @@ use eframe::egui;
 /// The width of a field that holds a percent: "0.5" and "%" beside it, never a price.
 const PERCENT_FIELD_WIDTH: f32 = 64.0;
 
+/// The width of a rung's percent fields. A distance is one or two digits and a share is a percent of
+/// the position: fields wider than that only push the price and the cross off the row.
+const VALUE_FIELD_WIDTH: f32 = 68.0;
+
+/// The width of the stop's price field: six digits and the decimals the tick asks for.
+const PRICE_FIELD_WIDTH: f32 = 104.0;
+
+/// The price a person typed as a stop, as a percentage of the entry on the stop's own side. `None`
+/// when the text is not a number, or a price on the profit side, which is no stop at all. The
+/// thousands separators this app prints are taken out, so a price may be pasted as it was read.
+fn percent_of(side: Side, entry: f64, typed: &str) -> Option<f64> {
+    if !(entry > 0.0) {
+        return None;
+    }
+    let text: String = typed
+        .chars()
+        .filter(|glyph| !matches!(glyph, ' ' | ',' | '\u{a0}'))
+        .collect();
+    let price = text.parse::<f64>().ok().filter(|price| price.is_finite())?;
+    let percent = match side {
+        Side::Buy => (entry - price) / entry * 100.0,
+        Side::Sell => (price - entry) / entry * 100.0,
+    };
+    (percent > 0.0).then_some(percent)
+}
+
 /// The setting the plan is kept in between launches: local to this Mac, like the ticket's other
 /// choices, because a plan is how one person trades and not a thing to sync.
 pub const PLAN_SETTING: &str = "bybit.dealPlan";
@@ -177,20 +203,34 @@ impl PlanState {
         }
     }
 
-    /// A rung was added, with the share the plan has left.
+    /// A rung was added, and the position is split between all of them evenly: two takes take half
+    /// each, three a third and the remainder on the last. The ladder is a ladder of equal steps
+    /// until a person types something else, which is the way a trade is thought about before it is
+    /// sent.
     fn add_row(&mut self) {
         if self.rows.len() >= MAX_RUNGS {
             return;
         }
-        let left = self.plan().left_percent().max(0.0);
         self.rows.push(PlanRow {
             target: String::new(),
-            share: if left > 0.0 {
-                format!("{left:.0}")
-            } else {
-                String::new()
-            },
+            share: String::new(),
         });
+        self.split_evenly();
+    }
+
+    /// The position, taken off in equal parts by every rung the plan has. The last rung carries
+    /// what the whole percent leaves, so the shares always add up to a hundred.
+    fn split_evenly(&mut self) {
+        let count = self.rows.len().max(1);
+        let base = (100.0 / count as f64).floor();
+        for (index, row) in self.rows.iter_mut().enumerate() {
+            let share = if index + 1 == count {
+                100.0 - base * (count - 1) as f64
+            } else {
+                base
+            };
+            row.share = format!("{share:.0}");
+        }
     }
 }
 
@@ -275,6 +315,25 @@ pub fn block(
             kit::REGULAR,
             theme::text_tertiary(),
         ));
+        // The stop as a price: the same level, typed the way the exchange thinks. It always shows
+        // what the percentage comes to at this entry; a price typed into it is what sets the
+        // percentage, so a person who knows the level can give it and not do the arithmetic.
+        let stop_price = priced.stop.map(|stop| format.format(stop));
+        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            let mut typed = stop_price.clone().unwrap_or_default();
+            let field = kit::inline_field(
+                ui,
+                "plan-stop-price",
+                tr!("price"),
+                &mut typed,
+                PRICE_FIELD_WIDTH,
+            );
+            if field.changed()
+                && let Some(percent) = percent_of(side, entry, &typed)
+            {
+                state.stop = format!("{percent:.2}");
+            }
+        });
     });
 
     // The rungs: as many as the person wants, each with its own distance and its own share.
@@ -322,7 +381,9 @@ pub fn block(
             .size()
             .x;
             let fields = ui.available_width() - close - label - price_width - 5.0 * 6.0;
-            let width = (fields / 2.0).max(MIN_FIELD_WIDTH);
+            // A percent is one or two digits: the fields take what that needs and the price and
+            // the cross sit at the row's own end, where the eye looks for them.
+            let width = (fields / 2.0).clamp(MIN_FIELD_WIDTH, VALUE_FIELD_WIDTH);
             kit::inline_field(
                 ui,
                 format!("plan-target-{index}"),
@@ -337,25 +398,31 @@ pub fn block(
                 &mut row.share,
                 width,
             );
-            if let Some(price) = price {
-                ui.label(kit::text(
-                    format.format(price),
-                    kit::size::CAPTION + 0.5,
-                    kit::REGULAR,
-                    theme::UP,
-                ));
-            }
-            if row_count > 1 {
-                let response = kit::push_button(ui, Some(Icon::Xmark), "", true);
-                if response.on_hover_text(tr!("Remove this take")).clicked() {
-                    removed = Some(index);
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.spacing_mut().item_spacing.x = 6.0;
+                if row_count > 1 {
+                    let response = kit::push_button(ui, Some(Icon::Xmark), "", true);
+                    if response.on_hover_text(tr!("Remove this take")).clicked() {
+                        removed = Some(index);
+                    }
                 }
-            }
+                if let Some(price) = price {
+                    ui.label(kit::text(
+                        format.format(price),
+                        kit::size::CAPTION + 0.5,
+                        kit::REGULAR,
+                        theme::UP,
+                    ));
+                }
+            });
         });
     }
     if let Some(index) = removed {
         state.rows.remove(index);
         state.trail_rung = state.trail_rung.min(state.rows.len().saturating_sub(1));
+        // The remaining takes share the position evenly again: a rung taken out of three leaves
+        // two halves, not two thirds and a sliver with no target.
+        state.split_evenly();
     }
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
@@ -621,8 +688,44 @@ mod tests {
         assert_eq!(state.plan().rungs.len(), 3);
     }
 
-    /// The press is offered only for a plan that can be sent and a ticket that may send it: the
-    /// drawn picture below is the same block, so what a person sees is what this test checks.
+    /// The ladder divides the position evenly as it grows and shrinks: two takes half each, three a
+    /// third and the remainder on the last, four a quarter each — and the shares always add up to a
+    /// hundred.
+    #[test]
+    fn the_position_is_split_between_the_takes_evenly() {
+        let mut state = PlanState::default();
+        let mut shares = |state: &PlanState| -> Vec<String> {
+            state.rows.iter().map(|row| row.share.clone()).collect()
+        };
+        // Three takes as the panel opens them: a third each, the remainder on the last.
+        state.split_evenly();
+        assert_eq!(shares(&state), vec!["33", "33", "34"]);
+        assert_eq!(state.plan().taken_percent(), 100.0);
+        state.add_row();
+        assert_eq!(shares(&state), vec!["25", "25", "25", "25"]);
+        state.add_row();
+        assert_eq!(shares(&state), vec!["20", "20", "20", "20", "20"]);
+        // A rung taken out shares the position between the ones that are left.
+        state.rows.remove(0);
+        state.split_evenly();
+        assert_eq!(shares(&state), vec!["25", "25", "25", "25"]);
+    }
+
+    /// A stop typed as a price is the same level as a percentage of the entry, on the stop's own
+    /// side: the exchange's numbers, with this app's thousands separators taken out.
+    #[test]
+    fn a_stop_typed_as_a_price_becomes_its_percentage() {
+        assert_eq!(percent_of(Side::Buy, 100_000.0, "97 000"), Some(3.0));
+        assert_eq!(percent_of(Side::Buy, 100_000.0, "97,000"), Some(3.0));
+        assert_eq!(percent_of(Side::Sell, 100_000.0, "103,000"), Some(3.0));
+        // The stop is always the other side of the entry from the takes.
+        assert_eq!(percent_of(Side::Buy, 100_000.0, "103,000"), None);
+        assert_eq!(percent_of(Side::Sell, 100_000.0, "97,000"), None);
+        // Text that is not a price is no stop either, and nothing divides by a zero entry.
+        assert_eq!(percent_of(Side::Buy, 100_000.0, "abc"), None);
+        assert_eq!(percent_of(Side::Buy, 0.0, "95,000"), None);
+    }
+
     #[test]
     fn the_button_is_on_only_for_a_plan_that_can_be_sent() {
         use crate::ui::render_tests::Screen;

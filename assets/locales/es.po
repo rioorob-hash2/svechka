@@ -22316,3 +22316,7 @@ msgstr "la bolsa no mostró la posición en cinco segundos"
 #: src/service/market/deal_plan.rs
 msgid "Each take needs its distance from the entry."
 msgstr "Cada toma necesita su distancia desde la entrada."
+
+#: src/ui/trading/plan.rs
+msgid "price"
+msgstr "precio"
