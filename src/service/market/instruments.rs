@@ -59,6 +59,12 @@ impl TradingRules {
         stepped(qty, self.qty_step)
     }
 
+    /// The size rounded *down* to the lot step: a share of something may not ask for more of it
+    /// than it holds, and rounding a share up does exactly that. Pure.
+    pub fn round_qty_down(&self, qty: f64) -> f64 {
+        stepped_down(qty, self.qty_step)
+    }
+
     /// Whether a size may be sent at all, at the rounded size the market would see. A bound of zero
     /// is a bound Bybit never sent, so unknown rules take any size: unknown is not forbidden.
     pub fn is_tradable_qty(&self, qty: f64) -> bool {
@@ -78,6 +84,20 @@ fn stepped(value: f64, step: f64) -> f64 {
         return value;
     }
     let multiple = (value / step).round() * step;
+    if !multiple.is_finite() {
+        return value;
+    }
+    trimmed(multiple, step)
+}
+
+/// `value` as the largest multiple of `step` that is not above it. The quotient carries a hair of
+/// error in binary — `0.003 / 0.001` is `2.9999999999999996` — so a whole step that is already there
+/// must not be floored away: the epsilon is far below any step and far above that error.
+fn stepped_down(value: f64, step: f64) -> f64 {
+    if !(step.is_finite() && step > 0.0) || !value.is_finite() {
+        return value;
+    }
+    let multiple = ((value / step) + 1e-9).floor() * step;
     if !multiple.is_finite() {
         return value;
     }
@@ -408,6 +428,25 @@ mod tests {
         assert_eq!(rules.round_qty(0.5), 0.5);
         // Small enough to round away entirely.
         assert_eq!(rules.round_qty(0.00049), 0.0);
+    }
+
+    /// A share of a holding may not ask for more of it than it holds: it is floored, and a step
+    /// that is already there is not floored away.
+    #[test]
+    fn a_share_rounds_down_to_the_lot_step() {
+        let rules = TradingRules {
+            qty_step: 0.001,
+            min_qty: 0.001,
+            max_qty: 100.0,
+            ..TradingRules::default()
+        };
+        assert_eq!(rules.round_qty_down(0.0034), 0.003);
+        assert_eq!(rules.round_qty_down(0.0033), 0.003);
+        assert_eq!(rules.round_qty_down(0.003), 0.003, "a whole step stays");
+        assert_eq!(rules.round_qty_down(0.0019999), 0.001);
+        assert_eq!(rules.round_qty_down(0.0009), 0.0);
+        // Unknown rules leave the number alone, as every other read of them does.
+        assert_eq!(TradingRules::default().round_qty_down(0.00049), 0.00049);
     }
 
     #[test]

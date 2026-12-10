@@ -390,6 +390,9 @@ pub fn parse_positions(body: &str) -> Result<Vec<Position>, AccountError> {
                 // under `/fapi/v1/openOrders`, which this reader does not ask for.
                 take_profit: 0.0,
                 stop_loss: 0.0,
+                // A trailing stop is a position's own setting on Binance too, and this reader does
+                // not ask for it: nothing is invented here.
+                trailing_stop: 0.0,
                 // `positionRisk` reports when the position last changed, not when it opened.
                 created_time: 0,
                 updated_time: raw.update_time,

@@ -223,6 +223,9 @@ pub struct Position {
     pub liq_price: f64,
     pub take_profit: f64,
     pub stop_loss: f64,
+    /// How far behind the price the exchange follows a trailing stop, in the market's quote coin;
+    /// zero when the position carries none. A distance, not a level: it moves with the market.
+    pub trailing_stop: f64,
     pub created_time: i64,
     pub updated_time: i64,
 }

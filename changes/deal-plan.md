@@ -1,0 +1,1 @@
+new: A trade plan under the order ticket opens a whole trade with one signed press: a stop typed as a percentage of the entry, a ladder of up to eight take profits with their own distance and share, and a trailing stop that starts at one of them — the entry, the stop and every take are sent in that order, and each step's answer is reported. The plan is kept between launches.

@@ -48,8 +48,16 @@ msgstr ""
 msgid "$1M and up"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "% behind"
+msgstr ""
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "% of account"
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "% of the entry"
 msgstr ""
 
 #: src/ui/paper/account_sheet.rs
@@ -428,6 +436,23 @@ msgid ""
 "A name is letters, digits and underscores, and does not start with a digit."
 msgstr ""
 
+#: src/service/market/deal_plan.rs
+msgid "A plan needs a size: fill the size in first."
+msgstr ""
+
+#: src/service/market/deal_plan.rs
+msgid "A plan needs a stop: that is what it is for."
+msgstr ""
+
+#: src/service/market/deal_plan.rs
+msgid "A plan needs at least one take."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "A plan opens a new trade: this market already holds a position."
+msgstr ""
+
 #: src/ui/portfolio/sheets.rs
 msgid "A portfolio with this name already exists."
 msgstr ""
@@ -494,12 +519,20 @@ msgstr ""
 msgid "A tag with the time on the time axis."
 msgstr ""
 
+#: src/service/market/deal_plan.rs
+msgid "A take is closer to the entry than the market's smallest price step."
+msgstr ""
+
 #: src/workspace/trading.rs
 msgid "A take needs its price and its share of the size."
 msgstr ""
 
 #: src/service/market/bybit_trading.rs
 msgid "A take profit and a stop loss cannot both be empty."
+msgstr ""
+
+#: src/service/market/deal_plan.rs
+msgid "A take's share is smaller than the smallest order the market takes."
 msgstr ""
 
 #: src/ui/risk/mod.rs
@@ -530,8 +563,16 @@ msgstr ""
 msgid "A trade appears here once a position is closed."
 msgstr ""
 
+#: src/service/market/bybit_trading.rs
+msgid "A trailing stop starts at a price only with its distance."
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid "A trailing stop that accelerates toward price."
+msgstr ""
+
+#: src/service/market/bybit_trading.rs
+msgid "A trailing stop's distance and price cannot be negative."
 msgstr ""
 
 #: src/service/market/bybit_trading.rs
@@ -814,6 +855,10 @@ msgstr ""
 msgid "Add a stock, crypto, or prediction-market item to follow it here."
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "Add a take"
+msgstr ""
+
 #: src/ui/portfolio/tab/bar.rs
 msgid "Add a transaction"
 msgstr ""
@@ -864,6 +909,10 @@ msgstr ""
 
 #: src/ui/chart/indicator_picker/mod.rs
 msgid "Add another copy"
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "Add another take to the ladder"
 msgstr ""
 
 #: src/ui/watchlist/sidebar/menus.rs
@@ -2761,6 +2810,7 @@ msgstr ""
 #: src/ui/settings/mcp/permissions_sheet.rs
 #: src/ui/settings/pine_studio/mod.rs
 #: src/ui/trading/mod.rs
+#: src/ui/trading/plan.rs
 #: src/ui/tradingview/choose/mod.rs
 #: src/ui/tradingview/result.rs
 #: src/ui/tradingview/welcome/mod.rs
@@ -5792,6 +5842,18 @@ msgid ""
 "is there after a restart. It is never synced."
 msgstr ""
 
+#: src/service/market/deal_plan.rs
+msgid "Each take is further from the entry than the one before it."
+msgstr ""
+
+#: src/service/market/deal_plan.rs
+msgid "Each take needs its distance from the entry."
+msgstr ""
+
+#: src/service/market/deal_plan.rs
+msgid "Each take needs its share of the position."
+msgstr ""
+
 #: src/pine_studio/drawer/trades.rs
 msgid "Each trade is listed here once the strategy closes it."
 msgstr ""
@@ -6191,6 +6253,10 @@ msgstr ""
 
 #: src/ui/chart/card/account_levels.rs
 msgid "Entry {price} · {pnl}"
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "Entry: {size} {symbol} at {price}."
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
@@ -7835,6 +7901,10 @@ msgstr ""
 msgid ""
 "If the background item is disabled or unavailable, alerts keep evaluating "
 "while Svechka is open."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "If the stop is hit: {loss} USDT."
 msgstr ""
 
 #: src/model/drawings/tool.rs
@@ -10745,6 +10815,10 @@ msgstr ""
 msgid "No summary of changes is available for this version."
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid "No take was placed: {error}."
+msgstr ""
+
 #: src/ui/portfolio/empty.rs
 msgid "No transactions yet."
 msgstr ""
@@ -10980,6 +11054,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/trading/mod.rs
+#: src/ui/trading/plan.rs
 msgid "Nothing has been sent yet."
 msgstr ""
 
@@ -11575,8 +11650,16 @@ msgstr ""
 msgid "Open the Oanda API documentation"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "Open the long by the plan"
+msgstr ""
+
 #: src/ui/settings/about.rs
 msgid "Open the release page on GitHub"
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "Open the short by the plan"
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
@@ -13452,6 +13535,10 @@ msgstr ""
 msgid "Remove this range"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "Remove this take"
+msgstr ""
+
 #: src/service/snapshot/providers/self_hosted.rs
 msgid "Remove token"
 msgstr ""
@@ -14939,6 +15026,10 @@ msgstr ""
 msgid "Send the order"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "Send the plan"
+msgstr ""
+
 #: src/ui/webhook/settings.rs
 msgid "Send the test payload to this webhook, even if it is disabled"
 msgstr ""
@@ -15789,6 +15880,10 @@ msgstr ""
 msgid "Start profiling"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "Start the trailing stop once this take's price is reached"
+msgstr ""
+
 #: src/mcp/state.rs
 msgid "Starting"
 msgstr ""
@@ -15921,6 +16016,7 @@ msgstr ""
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/trading/plan.rs
 msgid "Stop"
 msgstr ""
 
@@ -15988,6 +16084,10 @@ msgstr ""
 
 #: src/ui/chart/card/account_levels.rs
 msgid "Stop {price}"
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "Stop {price}."
 msgstr ""
 
 #: src/model/broker/ticket.rs
@@ -16549,6 +16649,7 @@ msgid "Take the live price of {symbol}"
 msgstr ""
 
 #: src/ui/trading/mod.rs
+#: src/ui/trading/plan.rs
 msgid "Take {number}"
 msgstr ""
 
@@ -16573,9 +16674,21 @@ msgstr ""
 msgid "Takers bought {bought} and sold {sold}"
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid "Takes standing: {prices}."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "Takes standing: {prices}. The rest were refused: {error}."
+msgstr ""
+
 #: src/model/chart/template/mod.rs
 msgid ""
 "Takes the chart type and its settings too. Another type redraws the chart."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "Takes: {prices}"
 msgstr ""
 
 #: src/ui/bybit/order_card.rs
@@ -17250,6 +17363,18 @@ msgstr ""
 msgid "The entry and the stop must differ."
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid ""
+"The entry is in ({size} {symbol} at {price}), but the plan could not be "
+"priced: {reason} Check the position."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid ""
+"The entry of {size} {symbol} went in, and no stop was set: {reason}. Check the"
+" position."
+msgstr ""
+
 #: src/ui/risk/mod.rs
 msgid "The exchange balance could not be read"
 msgstr ""
@@ -17631,6 +17756,30 @@ msgstr ""
 msgid "The picture is not available yet"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "The plan enters at the market, then sets the stop and its takes."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "The plan enters at the market: fill the size in first."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "The plan needs a key that may trade, and no order on its way."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The plan was not opened: the account could not be read: {error}."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The plan was not opened: the market's rules could not be read: {error}."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The plan's entry was not sent: {error}."
+msgstr ""
+
 #: src/ui/settings/network/mod.rs
 msgid "The port is a number from 1 to 65535."
 msgstr ""
@@ -17641,6 +17790,11 @@ msgstr ""
 
 #: src/host/portfolio/card.rs
 msgid "The portfolio database is unavailable."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid ""
+"The position is open without a stop: close it, or set its stop in the panel."
 msgstr ""
 
 #: src/workspace/trading.rs
@@ -17900,6 +18054,7 @@ msgid ""
 "control."
 msgstr ""
 
+#: src/service/market/deal_plan.rs
 #: src/ui/trading/mod.rs
 msgid "The shares are more than the position: take a hundred percent or less."
 msgstr ""
@@ -17956,6 +18111,10 @@ msgstr ""
 msgid "The stop must be at least 0.01% from the entry."
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid "The stop was not set: {error}."
+msgstr ""
+
 #: src/pine_studio/drawer/simulation.rs
 msgid ""
 "The strategy has closed {have}; the simulation takes up to {max} so the tab "
@@ -17991,6 +18150,19 @@ msgid ""
 "The time left in the forming bar, under the last price. Not shown on Renko, "
 "Kagi, Line Break, Point & Figure and Range charts, in a replay, or for markets"
 " without clock-cut bars."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The trailing stop follows {distance} behind the price from {activation}."
+msgstr ""
+
+#: src/service/market/deal_plan.rs
+msgid "The trailing stop needs its distance."
+msgstr ""
+
+#: src/service/market/deal_plan.rs
+msgid "The trailing stop starts at a take the plan does not have."
 msgstr ""
 
 #: src/ui/chart/symbol_picker/predictions/trending.rs
@@ -18163,6 +18335,10 @@ msgstr ""
 msgid ""
 "They stay on this Mac. Shortening a very long Pine script or a long trading "
 "history usually fixes it."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "They take {taken} of {size}."
 msgstr ""
 
 #: src/ui/chart/settings/style.rs
@@ -18791,6 +18967,10 @@ msgstr ""
 msgid "Tracking Since"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "Trade plan"
+msgstr ""
+
 #: src/ui/market_flow/book/ladder.rs
 msgid "Traded"
 msgstr ""
@@ -18843,6 +19023,14 @@ msgstr ""
 
 #: src/model/chart/kind.rs
 msgid "Traditional"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Trailing"
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "Trailing stop"
 msgstr ""
 
 #: src/ui/portfolio/import_preview.rs
@@ -20608,6 +20796,10 @@ msgstr ""
 msgid "float, series, array and the types the script declares."
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "from TP{number}"
+msgstr ""
+
 #: src/ui/mcp/activity.rs
 msgid "from {peer}"
 msgstr ""
@@ -20814,11 +21006,16 @@ msgstr ""
 msgid "response exceeds {limit} bytes"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "share"
+msgstr ""
+
 #: src/host/mcp/confirmation.rs
 msgid "stop"
 msgstr ""
 
 #: src/host/mcp/confirmation.rs
+#: src/ui/trading/plan.rs
 msgid "stop {price}"
 msgstr ""
 
@@ -20842,6 +21039,10 @@ msgstr ""
 
 #: src/ui/trading/mod.rs
 msgid "the account's own"
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "the exchange did not show the position within five seconds"
 msgstr ""
 
 #: src/host/tradingview/mod.rs
@@ -21954,6 +22155,10 @@ msgstr ""
 msgid "{details} · Hidden"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "{distance} behind the price"
+msgstr ""
+
 #: src/pine_studio/profiler/ui.rs
 msgid "{done} of {total} bars"
 msgstr ""
@@ -22548,6 +22753,10 @@ msgstr ""
 msgid "{shares}% of the position"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "{shares}% off"
+msgstr ""
+
 #: src/ui/chart/session_stats_view/text.rs
 msgid "{share} ({hits} of {days} days) · 95% CI {low} – {high}"
 msgstr ""
@@ -22618,6 +22827,10 @@ msgstr ""
 
 #: src/ui/broker/chart_trading.rs
 msgid "{side} {size} @ {price} · {note}"
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "{side} {size} at the market · stop {stop}"
 msgstr ""
 
 #: src/ui/broker/panel.rs

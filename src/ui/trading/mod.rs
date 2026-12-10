@@ -14,12 +14,14 @@ use crate::service::market::venue_account::{Network, Side, Venue};
 use crate::ui::icons::Icon;
 use crate::ui::{kit, theme};
 
+pub mod plan;
+
 /// What a figure the exchange has not given us shows as.
 const DASH: &str = "\u{2014}";
 use eframe::egui;
 
 /// The narrowest a field on a row is drawn: below this the number inside is longer than the box.
-const MIN_FIELD_WIDTH: f32 = 64.0;
+pub const MIN_FIELD_WIDTH: f32 = 64.0;
 
 /// The room the share slider needs beside the size's own field; less and it is left out rather than
 /// drawn as a stub.
@@ -76,6 +78,8 @@ pub struct PositionRow {
     pub mark_price: f64,
     pub pnl: f64,
     pub liq_price: f64,
+    /// How far behind the price the exchange follows a trailing stop, in price; zero for none.
+    pub trailing_stop: f64,
 }
 
 /// The ticket's protection levels as prices, for the chart: an empty field has no level, and no
@@ -123,7 +127,7 @@ pub struct ProtectionMove {
 }
 
 /// What the panel asks its owner to do.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum TileAction {
     /// Ask the exchange whether this key may place this order.
     Check,
@@ -139,6 +143,8 @@ pub enum TileAction {
     },
     /// Set the market's leverage to the typed number.
     SetLeverage,
+    /// Open a whole trade by its plan: a market entry, then the plan's own stop and takes.
+    OpenDeal(crate::service::market::deal_plan::DealPlan),
     Close,
 }
 
@@ -161,6 +167,8 @@ pub struct TileState {
     pub takes: [TakeRow; TAKE_ROWS],
     /// The leverage typed for this market; empty until the person sets one.
     pub leverage: String,
+    /// The plan this ticket opens a trade by: a stop and a ladder of takes, as percentages.
+    pub plan: plan::PlanState,
 }
 
 /// How many take profits a position may be split into.
@@ -212,7 +220,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut TileState, input: &TileInput) -> Opti
                 );
                 return;
             };
-            action = body(ui, state, input, symbol, action);
+            action = body(ui, state, input, symbol, action.take());
         });
     action
 }
@@ -313,6 +321,23 @@ fn body(
     }
     ui.add_space(10.0);
     action_block(ui, state, input, symbol, &mut action);
+    // The plan: a stop and a ladder of takes as percentages, opened as one trade. The size is the
+    // one the ticket would send, so the risk on the button is the real one. The first press shows
+    // what the plan comes to; the signed press beside it orders the lot.
+    let plan_size = state.form.qty_value(&input.rules, budget, price);
+    let pressed = plan::block(
+        ui,
+        &mut state.plan,
+        state.form.side,
+        price,
+        plan_size,
+        crate::model::PriceFormat::AUTO,
+        input.key_present && !input.busy,
+        input.position.is_some(),
+    );
+    if let Some(plan) = pressed.plan {
+        action = Some(TileAction::OpenDeal(plan));
+    }
     position_block(ui, state, input, &mut action);
     if let Some((message, failed)) = &input.message {
         ui.add_space(6.0);
@@ -758,6 +783,27 @@ fn position_block(
             ui.label(kit::text(value, kit::size::CALLOUT, kit::SEMIBOLD, tint));
         });
     }
+    // A trailing stop the exchange is following is a distance, not a level: it says where the stop
+    // stands without drawing a line that would move every tick.
+    if position.trailing_stop > 0.0 {
+        ui.horizontal(|ui| {
+            ui.label(kit::text(
+                tr!("Trailing"),
+                kit::size::CALLOUT,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ));
+            ui.label(kit::text(
+                tr!(
+                    "{distance} behind the price",
+                    distance = crate::format::price(position.trailing_stop)
+                ),
+                kit::size::CALLOUT,
+                kit::SEMIBOLD,
+                theme::text_secondary(),
+            ));
+        });
+    }
     ui.add_space(8.0);
     let enabled = input.key_present && !input.busy;
     ui.horizontal(|ui| {
@@ -884,11 +930,8 @@ fn position_block(
     }
     for index in 0..TAKE_ROWS {
         let row = &mut state.takes[index];
-        let worth = plan
-            .rungs
-            .iter()
-            .find(|rung| rung.step.share == row.step().share && rung.step.price == row.step().price)
-            .copied();
+        let step = row.step();
+        let worth = plan.rungs.iter().find(|rung| rung.step == step).copied();
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
             let label = ui.label(kit::text(
@@ -922,7 +965,7 @@ fn position_block(
             // A rung that can be read says what it earns; a rung still being typed says nothing.
             if let Some(rung) = worth {
                 ui.label(kit::text(
-                    tr!("{percent}%", percent = number(rung.percent)),
+                    tr!("{percent}%", percent = format!("{:.1}", rung.percent)),
                     kit::size::CAPTION + 0.5,
                     kit::REGULAR,
                     if rung.profit < 0.0 {

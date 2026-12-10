@@ -23861,3 +23861,222 @@ msgstr "Уже стоят: {prices}"
 #: src/ui/trading/mod.rs
 msgid "The shares are more than the position: take a hundred percent or less."
 msgstr "Доли больше позиции: оставь сто процентов или меньше."
+
+#: src/ui/trading/plan.rs
+msgid "Trade plan"
+msgstr "План сделки"
+
+#: src/ui/trading/plan.rs
+msgid "{shares}% off"
+msgstr "снято {shares} %"
+
+#: src/ui/trading/plan.rs
+msgid "% of the entry"
+msgstr "% от входа"
+
+#: src/ui/trading/plan.rs
+msgid "share"
+msgstr "доля"
+
+#: src/ui/trading/plan.rs
+msgid "Add a take"
+msgstr "Добавить тейк"
+
+#: src/ui/trading/plan.rs
+msgid "Trailing stop"
+msgstr "Трейлинг-стоп"
+
+#: src/ui/trading/plan.rs
+msgid "from TP{number}"
+msgstr "с ТП{number}"
+
+#: src/ui/trading/plan.rs
+msgid "If the stop is hit: {loss} USDT."
+msgstr "Если сработает стоп: {loss} USDT."
+
+#: src/ui/trading/plan.rs
+msgid "A plan needs a stop: that is what it is for."
+msgstr "Плану нужен стоп: для этого он и нужен."
+
+#: src/ui/trading/plan.rs
+msgid "A plan needs at least one take."
+msgstr "Плану нужен хотя бы один тейк."
+
+
+
+#: src/ui/trading/plan.rs
+msgid "Each take is further from the entry than the one before it."
+msgstr "Каждый тейк дальше от входа, чем предыдущий."
+
+#: src/ui/trading/plan.rs
+msgid "The trailing stop starts at a take the plan does not have."
+msgstr "Трейлинг-стоп начинается с тейка, которого в плане нет."
+
+#: src/ui/trading/plan.rs
+msgid "The trailing stop needs its distance."
+msgstr "Трейлинг-стопу нужен отступ."
+
+#: src/ui/trading/plan.rs
+msgid "Each take needs its share of the position."
+msgstr "Каждому тейку нужна его доля позиции."
+
+#: src/ui/trading/plan.rs
+msgid "A take's share is smaller than the smallest order the market takes."
+msgstr "Доля тейка меньше минимального ордера на рынке."
+
+#: src/ui/trading/plan.rs
+msgid "A plan needs a size: fill the size in first."
+msgstr "Плану нужен размер: сначала заполните количество."
+
+#: src/ui/trading/plan.rs
+msgid "A trailing stop's distance and price cannot be negative."
+msgstr "Отступ и цена трейлинг-стопа не могут быть отрицательными."
+
+#: src/ui/trading/plan.rs
+msgid "A trailing stop starts at a price only with its distance."
+msgstr "Трейлинг-стоп начинается с цены только вместе с отступом."
+
+#: src/ui/trading/plan.rs
+msgid "The plan enters at the market: fill the size in first."
+msgstr "План входит по рынку: сначала заполните количество."
+
+#: src/ui/trading/plan.rs
+msgid "The plan needs a key that may trade, and no order on its way."
+msgstr "Плану нужен ключ с правом торговли и без ордера в пути."
+
+#: src/ui/trading/plan.rs
+msgid "The plan enters at the market, then sets the stop and its takes."
+msgstr "План входит по рынку, затем ставит стоп и тейки."
+
+#: src/ui/trading/plan.rs
+msgid "Open the long by the plan"
+msgstr "Открыть лонг по плану"
+
+#: src/ui/trading/plan.rs
+msgid "Open the short by the plan"
+msgstr "Открыть шорт по плану"
+
+#: src/ui/trading/plan.rs
+msgid "A plan opens a new trade: this market already holds a position."
+msgstr "План открывает новую сделку: по этому рынку уже есть позиция."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The plan was not opened: the market's rules could not be read: {error}."
+msgstr "План не открыт: не удалось прочитать правила рынка: {error}."
+
+#: src/ui/trading/plan.rs
+msgid "The plan's entry was not sent: {error}."
+msgstr "Вход по плану не отправлен: {error}."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The entry of {size} {symbol} went in, and no stop was set: {reason}. Check"
+" the position."
+msgstr ""
+"Вход {size} {symbol} прошёл, стоп не установлен: {reason}. Проверьте позиц"
+"ию."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The entry is in ({size} {symbol} at {price}), but the plan could not be pr"
+"iced: {reason} Check the position."
+msgstr ""
+"Вход исполнен ({size} {symbol} по {price}), но план не удалось посчитать: "
+"{reason} Проверьте позицию."
+
+#: src/ui/trading/plan.rs
+msgid "Entry: {size} {symbol} at {price}."
+msgstr "Вход: {size} {symbol} по {price}."
+
+#: src/ui/trading/plan.rs
+msgid "Stop {price}."
+msgstr "Стоп {price}."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The trailing stop follows {distance} behind the price from {activation}."
+msgstr ""
+"Трейлинг-стоп идёт за ценой в {distance} от неё, начиная с {activation}."
+
+#: src/ui/trading/plan.rs
+msgid "The stop was not set: {error}."
+msgstr "Стоп не установлен: {error}."
+
+#: src/ui/trading/plan.rs
+msgid "Takes standing: {prices}."
+msgstr "Тейки стоят: {prices}."
+
+#: src/ui/trading/plan.rs
+msgid "No take was placed: {error}."
+msgstr "Ни один тейк не поставлен: {error}."
+
+#: src/ui/trading/plan.rs
+msgid "Takes standing: {prices}. The rest were refused: {error}."
+msgstr "Тейки стоят: {prices}. Остальные отклонены: {error}."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The position is open without a stop: close it, or set its stop in the pane"
+"l."
+msgstr "Позиция открыта без стопа: закройте её или поставьте стоп в панели."
+
+
+
+
+
+#: src/ui/trading/mod.rs
+msgid "Trailing"
+msgstr "Трейлинг"
+
+#: src/ui/trading/mod.rs
+msgid "{distance} behind the price"
+msgstr "{distance} за ценой"
+
+#: src/ui/trading/plan.rs
+msgid "Send the plan"
+msgstr "Отправить план"
+
+#: src/ui/trading/plan.rs
+msgid "{side} {size} at the market · stop {stop}"
+msgstr "{side} {size} по рынку · стоп {stop}"
+
+#: src/ui/trading/plan.rs
+msgid "Takes: {prices}"
+msgstr "Тейки: {prices}"
+
+#: src/workspace/trading.rs
+msgid "They take {taken} of {size}."
+msgstr "Они снимают {taken} из {size}."
+
+#: src/workspace/trading.rs
+msgid "The plan was not opened: the account could not be read: {error}."
+msgstr "План не открыт: счёт не удалось прочитать: {error}."
+
+#: src/ui/trading/plan.rs
+msgid "Remove this take"
+msgstr "Убрать этот тейк"
+
+#: src/ui/trading/plan.rs
+msgid "Add another take to the ladder"
+msgstr "Добавить ещё одну ступень"
+
+#: src/ui/trading/plan.rs
+msgid "% behind"
+msgstr "% отступ"
+
+#: src/ui/trading/plan.rs
+msgid "Start the trailing stop once this take's price is reached"
+msgstr "Включить трейлинг-стоп, когда цена дойдёт до этого тейка"
+
+#: src/service/market/deal_plan.rs
+msgid "A take is closer to the entry than the market's smallest price step."
+msgstr "Тейк ближе к входу, чем минимальный шаг цены на рынке."
+
+#: src/workspace/trading.rs
+msgid "the exchange did not show the position within five seconds"
+msgstr "биржа не показала позицию за пять секунд"
+
+#: src/service/market/deal_plan.rs
+msgid "Each take needs its distance from the entry."
+msgstr "Каждому тейку нужна его дистанция от входа."

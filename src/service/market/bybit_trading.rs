@@ -141,14 +141,26 @@ impl TradeRequest {
     }
 }
 
-/// The two numbers a position's protection is made of, as one request. Bybit keeps them on the
-/// position and reads them together: a level left out of the request is a level the exchange
-/// clears, so both always go, and the one that is not moving goes as the exchange has it.
+/// The numbers a position's protection is made of, as one request. Bybit keeps them on the position
+/// and reads them together: a level left out of the request is a level the exchange clears, so the
+/// take profit and the stop always go, and the one that is not moving goes as the exchange has it.
+///
+/// The trailing stop is the third part, and the one the exchange does not write down the way people
+/// say it: Bybit takes the distance as a **price**, not a percentage (a live probe on the demo
+/// answered `trailingStop: "1%"` with `retCode 10001`), and it takes the price the trailing starts
+/// following at (`activePrice`) only in the profitable direction. A request without the two leaves a
+/// trailing stop the position already carries alone; zero is "nothing to say", and the body says so
+/// by leaving the field out.
 #[derive(Clone, Debug, PartialEq)]
 pub struct TradingStop {
     pub symbol: String,
     pub take_profit: f64,
     pub stop_loss: f64,
+    /// How far behind the price the trailing stop follows, in the market's quote coin; zero for no
+    /// trailing stop.
+    pub trailing_stop: f64,
+    /// The price the trailing stop starts following at; zero for the exchange's own rule.
+    pub active_price: f64,
 }
 
 impl TradingStop {
@@ -176,24 +188,48 @@ impl TradingStop {
                 tr!("A trigger, a take profit and a stop cannot be negative.").to_owned(),
             ));
         }
-        if self.take_profit == 0.0 && self.stop_loss == 0.0 {
+        // A request that says nothing about any of the three is a request that would clear the
+        // position's whole protection: one of them has to be a level.
+        if self.take_profit == 0.0 && self.stop_loss == 0.0 && self.trailing_stop == 0.0 {
             return Err(AccountError::Refused(
                 tr!("A take profit and a stop loss cannot both be empty.").to_owned(),
+            ));
+        }
+        if !(self.trailing_stop.is_finite() && self.trailing_stop >= 0.0)
+            || !(self.active_price.is_finite() && self.active_price >= 0.0)
+        {
+            return Err(AccountError::Refused(
+                tr!("A trailing stop's distance and price cannot be negative.").to_owned(),
+            ));
+        }
+        // A price to start following at is a trailing stop's own number: without the distance there
+        // is nothing to follow with, and the exchange would read the pair as a clear.
+        if self.active_price > 0.0 && self.trailing_stop <= 0.0 {
+            return Err(AccountError::Refused(
+                tr!("A trailing stop starts at a price only with its distance.").to_owned(),
             ));
         }
         Ok(())
     }
 
-    /// The JSON body Bybit signs and reads, exactly as it is sent: both levels, as the strings it
-    /// takes, and zero for a level the position does not carry.
+    /// The JSON body Bybit signs and reads, exactly as it is sent: the two levels, as the strings it
+    /// takes, and zero for a level the position does not carry. A trailing stop goes as its distance
+    /// in price and the price it starts at, and only when the plan asks for one.
     pub fn body(&self) -> String {
-        json!({
+        let mut body = json!({
             "category": CATEGORY,
             "symbol": self.symbol.trim(),
             "takeProfit": number(self.take_profit),
             "stopLoss": number(self.stop_loss),
-        })
-        .to_string()
+        });
+        let object = body.as_object_mut().expect("an object was built");
+        if self.trailing_stop > 0.0 {
+            object.insert("trailingStop".to_owned(), json!(number(self.trailing_stop)));
+        }
+        if self.active_price > 0.0 {
+            object.insert("activePrice".to_owned(), json!(number(self.active_price)));
+        }
+        body.to_string()
     }
 }
 
@@ -620,6 +656,8 @@ mod tests {
             symbol: " BTCUSDT ".to_owned(),
             take_profit: 62_000.0,
             stop_loss: 58_000.0,
+            trailing_stop: 0.0,
+            active_price: 0.0,
         };
         // A stop is dropped on a new price: the target goes as the exchange has it, so the exchange
         // cannot read the request as "clear it".
@@ -683,6 +721,64 @@ mod tests {
                 .to_string()
                 .contains("may not trade")
         );
+    }
+
+    /// The exchange takes a trailing stop's distance as a price, not a percentage: the demo refused
+    /// `"1%"` with `retCode 10001`, and took `"500"`. Both numbers it needs go in one request
+    /// beside the stop, which the probe showed it accepts.
+    #[test]
+    fn a_trailing_stop_goes_as_a_distance_in_price_beside_the_stop() {
+        let trading = key(&["ContractTrade"]);
+        let held = TradingStop {
+            symbol: "BTCUSDT".to_owned(),
+            take_profit: 62_000.0,
+            stop_loss: 58_000.0,
+            trailing_stop: 620.0,
+            active_price: 61_000.0,
+        };
+        assert_eq!(held.validate(&trading), Ok(()));
+        let body: Value = serde_json::from_str(&held.body()).expect("json");
+        assert_eq!(body["trailingStop"], json!("620"));
+        assert_eq!(body["activePrice"], json!("61000"));
+        assert_eq!(body["stopLoss"], json!("58000"));
+        // A trailing stop without a distance, or a distance without anything to trail, is nothing
+        // the exchange could follow.
+        for broken in [
+            TradingStop {
+                trailing_stop: -1.0,
+                ..held.clone()
+            },
+            TradingStop {
+                active_price: f64::NAN,
+                ..held.clone()
+            },
+            TradingStop {
+                trailing_stop: 0.0,
+                ..held.clone()
+            },
+        ] {
+            assert!(
+                broken.validate(&trading).is_err(),
+                "{broken:?} was accepted"
+            );
+        }
+        // A trailing stop alone is a stop: the position may carry no fixed level at all.
+        let trailing_only = TradingStop {
+            take_profit: 0.0,
+            stop_loss: 0.0,
+            ..held.clone()
+        };
+        assert_eq!(trailing_only.validate(&trading), Ok(()));
+        let body: Value = serde_json::from_str(&trailing_only.body()).expect("json");
+        assert_eq!(body["stopLoss"], json!("0"));
+        assert_eq!(body["trailingStop"], json!("620"));
+        // Dragging a level on a chart must not clear a trailing stop it never mentioned.
+        let moved = held.clone().moved(
+            crate::service::market::account_levels::Stop::StopLoss,
+            59_400.0,
+        );
+        assert_eq!(moved.trailing_stop, 620.0);
+        assert_eq!(moved.active_price, 61_000.0);
     }
 
     #[test]

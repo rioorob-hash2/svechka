@@ -375,6 +375,8 @@ fn position_of(raw: RawPosition) -> Position {
         // does not ask for: the answer carries nothing for these two columns, so they stay at zero.
         take_profit: 0.0,
         stop_loss: 0.0,
+        // The trailing stop is one of those algo orders as well.
+        trailing_stop: 0.0,
         created_time: raw.c_time,
         updated_time: raw.u_time,
     }

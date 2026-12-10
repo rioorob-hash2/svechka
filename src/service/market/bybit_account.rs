@@ -298,6 +298,9 @@ struct RawPosition {
     take_profit: f64,
     #[serde(default, deserialize_with = "number")]
     stop_loss: f64,
+    /// The distance the exchange keeps a trailing stop behind the price, in price; `"0"` for none.
+    #[serde(default, deserialize_with = "number")]
+    trailing_stop: f64,
     #[serde(default, deserialize_with = "millis")]
     created_time: i64,
     #[serde(default, deserialize_with = "millis")]
@@ -417,6 +420,7 @@ pub fn parse_positions(body: &str) -> Result<Vec<Position>, AccountError> {
                 liq_price: raw.liq_price,
                 take_profit: raw.take_profit,
                 stop_loss: raw.stop_loss,
+                trailing_stop: raw.trailing_stop,
                 created_time: raw.created_time,
                 updated_time: raw.updated_time,
             })

@@ -22089,3 +22089,230 @@ msgstr "Ya colocadas: {prices}"
 #: src/ui/trading/mod.rs
 msgid "The shares are more than the position: take a hundred percent or less."
 msgstr "Las partes superan la posición: usa cien por ciento o menos."
+
+#: src/ui/trading/plan.rs
+msgid "Trade plan"
+msgstr "Plan de operación"
+
+#: src/ui/trading/plan.rs
+msgid "{shares}% off"
+msgstr "{shares} % tomado"
+
+#: src/ui/trading/plan.rs
+msgid "% of the entry"
+msgstr "% de la entrada"
+
+#: src/ui/trading/plan.rs
+msgid "share"
+msgstr "parte"
+
+#: src/ui/trading/plan.rs
+msgid "Add a take"
+msgstr "Añadir toma"
+
+#: src/ui/trading/plan.rs
+msgid "Trailing stop"
+msgstr "Trailing stop"
+
+#: src/ui/trading/plan.rs
+msgid "from TP{number}"
+msgstr "desde TP{number}"
+
+#: src/ui/trading/plan.rs
+msgid "If the stop is hit: {loss} USDT."
+msgstr "Si salta el stop: {loss} USDT."
+
+#: src/ui/trading/plan.rs
+msgid "A plan needs a stop: that is what it is for."
+msgstr "Un plan necesita un stop: para eso está."
+
+#: src/ui/trading/plan.rs
+msgid "A plan needs at least one take."
+msgstr "Un plan necesita al menos una toma."
+
+
+
+#: src/ui/trading/plan.rs
+msgid "Each take is further from the entry than the one before it."
+msgstr "Cada toma está más lejos de la entrada que la anterior."
+
+#: src/ui/trading/plan.rs
+msgid "The trailing stop starts at a take the plan does not have."
+msgstr "El trailing stop empieza en una toma que el plan no tiene."
+
+#: src/ui/trading/plan.rs
+msgid "The trailing stop needs its distance."
+msgstr "El trailing stop necesita su distancia."
+
+#: src/ui/trading/plan.rs
+msgid "Each take needs its share of the position."
+msgstr "Cada toma necesita su parte de la posición."
+
+#: src/ui/trading/plan.rs
+msgid "A take's share is smaller than the smallest order the market takes."
+msgstr "La parte de una toma es menor que el pedido mínimo del mercado."
+
+#: src/ui/trading/plan.rs
+msgid "A plan needs a size: fill the size in first."
+msgstr "Un plan necesita un tamaño: rellene antes la cantidad."
+
+#: src/ui/trading/plan.rs
+msgid "A trailing stop's distance and price cannot be negative."
+msgstr ""
+"La distancia y el precio de un trailing stop no pueden ser negativos."
+
+#: src/ui/trading/plan.rs
+msgid "A trailing stop starts at a price only with its distance."
+msgstr "Un trailing stop empieza en un precio solo con su distancia."
+
+#: src/ui/trading/plan.rs
+msgid "The plan enters at the market: fill the size in first."
+msgstr "El plan entra a mercado: rellene antes la cantidad."
+
+#: src/ui/trading/plan.rs
+msgid "The plan needs a key that may trade, and no order on its way."
+msgstr ""
+"El plan necesita una clave que pueda operar y ningún pedido en curso."
+
+#: src/ui/trading/plan.rs
+msgid "The plan enters at the market, then sets the stop and its takes."
+msgstr "El plan entra a mercado y luego coloca el stop y sus tomas."
+
+#: src/ui/trading/plan.rs
+msgid "Open the long by the plan"
+msgstr "Abrir el largo según el plan"
+
+#: src/ui/trading/plan.rs
+msgid "Open the short by the plan"
+msgstr "Abrir el corto según el plan"
+
+#: src/ui/trading/plan.rs
+msgid "A plan opens a new trade: this market already holds a position."
+msgstr ""
+"Un plan abre una operación nueva: este mercado ya tiene una posición."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The plan was not opened: the market's rules could not be read: {error}."
+msgstr ""
+"El plan no se abrió: no se pudieron leer las reglas del mercado: {error}."
+
+#: src/ui/trading/plan.rs
+msgid "The plan's entry was not sent: {error}."
+msgstr "La entrada del plan no se envió: {error}."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The entry of {size} {symbol} went in, and no stop was set: {reason}. Check"
+" the position."
+msgstr ""
+"La entrada de {size} {symbol} entró y no se colocó stop: {reason}. Revise "
+"la posición."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The entry is in ({size} {symbol} at {price}), but the plan could not be pr"
+"iced: {reason} Check the position."
+msgstr ""
+"La entrada está dentro ({size} {symbol} a {price}), pero el plan no se pud"
+"o calcular: {reason} Revise la posición."
+
+#: src/ui/trading/plan.rs
+msgid "Entry: {size} {symbol} at {price}."
+msgstr "Entrada: {size} {symbol} a {price}."
+
+#: src/ui/trading/plan.rs
+msgid "Stop {price}."
+msgstr "Stop {price}."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The trailing stop follows {distance} behind the price from {activation}."
+msgstr ""
+"El trailing stop sigue al precio a {distance} de distancia desde {activati"
+"on}."
+
+#: src/ui/trading/plan.rs
+msgid "The stop was not set: {error}."
+msgstr "El stop no se colocó: {error}."
+
+#: src/ui/trading/plan.rs
+msgid "Takes standing: {prices}."
+msgstr "Tomas colocadas: {prices}."
+
+#: src/ui/trading/plan.rs
+msgid "No take was placed: {error}."
+msgstr "No se colocó ninguna toma: {error}."
+
+#: src/ui/trading/plan.rs
+msgid "Takes standing: {prices}. The rest were refused: {error}."
+msgstr "Tomas colocadas: {prices}. El resto fue rechazado: {error}."
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The position is open without a stop: close it, or set its stop in the pane"
+"l."
+msgstr ""
+"La posición está abierta sin stop: ciérrela o ponga su stop en el panel."
+
+
+
+
+
+#: src/ui/trading/mod.rs
+msgid "Trailing"
+msgstr "Trailing"
+
+#: src/ui/trading/mod.rs
+msgid "{distance} behind the price"
+msgstr "{distance} tras el precio"
+
+#: src/ui/trading/plan.rs
+msgid "Send the plan"
+msgstr "Enviar el plan"
+
+#: src/ui/trading/plan.rs
+msgid "{side} {size} at the market · stop {stop}"
+msgstr "{side} {size} a mercado · stop {stop}"
+
+#: src/ui/trading/plan.rs
+msgid "Takes: {prices}"
+msgstr "Tomas: {prices}"
+
+#: src/workspace/trading.rs
+msgid "They take {taken} of {size}."
+msgstr "Toman {taken} de {size}."
+
+#: src/workspace/trading.rs
+msgid "The plan was not opened: the account could not be read: {error}."
+msgstr "El plan no se abrió: no se pudo leer la cuenta: {error}."
+
+#: src/ui/trading/plan.rs
+msgid "Remove this take"
+msgstr "Quitar esta toma"
+
+#: src/ui/trading/plan.rs
+msgid "Add another take to the ladder"
+msgstr "Añadir otra toma a la escalera"
+
+#: src/ui/trading/plan.rs
+msgid "% behind"
+msgstr "% distancia"
+
+#: src/ui/trading/plan.rs
+msgid "Start the trailing stop once this take's price is reached"
+msgstr "Iniciar el trailing stop cuando se alcance esta toma"
+
+#: src/service/market/deal_plan.rs
+msgid "A take is closer to the entry than the market's smallest price step."
+msgstr ""
+"Una toma está más cerca de la entrada que el paso de precio mínimo del mer"
+"cado."
+
+#: src/workspace/trading.rs
+msgid "the exchange did not show the position within five seconds"
+msgstr "la bolsa no mostró la posición en cinco segundos"
+
+#: src/service/market/deal_plan.rs
+msgid "Each take needs its distance from the entry."
+msgstr "Cada toma necesita su distancia desde la entrada."

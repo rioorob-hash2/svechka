@@ -277,6 +277,10 @@ impl AccountOnCharts {
                 symbol: position.symbol.clone(),
                 take_profit: position.take_profit,
                 stop_loss: position.stop_loss,
+                // A line dragged on a chart says nothing about a trailing stop, and a request that
+                // leaves it out leaves it as the exchange has it.
+                trailing_stop: 0.0,
+                active_price: 0.0,
             }
             .moved(stop, price),
         )

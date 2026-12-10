@@ -21887,3 +21887,217 @@ msgstr "已挂出：{prices}"
 #: src/ui/trading/mod.rs
 msgid "The shares are more than the position: take a hundred percent or less."
 msgstr "占比超过仓位：请用 100% 或更少。"
+
+#: src/ui/trading/plan.rs
+msgid "Trade plan"
+msgstr "交易计划"
+
+#: src/ui/trading/plan.rs
+msgid "{shares}% off"
+msgstr "已平 {shares}%"
+
+#: src/ui/trading/plan.rs
+msgid "% of the entry"
+msgstr "入场价的 %"
+
+#: src/ui/trading/plan.rs
+msgid "share"
+msgstr "份额"
+
+#: src/ui/trading/plan.rs
+msgid "Add a take"
+msgstr "添加止盈"
+
+#: src/ui/trading/plan.rs
+msgid "Trailing stop"
+msgstr "移动止损"
+
+#: src/ui/trading/plan.rs
+msgid "from TP{number}"
+msgstr "从 TP{number} 起"
+
+#: src/ui/trading/plan.rs
+msgid "If the stop is hit: {loss} USDT."
+msgstr "止损被触发时：{loss} USDT。"
+
+#: src/ui/trading/plan.rs
+msgid "A plan needs a stop: that is what it is for."
+msgstr "计划需要止损：这正是它的意义。"
+
+#: src/ui/trading/plan.rs
+msgid "A plan needs at least one take."
+msgstr "计划至少需要一个止盈。"
+
+
+
+#: src/ui/trading/plan.rs
+msgid "Each take is further from the entry than the one before it."
+msgstr "每个止盈都比前一个离入场价更远。"
+
+#: src/ui/trading/plan.rs
+msgid "The trailing stop starts at a take the plan does not have."
+msgstr "移动止损从计划中不存在的止盈开始。"
+
+#: src/ui/trading/plan.rs
+msgid "The trailing stop needs its distance."
+msgstr "移动止损需要距离。"
+
+#: src/ui/trading/plan.rs
+msgid "Each take needs its share of the position."
+msgstr "每个止盈都需要仓位份额。"
+
+#: src/ui/trading/plan.rs
+msgid "A take's share is smaller than the smallest order the market takes."
+msgstr "止盈的份额小于市场允许的最小下单量。"
+
+#: src/ui/trading/plan.rs
+msgid "A plan needs a size: fill the size in first."
+msgstr "计划需要数量：请先填写数量。"
+
+#: src/ui/trading/plan.rs
+msgid "A trailing stop's distance and price cannot be negative."
+msgstr "移动止损的距离和价格不能为负。"
+
+#: src/ui/trading/plan.rs
+msgid "A trailing stop starts at a price only with its distance."
+msgstr "移动止损只有带距离时才能从价格开始。"
+
+#: src/ui/trading/plan.rs
+msgid "The plan enters at the market: fill the size in first."
+msgstr "计划按市价入场：请先填写数量。"
+
+#: src/ui/trading/plan.rs
+msgid "The plan needs a key that may trade, and no order on its way."
+msgstr "计划需要一个可交易的密钥，且没有正在发送的订单。"
+
+#: src/ui/trading/plan.rs
+msgid "The plan enters at the market, then sets the stop and its takes."
+msgstr "计划按市价入场，然后设置止损和各档止盈。"
+
+#: src/ui/trading/plan.rs
+msgid "Open the long by the plan"
+msgstr "按计划开多"
+
+#: src/ui/trading/plan.rs
+msgid "Open the short by the plan"
+msgstr "按计划开空"
+
+#: src/ui/trading/plan.rs
+msgid "A plan opens a new trade: this market already holds a position."
+msgstr "计划开的是新仓：该市场已有持仓。"
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The plan was not opened: the market's rules could not be read: {error}."
+msgstr "计划未开仓：无法读取市场规则：{error}。"
+
+#: src/ui/trading/plan.rs
+msgid "The plan's entry was not sent: {error}."
+msgstr "计划的入场单未发出：{error}。"
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The entry of {size} {symbol} went in, and no stop was set: {reason}. Check"
+" the position."
+msgstr "{size} {symbol} 的入场已成交，但未设置止损：{reason}。请检查持仓。"
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The entry is in ({size} {symbol} at {price}), but the plan could not be pr"
+"iced: {reason} Check the position."
+msgstr "入场已成交（{size} {symbol}，{price}），但计划无法定价：{reason}请检查持仓。"
+
+#: src/ui/trading/plan.rs
+msgid "Entry: {size} {symbol} at {price}."
+msgstr "入场：{size} {symbol}，{price}。"
+
+#: src/ui/trading/plan.rs
+msgid "Stop {price}."
+msgstr "止损 {price}。"
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The trailing stop follows {distance} behind the price from {activation}."
+msgstr "移动止损自 {activation} 起跟随价格，距离 {distance}。"
+
+#: src/ui/trading/plan.rs
+msgid "The stop was not set: {error}."
+msgstr "止损未设置：{error}。"
+
+#: src/ui/trading/plan.rs
+msgid "Takes standing: {prices}."
+msgstr "已挂止盈：{prices}。"
+
+#: src/ui/trading/plan.rs
+msgid "No take was placed: {error}."
+msgstr "止盈均未挂出：{error}。"
+
+#: src/ui/trading/plan.rs
+msgid "Takes standing: {prices}. The rest were refused: {error}."
+msgstr "已挂止盈：{prices}。其余被拒：{error}。"
+
+#: src/ui/trading/plan.rs
+msgid ""
+"The position is open without a stop: close it, or set its stop in the pane"
+"l."
+msgstr "持仓已开但无止损：请平仓，或在面板中设置止损。"
+
+
+
+
+
+#: src/ui/trading/mod.rs
+msgid "Trailing"
+msgstr "移动止损"
+
+#: src/ui/trading/mod.rs
+msgid "{distance} behind the price"
+msgstr "距价格 {distance}"
+
+#: src/ui/trading/plan.rs
+msgid "Send the plan"
+msgstr "发送计划"
+
+#: src/ui/trading/plan.rs
+msgid "{side} {size} at the market · stop {stop}"
+msgstr "市价{side} {size} · 止损 {stop}"
+
+#: src/ui/trading/plan.rs
+msgid "Takes: {prices}"
+msgstr "止盈：{prices}"
+
+#: src/workspace/trading.rs
+msgid "They take {taken} of {size}."
+msgstr "共平 {taken}，仓位 {size}。"
+
+#: src/workspace/trading.rs
+msgid "The plan was not opened: the account could not be read: {error}."
+msgstr "计划未开仓：无法读取账户：{error}。"
+
+#: src/ui/trading/plan.rs
+msgid "Remove this take"
+msgstr "移除此档止盈"
+
+#: src/ui/trading/plan.rs
+msgid "Add another take to the ladder"
+msgstr "再加一档止盈"
+
+#: src/ui/trading/plan.rs
+msgid "% behind"
+msgstr "距离 %"
+
+#: src/ui/trading/plan.rs
+msgid "Start the trailing stop once this take's price is reached"
+msgstr "价格到达该止盈时启动移动止损"
+
+#: src/service/market/deal_plan.rs
+msgid "A take is closer to the entry than the market's smallest price step."
+msgstr "止盈离入场价小于市场的最小价格步长。"
+
+#: src/workspace/trading.rs
+msgid "the exchange did not show the position within five seconds"
+msgstr "交易所在五秒内没有显示持仓"
+
+#: src/service/market/deal_plan.rs
+msgid "Each take needs its distance from the entry."
+msgstr "每个止盈都需要离入场价的距离。"

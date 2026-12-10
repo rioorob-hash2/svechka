@@ -4,15 +4,18 @@
 //! exchange, and it never sends anything without the panel's second press.
 
 use super::ChartWorkspace;
+use crate::i18n::{join_list, join_sentences, tr};
 use crate::model::PriceFormat;
 use crate::service::market::account_levels::venue_symbol;
-use crate::service::market::bybit_trading::{BybitTrader, TradingStop};
+use crate::service::market::bybit_trading::{BybitTrader, TradeRequest, TradingStop};
+use crate::service::market::deal_plan::DealPlan;
 use crate::service::market::instruments::{self, TradingRules};
 use crate::service::market::order_form::Budget;
 use crate::service::market::venue_account::{
     self, AccountSnapshot, NETWORK_SETTING, Network, VENUE_SETTING, Venue,
 };
 use crate::service::work_queue::{self, Pending};
+use crate::ui::trading::plan::PLAN_SETTING;
 use crate::ui::trading::{PositionRow, ProtectionLevel, TicketLevels};
 use crate::ui::trading::{TileAction, TileInput, TileState};
 use eframe::egui;
@@ -34,6 +37,13 @@ pub(super) struct TradePane {
     /// The position's take profit and stop loss being set: from the panel's fields, or a line
     /// dropped on a chart. Both numbers went in one request.
     stops: Option<Pending<Result<(), String>>>,
+    /// A plan being opened: the entry, the position's stop and every take, in that order. It
+    /// outlives one request, so it has a job of its own.
+    deal: Option<Pending<Result<String, String>>>,
+    /// Whether the plan has been read back from the settings, and the record as the store last had
+    /// it: the editor saves what a person types, once per change.
+    plan_loaded: bool,
+    plan_saved: Option<serde_json::Value>,
     snapshot: Option<AccountSnapshot>,
     rules_value: TradingRules,
     message: Option<(String, bool)>,
@@ -59,6 +69,7 @@ impl TradePane {
             mark_price: position.mark_price,
             pnl: position.unrealised_pnl,
             liq_price: position.liq_price,
+            trailing_stop: position.trailing_stop,
         })
     }
 
@@ -97,9 +108,40 @@ impl TradePane {
         self.writing() || self.account.is_some() || self.rules.is_some()
     }
 
-    /// Whether a write is on its way to the exchange: an order, or a change to a position's stops.
+    /// Whether a write is on its way to the exchange: an order, a plan's whole chain, or a change to
+    /// a position's stops.
     pub(super) fn writing(&self) -> bool {
-        self.order.is_some() || self.stops.is_some()
+        self.order.is_some() || self.stops.is_some() || self.deal.is_some()
+    }
+
+    /// The plan the ticket was left with, read once from the settings when the panel first shows.
+    fn restore_plan(&mut self, store: &crate::store::SharedStore) {
+        if self.plan_loaded {
+            return;
+        }
+        self.plan_loaded = true;
+        let saved = store
+            .lock()
+            .ok()
+            .and_then(|store| store.setting::<serde_json::Value>(PLAN_SETTING));
+        if let Some(value) = saved {
+            self.state.plan = crate::ui::trading::plan::PlanState::from_value(&value);
+        }
+        // The record as the store has it: the first edit is what writes it, not a frame of drawing.
+        self.plan_saved = Some(self.state.plan.to_value());
+    }
+
+    /// Saves the plan when it changed, so the next launch opens on it rather than on an empty
+    /// editor.
+    fn store_plan(&mut self, store: &crate::store::SharedStore) {
+        let value = self.state.plan.to_value();
+        if self.plan_saved.as_ref() == Some(&value) {
+            return;
+        }
+        if let Ok(store) = store.lock() {
+            let _ = store.set_setting(PLAN_SETTING, &value);
+        }
+        self.plan_saved = Some(value);
     }
 
     /// Says in the panel why what was asked for did not happen.
@@ -135,6 +177,7 @@ impl ChartWorkspace {
         if !self.trade_tile.visible {
             return;
         }
+        self.trade_tile.restore_plan(&self.store);
         let (venue, network) = self.tile_venue();
         let market = self.focused_market_chart().map(|chart| {
             (
@@ -235,8 +278,10 @@ impl ChartWorkspace {
             .show(ui, |ui| {
                 action = crate::ui::trading::show(ui, &mut pane.state, &input);
             });
+        // The plan is the panel's own record: saved as it is edited, and only when it changed.
+        self.trade_tile.store_plan(&self.store);
         match action {
-            Some(TileAction::Close) => pane.visible = false,
+            Some(TileAction::Close) => self.trade_tile.visible = false,
             Some(TileAction::Check) => {
                 self.check_tile_order(ctx, venue, network, symbol.as_deref(), budget)
             }
@@ -252,6 +297,9 @@ impl ChartWorkspace {
             }
             Some(TileAction::PlaceTake { index }) => {
                 self.place_tile_take(ctx, network, symbol.as_deref(), index)
+            }
+            Some(TileAction::OpenDeal(plan)) => {
+                self.open_tile_deal(ctx, network, symbol.as_deref(), plan, budget, last)
             }
             None => {}
         }
@@ -283,6 +331,67 @@ impl ChartWorkspace {
                 .map(|()| String::new())
                 .map_err(|error| error.to_string())
         }));
+        self.trade_tile.read_at = None;
+    }
+
+    /// Opens a whole trade by its plan: the entry at the market, then the position's own stop (and
+    /// its trailing stop, when the plan has one), then one reduce-only limit per rung. The chain
+    /// runs on the work queue, one request after another, because every step needs the answer of the
+    /// one before it: the stop is a percentage of the price the entry *filled* at, not of the price
+    /// the chart happened to show when the button was pressed.
+    fn open_tile_deal(
+        &mut self,
+        ctx: &egui::Context,
+        network: Network,
+        symbol: Option<&str>,
+        plan: DealPlan,
+        budget: Budget,
+        last: Option<f64>,
+    ) {
+        let Some(symbol) = symbol.map(str::to_owned) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        // A plan is one new trade: an entry on top of a position already held would blend the two,
+        // and every level of the plan would be a percentage of an average nobody planned.
+        if self.trade_tile.position_row(Some(&symbol)).is_some() {
+            self.trade_tile.message = Some((
+                tr!("A plan opens a new trade: this market already holds a position.").to_owned(),
+                true,
+            ));
+            return;
+        }
+        let rules = self.trade_tile.rules_value;
+        let typed = self.trade_tile.state.form.price_value(&rules);
+        let reference = if typed > 0.0 {
+            typed
+        } else {
+            last.unwrap_or(0.0)
+        };
+        let size = self
+            .trade_tile
+            .state
+            .form
+            .qty_value(&rules, budget, reference);
+        if !(size > 0.0) || !rules.is_tradable_qty(size) {
+            self.trade_tile.message =
+                Some((tr!("The size must be greater than zero.").to_owned(), true));
+            return;
+        }
+        if let Some(refusal) = plan.refuse() {
+            self.trade_tile.message = Some((refusal.text(), true));
+            return;
+        }
+        let entry = plan.entry(&symbol, self.trade_tile.state.form.side, size, &client_id());
+        let ctx = ctx.clone();
+        self.trade_tile.message = None;
+        self.trade_tile.deal = Some(work_queue::start(Some(&ctx), move || {
+            run_deal(network, entry, plan)
+        }));
+        // The account is read again as soon as the chain has answered.
         self.trade_tile.read_at = None;
     }
 
@@ -418,6 +527,8 @@ impl ChartWorkspace {
             symbol: symbol.to_owned(),
             take_profit: typed_money(&self.trade_tile.state.position_take_profit),
             stop_loss: typed_money(&self.trade_tile.state.position_stop_loss),
+            trailing_stop: 0.0,
+            active_price: 0.0,
         };
         self.set_position_stops(ctx, network, stop);
     }
@@ -588,6 +699,22 @@ impl ChartWorkspace {
     pub(super) fn tick_trade_tile(&mut self) {
         if let Some(answer) = self
             .trade_tile
+            .deal
+            .as_mut()
+            .and_then(|pending| pending.poll())
+        {
+            self.trade_tile.deal = None;
+            self.trade_tile.read_at = None;
+            // What is standing on the exchange is the account's own answer, read next frame; the
+            // report only names what each step of the chain did.
+            self.bybit.refresh();
+            self.trade_tile.message = Some(match answer {
+                Ok(report) => (report, false),
+                Err(report) => (report, true),
+            });
+        }
+        if let Some(answer) = self
+            .trade_tile
             .stops
             .as_mut()
             .and_then(|pending| pending.poll())
@@ -646,6 +773,172 @@ impl ChartWorkspace {
             });
         }
     }
+}
+
+/// The market's rules first, so a plan that cannot be priced is never sent: a position opened and
+/// then found unpriceable would ride every tick without a stop. Then the entry, then the position's
+/// stop (and its trailing stop), then every rung as a reduce-only limit.
+///
+/// The chain reports each step in the exchange's own words: an entry that went in and a stop that
+/// did not is not a failure to hide, it is the one thing the person has to act on now.
+fn run_deal(network: Network, entry: TradeRequest, plan: DealPlan) -> Result<String, String> {
+    let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+    let symbol = entry.symbol.clone();
+    let side = entry.side;
+    let base = entry.client_id.clone();
+    let ordered = entry.qty;
+    let rules = instruments::rules_for(&symbol, network).map_err(|error| {
+        tr!(
+            "The plan was not opened: the market's rules could not be read: {error}.",
+            error = error.to_string()
+        )
+        .to_owned()
+    })?;
+    // The exchange's own answer, not the panel's fifteen-second-old copy: an entry on top of a
+    // position already held would blend the two, and every level of the plan would be a percentage
+    // of an average nobody planned.
+    let held = trader.account().positions().map_err(|error| {
+        tr!(
+            "The plan was not opened: the account could not be read: {error}.",
+            error = error.to_string()
+        )
+        .to_owned()
+    })?;
+    if held
+        .iter()
+        .any(|position| position.symbol == symbol && position.is_open())
+    {
+        return Err(
+            tr!("A plan opens a new trade: this market already holds a position.").to_owned(),
+        );
+    }
+    trader.place(&entry).map_err(|error| {
+        tr!(
+            "The plan's entry was not sent: {error}.",
+            error = error.to_string()
+        )
+        .to_owned()
+    })?;
+    // A market order answers with an id, not a fill: the levels are percentages of the price the
+    // position actually opened at, which the exchange reports once it has one.
+    let (price, size) = wait_for_fill(&trader, &symbol, side).map_err(|reason| {
+        tr!(
+            "The entry of {size} {symbol} went in, and no stop was set: {reason}. Check the position.",
+            size = format!("{ordered}"),
+            symbol = symbol,
+            reason = reason
+        )
+        .to_owned()
+    })?;
+    let protection = plan
+        .protection(&symbol, side, price, size, &rules, &base)
+        .map_err(|refusal| {
+            tr!(
+                "The entry is in ({size} {symbol} at {price}), but the plan could not be priced: {reason} Check the position.",
+                size = format!("{size}"),
+                symbol = symbol,
+                price = crate::format::price(price),
+                reason = refusal.text()
+            )
+            .to_owned()
+        })?;
+    let mut sentences = vec![tr!(
+        "Entry: {size} {symbol} at {price}.",
+        size = format!("{size}"),
+        symbol = symbol,
+        price = crate::format::price(price)
+    )];
+    let mut unprotected = false;
+    match trader.set_trading_stop(&protection.stop) {
+        Ok(()) => {
+            sentences.push(tr!(
+                "Stop {price}.",
+                price = crate::format::price(protection.stop.stop_loss)
+            ));
+            if protection.stop.trailing_stop > 0.0 {
+                sentences.push(tr!(
+                    "The trailing stop follows {distance} behind the price from {activation}.",
+                    distance = crate::format::price(protection.stop.trailing_stop),
+                    activation = crate::format::price(protection.stop.active_price)
+                ));
+            }
+        }
+        Err(error) => {
+            unprotected = true;
+            sentences.push(tr!(
+                "The stop was not set: {error}.",
+                error = error.to_string()
+            ));
+        }
+    }
+    // Every rung is attempted even when one is refused: what stands is what the person has.
+    let mut standing: Vec<String> = Vec::new();
+    let mut first_error = String::new();
+    for take in &protection.takes {
+        match trader.place(take) {
+            Ok(_) => standing.push(crate::format::price(take.price)),
+            Err(error) => {
+                if first_error.is_empty() {
+                    first_error = error.to_string();
+                }
+            }
+        }
+    }
+    let total = protection.takes.len();
+    if standing.len() == total {
+        sentences.push(tr!(
+            "Takes standing: {prices}.",
+            prices = join_list(&standing)
+        ));
+        sentences.push(tr!(
+            "They take {taken} of {size}.",
+            taken = format!("{}", protection.taken),
+            size = format!("{size}")
+        ));
+    } else if standing.is_empty() {
+        sentences.push(tr!("No take was placed: {error}.", error = first_error));
+    } else {
+        sentences.push(tr!(
+            "Takes standing: {prices}. The rest were refused: {error}.",
+            prices = join_list(&standing),
+            error = first_error
+        ));
+    }
+    if unprotected {
+        sentences.push(
+            tr!("The position is open without a stop: close it, or set its stop in the panel.")
+                .to_owned(),
+        );
+        return Err(join_sentences(&sentences));
+    }
+    Ok(join_sentences(&sentences))
+}
+
+/// The price and the size the entry filled at, as the exchange reports the position. A market order
+/// is answered before the position exists, so this waits for it for a few seconds and says so when
+/// it never appears. The position must be the side the entry was on: another one on the same market
+/// is somebody else's trade, not this plan's fill.
+fn wait_for_fill(
+    trader: &BybitTrader,
+    symbol: &str,
+    side: crate::service::market::venue_account::Side,
+) -> Result<(f64, f64), String> {
+    let account = trader.account();
+    for attempt in 0..20 {
+        if attempt > 0 {
+            std::thread::sleep(Duration::from_millis(250));
+        }
+        let Ok(positions) = account.positions() else {
+            continue;
+        };
+        if let Some(position) = positions.into_iter().find(|position| {
+            position.symbol == symbol && position.is_open() && position.side == side
+        }) && position.avg_price > 0.0
+        {
+            return Ok((position.avg_price, position.size.abs()));
+        }
+    }
+    Err(tr!("the exchange did not show the position within five seconds").to_owned())
 }
 
 /// The leverage the ticket's own field names, when it names one: a number from 1 to 100, the same
@@ -714,5 +1007,167 @@ mod tests {
         let id = client_id();
         assert!(id.starts_with("svechka-"), "{id}");
         assert!(id.len() > "svechka-".len() + 6, "{id}");
+    }
+
+    /// A whole plan on Bybit's demo account, for real, end to end: the entry, the position's stop
+    /// with its trailing stop, and the three takes — then everything cancelled and closed again.
+    ///
+    /// The key never comes from the OS store here: a test build's store is the in-memory one, so
+    /// the two variables carry it for this run and it is written nowhere. Run by hand:
+    /// `SVECHKA_DEMO_KEY=… SVECHKA_DEMO_SECRET=… cargo test --lib a_plan_opens_on_the_demo_account
+    /// -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "sends real orders to a demo account"]
+    fn a_plan_opens_on_the_demo_account() {
+        use crate::service::keychain::exchange_keys::{self, ExchangeCredentials};
+        use crate::service::market::deal_plan::Trail;
+        use crate::service::market::venue_account::Side;
+
+        let (Ok(api_key), Ok(api_secret)) = (
+            std::env::var("SVECHKA_DEMO_KEY"),
+            std::env::var("SVECHKA_DEMO_SECRET"),
+        ) else {
+            eprintln!("set SVECHKA_DEMO_KEY and SVECHKA_DEMO_SECRET: nothing was sent");
+            return;
+        };
+        exchange_keys::store(Venue::Bybit, Network::Demo)
+            .save(&ExchangeCredentials {
+                api_key,
+                api_secret,
+                passphrase: String::new(),
+            })
+            .expect("the key of this run");
+
+        const SYMBOL: &str = "BTCUSDT";
+        let network = Network::Demo;
+        let Ok(trader) = BybitTrader::from_saved(network) else {
+            eprintln!("no demo key is saved: nothing was sent");
+            return;
+        };
+        let rules = instruments::rules_for(SYMBOL, network).expect("the market's rules");
+        // The panel's own plan, with the trailing stop turned on: the numbers a person would get
+        // from the default block. Six lot steps, so a third of the position is still an order the
+        // market takes.
+        let mut plan = crate::ui::trading::plan::PlanState::default().plan();
+        plan.trail = Some(Trail {
+            activation_rung: 0,
+            distance_percent: 1.0,
+        });
+        let size = 0.006;
+        let entry = plan.entry(SYMBOL, Side::Buy, size, &client_id());
+        let client = venue_account::client(Venue::Bybit, network).expect("a client");
+        // The account's own answer before anything is sent: this test must never trade on top of a
+        // position it did not open, and neither does a plan.
+        let before = venue_account::snapshot_cached(client.as_ref(), Instant::now(), true)
+            .expect("the account");
+        if let Some(held) = before
+            .open_positions()
+            .into_iter()
+            .find(|held| held.symbol == SYMBOL)
+        {
+            eprintln!(
+                "the demo account already holds {} {} on {SYMBOL}: nothing was sent",
+                held.side_label(),
+                held.size
+            );
+            return;
+        }
+        let report = run_deal(network, entry, plan);
+        eprintln!("the chain said: {report:?}");
+        let snapshot = venue_account::snapshot_cached(client.as_ref(), Instant::now(), true)
+            .expect("the account");
+        let position = snapshot
+            .open_positions()
+            .into_iter()
+            .find(|position| position.symbol == SYMBOL);
+        let takes: Vec<(String, f64, f64)> = snapshot
+            .orders
+            .iter()
+            // The takes are the reduce-only *limits*. The position's own stop sits in the same
+            // answer as a conditional order with no price and the whole size: it is not a take.
+            .filter(|order| {
+                order.reduce_only
+                    && order.symbol == SYMBOL
+                    && order.order_type.eq_ignore_ascii_case("Limit")
+                    && order.price > 0.0
+            })
+            .map(|order| (order.order_id.clone(), order.price, order.qty))
+            .collect();
+        eprintln!("takes standing: {takes:?}");
+        // A line dragged on a chart sends the two levels it knows about, with no trailing stop in
+        // the request: the exchange must leave the one the plan armed alone. This is measured, not
+        // assumed — a drag that disarmed the trailing stop would be a silent loss of protection.
+        let trailing = position.map(|position| position.trailing_stop);
+        let mut kept = None;
+        if let Some(position) = position {
+            let _ = trader.set_trading_stop(&TradingStop {
+                symbol: SYMBOL.to_owned(),
+                take_profit: 0.0,
+                stop_loss: rules.round_price(position.avg_price * 0.98),
+                trailing_stop: 0.0,
+                active_price: 0.0,
+            });
+            let after = venue_account::snapshot_cached(client.as_ref(), Instant::now(), true)
+                .expect("the account");
+            kept = after
+                .open_positions()
+                .into_iter()
+                .find(|held| held.symbol == SYMBOL)
+                .map(|held| held.trailing_stop);
+            eprintln!("a dragged stop left the trailing stop at: {kept:?}");
+        }
+        // Put the account back before anything is asserted: a failing assertion must never leave
+        // an order or a position behind on the account.
+        for (order_id, _, _) in &takes {
+            let _ = trader.cancel(SYMBOL, order_id);
+        }
+        if let Some(position) = position {
+            eprintln!(
+                "position: {} {} at {} stop {} tp {} trailing {}",
+                position.side_label(),
+                position.size,
+                position.avg_price,
+                position.stop_loss,
+                position.take_profit,
+                position.trailing_stop
+            );
+            let _ = trader.close_position(SYMBOL, position.side, position.size.abs());
+        }
+        let report = report.expect("the plan opened");
+        let position = position.expect("a position was opened");
+        let price = position.avg_price;
+        // The stop is a percentage of the price the entry filled at, not of the price the ticket
+        // was drawn with, and the exchange carries a trailing stop as a distance in price.
+        assert_eq!(
+            position.stop_loss,
+            rules.round_price(price * 0.97),
+            "the stop of {price}"
+        );
+        assert_eq!(
+            position.take_profit, 0.0,
+            "the takes are orders, not a level"
+        );
+        assert_eq!(
+            position.trailing_stop,
+            rules.round_price(price * 0.01),
+            "the trailing distance of {price}"
+        );
+        let mut prices: Vec<f64> = takes.iter().map(|(_, price, _)| *price).collect();
+        prices.sort_by(f64::total_cmp);
+        assert_eq!(
+            prices,
+            vec![
+                rules.round_price(price * 1.02),
+                rules.round_price(price * 1.05),
+                rules.round_price(price * 1.15)
+            ]
+        );
+        let mut sizes: Vec<f64> = takes.iter().map(|(_, _, qty)| *qty).collect();
+        sizes.sort_by(f64::total_cmp);
+        // The shares are floored to the lot step and the last rung takes what is left: the whole
+        // position, in orders the market takes.
+        assert_eq!(sizes, vec![0.001, 0.002, 0.003]);
+        assert!(report.contains("Stop"), "{report}");
+        assert_eq!(kept, trailing, "a dragged stop kept the trailing stop");
     }
 }
