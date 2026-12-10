@@ -23841,3 +23841,23 @@ msgstr "Стопы позиции не изменены: {error}"
 #: src/ui/trading/mod.rs
 msgid "At {leverage}× the margin allows {capacity} USDT."
 msgstr "С плечом {leverage}× маржа позволяет до {capacity} USDT."
+
+#: src/ui/trading/mod.rs
+msgid "{percent}%"
+msgstr "{percent} %"
+
+#: src/ui/trading/mod.rs
+msgid "{shares}% of the position"
+msgstr "{shares} % позиции"
+
+#: src/ui/trading/mod.rs
+msgid "+{profit} USDT in all"
+msgstr "итого +{profit} USDT"
+
+#: src/ui/trading/mod.rs
+msgid "Already standing: {prices}"
+msgstr "Уже стоят: {prices}"
+
+#: src/ui/trading/mod.rs
+msgid "The shares are more than the position: take a hundred percent or less."
+msgstr "Доли больше позиции: оставь сто процентов или меньше."

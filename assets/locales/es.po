@@ -22069,3 +22069,23 @@ msgstr "Los stops de la posición no se cambiaron: {error}"
 #: src/ui/trading/mod.rs
 msgid "At {leverage}× the margin allows {capacity} USDT."
 msgstr "Con {leverage}× el margen permite hasta {capacity} USDT."
+
+#: src/ui/trading/mod.rs
+msgid "{percent}%"
+msgstr "{percent} %"
+
+#: src/ui/trading/mod.rs
+msgid "{shares}% of the position"
+msgstr "{shares} % de la posición"
+
+#: src/ui/trading/mod.rs
+msgid "+{profit} USDT in all"
+msgstr "+{profit} USDT en total"
+
+#: src/ui/trading/mod.rs
+msgid "Already standing: {prices}"
+msgstr "Ya colocadas: {prices}"
+
+#: src/ui/trading/mod.rs
+msgid "The shares are more than the position: take a hundred percent or less."
+msgstr "Las partes superan la posición: usa cien por ciento o menos."

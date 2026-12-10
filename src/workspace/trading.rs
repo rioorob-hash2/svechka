@@ -160,6 +160,28 @@ impl ChartWorkspace {
         let available = self.trade_tile.snapshot.as_ref().and_then(available_usdt);
         // A copy, so the panel's own mutable borrow of the ticket starts after this borrow ends.
         let position = self.trade_tile.position_row(symbol.as_deref());
+        // The reduce-only limits that take this market's position off: the take profits already
+        // standing, which the ladder shows so a rung is not sent twice.
+        let takes_placed: Vec<(f64, f64)> = self
+            .trade_tile
+            .snapshot
+            .as_ref()
+            .map(|snapshot| {
+                snapshot
+                    .orders
+                    .iter()
+                    .filter(|order| {
+                        order.reduce_only
+                            && order.category
+                                == crate::service::market::venue_account::OrderCategory::Linear
+                            && Some(order.symbol.as_str()) == symbol.as_deref()
+                            && order.order_type.eq_ignore_ascii_case("Limit")
+                            && order.price > 0.0
+                    })
+                    .map(|order| (order.price, order.qty))
+                    .collect()
+            })
+            .unwrap_or_default();
         let leverage = self
             .trade_tile
             .snapshot
@@ -194,6 +216,7 @@ impl ChartWorkspace {
             message: self.trade_tile.message.clone(),
             position,
             leverage,
+            takes_placed,
             budget,
         };
         let id = egui::Id::new(("trade-tile", self.id));

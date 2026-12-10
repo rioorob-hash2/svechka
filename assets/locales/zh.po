@@ -21867,3 +21867,23 @@ msgstr "持仓的止损和止盈未更改：{error}"
 #: src/ui/trading/mod.rs
 msgid "At {leverage}× the margin allows {capacity} USDT."
 msgstr "在 {leverage}× 杠杆下，保证金最多可开 {capacity} USDT。"
+
+#: src/ui/trading/mod.rs
+msgid "{percent}%"
+msgstr "{percent}%"
+
+#: src/ui/trading/mod.rs
+msgid "{shares}% of the position"
+msgstr "仓位的 {shares}%"
+
+#: src/ui/trading/mod.rs
+msgid "+{profit} USDT in all"
+msgstr "合计 +{profit} USDT"
+
+#: src/ui/trading/mod.rs
+msgid "Already standing: {prices}"
+msgstr "已挂出：{prices}"
+
+#: src/ui/trading/mod.rs
+msgid "The shares are more than the position: take a hundred percent or less."
+msgstr "占比超过仓位：请用 100% 或更少。"

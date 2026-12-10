@@ -100,6 +100,10 @@ msgstr ""
 msgid "+{hidden} more"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "+{profit} USDT in all"
+msgstr ""
+
 #: src/ui/settings/broker_words.rs
 msgid "-----BEGIN EC PRIVATE KEY----- … (or a base64 Ed25519 key)"
 msgstr ""
@@ -1439,6 +1443,10 @@ msgstr ""
 
 #: src/ui/chart/symbol_picker/footer.rs
 msgid "Already in {list}"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Already standing: {prices}"
 msgstr ""
 
 #: src/ui/webhook/picker.rs
@@ -17892,6 +17900,10 @@ msgid ""
 "control."
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "The shares are more than the position: take a hundred percent or less."
+msgstr ""
+
 #: src/ui/drawing/properties/style.rs
 msgid "The signed number of bars from start to end."
 msgstr ""
@@ -22438,6 +22450,10 @@ msgid ""
 " {limit} KB)."
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "{percent}%"
+msgstr ""
+
 #: src/ui/portfolio/statistics/range.rs
 msgid "{percent}% of the way up"
 msgstr ""
@@ -22526,6 +22542,10 @@ msgstr ""
 
 #: src/ui/chart/session_stats_view/text.rs
 msgid "{sessions} sessions, {first} to {last} · {hours}"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "{shares}% of the position"
 msgstr ""
 
 #: src/ui/chart/session_stats_view/text.rs

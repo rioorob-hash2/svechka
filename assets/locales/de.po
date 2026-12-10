@@ -22131,3 +22131,23 @@ msgstr "Die Stopps der Position wurden nicht geändert: {error}"
 #: src/ui/trading/mod.rs
 msgid "At {leverage}× the margin allows {capacity} USDT."
 msgstr "Bei {leverage}× erlaubt die Margin bis zu {capacity} USDT."
+
+#: src/ui/trading/mod.rs
+msgid "{percent}%"
+msgstr "{percent} %"
+
+#: src/ui/trading/mod.rs
+msgid "{shares}% of the position"
+msgstr "{shares} % der Position"
+
+#: src/ui/trading/mod.rs
+msgid "+{profit} USDT in all"
+msgstr "insgesamt +{profit} USDT"
+
+#: src/ui/trading/mod.rs
+msgid "Already standing: {prices}"
+msgstr "Bereits gesetzt: {prices}"
+
+#: src/ui/trading/mod.rs
+msgid "The shares are more than the position: take a hundred percent or less."
+msgstr "Die Anteile sind größer als die Position: nimm hundert Prozent oder weniger."

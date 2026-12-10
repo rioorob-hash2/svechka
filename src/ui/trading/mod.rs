@@ -56,6 +56,9 @@ pub struct TileInput<'a> {
     pub position: Option<PositionRow>,
     /// The leverage this market stands at on the exchange, when the account said so.
     pub leverage: Option<f64>,
+    /// The take profits already standing on this market as a position's own: reduce-only limits, as
+    /// a price and the size they take off. Drawn so a rung is not placed twice.
+    pub takes_placed: Vec<(f64, f64)>,
     /// What the ticket may spend: the free money and the leverage it is spent with. Worked out by
     /// the owner once a frame, so the size drawn and the size sent are the same number.
     pub budget: Budget,
@@ -161,13 +164,25 @@ pub struct TileState {
 }
 
 /// How many take profits a position may be split into.
-pub const TAKE_ROWS: usize = 3;
+pub const TAKE_ROWS: usize = 5;
 
 /// One share: a typed price and a typed percent of the position's size.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TakeRow {
     pub price: String,
     pub percent: String,
+}
+
+impl TakeRow {
+    /// The row as the ladder reads it: an empty or unreadable field is not a number, and a rung
+    /// without both numbers takes nothing off.
+    pub fn step(&self) -> crate::service::market::take_ladder::Step {
+        let read = |text: &str| text.trim().parse::<f64>().ok().filter(|v| v.is_finite());
+        crate::service::market::take_ladder::Step {
+            price: read(&self.price).unwrap_or(0.0),
+            share: read(&self.percent).unwrap_or(0.0),
+        }
+    }
 }
 
 impl TileState {
@@ -814,27 +829,81 @@ fn position_block(
         }
     });
     ui.add_space(8.0);
-    ui.label(kit::text(
-        tr!("Split take profits"),
-        kit::size::CALLOUT + 1.0,
-        kit::SEMIBOLD,
-        theme::text_primary(),
-    ));
+    // The ladder is four numbers a rung and one line of arithmetic: the shares must fit inside the
+    // position, and each rung says what it is worth before anything is sent.
+    let steps: Vec<crate::service::market::take_ladder::Step> =
+        state.takes.iter().map(TakeRow::step).collect();
+    let plan = crate::service::market::take_ladder::ladder(
+        &steps,
+        position.avg_price,
+        position.size.abs(),
+    );
+    let fits = plan.fits();
+    ui.horizontal(|ui| {
+        ui.label(kit::text(
+            tr!("Split take profits"),
+            kit::size::CALLOUT + 1.0,
+            kit::SEMIBOLD,
+            theme::text_primary(),
+        ));
+        // What the shares add up to, and what the ladder earns when its rungs are reached: both
+        // are read at a glance, one beside the other.
+        if plan.shares > 0.0 {
+            ui.label(kit::text(
+                tr!("{shares}% of the position", shares = number(plan.shares)),
+                kit::size::CAPTION + 0.5,
+                kit::REGULAR,
+                if fits {
+                    theme::text_tertiary()
+                } else {
+                    theme::text_secondary()
+                },
+            ));
+        }
+        if fits && !plan.rungs.is_empty() {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(kit::text(
+                    tr!("+{profit} USDT in all", profit = usdt(plan.profit)),
+                    kit::size::CAPTION + 0.5,
+                    kit::SEMIBOLD,
+                    if plan.profit < 0.0 {
+                        theme::DOWN
+                    } else {
+                        theme::UP
+                    },
+                ));
+            });
+        }
+    });
+    if !fits {
+        hint(
+            ui,
+            tr!("The shares are more than the position: take a hundred percent or less.")
+                .to_owned(),
+        );
+    }
     for index in 0..TAKE_ROWS {
         let row = &mut state.takes[index];
+        let worth = plan
+            .rungs
+            .iter()
+            .find(|rung| rung.step.share == row.step().share && rung.step.price == row.step().price)
+            .copied();
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
-            ui.label(kit::text(
+            let label = ui.label(kit::text(
                 tr!("Take {number}", number = index + 1),
                 kit::size::CAPTION + 0.5,
                 kit::SEMIBOLD,
                 theme::text_secondary(),
             ));
             let button = kit::sheet_button_width(ui, tr!("Place"), false);
+            let share = worth.map(|_| 64.0).unwrap_or(0.0);
             let price = (ui.available_width()
                 - button
                 - TAKE_SHARE_WIDTH
-                - 3.0 * ui.spacing().item_spacing.x)
+                - share
+                - 4.0 * ui.spacing().item_spacing.x)
                 .max(MIN_FIELD_WIDTH);
             kit::inline_field(
                 ui,
@@ -846,14 +915,42 @@ fn position_block(
             kit::inline_field(
                 ui,
                 format!("take-percent-{index}"),
-                "33",
+                "20",
                 &mut row.percent,
                 TAKE_SHARE_WIDTH,
             );
-            if kit::sheet_button(ui, tr!("Place"), false, enabled).clicked() {
+            // A rung that can be read says what it earns; a rung still being typed says nothing.
+            if let Some(rung) = worth {
+                ui.label(kit::text(
+                    tr!("{percent}%", percent = number(rung.percent)),
+                    kit::size::CAPTION + 0.5,
+                    kit::REGULAR,
+                    if rung.profit < 0.0 {
+                        theme::DOWN
+                    } else {
+                        theme::UP
+                    },
+                ));
+            }
+            let ready = plan.ready(index, |qty| input.rules.is_tradable_qty(qty));
+            if kit::sheet_button(ui, tr!("Place"), false, enabled && ready).clicked() {
                 *action = Some(TileAction::PlaceTake { index });
             }
+            let _ = label;
         });
+    }
+    // What already stands on the exchange, so a rung is not placed twice: the account's own
+    // reduce-only limits on this market, as prices.
+    if !input.takes_placed.is_empty() {
+        let prices: Vec<String> = input
+            .takes_placed
+            .iter()
+            .map(|(price, _)| crate::format::price(*price))
+            .collect();
+        hint(
+            ui,
+            tr!("Already standing: {prices}", prices = prices.join(" · ")).to_owned(),
+        );
     }
 }
 
