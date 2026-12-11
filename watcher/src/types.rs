@@ -1,0 +1,222 @@
+//! The watcher's vocabulary: what a rule asks for, what the account holds, and what the watcher
+//! tells the exchange to do. Everything here is plain data — the judgement lives in [`crate::engine`]
+//! and the requests live in [`crate::bybit`], so a rule can be read, stored, sent and tested without
+//! a network in sight.
+
+use serde::{Deserialize, Serialize};
+
+/// Which way a position is.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Side {
+    Buy,
+    Sell,
+}
+
+impl Side {
+    pub fn is_long(self) -> bool {
+        matches!(self, Self::Buy)
+    }
+
+    /// Whether a price is on the side the position profits from: above the entry for a long, below
+    /// it for a short.
+    pub fn profits(self, entry: f64, price: f64) -> bool {
+        if self.is_long() {
+            price > entry
+        } else {
+            price < entry
+        }
+    }
+}
+
+/// When the stop goes to the entry, covering the costs of getting in and out.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Breakeven {
+    /// As soon as the first take fills: the position is already paid for, and the rest rides free.
+    FirstTake,
+    /// As soon as the position is `percent` in profit.
+    AtPercent(f64),
+}
+
+/// One step of the trailing stop: from `at_percent` of profit, the exchange follows the price
+/// `distance_percent` behind it.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Step {
+    pub at_percent: f64,
+    pub distance_percent: f64,
+}
+
+/// When the adds still standing are called off: at the first take, at the second, or never.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CancelAt {
+    #[default]
+    Tp1,
+    Tp2,
+    Never,
+}
+
+/// What the terminal pushes: how this market's position is protected after it is opened.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Rule {
+    pub symbol: String,
+    /// The chart's timeframe in seconds: it decides how often a digest of small moves is worth
+    /// sending.
+    #[serde(default)]
+    pub timeframe_secs: u64,
+    /// The stop goes to the entry once this happens; `None` keeps the stop where it was put.
+    #[serde(default)]
+    pub breakeven: Option<Breakeven>,
+    /// What the entry and the exit cost together, in percent of the price: the stop goes this far
+    /// past the entry so a break-even trade really breaks even.
+    #[serde(default = "default_cost_percent")]
+    pub cost_percent: f64,
+    /// The trailing steps, in the order they are reached. Empty leaves the trailing stop alone.
+    #[serde(default)]
+    pub trailing: Vec<Step>,
+    /// When the adds still standing are called off.
+    #[serde(default)]
+    pub cancel_adds_at: CancelAt,
+}
+
+fn default_cost_percent() -> f64 {
+    0.13
+}
+
+impl Rule {
+    /// The rule for one market, checked before it is kept: a rule whose numbers make no sense would
+    /// send a stop to a price nobody asked for.
+    pub fn checked(&self) -> Result<(), String> {
+        if self.symbol.trim().is_empty() {
+            return Err("the rule has no market".to_owned());
+        }
+        if !(self.cost_percent.is_finite() && (0.0..5.0).contains(&self.cost_percent)) {
+            return Err(format!(
+                "{}: the costs are a percent from 0 to 5",
+                self.symbol
+            ));
+        }
+        if let Some(Breakeven::AtPercent(percent)) = self.breakeven
+            && !(percent.is_finite() && percent > 0.0)
+        {
+            return Err(format!(
+                "{}: the break-even trigger is a percent above zero",
+                self.symbol
+            ));
+        }
+        for step in &self.trailing {
+            let sane = step.at_percent.is_finite()
+                && step.at_percent > 0.0
+                && step.distance_percent.is_finite()
+                && step.distance_percent > 0.0
+                && step.distance_percent < step.at_percent * 4.0;
+            if !sane {
+                return Err(format!(
+                    "{}: a trailing step of {}/{} makes no sense",
+                    self.symbol, step.at_percent, step.distance_percent
+                ));
+            }
+        }
+        Ok(())
+    }
+}
+
+/// The position as the exchange describes it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Position {
+    pub symbol: String,
+    pub side: Side,
+    /// Always positive: the side says which way.
+    pub size: f64,
+    pub entry: f64,
+    pub mark: f64,
+    /// The stop the position carries, in price; zero for none.
+    pub stop: f64,
+    /// The trailing distance the exchange follows, in price; zero for none.
+    pub trailing: f64,
+    /// The take profit the position carries, in price; zero for none.
+    pub take_profit: f64,
+}
+
+impl Position {
+    /// How far into profit the position is, in percent of its entry. Negative underwater.
+    pub fn profit_percent(&self) -> f64 {
+        if self.entry <= 0.0 || !self.mark.is_finite() {
+            return 0.0;
+        }
+        let move_ = if self.side.is_long() {
+            self.mark - self.entry
+        } else {
+            self.entry - self.mark
+        };
+        move_ / self.entry * 100.0
+    }
+}
+
+/// One of our own resting orders, as the exchange reports it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Order {
+    pub order_id: String,
+    /// The name this app put on the order; an order without one is the person's and is never touched.
+    pub client_id: String,
+    pub price: f64,
+    pub qty: f64,
+    pub reduce_only: bool,
+}
+
+/// What the watcher knows about a market between polls: the position's size when its take ladder was
+/// built and what it has already done, so a step is taken once and not every fifteen seconds.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Tracked {
+    /// The size the ladder was built for; zero until the watcher has seen the market.
+    pub size_at_ladder: f64,
+    /// The sizes of the ladder's rungs, in the ladder's order.
+    pub rungs: Vec<f64>,
+    /// How many trailing steps have been taken.
+    pub steps: usize,
+    /// The stop was moved to the entry: the trade cannot lose now.
+    pub breakeven: bool,
+    /// The adds were called off, once.
+    pub adds_cancelled: bool,
+}
+
+/// One thing the watcher did, as the digest and the log say it.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Action {
+    pub symbol: String,
+    pub what: What,
+    /// The numbers the action came to, for a person reading it later.
+    pub detail: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum What {
+    /// The position's stop moved, in price.
+    Stop { price: f64, breakeven: bool },
+    /// The trailing stop was set: a distance behind the price, becoming active at a price.
+    Trailing { distance: f64, activation: f64 },
+    /// Our adds were called off.
+    Cancelled { ids: Vec<String> },
+}
+
+impl What {
+    /// Whether this is worth a message of its own rather than a line in the digest: a stop that
+    /// cannot be lost, and a trailing stop that has nowhere further to go, are news at once.
+    pub fn is_urgent(&self) -> bool {
+        matches!(
+            self,
+            Self::Stop {
+                breakeven: true,
+                ..
+            }
+        )
+    }
+}

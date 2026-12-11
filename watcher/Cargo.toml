@@ -1,0 +1,21 @@
+[package]
+name = "svechka-watcher"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+description = "Svechka's position watcher: breakeven, trailing steps and cancelled adds, driven by rules the terminal pushes."
+license = "GPL-3.0-only"
+
+[[bin]]
+name = "svechka-watcher"
+path = "src/main.rs"
+
+# The watcher is a separate program on purpose: it runs on a server, away from the desktop, and must
+# never pull egui or the chart engine in. The dependencies are the handful a small daemon needs.
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# HTTPS with rustls: the watcher speaks to Bybit's REST and to Telegram, and nothing else.
+ureq = { version = "2", default-features = false, features = ["tls"] }
+hmac = "0.12"
+sha2 = "0.10"
