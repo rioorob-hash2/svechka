@@ -1793,6 +1793,10 @@ msgstr ""
 msgid "Apply template {name}"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "Apply this plan"
+msgstr ""
+
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Apply to All Charts"
 msgstr ""
@@ -4864,7 +4868,6 @@ msgid "Credentials saved"
 msgstr ""
 
 #: src/model/cursor/mod.rs
-#: src/ui/trading/position.rs
 msgid "Cross"
 msgstr ""
 
@@ -8498,6 +8501,10 @@ msgstr ""
 msgid "Keep the same symbol across linked tabs."
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "Keep this plan"
+msgstr ""
+
 #: src/ui/settings/window.rs
 msgid ""
 "Keep your watchlists, layouts, drawings, templates, scripts, portfolios and "
@@ -8853,6 +8860,7 @@ msgstr ""
 #: src/ui/paper/account_sheet.rs
 #: src/ui/risk/mod.rs
 #: src/ui/trading/mod.rs
+#: src/ui/trading/position.rs
 msgid "Leverage"
 msgstr ""
 
@@ -12595,6 +12603,7 @@ msgstr ""
 #: src/ui/drawing/properties/style.rs
 #: src/ui/drawing/properties/text.rs
 #: src/ui/trading/mod.rs
+#: src/ui/trading/position.rs
 msgid "Position"
 msgstr ""
 
@@ -13594,6 +13603,10 @@ msgstr ""
 
 #: src/ui/trading/plan.rs
 msgid "Remove this take"
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "Remove this template"
 msgstr ""
 
 #: src/service/snapshot/providers/self_hosted.rs

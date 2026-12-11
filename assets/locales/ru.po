@@ -24202,3 +24202,15 @@ msgstr "СЛ"
 #: src/ui/trading/position.rs
 msgid "TP"
 msgstr "ТП"
+
+#: src/ui/trading/plan.rs
+msgid "Apply this plan"
+msgstr "Применить этот план"
+
+#: src/ui/trading/plan.rs
+msgid "Remove this template"
+msgstr "Убрать шаблон"
+
+#: src/ui/trading/plan.rs
+msgid "Keep this plan"
+msgstr "Сохранить план"

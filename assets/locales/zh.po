@@ -22220,3 +22220,15 @@ msgstr "SL"
 #: src/ui/trading/position.rs
 msgid "TP"
 msgstr "TP"
+
+#: src/ui/trading/plan.rs
+msgid "Apply this plan"
+msgstr "应用此计划"
+
+#: src/ui/trading/plan.rs
+msgid "Remove this template"
+msgstr "移除此模板"
+
+#: src/ui/trading/plan.rs
+msgid "Keep this plan"
+msgstr "保存此计划"

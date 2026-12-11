@@ -1,0 +1,1 @@
+new: The trade plan can be kept as a template: up to four shapes of trade stand above the plan's fields as chips with their stop and their takes on them, one press brings a shape back, the cross beside it forgets it, and "Keep this plan" saves the one on the fields. The templates are kept between launches with the plan.
