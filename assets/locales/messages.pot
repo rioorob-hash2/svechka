@@ -18274,6 +18274,12 @@ msgid ""
 " without clock-cut bars."
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid ""
+"The trade opened; no watcher is set, so nothing will move its stop while this "
+"window is closed."
+msgstr ""
+
 #: src/ui/trading/plan.rs
 #: src/workspace/trading.rs
 msgid "The trailing stop follows {distance} behind the price from {activation}."
@@ -18338,6 +18344,14 @@ msgstr ""
 msgid ""
 "The volume of each bar is spread over its high to low: an approximation, not "
 "tick data."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The watcher did not take the rule: {error}"
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The watcher has the rule."
 msgstr ""
 
 #: src/model/chart/snapshot/studio.rs

@@ -1,0 +1,189 @@
+//! The watcher: the rule this terminal hands to the daemon that keeps a position honest while the
+//! window is closed. The rule is what the trade was opened with — the stop, the plan's trailing step
+//! and when the adds are called off — and it goes out once, when the plan's chain has answered.
+//!
+//! Where the daemon listens and the bearer it wants are the person's own choices, and they live in
+//! this Mac's settings rather than in a synced record: a terminal on another machine must not push
+//! its rules into a watcher that trades somebody else's account.
+
+use crate::service::market::averaging::CancelAt;
+use crate::service::market::deal_plan::DealPlan;
+use crate::service::net::http::{self, Retry};
+
+/// The address the watcher answers on, e.g. `http://188.245.1.2:8080`.
+pub const URL_SETTING: &str = "bybit.watcherUrl";
+/// The bearer the watcher wants back.
+pub const TOKEN_SETTING: &str = "bybit.watcherToken";
+
+/// What the entry and the exit cost together, in percent of the price: the stop goes this far past
+/// the entry so a break-even trade really breaks even. The taker fee on Bybit is 0.055 % a side.
+pub const COST_PERCENT: f64 = 0.13;
+
+/// Where to send a rule, or `None` when this Mac has not been told about a watcher. The settings
+/// come first; the environment is the way a developer tries a daemon without writing the store.
+pub fn endpoint(store: &crate::store::SharedStore) -> Option<(String, String)> {
+    let (url, token) = match store.lock() {
+        Ok(store) => (
+            store.setting::<String>(URL_SETTING),
+            store.setting::<String>(TOKEN_SETTING),
+        ),
+        Err(_) => (None, None),
+    };
+    let read = |from_setting: Option<String>, from_env: &str| {
+        from_setting
+            .filter(|value| !value.trim().is_empty())
+            .or_else(|| {
+                std::env::var(from_env)
+                    .ok()
+                    .filter(|value| !value.trim().is_empty())
+            })
+    };
+    let url = read(url, "SVECHKA_WATCHER_URL")?;
+    let token = read(token, "SVECHKA_WATCHER_TOKEN")?;
+    Some((url.trim_end_matches('/').to_owned(), token))
+}
+
+/// The rule a plan hands over, as the watcher reads it: the break-even after the first take, the
+/// plan's own trailing step (a rung and the distance behind it), and when the adds are called off.
+/// A plan without a trailing stop leaves the watcher's trailing alone, which by its own rule means
+/// the exchange keeps whatever it was given.
+pub fn rule(
+    plan: &DealPlan,
+    symbol: &str,
+    timeframe_secs: u64,
+    cancel_at: CancelAt,
+) -> serde_json::Value {
+    let trailing = plan
+        .trail
+        .as_ref()
+        .and_then(|trail| {
+            let percent = plan
+                .rungs
+                .get(trail.activation_rung)
+                .map(|rung| rung.target_percent)?;
+            (percent > 0.0 && trail.distance_percent > 0.0).then(|| {
+                serde_json::json!({
+                    "atPercent": percent,
+                    "distancePercent": trail.distance_percent,
+                })
+            })
+        })
+        .map(|step| vec![step])
+        .unwrap_or_default();
+    serde_json::json!({
+        "symbol": symbol,
+        "timeframeSecs": timeframe_secs,
+        "breakeven": "firstTake",
+        "costPercent": COST_PERCENT,
+        "trailing": trailing,
+        "cancelAddsAt": cancel_at.name(),
+    })
+}
+
+/// Sends the rule to the watcher. The answer is read as JSON: the watcher says why it refused, and
+/// that sentence is what the panel shows — "HTTP 400" alone tells a person nothing.
+pub fn push(url: &str, token: &str, rule: &serde_json::Value) -> Result<(), String> {
+    let address = format!("{url}/rules");
+    let body = rule.to_string();
+    let header = format!("Bearer {token}");
+    let answer = match http::post_json_keeping_refusal(
+        &address,
+        &[("authorization", header.as_str())],
+        &body,
+        Retry::Never,
+    ) {
+        Ok(answer) => answer,
+        Err(http::Error::Refused { body, .. }) => return Err(refusal(&body)),
+        // A status the shared agent turned into an error before its body was read: the code is what
+        // is left, and it still says the rule did not land.
+        Err(http::Error::Status(code)) => return Err(format!("the watcher answered {code}")),
+        Err(error) => return Err(error.to_string()),
+    };
+    match serde_json::from_str::<serde_json::Value>(&answer) {
+        Ok(value) if value.get("ok").and_then(serde_json::Value::as_bool) == Some(true) => Ok(()),
+        Ok(value) => Err(value
+            .get("error")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("the watcher refused the rule")
+            .to_owned()),
+        Err(_) => Ok(()),
+    }
+}
+
+/// The watcher's own words for a refusal: the body carries `{"error": "..."}`, and a body that does
+/// not is shown as it came, cut to something a panel can hold.
+fn refusal(body: &str) -> String {
+    let said = serde_json::from_str::<serde_json::Value>(body)
+        .ok()
+        .and_then(|value| {
+            value
+                .get("error")
+                .and_then(serde_json::Value::as_str)
+                .map(str::to_owned)
+        })
+        .unwrap_or_else(|| body.trim().to_owned());
+    if said.is_empty() {
+        "the watcher refused the rule".to_owned()
+    } else {
+        said.chars().take(300).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::service::market::deal_plan::{Rung, Trail};
+
+    fn plan(trail: Option<Trail>) -> DealPlan {
+        DealPlan {
+            stop_percent: 3.0,
+            rungs: vec![
+                Rung {
+                    target_percent: 2.0,
+                    share_percent: 34.0,
+                },
+                Rung {
+                    target_percent: 5.0,
+                    share_percent: 33.0,
+                },
+            ],
+            trail,
+        }
+    }
+
+    /// The rule carries what the plan was opened with: the first take's break-even, the plan's own
+    /// trailing step, the take the adds are called off at, and the chart's timeframe.
+    #[test]
+    fn the_rule_says_what_the_plan_asked_for() {
+        let trail = Trail {
+            activation_rung: 1,
+            distance_percent: 0.8,
+        };
+        let value = rule(&plan(Some(trail)), "BTCUSDT", 900, CancelAt::Tp2);
+        assert_eq!(value["symbol"], "BTCUSDT");
+        assert_eq!(value["timeframeSecs"], 900);
+        assert_eq!(value["breakeven"], "firstTake");
+        assert_eq!(value["costPercent"], COST_PERCENT);
+        assert_eq!(value["cancelAddsAt"], "tp2");
+        assert_eq!(value["trailing"][0]["atPercent"], 5.0, "the second rung");
+        assert_eq!(value["trailing"][0]["distancePercent"], 0.8);
+    }
+
+    /// A plan without a trailing stop says nothing about trailing: an empty list leaves the
+    /// exchange's own setting alone instead of clearing it.
+    #[test]
+    fn a_plan_without_a_trailing_stop_leaves_it_alone() {
+        let value = rule(&plan(None), "BTCUSDT", 60, CancelAt::Tp1);
+        assert_eq!(value["trailing"], serde_json::json!([]));
+        assert_eq!(value["cancelAddsAt"], "tp1");
+        // A trailing rung that takes nothing off is not a step either.
+        let trail = Trail {
+            activation_rung: 9,
+            distance_percent: 1.0,
+        };
+        assert_eq!(
+            rule(&plan(Some(trail)), "BTCUSDT", 60, CancelAt::Tp1)["trailing"],
+            serde_json::json!([])
+        );
+    }
+}

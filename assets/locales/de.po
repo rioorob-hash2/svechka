@@ -22540,3 +22540,15 @@ msgstr "Der Order steht jetzt auf {price}."
 #: src/workspace/chart/context/mod.rs
 msgid "A request is still on its way: the line was not moved."
 msgstr "Eine Anfrage ist noch unterwegs: die Linie wurde nicht verschoben."
+
+#: src/workspace/trading.rs
+msgid "The trade opened; no watcher is set, so nothing will move its stop while this window is closed."
+msgstr "Der Trade ist offen; kein Watcher eingerichtet — bei geschlossenem Fenster bewegt niemand den Stop."
+
+#: src/workspace/trading.rs
+msgid "The watcher has the rule."
+msgstr "Der Watcher hat die Regel."
+
+#: src/workspace/trading.rs
+msgid "The watcher did not take the rule: {error}"
+msgstr "Der Watcher nahm die Regel nicht an: {error}"

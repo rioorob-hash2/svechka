@@ -22253,3 +22253,15 @@ msgstr "订单已移至 {price}。"
 #: src/workspace/chart/context/mod.rs
 msgid "A request is still on its way: the line was not moved."
 msgstr "还有请求在路上：该线未移动。"
+
+#: src/workspace/trading.rs
+msgid "The trade opened; no watcher is set, so nothing will move its stop while this window is closed."
+msgstr "交易已开仓；未配置看护服务，窗口关闭时没人会移动止损。"
+
+#: src/workspace/trading.rs
+msgid "The watcher has the rule."
+msgstr "看护服务已收到规则。"
+
+#: src/workspace/trading.rs
+msgid "The watcher did not take the rule: {error}"
+msgstr "看护服务未接受规则：{error}"

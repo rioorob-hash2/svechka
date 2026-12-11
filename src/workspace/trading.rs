@@ -21,6 +21,20 @@ use crate::ui::trading::{TileAction, TileInput, TileState};
 use eframe::egui;
 use std::time::{Duration, Instant};
 
+/// A chart timeframe in seconds: what the watcher uses to decide how often a digest of small
+/// moves is worth sending.
+fn seconds_of(timeframe: crate::model::Timeframe) -> u64 {
+    let count = u64::from(timeframe.count());
+    match timeframe.unit() {
+        crate::model::TimeUnit::Second => count,
+        crate::model::TimeUnit::Minute => count * 60,
+        crate::model::TimeUnit::Hour => count * 3_600,
+        crate::model::TimeUnit::Day => count * 86_400,
+        crate::model::TimeUnit::Week => count * 604_800,
+        crate::model::TimeUnit::Month => count * 2_592_000,
+    }
+}
+
 /// How often the account behind the tile is read again: the same rhythm the account page keeps.
 const REFRESH: Duration = Duration::from_secs(15);
 
@@ -49,6 +63,12 @@ pub(super) struct TradePane {
     /// A resting order moved by dragging its line on a chart: an amend of that order, and the words
     /// its answer leaves in the panel.
     amend: Option<Pending<Result<String, String>>>,
+    /// The rule a plan hands the watcher, kept from the press to the answer: the watcher is told
+    /// only about a trade that really opened.
+    deal_rule: Option<serde_json::Value>,
+    /// The rule being sent to the watcher, and the words its answer leaves.
+    watch_push: Option<Pending<Result<(), String>>>,
+    /// The watcher was told about this trade: the panel says so once.
     /// Whether the plan has been read back from the settings, and the record as the store last had
     /// it: the editor saves what a person types, once per change.
     plan_loaded: bool,
@@ -129,6 +149,7 @@ impl TradePane {
             || self.deal.is_some()
             || self.avg_job.is_some()
             || self.amend.is_some()
+            || self.watch_push.is_some()
     }
 
     /// The plan the ticket was left with, read once from the settings when the panel first shows.
@@ -219,13 +240,15 @@ impl ChartWorkspace {
                 chart.symbol.clone(),
                 chart.candles.last().map(|candle| candle.close),
                 chart.chart.visible_change(&chart.candles),
+                seconds_of(chart.timeframe),
             )
         });
         let symbol = market
             .as_ref()
-            .and_then(|(source, symbol, _, _)| venue_symbol(venue, *source, symbol));
-        let last = market.as_ref().and_then(|(_, _, last, _)| *last);
-        let change = market.as_ref().and_then(|(_, _, _, change)| *change);
+            .and_then(|(source, symbol, _, _, _)| venue_symbol(venue, *source, symbol));
+        let last = market.as_ref().and_then(|(_, _, last, _, _)| *last);
+        let change = market.as_ref().and_then(|(_, _, _, change, _)| *change);
+        let timeframe_secs = market.as_ref().map(|(_, _, _, _, secs)| *secs).unwrap_or(0);
 
         // The account, read on the same fifteen-second rhythm as the account page.
         self.tick_tile_account(ctx, venue, network);
@@ -361,9 +384,15 @@ impl ChartWorkspace {
             Some(TileAction::PlaceTake { index }) => {
                 self.place_tile_take(ctx, network, symbol.as_deref(), index)
             }
-            Some(TileAction::OpenDeal(plan)) => {
-                self.open_tile_deal(ctx, network, symbol.as_deref(), plan, budget, last)
-            }
+            Some(TileAction::OpenDeal(plan)) => self.open_tile_deal(
+                ctx,
+                network,
+                symbol.as_deref(),
+                plan,
+                budget,
+                last,
+                timeframe_secs,
+            ),
             Some(TileAction::PlaceAveraging { price, qty }) => {
                 self.place_tile_averaging(ctx, network, symbol.as_deref(), price, qty, last)
             }
@@ -413,6 +442,7 @@ impl ChartWorkspace {
         plan: DealPlan,
         budget: Budget,
         last: Option<f64>,
+        timeframe_secs: u64,
     ) {
         let Some(symbol) = symbol.map(str::to_owned) else {
             self.trade_tile.message = Some((
@@ -452,6 +482,15 @@ impl ChartWorkspace {
             return;
         }
         let entry = plan.entry(&symbol, self.trade_tile.state.form.side, size, &client_id());
+        // The watcher is told what this trade wants before the entry is even sent: the daemon has to
+        // know the plan from the position's first second, not from the moment the window closes. A
+        // Mac with no watcher configured simply keeps the rule here and sends nothing.
+        self.trade_tile.deal_rule = Some(crate::service::market::watcher::rule(
+            &plan,
+            &symbol,
+            timeframe_secs,
+            self.trade_tile.state.avg.cancel_at,
+        ));
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.deal = Some(work_queue::start(Some(&ctx), move || {
@@ -1035,7 +1074,7 @@ impl ChartWorkspace {
     }
 
     /// The answer of the check or the send, once.
-    pub(super) fn tick_trade_tile(&mut self) {
+    pub(super) fn tick_trade_tile(&mut self, ctx: &egui::Context) {
         if let Some(answer) = self
             .trade_tile
             .amend
@@ -1069,9 +1108,53 @@ impl ChartWorkspace {
             // What is standing on the exchange is the account's own answer, read next frame; the
             // report only names what each step of the chain did.
             self.bybit.refresh();
+            let opened = answer.is_ok();
             self.trade_tile.message = Some(match answer {
                 Ok(report) => (report, false),
                 Err(report) => (report, true),
+            });
+            // The watcher hears about a trade that really opened, and about nothing else: a chain
+            // that failed leaves no position for a rule to protect.
+            let rule = self.trade_tile.deal_rule.take();
+            if opened && let Some(rule) = rule {
+                match crate::service::market::watcher::endpoint(&self.store) {
+                    Some((url, token)) => {
+                        let ctx = ctx.clone();
+                        self.trade_tile.watch_push =
+                            Some(work_queue::start(Some(&ctx), move || {
+                                crate::service::market::watcher::push(&url, &token, &rule)
+                            }));
+                    }
+                    None => {
+                        self.trade_tile.message = Some((
+                            crate::i18n::tr!(
+                                "The trade opened; no watcher is set, so nothing will move its stop \
+                                 while this window is closed."
+                            )
+                            .to_owned(),
+                            true,
+                        ));
+                    }
+                }
+            }
+        }
+        if let Some(answer) = self
+            .trade_tile
+            .watch_push
+            .as_mut()
+            .and_then(|pending| pending.poll())
+        {
+            self.trade_tile.watch_push = None;
+            self.trade_tile.message = Some(match answer {
+                Ok(()) => (
+                    crate::i18n::tr!("The watcher has the rule.").to_owned(),
+                    false,
+                ),
+                Err(error) => (
+                    crate::i18n::tr!("The watcher did not take the rule: {error}", error = error)
+                        .to_owned(),
+                    true,
+                ),
             });
         }
         if let Some(answer) = self

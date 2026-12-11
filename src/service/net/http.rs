@@ -237,7 +237,13 @@ fn fetch<T>(
     sleep: impl Fn(Duration),
     read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
 ) -> Result<T, Error> {
-    attempt(retry, keep_refusal, sleep, || agent.get_url(url, headers), read)
+    attempt(
+        retry,
+        keep_refusal,
+        sleep,
+        || agent.get_url(url, headers),
+        read,
+    )
 }
 
 /// [`fetch`] for a POST with a JSON body: the same attempts, the same retry classification.
@@ -250,7 +256,13 @@ fn fetch_post<T>(
     sleep: impl Fn(Duration),
     read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
 ) -> Result<T, Error> {
-    attempt(retry, false, sleep, || agent.post_url(url, headers, body), read)
+    attempt(
+        retry,
+        false,
+        sleep,
+        || agent.post_url(url, headers, body),
+        read,
+    )
 }
 
 fn attempt<T>(
@@ -329,6 +341,45 @@ pub fn post_json(
     retry: Retry,
 ) -> Result<String, Error> {
     post_json_with(url, headers, body, retry, std::thread::sleep)
+}
+
+/// [`post_json`] for a service that explains itself with a status and a body — a watcher saying why
+/// it would not take a rule — rather than with a code inside a 200 answer.
+pub fn post_json_keeping_refusal(
+    url: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+    retry: Retry,
+) -> Result<String, Error> {
+    let mut headers = headers.to_vec();
+    headers.push(("content-type", "application/json"));
+    fetch_post_keeping_refusal(
+        &*AGENT,
+        url,
+        &headers,
+        body,
+        retry,
+        std::thread::sleep,
+        |body| body.with_config().limit(MAX_BODY_BYTES).read_to_string(),
+    )
+}
+
+fn fetch_post_keeping_refusal<T>(
+    agent: &impl Post,
+    url: &str,
+    headers: &[(&str, &str)],
+    body: &str,
+    retry: Retry,
+    sleep: impl Fn(Duration),
+    read: impl Fn(&mut ureq::Body) -> Result<T, ureq::Error>,
+) -> Result<T, Error> {
+    attempt(
+        retry,
+        true,
+        sleep,
+        || agent.post_url(url, headers, body),
+        read,
+    )
 }
 
 fn post_json_with(

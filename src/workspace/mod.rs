@@ -708,7 +708,7 @@ impl ChartWorkspace {
         self.show_watchlist_panel(ui, &ctx);
         self.show_market_flow_panel(ui, &ctx);
         self.show_trade_tile(ui, &ctx);
-        self.tick_trade_tile();
+        self.tick_trade_tile(&ctx);
 
         actions.extend(self.show_trade_panels(ui, paper));
 
