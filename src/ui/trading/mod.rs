@@ -14,6 +14,7 @@ use crate::service::market::venue_account::{Network, Side, Venue};
 use crate::ui::icons::Icon;
 use crate::ui::{kit, theme};
 
+pub mod avg;
 pub mod plan;
 
 /// What a figure the exchange has not given us shows as.
@@ -61,16 +62,51 @@ pub struct TileInput<'a> {
     /// The take profits already standing on this market as a position's own: reduce-only limits, as
     /// a price and the size they take off. Drawn so a rung is not placed twice.
     pub takes_placed: Vec<(f64, f64)>,
+    /// Our own resting orders on this market, with the id the app put on each: the ladder the panel
+    /// placed and the adds it was told to place, tellable from the person's manual orders.
+    pub carried: Vec<CarriedOrder>,
     /// What the ticket may spend: the free money and the leverage it is spent with. Worked out by
     /// the owner once a frame, so the size drawn and the size sent are the same number.
     pub budget: Budget,
+}
+
+/// One of our own resting orders, as the account last reported it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct CarriedOrder {
+    /// The client's own name for the order; empty for an order the app did not place.
+    pub client_id: String,
+    pub price: f64,
+    pub qty: f64,
+    pub reduce_only: bool,
+}
+
+impl CarriedOrder {
+    /// Whether this is one of the ladder's takes: a reduce-only limit this app placed, named after
+    /// a plan or a step of it (`svechka-…`, never the adds' own `svechka-avg-…`).
+    pub fn is_take(&self) -> bool {
+        self.reduce_only
+            && self.price > 0.0
+            && self.client_id.starts_with("svechka-")
+            && !self
+                .client_id
+                .starts_with(crate::service::market::averaging::CLIENT_PREFIX)
+    }
+
+    /// Whether this is an add placed by the averaging block.
+    pub fn is_add(&self) -> bool {
+        self.client_id
+            .starts_with(crate::service::market::averaging::CLIENT_PREFIX)
+    }
 }
 
 /// The open position of the ticket's market, as the panel shows it. Labels are ready-made text:
 /// the panel formats nothing about a position, it only puts it on screen.
 #[derive(Clone, Debug)]
 pub struct PositionRow {
-    pub side: String,
+    /// `Long` or `Short`, ready for the screen.
+    pub label: String,
+    /// The same side as the exchange's own word, for the arithmetic.
+    pub side: Side,
     /// In the base coin, with the coin's own name for the row.
     pub size: f64,
     pub coin: String,
@@ -78,6 +114,9 @@ pub struct PositionRow {
     pub mark_price: f64,
     pub pnl: f64,
     pub liq_price: f64,
+    /// The stop the position carries, in price; zero for none. The averaging preview needs it: the
+    /// stop stays where it is, and what it costs is what changes.
+    pub stop_loss: f64,
     /// How far behind the price the exchange follows a trailing stop, in price; zero for none.
     pub trailing_stop: f64,
 }
@@ -145,6 +184,11 @@ pub enum TileAction {
     SetLeverage,
     /// Open a whole trade by its plan: a market entry, then the plan's own stop and takes.
     OpenDeal(crate::service::market::deal_plan::DealPlan),
+    /// Place one add of the averaging plan: a plain limit that makes the position bigger.
+    PlaceAveraging {
+        price: f64,
+        qty: f64,
+    },
     Close,
 }
 
@@ -169,6 +213,20 @@ pub struct TileState {
     pub leverage: String,
     /// The plan this ticket opens a trade by: a stop and a ladder of takes, as percentages.
     pub plan: plan::PlanState,
+    /// Adding to the position on purpose: up to three limits, and when the rest are called off.
+    pub avg: avg::AvgState,
+    /// The position size the standing ladder was built for, and the sizes of its rungs. An add that
+    /// grows the position, and a take that fills one of them, are measured against these.
+    pub ladder_size: f64,
+    pub ladder_takes: Vec<f64>,
+    /// The market the ladder was built on: switching charts must not carry another market's numbers
+    /// into this one's arithmetic.
+    pub ladder_symbol: String,
+    /// The standing adds were called off once for this position: the rule does not fire twice.
+    pub adds_cancelled: bool,
+    /// An add is on its way: the step it costs is counted when the exchange takes it, not when the
+    /// button is pressed.
+    pub avg_pending: bool,
 }
 
 /// How many take profits a position may be split into.
@@ -738,7 +796,7 @@ fn position_block(
     ui.label(kit::text(
         format!(
             "{} {} {}",
-            position.side,
+            position.label,
             crate::format::price(position.size),
             position.coin
         ),
@@ -824,6 +882,38 @@ fn position_block(
             state.closing = false;
         }
     });
+    // Adding to the position on purpose: the person's own limits below the market, and what the
+    // position becomes — the average, the risk the stop keeps, and the ladder rebuilt from it.
+    state.avg.standing = input.carried.iter().filter(|order| order.is_add()).count();
+    let plan = state.plan.plan();
+    if let Some(asked) = avg::block(
+        ui,
+        &mut state.avg,
+        &avg::Input {
+            side: position.side,
+            last: input.last_price.unwrap_or(position.mark_price),
+            entry: position.avg_price,
+            size: position.size.abs(),
+            stop: position.stop_loss,
+            rules: input.rules,
+            format: crate::model::PriceFormat::AUTO,
+            plan: &plan,
+            enabled,
+            position_open: true,
+        },
+    ) {
+        match asked {
+            avg::Action::Place {
+                price,
+                qty,
+                cancel_at,
+            } => {
+                state.avg.cancel_at = cancel_at;
+                *action = Some(TileAction::PlaceAveraging { price, qty });
+            }
+            avg::Action::CancelAt(at) => state.avg.cancel_at = at,
+        }
+    }
     ui.add_space(8.0);
     let mut open = state.stops_open;
     if kit::switch(
@@ -1161,5 +1251,42 @@ mod tests {
         assert_eq!(number(60_000.0), "60000");
         assert_eq!(number(60_623.9), "60623.9");
         assert_eq!(number(1e-9), "0.000000001");
+    }
+
+    /// The panel's own orders carry the name it put on them; the person's manual ones do not, and a
+    /// take is told from an add by that name alone.
+    #[test]
+    fn our_orders_are_told_apart_by_the_name_the_app_gave_them() {
+        let take = CarriedOrder {
+            client_id: "svechka-1796929000-t2".to_owned(),
+            price: 48_310.4,
+            qty: 0.002,
+            reduce_only: true,
+        };
+        let add = CarriedOrder {
+            client_id: format!(
+                "{}{}",
+                crate::service::market::averaging::CLIENT_PREFIX,
+                1_796_929_000
+            ),
+            price: 46_000.0,
+            qty: 0.006,
+            reduce_only: false,
+        };
+        let manual = CarriedOrder {
+            client_id: String::new(),
+            price: 47_000.0,
+            qty: 0.01,
+            reduce_only: true,
+        };
+        assert!(take.is_take());
+        assert!(!take.is_add());
+        assert!(add.is_add());
+        assert!(!add.is_take());
+        assert!(
+            !manual.is_take(),
+            "an order the app did not place is not ours"
+        );
+        assert!(!manual.is_add());
     }
 }

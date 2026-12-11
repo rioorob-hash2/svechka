@@ -413,6 +413,8 @@ pub fn parse_orders(body: &str) -> Result<Vec<OpenOrder>, AccountError> {
             Ok(OpenOrder {
                 symbol: raw.symbol,
                 order_id: raw.order_id,
+                // The reader does not ask Binance for the client id: the column stays empty.
+                client_id: String::new(),
                 // Every order here comes from the USDⓈ-M futures endpoint: this account trades
                 // contracts, and a spot order is not among what it reads.
                 category: OrderCategory::Linear,

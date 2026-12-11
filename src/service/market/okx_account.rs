@@ -422,6 +422,8 @@ fn order_of(raw: RawOrder) -> OpenOrder {
     OpenOrder {
         symbol: raw.inst_id,
         order_id: raw.ord_id,
+        // The reader does not ask OKX for the client id: the column stays empty.
+        client_id: String::new(),
         category: category_of(&raw.inst_type),
         side: Side::of(&raw.side),
         order_type: raw.ord_type,

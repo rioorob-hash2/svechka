@@ -405,6 +405,10 @@ msgstr ""
 msgid "A line between the gutter and the code. Fully transparent draws none."
 msgstr ""
 
+#: src/service/market/averaging.rs
+msgid "A long is added to below the market, a short above it."
+msgstr ""
+
 #: src/ui/risk/mod.rs
 msgid "A long's take-profit must be above the entry, a short's below it."
 msgstr ""
@@ -1056,6 +1060,10 @@ msgstr ""
 msgid "Add to the URL as ?token="
 msgstr ""
 
+#: src/ui/trading/avg.rs
+msgid "Add to the position"
+msgstr ""
+
 #: src/ui/chart/symbol_picker/detail/action.rs
 #: src/ui/chart/symbol_picker/footer.rs
 #: src/ui/chart/symbol_picker/list.rs
@@ -1183,6 +1191,11 @@ msgstr[1] ""
 
 #: src/pine_studio/debug/mod.rs
 msgid "After the nth hit"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid ""
+"After this add: average {entry}, size {size}, risk to the stop {risk} USDT."
 msgstr ""
 
 #: src/pine_studio/drawer/simulation.rs
@@ -1556,6 +1569,10 @@ msgstr ""
 
 #: src/ui/settings/api_keys.rs
 msgid "An access token works only in the environment it was generated in."
+msgstr ""
+
+#: src/service/market/averaging.rs
+msgid "An add needs its price and its size."
 msgstr ""
 
 #: src/ui/settings/mcp/permissions_sheet.rs
@@ -2079,6 +2096,18 @@ msgstr ""
 
 #: src/ui/chart/settings/style.rs
 msgid "Averaged over the market's bars, as of the newest."
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "Averaging"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "Averaging needs a key that may trade, and no order on its way."
+msgstr ""
+
+#: src/service/market/averaging.rs
+msgid "Averaging needs an open position."
 msgstr ""
 
 #: src/ui/portfolio/holdings.rs
@@ -2744,6 +2773,10 @@ msgstr ""
 msgid "Call Stack"
 msgstr ""
 
+#: src/ui/trading/avg.rs
+msgid "Call off the adds at"
+msgstr ""
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Called from"
 msgstr ""
@@ -2809,6 +2842,7 @@ msgstr ""
 #: src/ui/settings/mcp/mod.rs
 #: src/ui/settings/mcp/permissions_sheet.rs
 #: src/ui/settings/pine_studio/mod.rs
+#: src/ui/trading/avg.rs
 #: src/ui/trading/mod.rs
 #: src/ui/trading/plan.rs
 #: src/ui/tradingview/choose/mod.rs
@@ -3534,6 +3568,10 @@ msgstr ""
 
 #: src/ui/mcp/activity.rs
 msgid "Clear the whole log?"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "Clear this add"
 msgstr ""
 
 #: src/ui/mcp/activity.rs
@@ -11053,6 +11091,7 @@ msgid ""
 "as a proposal you review."
 msgstr ""
 
+#: src/ui/trading/avg.rs
 #: src/ui/trading/mod.rs
 #: src/ui/trading/plan.rs
 msgid "Nothing has been sent yet."
@@ -12355,6 +12394,10 @@ msgstr ""
 
 #: src/ui/trade/order_sheet/review.rs
 msgid "Place order"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "Place the averaging order"
 msgstr ""
 
 #: src/model/paper/format.rs
@@ -16596,6 +16639,14 @@ msgstr ""
 msgid "TP {price}"
 msgstr ""
 
+#: src/ui/trading/avg.rs
+msgid "TP1"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "TP2"
+msgstr ""
+
 #: src/ui/window/tab_bar/menu.rs
 msgid "Tab Title"
 msgstr ""
@@ -17764,6 +17815,10 @@ msgstr ""
 msgid "The plan enters at the market: fill the size in first."
 msgstr ""
 
+#: src/service/market/averaging.rs
+msgid "The plan has used all {count} adds."
+msgstr ""
+
 #: src/ui/trading/plan.rs
 msgid "The plan needs a key that may trade, and no order on its way."
 msgstr ""
@@ -18135,6 +18190,18 @@ msgstr ""
 
 #: src/service/market/order_form.rs
 msgid "The take profit or the stop loss is not a number."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The take was reached: {count} adds were called off."
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "The takes move to {prices}."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The takes were rebuilt for {size}: {prices}."
 msgstr ""
 
 #: src/ui/settings/provider_card.rs
@@ -20693,6 +20760,10 @@ msgstr ""
 msgid "at market"
 msgstr ""
 
+#: src/ui/trading/avg.rs
+msgid "average {entry}"
+msgstr ""
+
 #: src/ui/chart/session_stats_view/text.rs
 msgid "bar {index} ({from}–{to} h in)"
 msgstr ""
@@ -20906,6 +20977,10 @@ msgstr ""
 msgid "needs a key"
 msgstr ""
 
+#: src/ui/trading/avg.rs
+msgid "never"
+msgstr ""
+
 #: src/ui/chart/card/overlay_card.rs
 msgid "no data in view"
 msgstr ""
@@ -20990,6 +21065,7 @@ msgstr ""
 msgid "partial"
 msgstr ""
 
+#: src/ui/trading/avg.rs
 #: src/ui/trading/plan.rs
 msgid "price"
 msgstr ""
@@ -21012,6 +21088,10 @@ msgstr ""
 
 #: src/ui/trading/plan.rs
 msgid "share"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "size"
 msgstr ""
 
 #: src/host/mcp/confirmation.rs
@@ -21109,6 +21189,10 @@ msgstr ""
 
 #: src/service/update/tag_signature.rs
 msgid "unreadable reply from GitHub"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "up to {max}"
 msgstr ""
 
 #: src/model/editor_theme/roles.rs
@@ -21285,6 +21369,12 @@ msgstr[1] ""
 #: src/ui/alert/center.rs
 msgid "{count} active"
 msgid_plural "{count} active"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/trading/avg.rs
+msgid "{count} add stands on the exchange"
+msgid_plural "{count} adds stand on the exchange"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -23093,6 +23183,10 @@ msgstr[1] ""
 
 #: src/ui/mcp/activity.rs
 msgid "{total} in all"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "{used} of {max}"
 msgstr ""
 
 #: src/host/snapshot/mod.rs

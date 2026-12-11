@@ -315,6 +315,9 @@ struct RawOrder {
     symbol: String,
     #[serde(default)]
     order_id: String,
+    /// The name the sheet gave the order, which Bybit hands back unchanged.
+    #[serde(default)]
+    order_link_id: String,
     #[serde(default)]
     side: String,
     #[serde(default)]
@@ -458,6 +461,7 @@ pub fn parse_orders(body: &str) -> Result<Vec<OpenOrder>, AccountError> {
             Ok(OpenOrder {
                 symbol: raw.symbol,
                 order_id: raw.order_id,
+                client_id: raw.order_link_id,
                 category,
                 side: Side::of(&raw.side),
                 order_type: raw.order_type,
@@ -1040,6 +1044,16 @@ mod tests {
         assert!(orders[1].reduce_only);
         assert_eq!(orders[1].trigger_price, 2_900.0);
         assert_eq!(orders[1].created_time, 0, "the field is absent");
+        // An answer that names no order carries no name back.
+        assert_eq!(orders[1].client_id, "", "Bybit reported none");
+        // The name the sheet gave an order comes back as it was sent.
+        let named = r#"{"retCode":0,"retMsg":"OK","result":{"category":"linear","list":[
+            {"symbol":"BTCUSDT","orderId":"5f1c","orderLinkId":"svechka-1-t2","side":"Buy",
+             "orderType":"Limit","orderStatus":"New","qty":"0.1","price":"59000"}
+        ]}}"#;
+        let named = parse_orders(named).expect("a named order");
+        assert_eq!(named[0].client_id, "svechka-1-t2");
+        assert_eq!(named[0].order_id, "5f1c", "the exchange's id is its own");
     }
 
     /// A spot order carries no `tpslMode` and no position to close, and the answer may state
@@ -1060,6 +1074,8 @@ mod tests {
         assert_eq!(resting.symbol, "BTCUSDT");
         // A spot order's id is a number wider than a double: it stays the string Bybit sent.
         assert_eq!(resting.order_id, "2364636260137702912");
+        // A spot answer carries the name the sheet gave the order, as the other category's does.
+        assert_eq!(resting.client_id, "CAPISA7lriw");
         assert_eq!(resting.side_label(), "Sell");
         assert_eq!(resting.order_type, "Limit");
         assert_eq!(resting.order_status, "New");

@@ -24084,3 +24084,97 @@ msgstr "Каждому тейку нужна его дистанция от вх
 #: src/ui/trading/plan.rs
 msgid "price"
 msgstr "цена"
+
+#: src/ui/trading/avg.rs
+msgid "Averaging"
+msgstr "Усреднение"
+
+#: src/ui/trading/avg.rs
+msgid "Add to the position"
+msgstr "Добавить к позиции"
+
+#: src/ui/trading/avg.rs
+msgid "Place the averaging order"
+msgstr "Поставить ордер на докупку"
+
+#: src/ui/trading/avg.rs
+msgid "Averaging needs a key that may trade, and no order on its way."
+msgstr "Для усреднения нужен ключ с правом торговли и без ордера в пути."
+
+#: src/ui/trading/avg.rs
+msgid "Call off the adds at"
+msgstr "Отменять докупки при"
+
+#: src/ui/trading/avg.rs
+msgid "{used} of {max}"
+msgstr "{used} из {max}"
+
+#: src/ui/trading/avg.rs
+msgid "up to {max}"
+msgstr "до {max}"
+
+#: src/ui/trading/avg.rs
+msgid "size"
+msgstr "размер"
+
+#: src/ui/trading/avg.rs
+msgid "Clear this add"
+msgstr "Очистить эту докупку"
+
+#: src/ui/trading/avg.rs
+msgid "average {entry}"
+msgstr "средняя {entry}"
+
+#: src/ui/trading/avg.rs
+msgid ""
+"After this add: average {entry}, size {size}, risk to the stop {risk} USDT"
+"."
+msgstr ""
+"После докупки: средняя {entry}, размер {size}, риск до стопа {risk} USDT."
+
+#: src/ui/trading/avg.rs
+msgid "The takes move to {prices}."
+msgstr "Тейки переедут на {prices}."
+
+#: src/ui/trading/avg.rs
+msgid "TP1"
+msgstr "ТП1"
+
+#: src/ui/trading/avg.rs
+msgid "TP2"
+msgstr "ТП2"
+
+#: src/ui/trading/avg.rs
+msgid "never"
+msgstr "никогда"
+
+#: src/service/market/averaging.rs
+msgid "Averaging needs an open position."
+msgstr "Усреднение нужно к открытой позиции."
+
+#: src/service/market/averaging.rs
+msgid "The plan has used all {count} adds."
+msgstr "План исчерпан: все {count} докупки использованы."
+
+#: src/service/market/averaging.rs
+msgid "An add needs its price and its size."
+msgstr "Докупке нужны цена и размер."
+
+#: src/service/market/averaging.rs
+msgid "A long is added to below the market, a short above it."
+msgstr "Лонг докупают ниже рынка, шорт — выше."
+
+#: src/workspace/trading.rs
+msgid "The takes were rebuilt for {size}: {prices}."
+msgstr "Тейки пересобраны под {size}: {prices}."
+
+#: src/workspace/trading.rs
+msgid "The take was reached: {count} adds were called off."
+msgstr "Тейк достигнут: снято докупок — {count}."
+
+#: src/ui/trading/avg.rs
+msgid "{count} add stands on the exchange"
+msgid_plural "{count} adds stand on the exchange"
+msgstr[0] "{count} докупка стоит на бирже"
+msgstr[1] "{count} докупки стоят на бирже"
+msgstr[2] "{count} докупок стоят на бирже"

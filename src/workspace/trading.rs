@@ -24,6 +24,9 @@ use std::time::{Duration, Instant};
 /// How often the account behind the tile is read again: the same rhythm the account page keeps.
 const REFRESH: Duration = Duration::from_secs(15);
 
+/// The setting the averaging block's own record is kept in: local to this Mac, like the plan's.
+const AVERAGING_SETTING: &str = "bybit.averaging";
+
 /// What a tab holds of the panel. A tab always starts with it closed, like the market flow's.
 #[derive(Default)]
 pub(super) struct TradePane {
@@ -40,10 +43,15 @@ pub(super) struct TradePane {
     /// A plan being opened: the entry, the position's stop and every take, in that order. It
     /// outlives one request, so it has a job of its own.
     deal: Option<Pending<Result<String, String>>>,
+    /// The ladder rebuilt after an add, or the adds called off at a take: one job, because it is
+    /// several requests and the second must wait for the first.
+    avg_job: Option<Pending<Result<String, String>>>,
     /// Whether the plan has been read back from the settings, and the record as the store last had
     /// it: the editor saves what a person types, once per change.
     plan_loaded: bool,
     plan_saved: Option<serde_json::Value>,
+    /// The averaging block's own record: the rows as typed and when the adds are called off.
+    avg_saved: Option<serde_json::Value>,
     snapshot: Option<AccountSnapshot>,
     rules_value: TradingRules,
     message: Option<(String, bool)>,
@@ -62,13 +70,15 @@ impl TradePane {
             .into_iter()
             .find(|position| position.symbol == symbol)?;
         Some(PositionRow {
-            side: position.side_label().into(),
+            label: position.side_label().into(),
+            side: position.side,
             size: position.size.abs(),
             coin: symbol.split_once('-').map_or("", |(coin, _)| coin).into(),
             avg_price: position.avg_price,
             mark_price: position.mark_price,
             pnl: position.unrealised_pnl,
             liq_price: position.liq_price,
+            stop_loss: position.stop_loss,
             trailing_stop: position.trailing_stop,
         })
     }
@@ -111,7 +121,10 @@ impl TradePane {
     /// Whether a write is on its way to the exchange: an order, a plan's whole chain, or a change to
     /// a position's stops.
     pub(super) fn writing(&self) -> bool {
-        self.order.is_some() || self.stops.is_some() || self.deal.is_some()
+        self.order.is_some()
+            || self.stops.is_some()
+            || self.deal.is_some()
+            || self.avg_job.is_some()
     }
 
     /// The plan the ticket was left with, read once from the settings when the panel first shows.
@@ -127,21 +140,38 @@ impl TradePane {
         if let Some(value) = saved {
             self.state.plan = crate::ui::trading::plan::PlanState::from_value(&value);
         }
+        // The averaging block keeps its own record: the rows a person typed and when the adds are
+        // called off are a habit, not a trade, and outlive the session.
+        let averaging = store
+            .lock()
+            .ok()
+            .and_then(|store| store.setting::<serde_json::Value>(AVERAGING_SETTING));
+        if let Some(value) = averaging {
+            self.state.avg = crate::ui::trading::avg::AvgState::from_value(&value);
+        }
         // The record as the store has it: the first edit is what writes it, not a frame of drawing.
         self.plan_saved = Some(self.state.plan.to_value());
+        self.avg_saved = Some(self.state.avg.to_value());
     }
 
     /// Saves the plan when it changed, so the next launch opens on it rather than on an empty
     /// editor.
     fn store_plan(&mut self, store: &crate::store::SharedStore) {
         let value = self.state.plan.to_value();
-        if self.plan_saved.as_ref() == Some(&value) {
-            return;
+        if self.plan_saved.as_ref() != Some(&value) {
+            if let Ok(store) = store.lock() {
+                let _ = store.set_setting(PLAN_SETTING, &value);
+            }
+            self.plan_saved = Some(value);
         }
-        if let Ok(store) = store.lock() {
-            let _ = store.set_setting(PLAN_SETTING, &value);
+        // The averaging choices are saved on the same rule: only what a person changed.
+        let averaging = self.state.avg.to_value();
+        if self.avg_saved.as_ref() != Some(&averaging) {
+            if let Ok(store) = store.lock() {
+                let _ = store.set_setting(AVERAGING_SETTING, &averaging);
+            }
+            self.avg_saved = Some(averaging);
         }
-        self.plan_saved = Some(value);
     }
 
     /// Says in the panel why what was asked for did not happen.
@@ -195,6 +225,9 @@ impl ChartWorkspace {
 
         // The account, read on the same fifteen-second rhythm as the account page.
         self.tick_tile_account(ctx, venue, network);
+        // An add that filled grows the position, and the ladder has to be rebuilt for the size it
+        // now has; a take that filled is the moment the standing adds are called off.
+        self.tick_averaging(ctx, network, symbol.as_deref());
         // The exchange's own rules for this market, once per market and network.
         if let Some(symbol) = symbol.as_deref() {
             self.tick_tile_rules(ctx, symbol, network);
@@ -222,6 +255,31 @@ impl ChartWorkspace {
                             && order.price > 0.0
                     })
                     .map(|order| (order.price, order.qty))
+                    .collect()
+            })
+            .unwrap_or_default();
+        // Our own resting orders on this market: the ladder and the adds, told apart by the name
+        // the app put on them. The person's manual orders carry no such name and are left alone.
+        let carried: Vec<crate::ui::trading::CarriedOrder> = self
+            .trade_tile
+            .snapshot
+            .as_ref()
+            .map(|snapshot| {
+                snapshot
+                    .orders
+                    .iter()
+                    .filter(|order| {
+                        !order.client_id.is_empty()
+                            && Some(order.symbol.as_str()) == symbol.as_deref()
+                            && order.category
+                                == crate::service::market::venue_account::OrderCategory::Linear
+                    })
+                    .map(|order| crate::ui::trading::CarriedOrder {
+                        client_id: order.client_id.clone(),
+                        price: order.price,
+                        qty: order.qty,
+                        reduce_only: order.reduce_only,
+                    })
                     .collect()
             })
             .unwrap_or_default();
@@ -260,6 +318,7 @@ impl ChartWorkspace {
             position,
             leverage,
             takes_placed,
+            carried,
             budget,
         };
         let id = egui::Id::new(("trade-tile", self.id));
@@ -300,6 +359,9 @@ impl ChartWorkspace {
             }
             Some(TileAction::OpenDeal(plan)) => {
                 self.open_tile_deal(ctx, network, symbol.as_deref(), plan, budget, last)
+            }
+            Some(TileAction::PlaceAveraging { price, qty }) => {
+                self.place_tile_averaging(ctx, network, symbol.as_deref(), price, qty, last)
             }
             None => {}
         }
@@ -476,6 +538,250 @@ impl ChartWorkspace {
                 .map_err(|error| error.to_string())
         }));
         self.trade_tile.read_at = None;
+    }
+
+    /// Places one add of the averaging plan: a plain limit on the position's own side, below the
+    /// market for a long (above it for a short), which filling makes the position bigger. The stop
+    /// is not touched: it is the position's own and closes whatever size the position becomes.
+    fn place_tile_averaging(
+        &mut self,
+        ctx: &egui::Context,
+        network: Network,
+        symbol: Option<&str>,
+        price: f64,
+        qty: f64,
+        last: Option<f64>,
+    ) {
+        let Some(symbol) = symbol.map(str::to_owned) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let Some((side, size)) = self.trade_tile.snapshot.as_ref().and_then(|snapshot| {
+            snapshot
+                .open_positions()
+                .into_iter()
+                .find(|position| position.symbol == symbol)
+                .map(|position| (position.side, position.size.abs()))
+        }) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("No open position on this market.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let rules = self.trade_tile.rules_value;
+        let add = crate::service::market::averaging::AddOrder {
+            price: price.to_string(),
+            qty: qty.to_string(),
+        };
+        let used = self.trade_tile.state.avg.used;
+        if let Some(refusal) =
+            crate::service::market::averaging::refuse(side, last.unwrap_or(price), size, used, &add)
+        {
+            self.trade_tile.message = Some((refusal.text(), true));
+            return;
+        }
+        let request = crate::service::market::averaging::add_request(
+            &symbol,
+            side,
+            &rules,
+            &add,
+            &format!(
+                "{}{}",
+                crate::service::market::averaging::CLIENT_PREFIX,
+                crate::clock::now_ms()
+            ),
+        );
+        let ctx = ctx.clone();
+        self.trade_tile.message = None;
+        self.trade_tile.state.avg_pending = true;
+        self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
+            BybitTrader::from_saved(network)
+                .and_then(|trader| trader.place(&request))
+                .map(|ack| ack.order_id)
+                .map_err(|error| error.to_string())
+        }));
+        self.trade_tile.read_at = None;
+    }
+
+    /// Watches the position's size between reads: a bigger size means an add filled, and the
+    /// take ladder — orders with a size each — has to be rebuilt for the new position; a smaller
+    /// one means a take filled, and the adds still standing are called off at the rung the person
+    /// chose. Only this app's own orders are touched: they are the ones carrying its name.
+    fn tick_averaging(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+        if let Some(answer) = self
+            .trade_tile
+            .avg_job
+            .as_mut()
+            .and_then(|pending| pending.poll())
+        {
+            self.trade_tile.avg_job = None;
+            self.trade_tile.read_at = None;
+            self.trade_tile.message = Some(match answer {
+                Ok(text) => (text, false),
+                Err(text) => (text, true),
+            });
+        }
+        let Some(symbol) = symbol.map(str::to_owned) else {
+            return;
+        };
+        // Another market's numbers are not this one's: a chart switch starts the arithmetic again.
+        if self.trade_tile.state.ladder_symbol != symbol {
+            let state = &mut self.trade_tile.state;
+            state.ladder_symbol = symbol.clone();
+            state.ladder_size = 0.0;
+            state.ladder_takes.clear();
+            state.adds_cancelled = false;
+        }
+        let Some(snapshot) = self.trade_tile.snapshot.as_ref() else {
+            return;
+        };
+        let position = snapshot
+            .open_positions()
+            .into_iter()
+            .find(|position| position.symbol == symbol);
+        let Some(position) = position else {
+            // No position: nothing this panel placed is worth remembering, and the next trade
+            // starts with its three adds again.
+            let state = &mut self.trade_tile.state;
+            state.ladder_size = 0.0;
+            state.ladder_takes.clear();
+            state.adds_cancelled = false;
+            state.avg.used = 0;
+            return;
+        };
+        if self.trade_tile.writing() {
+            return;
+        }
+        let size = position.size.abs();
+        let side = position.side;
+        let rules = self.trade_tile.rules_value;
+        let is_take = |order: &crate::service::market::venue_account::OpenOrder| {
+            order.reduce_only
+                && order.price > 0.0
+                && order.client_id.starts_with("svechka-")
+                && !order
+                    .client_id
+                    .starts_with(crate::service::market::averaging::CLIENT_PREFIX)
+                && order.symbol == symbol
+        };
+        let is_add = |order: &crate::service::market::venue_account::OpenOrder| {
+            order
+                .client_id
+                .starts_with(crate::service::market::averaging::CLIENT_PREFIX)
+                && order.symbol == symbol
+        };
+        let takes: Vec<&crate::service::market::venue_account::OpenOrder> = snapshot
+            .orders
+            .iter()
+            .filter(|order| is_take(order))
+            .collect();
+        let adds: Vec<&crate::service::market::venue_account::OpenOrder> = snapshot
+            .orders
+            .iter()
+            .filter(|order| is_add(order))
+            .collect();
+        let ladder: f64 = takes.iter().map(|order| order.qty).sum();
+        // The ladder is remembered as it was *built*, and only when nothing is known yet: the
+        // exchange trims a reduce-only rung to fit a position that shrank, so a ladder that still
+        // covers the size says nothing about a take having filled.
+        if self.trade_tile.state.ladder_size <= 0.0
+            && !takes.is_empty()
+            && (ladder - size).abs() <= rules.qty_step.max(1e-9)
+        {
+            let state = &mut self.trade_tile.state;
+            state.ladder_size = size;
+            state.ladder_takes = takes.iter().map(|order| order.qty).collect();
+        }
+        let known = self.trade_tile.state.ladder_size;
+        // The judgement is the pure one, so it is tested without a snapshot.
+        let step = crate::service::market::averaging::step(
+            known,
+            size,
+            rules.qty_step,
+            &self.trade_tile.state.ladder_takes,
+            !adds.is_empty(),
+            self.trade_tile.state.avg.cancel_at,
+        );
+        // An add filled: the position is bigger than the ladder was built for.
+        if step == crate::service::market::averaging::Step::Rebuild && !takes.is_empty() {
+            let plan = self.trade_tile.state.plan.plan();
+            let base = client_id();
+            let ladder = match crate::service::market::averaging::ladder(
+                &plan,
+                &symbol,
+                side,
+                position.avg_price,
+                size,
+                &rules,
+                &base,
+            ) {
+                Ok(ladder) => ladder,
+                Err(refusal) => {
+                    self.trade_tile.message = Some((refusal.text(), true));
+                    return;
+                }
+            };
+            let ids: Vec<String> = takes.iter().map(|order| order.order_id.clone()).collect();
+            let sizes: Vec<f64> = ladder.iter().map(|take| take.qty).collect();
+            let prices: Vec<String> = ladder
+                .iter()
+                .map(|take| crate::format::price(take.price))
+                .collect();
+            let ctx = ctx.clone();
+            self.trade_tile.avg_job = Some(work_queue::start(Some(&ctx), move || {
+                let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+                for id in &ids {
+                    trader
+                        .cancel(&symbol, id)
+                        .map_err(|error| error.to_string())?;
+                }
+                // The exchange answers a cancel before the order leaves the book: the new rungs
+                // wait a moment, so the old ones cannot fill in between.
+                std::thread::sleep(Duration::from_millis(1200));
+                for take in &ladder {
+                    trader.place(take).map_err(|error| error.to_string())?;
+                }
+                Ok(crate::i18n::tr!(
+                    "The takes were rebuilt for {size}: {prices}.",
+                    size = format!("{size}"),
+                    prices = crate::i18n::join_list(&prices)
+                ))
+            }));
+            let state = &mut self.trade_tile.state;
+            state.ladder_size = size;
+            state.ladder_takes = sizes;
+            // A new ladder is a new round: the adds of the next step are called off at their own
+            // take, not at the one the previous step already passed.
+            state.adds_cancelled = false;
+            self.trade_tile.read_at = None;
+            return;
+        }
+        // A take filled: the adds still standing are called off, once.
+        if step == crate::service::market::averaging::Step::CancelAdds
+            && !self.trade_tile.state.adds_cancelled
+        {
+            let ids: Vec<String> = adds.iter().map(|order| order.order_id.clone()).collect();
+            let count = ids.len();
+            let ctx = ctx.clone();
+            self.trade_tile.avg_job = Some(work_queue::start(Some(&ctx), move || {
+                let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+                for id in &ids {
+                    trader
+                        .cancel(&symbol, id)
+                        .map_err(|error| error.to_string())?;
+                }
+                Ok(crate::i18n::tr!(
+                    "The take was reached: {count} adds were called off.",
+                    count = count
+                ))
+            }));
+            self.trade_tile.state.adds_cancelled = true;
+            self.trade_tile.read_at = None;
+        }
     }
 
     /// Closes the position on the ticket's market at the market price, reduce-only: the same order
@@ -762,15 +1068,25 @@ impl ChartWorkspace {
                 Ok(id) if id.is_empty() => {
                     (crate::i18n::tr!("The order checks out.").to_owned(), false)
                 }
-                Ok(id) => (
-                    crate::i18n::tr!("Order sent: {id}", id = id).to_owned(),
-                    false,
-                ),
+                Ok(id) => {
+                    // An add the exchange took is a step of the averaging plan spent; a check, or a
+                    // refusal, costs nothing.
+                    if self.trade_tile.state.avg_pending {
+                        let used = self.trade_tile.state.avg.used + 1;
+                        self.trade_tile.state.avg.used =
+                            used.min(crate::service::market::averaging::MAX_ADDS);
+                    }
+                    (
+                        crate::i18n::tr!("Order sent: {id}", id = id).to_owned(),
+                        false,
+                    )
+                }
                 Err(error) => (
                     crate::i18n::tr!("The order was not sent: {error}", error = error).to_owned(),
                     true,
                 ),
             });
+            self.trade_tile.state.avg_pending = false;
         }
     }
 }

@@ -22320,3 +22320,98 @@ msgstr "Cada toma necesita su distancia desde la entrada."
 #: src/ui/trading/plan.rs
 msgid "price"
 msgstr "precio"
+
+#: src/ui/trading/avg.rs
+msgid "Averaging"
+msgstr "Promedio"
+
+#: src/ui/trading/avg.rs
+msgid "Add to the position"
+msgstr "Añadir a la posición"
+
+#: src/ui/trading/avg.rs
+msgid "Place the averaging order"
+msgstr "Colocar la orden de promedio"
+
+#: src/ui/trading/avg.rs
+msgid "Averaging needs a key that may trade, and no order on its way."
+msgstr ""
+"El promedio necesita una clave que pueda operar y ningún pedido en curso."
+
+#: src/ui/trading/avg.rs
+msgid "Call off the adds at"
+msgstr "Cancelar las compras en"
+
+#: src/ui/trading/avg.rs
+msgid "{used} of {max}"
+msgstr "{used} de {max}"
+
+#: src/ui/trading/avg.rs
+msgid "up to {max}"
+msgstr "hasta {max}"
+
+#: src/ui/trading/avg.rs
+msgid "size"
+msgstr "tamaño"
+
+#: src/ui/trading/avg.rs
+msgid "Clear this add"
+msgstr "Borrar esta compra"
+
+#: src/ui/trading/avg.rs
+msgid "average {entry}"
+msgstr "media {entry}"
+
+#: src/ui/trading/avg.rs
+msgid ""
+"After this add: average {entry}, size {size}, risk to the stop {risk} USDT"
+"."
+msgstr ""
+"Tras esta compra: media {entry}, tamaño {size}, riesgo hasta el stop {risk"
+"} USDT."
+
+#: src/ui/trading/avg.rs
+msgid "The takes move to {prices}."
+msgstr "Las tomas se mueven a {prices}."
+
+#: src/ui/trading/avg.rs
+msgid "TP1"
+msgstr "TP1"
+
+#: src/ui/trading/avg.rs
+msgid "TP2"
+msgstr "TP2"
+
+#: src/ui/trading/avg.rs
+msgid "never"
+msgstr "nunca"
+
+#: src/service/market/averaging.rs
+msgid "Averaging needs an open position."
+msgstr "El promedio necesita una posición abierta."
+
+#: src/service/market/averaging.rs
+msgid "The plan has used all {count} adds."
+msgstr "El plan ha usado las {count} compras."
+
+#: src/service/market/averaging.rs
+msgid "An add needs its price and its size."
+msgstr "Una compra necesita su precio y su tamaño."
+
+#: src/service/market/averaging.rs
+msgid "A long is added to below the market, a short above it."
+msgstr "El largo se promedia por debajo del mercado, el corto por encima."
+
+#: src/workspace/trading.rs
+msgid "The takes were rebuilt for {size}: {prices}."
+msgstr "Tomas reconstruidas para {size}: {prices}."
+
+#: src/workspace/trading.rs
+msgid "The take was reached: {count} adds were called off."
+msgstr "Toma alcanzada: {count} compras canceladas."
+
+#: src/ui/trading/avg.rs
+msgid "{count} add stands on the exchange"
+msgid_plural "{count} adds stand on the exchange"
+msgstr[0] "{count} compra está en el exchange"
+msgstr[1] "{count} compras están en el exchange"

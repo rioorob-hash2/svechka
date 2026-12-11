@@ -22387,3 +22387,99 @@ msgstr "Jedes Ziel braucht seinen Abstand vom Einstieg."
 #: src/ui/trading/plan.rs
 msgid "price"
 msgstr "Preis"
+
+#: src/ui/trading/avg.rs
+msgid "Averaging"
+msgstr "Averaging"
+
+#: src/ui/trading/avg.rs
+msgid "Add to the position"
+msgstr "Zur Position hinzufügen"
+
+#: src/ui/trading/avg.rs
+msgid "Place the averaging order"
+msgstr "Den Zukauf-Order setzen"
+
+#: src/ui/trading/avg.rs
+msgid "Averaging needs a key that may trade, and no order on its way."
+msgstr ""
+"Averaging braucht einen Schlüssel mit Handelsrecht und keinen Auftrag unte"
+"rwegs."
+
+#: src/ui/trading/avg.rs
+msgid "Call off the adds at"
+msgstr "Zukäufe abbestellen bei"
+
+#: src/ui/trading/avg.rs
+msgid "{used} of {max}"
+msgstr "{used} von {max}"
+
+#: src/ui/trading/avg.rs
+msgid "up to {max}"
+msgstr "bis {max}"
+
+#: src/ui/trading/avg.rs
+msgid "size"
+msgstr "Größe"
+
+#: src/ui/trading/avg.rs
+msgid "Clear this add"
+msgstr "Diesen Zukauf leeren"
+
+#: src/ui/trading/avg.rs
+msgid "average {entry}"
+msgstr "Durchschnitt {entry}"
+
+#: src/ui/trading/avg.rs
+msgid ""
+"After this add: average {entry}, size {size}, risk to the stop {risk} USDT"
+"."
+msgstr ""
+"Nach diesem Zukauf: Durchschnitt {entry}, Größe {size}, Risiko bis zum Sto"
+"p {risk} USDT."
+
+#: src/ui/trading/avg.rs
+msgid "The takes move to {prices}."
+msgstr "Die Ziele ziehen auf {prices}."
+
+#: src/ui/trading/avg.rs
+msgid "TP1"
+msgstr "TP1"
+
+#: src/ui/trading/avg.rs
+msgid "TP2"
+msgstr "TP2"
+
+#: src/ui/trading/avg.rs
+msgid "never"
+msgstr "nie"
+
+#: src/service/market/averaging.rs
+msgid "Averaging needs an open position."
+msgstr "Averaging braucht eine offene Position."
+
+#: src/service/market/averaging.rs
+msgid "The plan has used all {count} adds."
+msgstr "Der Plan hat alle {count} Zukäufe verbraucht."
+
+#: src/service/market/averaging.rs
+msgid "An add needs its price and its size."
+msgstr "Ein Zukauf braucht Preis und Größe."
+
+#: src/service/market/averaging.rs
+msgid "A long is added to below the market, a short above it."
+msgstr "Ein Long wird unter dem Markt aufgestockt, ein Short darüber."
+
+#: src/workspace/trading.rs
+msgid "The takes were rebuilt for {size}: {prices}."
+msgstr "Die Ziele wurden für {size} neu gesetzt: {prices}."
+
+#: src/workspace/trading.rs
+msgid "The take was reached: {count} adds were called off."
+msgstr "Ziel erreicht: {count} Zukäufe abbestellt."
+
+#: src/ui/trading/avg.rs
+msgid "{count} add stands on the exchange"
+msgid_plural "{count} adds stand on the exchange"
+msgstr[0] "{count} Zukauf steht an der Börse"
+msgstr[1] "{count} Zukäufe stehen an der Börse"

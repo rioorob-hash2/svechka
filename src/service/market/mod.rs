@@ -28,6 +28,7 @@ pub(in crate::service) mod okx;
 pub mod okx_account;
 pub mod order_form;
 pub mod deal_plan;
+pub mod averaging;
 pub mod take_ladder;
 pub(in crate::service) mod paging;
 pub(in crate::service) mod polymarket;

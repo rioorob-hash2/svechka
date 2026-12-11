@@ -280,6 +280,9 @@ impl OrderCategory {
 pub struct OpenOrder {
     pub symbol: String,
     pub order_id: String,
+    /// The client's own name for the order, as the sheet sent it (`orderLinkId` on Bybit); empty
+    /// when the exchange does not report one.
+    pub client_id: String,
     /// The market the order works in, as the exchange stated it for this order.
     pub category: OrderCategory,
     pub side: Side,

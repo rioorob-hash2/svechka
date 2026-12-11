@@ -22105,3 +22105,94 @@ msgstr "每个止盈都需要离入场价的距离。"
 #: src/ui/trading/plan.rs
 msgid "price"
 msgstr "价格"
+
+#: src/ui/trading/avg.rs
+msgid "Averaging"
+msgstr "加仓"
+
+#: src/ui/trading/avg.rs
+msgid "Add to the position"
+msgstr "加仓"
+
+#: src/ui/trading/avg.rs
+msgid "Place the averaging order"
+msgstr "下加仓单"
+
+#: src/ui/trading/avg.rs
+msgid "Averaging needs a key that may trade, and no order on its way."
+msgstr "加仓需要可交易的密钥，且没有正在发送的订单。"
+
+#: src/ui/trading/avg.rs
+msgid "Call off the adds at"
+msgstr "在此时取消加仓"
+
+#: src/ui/trading/avg.rs
+msgid "{used} of {max}"
+msgstr "{used}/{max}"
+
+#: src/ui/trading/avg.rs
+msgid "up to {max}"
+msgstr "最多 {max}"
+
+#: src/ui/trading/avg.rs
+msgid "size"
+msgstr "数量"
+
+#: src/ui/trading/avg.rs
+msgid "Clear this add"
+msgstr "清空此加仓"
+
+#: src/ui/trading/avg.rs
+msgid "average {entry}"
+msgstr "均价 {entry}"
+
+#: src/ui/trading/avg.rs
+msgid ""
+"After this add: average {entry}, size {size}, risk to the stop {risk} USDT"
+"."
+msgstr "加仓后：均价 {entry}，数量 {size}，止损风险 {risk} USDT。"
+
+#: src/ui/trading/avg.rs
+msgid "The takes move to {prices}."
+msgstr "止盈移至 {prices}。"
+
+#: src/ui/trading/avg.rs
+msgid "TP1"
+msgstr "TP1"
+
+#: src/ui/trading/avg.rs
+msgid "TP2"
+msgstr "TP2"
+
+#: src/ui/trading/avg.rs
+msgid "never"
+msgstr "从不"
+
+#: src/service/market/averaging.rs
+msgid "Averaging needs an open position."
+msgstr "加仓需要持仓。"
+
+#: src/service/market/averaging.rs
+msgid "The plan has used all {count} adds."
+msgstr "计划的 {count} 次加仓已全部用完。"
+
+#: src/service/market/averaging.rs
+msgid "An add needs its price and its size."
+msgstr "加仓需要价格和数量。"
+
+#: src/service/market/averaging.rs
+msgid "A long is added to below the market, a short above it."
+msgstr "多头在市价下方加仓，空头在上方。"
+
+#: src/workspace/trading.rs
+msgid "The takes were rebuilt for {size}: {prices}."
+msgstr "已按 {size} 重建止盈：{prices}。"
+
+#: src/workspace/trading.rs
+msgid "The take was reached: {count} adds were called off."
+msgstr "止盈到达：已取消 {count} 笔加仓。"
+
+#: src/ui/trading/avg.rs
+msgid "{count} add stands on the exchange"
+msgid_plural "{count} adds stand on the exchange"
+msgstr[0] "{count} 笔加仓挂在交易所"
