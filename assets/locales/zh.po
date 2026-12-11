@@ -22196,3 +22196,27 @@ msgstr "止盈到达：已取消 {count} 笔加仓。"
 msgid "{count} add stands on the exchange"
 msgid_plural "{count} adds stand on the exchange"
 msgstr[0] "{count} 笔加仓挂在交易所"
+
+#: src/ui/trading/position.rs
+msgid "Pair"
+msgstr "交易对"
+
+#: src/ui/trading/position.rs
+msgid "Sum"
+msgstr "金额"
+
+#: src/ui/trading/position.rs
+msgid "ROE"
+msgstr "ROE"
+
+#: src/ui/trading/mod.rs
+msgid "Available {usdt} USDT"
+msgstr "可用 {usdt} USDT"
+
+#: src/ui/trading/position.rs
+msgid "SL"
+msgstr "SL"
+
+#: src/ui/trading/position.rs
+msgid "TP"
+msgstr "TP"

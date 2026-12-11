@@ -24178,3 +24178,27 @@ msgid_plural "{count} adds stand on the exchange"
 msgstr[0] "{count} докупка стоит на бирже"
 msgstr[1] "{count} докупки стоят на бирже"
 msgstr[2] "{count} докупок стоят на бирже"
+
+#: src/ui/trading/position.rs
+msgid "Pair"
+msgstr "Пара"
+
+#: src/ui/trading/position.rs
+msgid "Sum"
+msgstr "Сумма"
+
+#: src/ui/trading/position.rs
+msgid "ROE"
+msgstr "ROE"
+
+#: src/ui/trading/mod.rs
+msgid "Available {usdt} USDT"
+msgstr "Доступно {usdt} USDT"
+
+#: src/ui/trading/position.rs
+msgid "SL"
+msgstr "СЛ"
+
+#: src/ui/trading/position.rs
+msgid "TP"
+msgstr "ТП"

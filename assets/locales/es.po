@@ -22415,3 +22415,27 @@ msgid "{count} add stands on the exchange"
 msgid_plural "{count} adds stand on the exchange"
 msgstr[0] "{count} compra está en el exchange"
 msgstr[1] "{count} compras están en el exchange"
+
+#: src/ui/trading/position.rs
+msgid "Pair"
+msgstr "Par"
+
+#: src/ui/trading/position.rs
+msgid "Sum"
+msgstr "Suma"
+
+#: src/ui/trading/position.rs
+msgid "ROE"
+msgstr "ROE"
+
+#: src/ui/trading/mod.rs
+msgid "Available {usdt} USDT"
+msgstr "Disponible {usdt} USDT"
+
+#: src/ui/trading/position.rs
+msgid "SL"
+msgstr "SL"
+
+#: src/ui/trading/position.rs
+msgid "TP"
+msgstr "TP"

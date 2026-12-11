@@ -16,6 +16,7 @@ use crate::ui::{kit, theme};
 
 pub mod avg;
 pub mod plan;
+pub mod position;
 
 /// What a figure the exchange has not given us shows as.
 const DASH: &str = "\u{2014}";
@@ -372,6 +373,7 @@ fn body(
     }
     ui.add_space(6.0);
     leverage_row(ui, state, input, &mut action);
+    balance_row(ui, input);
     ui.add_space(8.0);
     summary(ui, state, input, budget, price);
     if protection_fields(ui, state) {
@@ -627,6 +629,21 @@ fn percent_slider(
     true
 }
 
+/// What the key's account can spend, in USDT, said once under the leverage: the number the sizes and
+/// the percent slider are worked out from, so a person sees the money before the size.
+fn balance_row(ui: &mut egui::Ui, input: &TileInput) {
+    let Some(available) = input.available_usdt else {
+        return;
+    };
+    ui.add_space(4.0);
+    ui.label(kit::text(
+        tr!("Available {usdt} USDT", usdt = usdt(available)),
+        kit::size::CAPTION + 0.5,
+        kit::REGULAR,
+        theme::text_secondary(),
+    ));
+}
+
 /// The market's leverage: what the exchange has now, and a number to change it to, on one row. Left
 /// empty it keeps whatever the account stands at.
 fn leverage_row(
@@ -793,54 +810,9 @@ fn position_block(
         theme::text_primary(),
     ));
     ui.add_space(6.0);
-    ui.label(kit::text(
-        format!(
-            "{} {} {}",
-            position.label,
-            crate::format::price(position.size),
-            position.coin
-        ),
-        kit::size::CALLOUT + 1.0,
-        kit::SEMIBOLD,
-        theme::text_primary(),
-    ));
-    ui.add_space(6.0);
-    for (label, value, tint) in [
-        (
-            tr!("Entry"),
-            crate::format::price(position.avg_price),
-            theme::text_secondary(),
-        ),
-        (
-            tr!("Mark"),
-            crate::format::price(position.mark_price),
-            theme::text_secondary(),
-        ),
-        (
-            tr!("Unrealised P&L"),
-            format!("{:+}", position.pnl),
-            if position.pnl < 0.0 {
-                theme::DOWN
-            } else {
-                theme::UP
-            },
-        ),
-        (
-            tr!("Liquidation"),
-            crate::format::price(position.liq_price),
-            theme::text_secondary(),
-        ),
-    ] {
-        ui.horizontal(|ui| {
-            ui.label(kit::text(
-                label,
-                kit::size::CALLOUT,
-                kit::REGULAR,
-                theme::text_secondary(),
-            ));
-            ui.label(kit::text(value, kit::size::CALLOUT, kit::SEMIBOLD, tint));
-        });
-    }
+    // The position as the exchange's own numbers, in the columns a trader reads first: what it is,
+    // what it is worth, and what stands behind it.
+    position::table(ui, position, &input.takes_placed, input.leverage);
     // A trailing stop the exchange is following is a distance, not a level: it says where the stop
     // stands without drawing a line that would move every tick.
     if position.trailing_stop > 0.0 {
@@ -1188,7 +1160,7 @@ fn hint(ui: &mut egui::Ui, text: String) {
 }
 
 /// An amount of USDT as the ticket's small print shows it: two decimals, grouped by three.
-fn usdt(amount: f64) -> String {
+pub(crate) fn usdt(amount: f64) -> String {
     let whole = amount.trunc().abs() as i64;
     let cents = ((amount.abs() - whole as f64) * 100.0).round() as i64;
     let sign = if amount < 0.0 { "-" } else { "" };
@@ -1206,7 +1178,7 @@ fn usdt(amount: f64) -> String {
 }
 
 /// A number as a field takes it: the shortest text that reads back as the same value.
-fn number(value: f64) -> String {
+pub(crate) fn number(value: f64) -> String {
     let text = format!("{value}");
     if text.contains(['e', 'E']) {
         format!("{value:.8}")

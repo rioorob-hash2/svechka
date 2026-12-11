@@ -1552,6 +1552,7 @@ msgid "Ambiguous Section"
 msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/trading/position.rs
 msgid "Amount"
 msgstr ""
 
@@ -2072,6 +2073,10 @@ msgstr ""
 
 #: src/ui/trading/mod.rs
 msgid "Available {amount} USDT"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Available {usdt} USDT"
 msgstr ""
 
 #: src/pine_studio/profiler/marks.rs
@@ -4859,6 +4864,7 @@ msgid "Credentials saved"
 msgstr ""
 
 #: src/model/cursor/mod.rs
+#: src/ui/trading/position.rs
 msgid "Cross"
 msgstr ""
 
@@ -6273,7 +6279,7 @@ msgstr ""
 #: src/ui/bybit/mod.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/paper/tables.rs
-#: src/ui/trading/mod.rs
+#: src/ui/trading/position.rs
 msgid "Entry"
 msgstr ""
 
@@ -9169,7 +9175,7 @@ msgid "Liq. {price}"
 msgstr ""
 
 #: src/ui/bybit/mod.rs
-#: src/ui/trading/mod.rs
+#: src/ui/trading/position.rs
 msgid "Liquidation"
 msgstr ""
 
@@ -9590,6 +9596,7 @@ msgid ""
 msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
+#: src/ui/trading/position.rs
 msgid "Margin"
 msgstr ""
 
@@ -9611,7 +9618,6 @@ msgstr ""
 
 #: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
-#: src/ui/trading/mod.rs
 msgid "Mark"
 msgstr ""
 
@@ -11971,6 +11977,10 @@ msgstr ""
 msgid "Page {page} of {pages}"
 msgstr ""
 
+#: src/ui/trading/position.rs
+msgid "Pair"
+msgstr ""
+
 #: src/ui/chart/settings/canvas.rs
 msgid "Pane"
 msgstr ""
@@ -13050,6 +13060,10 @@ msgstr ""
 
 #: src/ui/trading/mod.rs
 msgid "R:R to the take"
+msgstr ""
+
+#: src/ui/trading/position.rs
+msgid "ROE"
 msgstr ""
 
 #: src/model/pine/bundled/mod.rs
@@ -14371,6 +14385,10 @@ msgstr ""
 #: src/ui/broker/chart_trading.rs
 #: src/ui/trade/tables.rs
 msgid "SELL"
+msgstr ""
+
+#: src/ui/trading/position.rs
+msgid "SL"
 msgstr ""
 
 #: src/ui/chart/card/account_levels.rs
@@ -16282,6 +16300,10 @@ msgstr ""
 msgid "Suggestions"
 msgstr ""
 
+#: src/ui/trading/position.rs
+msgid "Sum"
+msgstr ""
+
 #: src/ui/chart/picker_kit/suggestions.rs
 msgid "Super Bowl"
 msgstr ""
@@ -16629,6 +16651,10 @@ msgstr ""
 
 #: src/ui/trade/venue_pill.rs
 msgid "TEST · {name}"
+msgstr ""
+
+#: src/ui/trading/position.rs
+msgid "TP"
 msgstr ""
 
 #: src/ui/trading/mod.rs
@@ -19305,6 +19331,7 @@ msgstr ""
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/transactions.rs
 #: src/ui/trade/tables.rs
+#: src/ui/trading/position.rs
 msgid "Type"
 msgstr ""
 
@@ -19455,7 +19482,6 @@ msgid "Unpin"
 msgstr ""
 
 #: src/ui/bybit/mod.rs
-#: src/ui/trading/mod.rs
 msgid "Unrealised P&L"
 msgstr ""
 
