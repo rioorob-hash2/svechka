@@ -22054,10 +22054,6 @@ msgstr "la del cuenta"
 msgid "The leverage is a number from 1 to 100."
 msgstr "El apalancamiento es un número de 1 a 100."
 
-#: src/workspace/chart/context/mod.rs
-msgid "A request is still on its way: the stop was not moved."
-msgstr "Una solicitud sigue en camino: el stop no se movió."
-
 #: src/workspace/trading.rs
 msgid "The position's stops are set."
 msgstr "Los stops de la posición están puestos."
@@ -22451,3 +22447,28 @@ msgstr "Quitar esta plantilla"
 #: src/ui/trading/plan.rs
 msgid "Keep this plan"
 msgstr "Guardar este plan"
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "That order cannot be moved: it has no market or no id."
+msgstr "Ese pedido no se puede mover: no tiene mercado o id."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order's price is a number above zero."
+msgstr "El precio del pedido es un número mayor que cero."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order's size is a number above zero."
+msgstr "El tamaño del pedido es un número mayor que cero."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order moved to {price}."
+msgstr "El pedido se movió a {price}."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the line was not moved."
+msgstr "Hay una solicitud en curso: la línea no se movió."

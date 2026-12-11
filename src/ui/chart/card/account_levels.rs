@@ -18,7 +18,9 @@ use super::PriceScale;
 use super::level_drag;
 use crate::i18n::tr;
 use crate::model::PriceFormat;
-use crate::service::market::account_levels::{AccountLevel, LevelKind, Palette, Stop, StopMoved};
+use crate::service::market::account_levels::{
+    AccountLevel, LevelKind, LevelMove, OrderMoved, Palette, Stop, StopMoved, movable_order,
+};
 use crate::ui::theme;
 use eframe::egui::{
     Color32, FontId, Id, Painter, Rect, Shape, Stroke, Ui, Vec2, WidgetInfo, WidgetType, pos2, vec2,
@@ -110,10 +112,45 @@ pub(in crate::ui) fn paint(
     draw(painter, plot, scale, levels, format, palette, None, None);
 }
 
-/// Draws the levels on the live chart and takes hold of the two a person may move: a position's
-/// stop loss and take profit. A line the pointer drags follows it, says the price it would land on,
-/// and is reported when it is let go. Nothing is written from here: the workspace asks the
-/// exchange, and until it answers the line stays where it was dropped.
+/// What the pointer can take hold of: the position's two stops, or a resting limit order.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+enum Held {
+    Stop(Stop),
+    Order { order_id: String },
+}
+
+impl Held {
+    /// The line's own handle, or `None` for a level that cannot be moved: the entry, the
+    /// liquidation, and an order whose price is not one the exchange amends.
+    fn of(level: &AccountLevel) -> Option<Self> {
+        if let Some(stop) = Stop::of(level) {
+            return Some(Self::Stop(stop));
+        }
+        movable_order(level).map(|(order_id, _)| Self::Order {
+            order_id: order_id.to_owned(),
+        })
+    }
+
+    fn moved(&self, level: &AccountLevel, price: f64) -> LevelMove {
+        match self {
+            Self::Stop(stop) => LevelMove::Stop(StopMoved {
+                stop: *stop,
+                price,
+            }),
+            Self::Order { order_id } => LevelMove::Order(OrderMoved {
+                order_id: order_id.clone(),
+                // The amend keeps the size the line says; the level it was grabbed by has it.
+                qty: movable_order(level).map_or(0.0, |(_, qty)| qty),
+                price,
+            }),
+        }
+    }
+}
+
+/// Draws the levels on the live chart and takes hold of the ones a person may move: a position's
+/// stop loss and take profit, and any resting limit order. A line the pointer drags follows it, says
+/// the price it would land on, and is reported when it is let go. Nothing is written from here: the
+/// workspace asks the exchange, and until it answers the line stays where it was dropped.
 #[allow(clippy::too_many_arguments)]
 pub(in crate::ui) fn show(
     ui: &mut Ui,
@@ -125,13 +162,13 @@ pub(in crate::ui) fn show(
     levels: &[AccountLevel],
     palette: &Palette,
     movable: bool,
-) -> Option<StopMoved> {
-    let mut dragged = None;
+) -> Option<LevelMove> {
+    let mut dragged: Option<LevelMove> = None;
     let mut released = None;
-    let mut held = None;
+    let mut held: Option<Held> = None;
     if movable {
         for level in levels {
-            let Some(stop) = Stop::of(level) else {
+            let Some(target) = Held::of(level) else {
                 continue;
             };
             let y = scale.y(level.price);
@@ -140,7 +177,7 @@ pub(in crate::ui) fn show(
             }
             let grab = level_drag::grab(
                 ui,
-                Id::new(("account-stop", chart, stop)),
+                Id::new(("account-level", chart, &target)),
                 plot,
                 y,
                 scale,
@@ -148,17 +185,17 @@ pub(in crate::ui) fn show(
                 format,
             );
             if grab.active() {
-                held = Some(stop);
+                held = Some(target.clone());
             }
             let moved = grab
                 .price
                 .filter(|price| *price != level.price)
-                .map(|price| StopMoved { stop, price });
+                .map(|price| target.moved(level, price));
             if moved.is_some() {
-                dragged = moved;
                 if grab.released {
-                    released = moved;
+                    released = moved.clone();
                 }
+                dragged = moved;
             }
             // A screen reader hears the line as it is drawn, not as the pointer holds it.
             let label = text(level, level.price, format);
@@ -173,15 +210,15 @@ pub(in crate::ui) fn show(
         levels,
         format,
         palette,
-        dragged,
-        held,
+        dragged.as_ref(),
+        held.as_ref(),
     );
     released
 }
 
-/// Every level that is on the plot, line and label. `dragged` is the stop the pointer holds, drawn
-/// where it is held and saying the price it lands on; `held` is that stop's line, drawn heavier so
-/// the one being taken is tellable from the ones merely read.
+/// Every level that is on the plot, line and label. `dragged` is the line the pointer holds, drawn
+/// where it is held and saying the price it lands on; `held` is that line, drawn heavier so the one
+/// being taken is tellable from the ones merely read.
 #[allow(clippy::too_many_arguments)]
 fn draw(
     painter: &Painter,
@@ -190,21 +227,31 @@ fn draw(
     levels: &[AccountLevel],
     format: PriceFormat,
     palette: &Palette,
-    dragged: Option<StopMoved>,
-    held: Option<Stop>,
+    dragged: Option<&LevelMove>,
+    held: Option<&Held>,
 ) {
     let clip = painter.with_clip_rect(plot);
     let mut labels: Vec<(f32, String, Color32)> = Vec::new();
     for level in levels {
-        let stop = Stop::of(level);
-        let moving = dragged.filter(|moved| Some(moved.stop) == stop);
-        let price = moving.map_or(level.price, |moved| moved.price);
+        let target = Held::of(level);
+        let moving = dragged.and_then(|moved| match (moved, target.as_ref()) {
+            (LevelMove::Stop(stop), Some(Held::Stop(grabbed))) if stop.stop == *grabbed => {
+                Some(stop.price)
+            }
+            (LevelMove::Order(order), Some(Held::Order { order_id, .. }))
+                if *order_id == order.order_id =>
+            {
+                Some(order.price)
+            }
+            _ => None,
+        });
+        let price = moving.unwrap_or(level.price);
         let y = scale.y(price);
         if !y.is_finite() || !plot.y_range().contains(y) {
             continue;
         }
         let tint = color(level, palette);
-        let grabbed = held.is_some() && held == stop;
+        let grabbed = held.is_some() && held == target.as_ref();
         let width = if grabbed { 1.75 } else { 1.0 };
         let stroke = Stroke::new(
             theme::pick_value(width, width + 0.25),
@@ -264,6 +311,7 @@ mod tests {
             coin: "BTC".to_owned(),
             pnl: None,
             market: None,
+            order_id: None,
         }
     }
 
@@ -306,7 +354,7 @@ mod tests {
         scale: &PriceScale,
         levels: &[AccountLevel],
         movable: bool,
-    ) -> Option<StopMoved> {
+    ) -> Option<LevelMove> {
         let mut moved = None;
         screen.run(events, |ui| {
             moved = show(
@@ -397,6 +445,10 @@ mod tests {
             true,
         )
         .expect("the stop let go on a new price is reported");
+        let moved = match moved {
+            LevelMove::Stop(stop) => stop,
+            other => panic!("a stop, not an order: {other:?}"),
+        };
         assert_eq!(moved.stop, Stop::StopLoss);
         // It lands on the market's tick, where the pointer let go.
         let expected = (scale.price(dropped) / 0.1).round() * 0.1;
@@ -405,6 +457,69 @@ mod tests {
             "{moved:?} {expected}"
         );
         assert!(moved.price < 58_600.0, "the line went down: {moved:?}");
+    }
+
+    /// A resting limit order is grabbed like a stop and comes back as an amend of that order: its
+    /// id, the size the amend keeps, and the price it was let go at.
+    #[test]
+    fn a_resting_limit_comes_back_as_an_amend_of_its_order() {
+        use crate::service::market::venue_account::OrderCategory;
+        let plot = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 400.0));
+        let scale = PriceScale::linear(54_000.0, 63_000.0, plot.top(), plot.bottom());
+        let levels = vec![AccountLevel {
+            qty: 0.5,
+            order_id: Some("order-7".to_owned()),
+            market: Some(OrderCategory::Linear),
+            ..level(LevelKind::Limit, 60_500.0)
+        }];
+        let mut screen = crate::ui::render_tests::Screen::new(vec2(700.0, 500.0));
+        let at = pos2(300.0, scale.y(60_500.0));
+        frame(
+            &mut screen,
+            vec![egui::Event::PointerMoved(at)],
+            plot,
+            &scale,
+            &levels,
+            true,
+        );
+        frame(
+            &mut screen,
+            vec![pointer(at, true)],
+            plot,
+            &scale,
+            &levels,
+            true,
+        );
+        for step in 1..=4 {
+            frame(
+                &mut screen,
+                vec![egui::Event::PointerMoved(pos2(
+                    at.x,
+                    at.y - 10.0 * step as f32,
+                ))],
+                plot,
+                &scale,
+                &levels,
+                true,
+            );
+        }
+        let moved = frame(
+            &mut screen,
+            vec![pointer(pos2(at.x, at.y - 40.0), false)],
+            plot,
+            &scale,
+            &levels,
+            true,
+        )
+        .expect("the order let go on a new price is reported");
+        match moved {
+            LevelMove::Order(order) => {
+                assert_eq!(order.order_id, "order-7");
+                assert_eq!(order.qty, 0.5);
+                assert!(order.price > 60_500.0, "{order:?}");
+            }
+            other => panic!("an amend, not a stop: {other:?}"),
+        }
     }
 
     #[test]
@@ -555,6 +670,7 @@ mod tests {
                 coin: "BTC".to_owned(),
                 pnl: None,
                 market: None,
+                order_id: None,
             },
             AccountLevel {
                 kind: LevelKind::TakeProfit,
@@ -564,6 +680,7 @@ mod tests {
                 coin: "BTC".to_owned(),
                 pnl: None,
                 market: None,
+                order_id: None,
             },
             AccountLevel {
                 kind: LevelKind::Entry,
@@ -573,6 +690,7 @@ mod tests {
                 coin: "BTC".to_owned(),
                 pnl: Some(842.5),
                 market: None,
+                order_id: None,
             },
             AccountLevel {
                 kind: LevelKind::StopLoss,
@@ -582,6 +700,7 @@ mod tests {
                 coin: "BTC".to_owned(),
                 pnl: None,
                 market: None,
+                order_id: None,
             },
             AccountLevel {
                 kind: LevelKind::Limit,
@@ -591,6 +710,7 @@ mod tests {
                 coin: "BTC".to_owned(),
                 pnl: None,
                 market: None,
+                order_id: None,
             },
             AccountLevel {
                 kind: LevelKind::Liquidation,
@@ -600,6 +720,7 @@ mod tests {
                 coin: "BTC".to_owned(),
                 pnl: None,
                 market: None,
+                order_id: None,
             },
         ];
         let plot = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 400.0));

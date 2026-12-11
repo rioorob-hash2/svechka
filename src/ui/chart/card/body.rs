@@ -27,7 +27,7 @@ pub(super) struct OverlayResults {
     pub alert_menu: Option<lines::LineMenu>,
     pub alert_moves: Vec<lines::AlertMove>,
     pub ticket_moves: Vec<ticket_levels::Moved>,
-    pub account_moves: Vec<crate::service::market::account_levels::StopMoved>,
+    pub account_moves: Vec<crate::service::market::account_levels::LevelMove>,
     pub alert_toggled: Vec<crate::model::alert::AlertId>,
     pub alert_deleted: Vec<crate::model::alert::AlertId>,
     pub paper: (Vec<PaperOverlayAction>, Option<MarkerMenu>),

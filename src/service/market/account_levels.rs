@@ -187,6 +187,42 @@ pub struct StopMoved {
     pub price: f64,
 }
 
+/// A resting limit order dropped on a new price: the exchange moves it by amending the order, which
+/// needs the order's own id and the size it keeps.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OrderMoved {
+    pub order_id: String,
+    pub qty: f64,
+    pub price: f64,
+}
+
+/// A line the person let go of on a new price. Nothing has been sent from here: the workspace asks
+/// the exchange, which may refuse, and the line goes back if it does.
+#[derive(Clone, Debug, PartialEq)]
+pub enum LevelMove {
+    /// The position's own take profit or stop loss: one number kept on the position.
+    Stop(StopMoved),
+    /// A resting order: an amend of that order.
+    Order(OrderMoved),
+}
+
+impl LevelMove {
+    pub fn price(&self) -> f64 {
+        match self {
+            Self::Stop(moved) => moved.price,
+            Self::Order(moved) => moved.price,
+        }
+    }
+}
+
+/// The order a level may be dragged by, when it is one: a resting limit with an id of its own. A
+/// conditional order is moved by re-placing it, and an order's own take profit is a level of the
+/// order the exchange will not amend, so neither is grabbed.
+pub fn movable_order(level: &AccountLevel) -> Option<(&str, f64)> {
+    let id = level.order_id.as_deref().filter(|id| !id.is_empty())?;
+    (level.kind == LevelKind::Limit && level.price > 0.0).then_some((id, level.qty))
+}
+
 /// One line the account puts on the chart.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AccountLevel {
@@ -202,6 +238,9 @@ pub struct AccountLevel {
     /// For an order's level, the market the order works in: the perpetuals' and the spot markets'
     /// share a symbol, so a line says which one it belongs to. `None` for a position's levels.
     pub market: Option<OrderCategory>,
+    /// The exchange's id of the order this level is, so a line the person moves can be amended;
+    /// `None` for the levels a position carries, which move by a stop request instead.
+    pub order_id: Option<String>,
 }
 
 /// Every level of `symbol` the account holds, cheapest first. Empty when the chart's market is not
@@ -237,6 +276,7 @@ pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> V
             coin: coin.clone(),
             pnl: None,
             market: None,
+            order_id: None,
         };
         add(
             &mut levels,
@@ -281,6 +321,17 @@ pub fn move_stop(levels: &mut [AccountLevel], stop: Stop, price: f64) {
     levels.sort_by(|a, b| a.price.total_cmp(&b.price));
 }
 
+/// The same for a resting order the person dragged: its line stands at the new price until the
+/// exchange has answered for the amend.
+pub fn move_order(levels: &mut [AccountLevel], order_id: &str, price: f64) {
+    for level in levels.iter_mut() {
+        if level.order_id.as_deref() == Some(order_id) {
+            level.price = price;
+        }
+    }
+    levels.sort_by(|a, b| a.price.total_cmp(&b.price));
+}
+
 fn add_order(
     levels: &mut Vec<AccountLevel>,
     positions: &[&Position],
@@ -296,6 +347,7 @@ fn add_order(
         coin: coin.to_owned(),
         pnl: None,
         market: Some(order.category),
+        order_id: Some(order.order_id.clone()),
     };
     // A resting order has a price. A conditional one has a trigger instead, and the order list
     // carries both fields for both kinds, empty as zero.

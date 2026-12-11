@@ -23,6 +23,7 @@ use serde_json::{Value, json};
 
 const CREATE_PATH: &str = "/v5/order/create";
 const CANCEL_PATH: &str = "/v5/order/cancel";
+const AMEND_PATH: &str = "/v5/order/amend";
 const TRADING_STOP_PATH: &str = "/v5/position/trading-stop";
 const LEVERAGE_PATH: &str = "/v5/position/set-leverage";
 /// The wallet the orders are sent on: the USDT perpetuals, the only market this app trades.
@@ -356,6 +357,44 @@ impl BybitTrader {
         })
         .to_string();
         let answer = self.post(CANCEL_PATH, &body)?;
+        result_of(&answer)?;
+        Ok(())
+    }
+
+    /// Moves one working order of a market to another price, keeping its size: Bybit amends the
+    /// order in place, so its id and the name this app gave it stay as they were. A line dragged on
+    /// a chart is this request.
+    pub fn amend(
+        &self,
+        symbol: &str,
+        order_id: &str,
+        qty: f64,
+        price: f64,
+    ) -> Result<(), AccountError> {
+        if symbol.trim().is_empty() || order_id.trim().is_empty() {
+            return Err(AccountError::Refused(
+                tr!("That order cannot be moved: it has no market or no id.").to_owned(),
+            ));
+        }
+        if !(price.is_finite() && price > 0.0) {
+            return Err(AccountError::Refused(
+                tr!("The order's price is a number above zero.").to_owned(),
+            ));
+        }
+        if !(qty.is_finite() && qty > 0.0) {
+            return Err(AccountError::Refused(
+                tr!("The order's size is a number above zero.").to_owned(),
+            ));
+        }
+        let body = json!({
+            "category": CATEGORY,
+            "symbol": symbol.trim(),
+            "orderId": order_id.trim(),
+            "qty": number(qty),
+            "price": number(price),
+        })
+        .to_string();
+        let answer = self.post(AMEND_PATH, &body)?;
         result_of(&answer)?;
         Ok(())
     }
@@ -826,9 +865,10 @@ mod tests {
                     .to_owned()
             })
             .collect();
-        assert_eq!(paths.len(), 2, "{paths:?}");
+        assert_eq!(paths.len(), 3, "{paths:?}");
         assert!(paths.iter().any(|path| path == CREATE_PATH), "{paths:?}");
         assert!(paths.iter().any(|path| path == CANCEL_PATH), "{paths:?}");
+        assert!(paths.iter().any(|path| path == AMEND_PATH), "{paths:?}");
         assert!(!production.contains("withdraw\""), "no withdrawal is sent");
         assert!(!production.contains("transfer"), "no transfer is sent");
     }

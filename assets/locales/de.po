@@ -22116,10 +22116,6 @@ msgstr "wie im Konto"
 msgid "The leverage is a number from 1 to 100."
 msgstr "Der Hebel ist eine Zahl von 1 bis 100."
 
-#: src/workspace/chart/context/mod.rs
-msgid "A request is still on its way: the stop was not moved."
-msgstr "Eine Anfrage ist noch unterwegs: der Stopp wurde nicht verschoben."
-
 #: src/workspace/trading.rs
 msgid "The position's stops are set."
 msgstr "Die Stopps der Position sind gesetzt."
@@ -22519,3 +22515,28 @@ msgstr "Diese Vorlage entfernen"
 #: src/ui/trading/plan.rs
 msgid "Keep this plan"
 msgstr "Diesen Plan behalten"
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "That order cannot be moved: it has no market or no id."
+msgstr "Dieser Order lässt sich nicht verschieben: Markt oder Id fehlt."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order's price is a number above zero."
+msgstr "Der Preis des Orders ist eine Zahl über null."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order's size is a number above zero."
+msgstr "Die Größe des Orders ist eine Zahl über null."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order moved to {price}."
+msgstr "Der Order steht jetzt auf {price}."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the line was not moved."
+msgstr "Eine Anfrage ist noch unterwegs: die Linie wurde nicht verschoben."

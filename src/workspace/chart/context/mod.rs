@@ -23,7 +23,7 @@ use crate::model::chart::template::ApplyScope;
 use crate::model::overlay::{Move, OverlayCommand};
 use crate::model::paper::{PaperOrderSide, PaperOrderType};
 use crate::model::session_stats;
-use crate::service::market::account_levels::StopMoved as AccountMove;
+use crate::service::market::account_levels::LevelMove as AccountMove;
 use crate::ui::ContextRequest;
 use crate::ui::chart::context_menu::{self, MenuState, Outcome};
 use crate::ui::chart::object_tree::{self as tree_view, TreeAction, TreeState};
@@ -923,10 +923,10 @@ impl ChartWorkspace {
         }
     }
 
-    /// Turns the position's stops dropped on new prices into requests to the exchange. Nothing is
-    /// sent while the pointer is still holding a line: only letting go counts. The line stays where
-    /// it was dropped until the account is read after the answer, and goes back if the exchange
-    /// refused.
+    /// Turns the lines dropped on new prices into requests to the exchange: a position's stop is a
+    /// stop request, a resting order is an amend of that order. Nothing is sent while the pointer is
+    /// still holding a line: only letting go counts. The line stays where it was dropped until the
+    /// account is read after the answer, and goes back if the exchange refused.
     fn apply_account_moves(&mut self, ctx: &Context) {
         let moved: Vec<(crate::model::DataSource, String, AccountMove)> = self
             .charts
@@ -947,19 +947,33 @@ impl ChartWorkspace {
         for (source, symbol, moved) in moved {
             if self.trade_tile.writing() {
                 self.trade_tile.refuse(
-                    tr!("A request is still on its way: the stop was not moved.").to_owned(),
+                    tr!("A request is still on its way: the line was not moved.").to_owned(),
                 );
                 break;
             }
-            // A market that holds no single position has no stop this request could name.
-            let Some(stop) = self
-                .bybit
-                .stop_request(source, &symbol, moved.stop, moved.price)
-            else {
-                continue;
-            };
-            self.bybit.hold_stop(&stop.symbol, moved.stop, moved.price);
-            self.set_position_stops(ctx, network, stop);
+            match moved {
+                AccountMove::Stop(stop) => {
+                    // A market that holds no single position has no stop this request could name.
+                    let Some(request) = self
+                        .bybit
+                        .stop_request(source, &symbol, stop.stop, stop.price)
+                    else {
+                        continue;
+                    };
+                    self.bybit
+                        .hold_move(&request.symbol, AccountMove::Stop(stop));
+                    self.set_position_stops(ctx, network, request);
+                }
+                AccountMove::Order(order) => {
+                    // An order is named by its own id, so it needs no position to be moved.
+                    let Some(exchange) = self.bybit.amend_request(source, &symbol) else {
+                        continue;
+                    };
+                    self.bybit
+                        .hold_move(&exchange, AccountMove::Order(order.clone()));
+                    self.amend_tile_order(ctx, network, &exchange, &order);
+                }
+            }
         }
     }
 

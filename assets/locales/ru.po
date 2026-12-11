@@ -23826,10 +23826,6 @@ msgstr "как на счёте"
 msgid "The leverage is a number from 1 to 100."
 msgstr "Плечо — число от 1 до 100."
 
-#: src/workspace/chart/context/mod.rs
-msgid "A request is still on its way: the stop was not moved."
-msgstr "Запрос ещё в пути: стоп не изменён."
-
 #: src/workspace/trading.rs
 msgid "The position's stops are set."
 msgstr "Стопы позиции установлены."
@@ -24214,3 +24210,28 @@ msgstr "Убрать шаблон"
 #: src/ui/trading/plan.rs
 msgid "Keep this plan"
 msgstr "Сохранить план"
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "That order cannot be moved: it has no market or no id."
+msgstr "Этот ордер нельзя перенести: у него нет рынка или id."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order's price is a number above zero."
+msgstr "Цена ордера — число больше нуля."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order's size is a number above zero."
+msgstr "Размер ордера — число больше нуля."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order moved to {price}."
+msgstr "Ордер перенесён на {price}."
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the line was not moved."
+msgstr "Запрос ещё в пути: линия не сдвинута."

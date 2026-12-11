@@ -46,6 +46,9 @@ pub(super) struct TradePane {
     /// The ladder rebuilt after an add, or the adds called off at a take: one job, because it is
     /// several requests and the second must wait for the first.
     avg_job: Option<Pending<Result<String, String>>>,
+    /// A resting order moved by dragging its line on a chart: an amend of that order, and the words
+    /// its answer leaves in the panel.
+    amend: Option<Pending<Result<String, String>>>,
     /// Whether the plan has been read back from the settings, and the record as the store last had
     /// it: the editor saves what a person types, once per change.
     plan_loaded: bool,
@@ -125,6 +128,7 @@ impl TradePane {
             || self.stops.is_some()
             || self.deal.is_some()
             || self.avg_job.is_some()
+            || self.amend.is_some()
     }
 
     /// The plan the ticket was left with, read once from the settings when the panel first shows.
@@ -858,6 +862,35 @@ impl ChartWorkspace {
         self.trade_tile.read_at = None;
     }
 
+    /// Moves one of the account's resting orders to the price its line was dropped on: an amend of
+    /// the order itself, which keeps its id and its size. The position's stops are a different
+    /// request; this is what a limit's line on a chart asks for.
+    pub(super) fn amend_tile_order(
+        &mut self,
+        ctx: &egui::Context,
+        network: Network,
+        symbol: &str,
+        order: &crate::service::market::account_levels::OrderMoved,
+    ) {
+        let symbol = symbol.to_owned();
+        let order_id = order.order_id.clone();
+        let (qty, price) = (order.qty, order.price);
+        let ctx = ctx.clone();
+        self.trade_tile.message = None;
+        self.trade_tile.amend = Some(work_queue::start(Some(&ctx), move || {
+            BybitTrader::from_saved(network)
+                .and_then(|trader| trader.amend(&symbol, &order_id, qty, price))
+                .map(|()| {
+                    crate::i18n::tr!(
+                        "The order moved to {price}.",
+                        price = crate::format::price(price)
+                    )
+                })
+                .map_err(|error| error.to_string())
+        }));
+        self.trade_tile.read_at = None;
+    }
+
     /// Reads the account behind the tile, at most once per [`REFRESH`]. The answer is taken first:
     /// a pending job ends by being polled, so asking whether it still runs would never end.
     fn tick_tile_account(&mut self, ctx: &egui::Context, venue: Venue, network: Network) {
@@ -1003,6 +1036,28 @@ impl ChartWorkspace {
 
     /// The answer of the check or the send, once.
     pub(super) fn tick_trade_tile(&mut self) {
+        if let Some(answer) = self
+            .trade_tile
+            .amend
+            .as_mut()
+            .and_then(|pending| pending.poll())
+        {
+            self.trade_tile.amend = None;
+            self.trade_tile.read_at = None;
+            self.trade_tile.message = Some(match answer {
+                Ok(text) => {
+                    // The exchange has the order at its new price: read the account back rather than
+                    // keep the line the chart was told while the request was flying.
+                    self.bybit.refresh();
+                    (text, false)
+                }
+                Err(error) => {
+                    // The line on the chart goes back to what the account last said.
+                    self.bybit.drop_hold();
+                    (error, true)
+                }
+            });
+        }
         if let Some(answer) = self
             .trade_tile
             .deal

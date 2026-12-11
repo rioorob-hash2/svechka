@@ -410,7 +410,7 @@ pub struct ChartCard {
     account_tick: f64,
     account_movable: bool,
     /// The position's stops dropped on new prices since the workspace last took them.
-    account_moves: Vec<crate::service::market::account_levels::StopMoved>,
+    account_moves: Vec<crate::service::market::account_levels::LevelMove>,
 }
 
 /// A saved bullish/bearish colour as an opaque `Rgba`.

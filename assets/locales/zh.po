@@ -21852,10 +21852,6 @@ msgstr "跟随账户"
 msgid "The leverage is a number from 1 to 100."
 msgstr "杠杆是 1 到 100 的数字。"
 
-#: src/workspace/chart/context/mod.rs
-msgid "A request is still on its way: the stop was not moved."
-msgstr "上一个请求尚未返回：止损止盈未移动。"
-
 #: src/workspace/trading.rs
 msgid "The position's stops are set."
 msgstr "持仓的止损和止盈已设置。"
@@ -22232,3 +22228,28 @@ msgstr "移除此模板"
 #: src/ui/trading/plan.rs
 msgid "Keep this plan"
 msgstr "保存此计划"
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "That order cannot be moved: it has no market or no id."
+msgstr "该订单无法移动：缺少市场或 ID。"
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order's price is a number above zero."
+msgstr "订单价格必须是大于零的数字。"
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order's size is a number above zero."
+msgstr "订单数量必须是大于零的数字。"
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "The order moved to {price}."
+msgstr "订单已移至 {price}。"
+
+#: src/service/market/bybit_trading.rs
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the line was not moved."
+msgstr "还有请求在路上：该线未移动。"

@@ -478,7 +478,7 @@ msgid "A replay started, so the live order was closed unsent."
 msgstr ""
 
 #: src/workspace/chart/context/mod.rs
-msgid "A request is still on its way: the stop was not moved."
+msgid "A request is still on its way: the line was not moved."
 msgstr ""
 
 #: src/ui/drawing/properties/fib_pages.rs
@@ -16986,6 +16986,10 @@ msgstr ""
 msgid "That order cannot be cancelled: it has no market or no id."
 msgstr ""
 
+#: src/service/market/bybit_trading.rs
+msgid "That order cannot be moved: it has no market or no id."
+msgstr ""
+
 #: src/workspace/trade/broker.rs
 msgid "That order is no longer working."
 msgstr ""
@@ -17804,6 +17808,10 @@ msgstr ""
 msgid "The order is not complete."
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid "The order moved to {price}."
+msgstr ""
+
 #: src/ui/broker/panel.rs
 msgid "The order was found and is placed."
 msgstr ""
@@ -17811,6 +17819,14 @@ msgstr ""
 #: src/ui/bybit/order_card.rs
 #: src/workspace/trading.rs
 msgid "The order was not sent: {error}"
+msgstr ""
+
+#: src/service/market/bybit_trading.rs
+msgid "The order's price is a number above zero."
+msgstr ""
+
+#: src/service/market/bybit_trading.rs
+msgid "The order's size is a number above zero."
 msgstr ""
 
 #: src/ui/chart/settings/canvas.rs

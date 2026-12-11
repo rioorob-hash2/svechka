@@ -24,7 +24,9 @@
 //! person looks for the reason.
 
 use crate::model::DataSource;
-use crate::service::market::account_levels::{self, AccountLevel, SHOW_ON_CHART_SETTING, Stop};
+use crate::service::market::account_levels::{
+    self, AccountLevel, LevelMove, SHOW_ON_CHART_SETTING, Stop,
+};
 use crate::service::market::bybit_trading::{self, TradingStop};
 use crate::service::market::venue_account::{
     self, AccountError, AccountSnapshot, Network, OrderCategory, Position, VENUE_SETTING, Venue,
@@ -86,8 +88,8 @@ fn read_palette(store: &crate::store::Store) -> account_levels::Palette {
 struct Hold {
     /// The exchange's own name of the market, as the request carries it.
     symbol: String,
-    stop: Stop,
-    price: f64,
+    /// What was dropped: the position's stop, or a resting order.
+    moved: LevelMove,
 }
 
 /// The account on this workspace's charts: the person's switches, the last answer, and the one read
@@ -218,13 +220,12 @@ impl AccountOnCharts {
         self.forced = true;
     }
 
-    /// The stop the person just dropped: its line stays on the price it was put at until the read
-    /// after the exchange's answer. `symbol` is the exchange's own name of the market.
-    pub(in crate::workspace) fn hold_stop(&mut self, symbol: &str, stop: Stop, price: f64) {
+    /// The line the person just dropped: it stays on the price it was put at until the read after
+    /// the exchange's answer. `symbol` is the exchange's own name of the market.
+    pub(in crate::workspace) fn hold_move(&mut self, symbol: &str, moved: LevelMove) {
         self.hold = Some(Hold {
             symbol: symbol.to_owned(),
-            stop,
-            price,
+            moved,
         });
     }
 
@@ -260,6 +261,24 @@ impl AccountOnCharts {
             return false;
         };
         bybit_trading::may_trade(&snapshot.api_key) && self.open_position(source, symbol).is_some()
+    }
+
+    /// The exchange's own name of a market whose resting order was dropped on a new price, when this
+    /// app writes to the exchange on screen. An order carries its own id, so no position is needed:
+    /// only the key's right to trade and the market's name.
+    pub(in crate::workspace) fn amend_request(
+        &self,
+        source: DataSource,
+        symbol: &str,
+    ) -> Option<String> {
+        if !self.enabled || self.venue != Venue::Bybit {
+            return None;
+        }
+        let snapshot = self.snapshot.as_ref()?;
+        if !bybit_trading::may_trade(&snapshot.api_key) {
+            return None;
+        }
+        account_levels::venue_symbol(self.venue, source, symbol)
     }
 
     /// The position's two stops as the request that moves one of them needs them: the one that is
@@ -307,7 +326,14 @@ impl AccountOnCharts {
             && account_levels::venue_symbol(self.venue, source, symbol).as_deref()
                 == Some(hold.symbol.as_str())
         {
-            account_levels::move_stop(&mut levels, hold.stop, hold.price);
+            match &hold.moved {
+                LevelMove::Stop(moved) => {
+                    account_levels::move_stop(&mut levels, moved.stop, moved.price);
+                }
+                LevelMove::Order(moved) => {
+                    account_levels::move_order(&mut levels, &moved.order_id, moved.price);
+                }
+            }
         }
         levels
     }
@@ -339,7 +365,7 @@ impl AccountOnCharts {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::service::market::account_levels::{AccountLevel, LevelKind};
+    use crate::service::market::account_levels::{AccountLevel, LevelKind, StopMoved};
     use crate::service::market::bybit_account::fixtures;
     use crate::service::market::bybit_account::{parse_orders, parse_positions};
     use crate::service::market::venue_account::{ApiKeyInfo, WalletBalance};
@@ -440,7 +466,13 @@ mod tests {
             stop_loss(&charts.levels(DataSource::Binance, "BTCUSDT")),
             Some(58_000.0)
         );
-        charts.hold_stop("BTCUSDT", Stop::StopLoss, 59_400.0);
+        charts.hold_move(
+            "BTCUSDT",
+            LevelMove::Stop(StopMoved {
+                stop: Stop::StopLoss,
+                price: 59_400.0,
+            }),
+        );
         assert_eq!(
             stop_loss(&charts.levels(DataSource::Binance, "BTCUSDT")),
             Some(59_400.0)
@@ -453,12 +485,24 @@ mod tests {
             .map(|level| level.price);
         assert_eq!(take_profit, Some(62_000.0));
         // Another market draws its own numbers, and a refused change goes back.
-        charts.hold_stop("ETHUSDT", Stop::StopLoss, 1_900.0);
+        charts.hold_move(
+            "ETHUSDT",
+            LevelMove::Stop(StopMoved {
+                stop: Stop::StopLoss,
+                price: 1_900.0,
+            }),
+        );
         assert_eq!(
             stop_loss(&charts.levels(DataSource::Binance, "BTCUSDT")),
             Some(58_000.0)
         );
-        charts.hold_stop("BTCUSDT", Stop::StopLoss, 59_400.0);
+        charts.hold_move(
+            "BTCUSDT",
+            LevelMove::Stop(StopMoved {
+                stop: Stop::StopLoss,
+                price: 59_400.0,
+            }),
+        );
         charts.drop_hold();
         assert_eq!(
             stop_loss(&charts.levels(DataSource::Binance, "BTCUSDT")),

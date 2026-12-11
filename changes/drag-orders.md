@@ -1,0 +1,1 @@
+new: A resting limit order's line on a chart can be dragged like a position's stop: letting it go amends the order at the price it landed on, and the line stays where it was dropped until the exchange answers. An order's own protection and a stop-limit are read, never moved.
