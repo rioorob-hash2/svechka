@@ -2535,6 +2535,10 @@ msgstr ""
 msgid "Break-even"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "Break-even after"
+msgstr ""
+
 #: src/ui/portfolio/statistics/hero.rs
 msgid "Breakdown"
 msgstr ""
@@ -16793,6 +16797,10 @@ msgstr ""
 
 #: src/ui/trading/avg.rs
 msgid "TP2"
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "TP{number}"
 msgstr ""
 
 #: src/ui/window/tab_bar/menu.rs

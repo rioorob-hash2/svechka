@@ -22651,3 +22651,11 @@ msgstr "Gewinn %"
 #: src/ui/trading/mod.rs
 msgid "Average take"
 msgstr "Durchschnittlicher Take"
+
+#: src/ui/trading/plan.rs
+msgid "Break-even after"
+msgstr "Break-even nach"
+
+#: src/ui/trading/plan.rs
+msgid "TP{number}"
+msgstr "TP{number}"

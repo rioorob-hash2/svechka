@@ -89,6 +89,9 @@ pub struct PlanState {
     pub rows: Vec<PlanRow>,
     /// Trailing after the fixed stop: off until the person asks for it.
     pub trail_on: bool,
+    /// The rung the stop goes to break-even after, `0`-based; the first rung until a person says
+    /// otherwise.
+    pub breakeven_rung: usize,
     /// The rung the trailing stop starts at, `0`-based; a rung the plan loses falls back to the first.
     pub trail_rung: usize,
     /// The trailing distance behind the price, in percent.
@@ -103,6 +106,7 @@ pub struct PlanState {
 impl Default for PlanState {
     fn default() -> Self {
         Self {
+            breakeven_rung: 0,
             stop: "3".to_owned(),
             rows: vec![
                 PlanRow {
@@ -148,6 +152,7 @@ impl PlanState {
         });
         DealPlan {
             stop_percent: stop.unwrap_or(0.0),
+            breakeven_rung: (self.breakeven_rung as u8).max(1),
             rungs: self.rows.iter().map(PlanRow::rung).collect(),
             trail,
         }
@@ -161,6 +166,7 @@ impl PlanState {
             "rows": rows_value(&self.rows),
             "trailOn": self.trail_on,
             "trailRung": self.trail_rung,
+            "breakevenRung": self.breakeven_rung,
             "trailDistance": self.trail_distance,
             "templates": self
                 .templates
@@ -226,6 +232,11 @@ impl PlanState {
             .unwrap_or_default();
         Self {
             stop: text("stop").unwrap_or(default.stop),
+            breakeven_rung: value
+                .get("breakevenRung")
+                .and_then(serde_json::Value::as_u64)
+                .map(|rung| (rung as usize).min(rows.len().saturating_sub(1)))
+                .unwrap_or(default.breakeven_rung),
             // A rung the record lost is a rung the trailing stop cannot start at.
             trail_rung: value
                 .get("trailRung")
@@ -698,6 +709,30 @@ pub fn block(
             }
         });
     }
+    }
+
+    if shows(Section::Trailing) {
+    // Break-even: the stop goes to the entry once a take has paid for the trade. The first rung
+    // is often a small slice, so the person names the rung that is worth it.
+    let rungs: Vec<usize> = (0..state.rows.len())
+        .filter(|index| state.rows[*index].rung().target_percent > 0.0)
+        .collect();
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        ui.label(kit::text(
+            tr!("Break-even after"),
+            kit::size::CAPTION + 0.5,
+            kit::SEMIBOLD,
+            theme::text_secondary(),
+        ));
+        for index in &rungs {
+            let selected = state.breakeven_rung == *index;
+            let label = tr!("TP{number}", number = index + 1);
+            if kit::choice_button(ui, &label, selected, true).clicked() {
+                state.breakeven_rung = *index;
+            }
+        }
+    });
     }
 
     let mut pressed = Pressed { plan: None, ready };

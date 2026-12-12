@@ -24350,3 +24350,11 @@ msgstr "Прибыль %"
 #: src/ui/trading/mod.rs
 msgid "Average take"
 msgstr "Средний тейк"
+
+#: src/ui/trading/plan.rs
+msgid "Break-even after"
+msgstr "Безубыток после"
+
+#: src/ui/trading/plan.rs
+msgid "TP{number}"
+msgstr "TP{number}"

@@ -22585,3 +22585,11 @@ msgstr "Beneficio %"
 #: src/ui/trading/mod.rs
 msgid "Average take"
 msgstr "Take medio"
+
+#: src/ui/trading/plan.rs
+msgid "Break-even after"
+msgstr "Punto de equilibrio tras"
+
+#: src/ui/trading/plan.rs
+msgid "TP{number}"
+msgstr "TP{number}"

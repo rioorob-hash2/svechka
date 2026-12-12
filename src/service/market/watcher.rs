@@ -86,7 +86,13 @@ pub fn rule(
     serde_json::json!({
         "symbol": symbol,
         "timeframeSecs": timeframe_secs,
-        "breakeven": "firstTake",
+        // The first rung reads as the plain word the watcher always understood; a later rung
+        // names itself, because the worker counts the sizes the rungs took off the position.
+        "breakeven": if plan.breakeven_rung <= 1 {
+            serde_json::json!("firstTake")
+        } else {
+            serde_json::json!({ "atTake": plan.breakeven_rung })
+        },
         "costPercent": COST_PERCENT,
         "trailing": trailing,
         "cancelAddsAt": cancel_at.name(),
@@ -151,6 +157,7 @@ mod tests {
     fn plan(trail: Option<Trail>) -> DealPlan {
         DealPlan {
             stop_percent: 3.0,
+            breakeven_rung: 1,
             rungs: vec![
                 Rung {
                     target_percent: 2.0,

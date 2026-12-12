@@ -22368,3 +22368,11 @@ msgstr "利润 %"
 #: src/ui/trading/mod.rs
 msgid "Average take"
 msgstr "平均止盈"
+
+#: src/ui/trading/plan.rs
+msgid "Break-even after"
+msgstr "保本于"
+
+#: src/ui/trading/plan.rs
+msgid "TP{number}"
+msgstr "TP{number}"
