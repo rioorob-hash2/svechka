@@ -22040,13 +22040,7 @@ msgstr "Order wird geprüft…"
 msgid "A take profit and a stop loss cannot both be empty."
 msgstr "Take Profit und Stop Loss können nicht beide leer sein."
 
-#: src/ui/trading/mod.rs
-msgid "Close at the market"
-msgstr "Zum Markt schließen"
 
-#: src/ui/trading/mod.rs
-msgid "Close the position"
-msgstr "Position schließen"
 
 #: src/ui/trading/mod.rs
 msgid "No open position on this market."
@@ -22293,9 +22287,6 @@ msgstr ""
 msgid "Trailing"
 msgstr "Trailing"
 
-#: src/ui/trading/mod.rs
-msgid "{distance} behind the price"
-msgstr "{distance} hinter dem Preis"
 
 #: src/ui/trading/plan.rs
 msgid "{side} {size} at the market · stop {stop}"
@@ -22632,3 +22623,19 @@ msgstr "Unsere Aufträge in diesem Markt"
 #: src/ui/account_panel.rs
 msgid "A trade appears here once it is out of the position."
 msgstr "Ein Trade erscheint hier, sobald er aus der Position ist."
+
+#: src/ui/trading/mod.rs
+msgid "Fixed price"
+msgstr "Fester Preis"
+
+#: src/ui/trading/mod.rs
+msgid "By the risk"
+msgstr "Nach Risiko"
+
+#: src/ui/trading/mod.rs
+msgid "Risk amount, $"
+msgstr "Risikobetrag, $"
+
+#: src/ui/trading/mod.rs
+msgid "Set size"
+msgstr "Größe setzen"

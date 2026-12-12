@@ -240,6 +240,10 @@ impl TileTab {
 pub struct TileState {
     /// Which part of the ticket is on show.
     pub tab: TileTab,
+    /// Sizing by a sum the person is willing to lose, not by a size they type.
+    pub risk_by_amount: bool,
+    /// That sum, in the account's own money.
+    pub risk_amount: String,
     pub form: OrderForm,
     /// The big button was pressed: the confirmation and the send are on show.
     pub confirming: bool,
@@ -436,6 +440,12 @@ fn body(
         }
         TileTab::Stop => {
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Stop, &mut action);
+            let stop_percent = state.plan.plan().stop_percent;
+            let side = state.form.side;
+            if risk_row(ui, state, price, side, stop_percent) {
+                state.disarm();
+            }
+            ui.add_space(8.0);
             position_block(ui, state, input, &mut action, PositionPart::Stops);
         }
         TileTab::Trailing => {
@@ -506,6 +516,71 @@ fn tab_row(ui: &mut egui::Ui, tab: &mut TileTab) -> bool {
         }
     });
     before != *tab
+}
+
+/// The two ways to say how big the trade is: a fixed price with whatever size the person types, or a
+/// sum they are willing to lose that the ticket turns into a size — the stop's distance is what
+/// decides how much a position can carry for that loss.
+fn risk_row(
+    ui: &mut egui::Ui,
+    state: &mut TileState,
+    price: f64,
+    side: Side,
+    stop_percent: f64,
+) -> bool {
+    let mut moved = false;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        if kit::choice_button(ui, tr!("Fixed price"), !state.risk_by_amount, true).clicked() {
+            state.risk_by_amount = false;
+            moved = true;
+        }
+        if kit::choice_button(ui, tr!("By the risk"), state.risk_by_amount, true).clicked() {
+            state.risk_by_amount = true;
+            moved = true;
+        }
+    });
+    if !state.risk_by_amount {
+        return moved;
+    }
+    // The distance the stop keeps, as the exchange would see it: the plan's percent from the entry.
+    let stop = if side.is_long() {
+        price * (1.0 - stop_percent / 100.0)
+    } else {
+        price * (1.0 + stop_percent / 100.0)
+    };
+    let distance = (price - stop).abs();
+    let risk = state
+        .risk_amount
+        .trim()
+        .parse::<f64>()
+        .ok()
+        .filter(|value| value.is_finite() && *value > 0.0)
+        .unwrap_or(0.0);
+    let size = if distance > 0.0 { risk / distance } else { 0.0 };
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        let button = kit::sheet_button_width(ui, tr!("Set size"), false);
+        let field = (ui.available_width() - button - 20.0 - 6.0).max(48.0);
+        ui.label(kit::text(
+            tr!("Risk amount, $"),
+            kit::size::CAPTION + 0.5,
+            kit::REGULAR,
+            theme::text_secondary(),
+        ));
+        kit::inline_field(ui, "risk-amount", "20", &mut state.risk_amount, field * 0.45);
+        ui.label(kit::text(
+            &format!("{size:.6}"),
+            kit::size::CALLOUT,
+            kit::SEMIBOLD,
+            theme::text_primary(),
+        ));
+        if kit::accent_button(ui, None, tr!("Set size"), size > 0.0).clicked() {
+            state.form.qty = crate::format::headline(size, false);
+            moved = true;
+        }
+    });
+    moved
 }
 
 /// The kind of order and whether it carries protection: one row for the two choices that say what

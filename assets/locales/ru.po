@@ -23750,13 +23750,7 @@ msgstr "Проверяю ордер…"
 msgid "A take profit and a stop loss cannot both be empty."
 msgstr "Тейк-профит и стоп-лосс не могут быть пустыми одновременно."
 
-#: src/ui/trading/mod.rs
-msgid "Close at the market"
-msgstr "Закрыть по рынку"
 
-#: src/ui/trading/mod.rs
-msgid "Close the position"
-msgstr "Закрыть позицию"
 
 #: src/ui/trading/mod.rs
 msgid "No open position on this market."
@@ -23997,9 +23991,6 @@ msgstr "Позиция открыта без стопа: закройте её �
 msgid "Trailing"
 msgstr "Трейлинг"
 
-#: src/ui/trading/mod.rs
-msgid "{distance} behind the price"
-msgstr "{distance} за ценой"
 
 #: src/ui/trading/plan.rs
 msgid "{side} {size} at the market · stop {stop}"
@@ -24331,3 +24322,19 @@ msgstr "Наши ордера на этом рынке"
 #: src/ui/account_panel.rs
 msgid "A trade appears here once it is out of the position."
 msgstr "Сделка появится здесь, когда выйдет из позиции."
+
+#: src/ui/trading/mod.rs
+msgid "Fixed price"
+msgstr "Фикс. цена"
+
+#: src/ui/trading/mod.rs
+msgid "By the risk"
+msgstr "Расчёт объёма"
+
+#: src/ui/trading/mod.rs
+msgid "Risk amount, $"
+msgstr "Сумма риска, $"
+
+#: src/ui/trading/mod.rs
+msgid "Set size"
+msgstr "Подставить объём"

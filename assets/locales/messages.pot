@@ -2752,6 +2752,10 @@ msgstr ""
 msgid "By Type"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "By the risk"
+msgstr ""
+
 #: src/ui/chart/session_stats_view/result.rs
 msgid "By year"
 msgstr ""
@@ -3758,10 +3762,6 @@ msgstr ""
 msgid "Close at market"
 msgstr ""
 
-#: src/ui/trading/mod.rs
-msgid "Close at the market"
-msgstr ""
-
 #: src/model/chart/context/mod.rs
 msgid "Close chart"
 msgstr ""
@@ -3812,10 +3812,6 @@ msgstr ""
 
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Close the order sheet"
-msgstr ""
-
-#: src/ui/trading/mod.rs
-msgid "Close the position"
 msgstr ""
 
 #: src/ui/trade/panel_header.rs
@@ -7076,6 +7072,10 @@ msgstr ""
 
 #: src/ui/paper/account_sheet.rs
 msgid "Fixed"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Fixed price"
 msgstr ""
 
 #: src/model/drawings/tool.rs
@@ -12675,7 +12675,6 @@ msgstr ""
 
 #: src/ui/drawing/properties/style.rs
 #: src/ui/drawing/properties/text.rs
-#: src/ui/trading/mod.rs
 #: src/ui/trading/position.rs
 msgid "Position"
 msgstr ""
@@ -14348,6 +14347,10 @@ msgstr ""
 msgid "Risk Calculator"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Risk amount, $"
+msgstr ""
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk is"
 msgstr ""
@@ -15289,6 +15292,10 @@ msgstr ""
 
 #: src/model/alert/pine.rs
 msgid "Set by script"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Set size"
 msgstr ""
 
 #: src/ui/settings/brokers.rs
@@ -22426,10 +22433,6 @@ msgstr ""
 
 #: src/ui/chart/settings/compare.rs
 msgid "{details} · Hidden"
-msgstr ""
-
-#: src/ui/trading/mod.rs
-msgid "{distance} behind the price"
 msgstr ""
 
 #: src/pine_studio/profiler/ui.rs

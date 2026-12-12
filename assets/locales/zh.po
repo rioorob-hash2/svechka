@@ -21776,13 +21776,7 @@ msgstr "正在检查订单…"
 msgid "A take profit and a stop loss cannot both be empty."
 msgstr "止盈和止损不能同时为空。"
 
-#: src/ui/trading/mod.rs
-msgid "Close at the market"
-msgstr "市价平仓"
 
-#: src/ui/trading/mod.rs
-msgid "Close the position"
-msgstr "平仓"
 
 #: src/ui/trading/mod.rs
 msgid "No open position on this market."
@@ -22018,9 +22012,6 @@ msgstr "持仓已开但无止损：请平仓，或在面板中设置止损。"
 msgid "Trailing"
 msgstr "移动止损"
 
-#: src/ui/trading/mod.rs
-msgid "{distance} behind the price"
-msgstr "距价格 {distance}"
 
 #: src/ui/trading/plan.rs
 msgid "{side} {size} at the market · stop {stop}"
@@ -22349,3 +22340,19 @@ msgstr "本市场的我们的订单"
 #: src/ui/account_panel.rs
 msgid "A trade appears here once it is out of the position."
 msgstr "平仓后交易会显示在这里。"
+
+#: src/ui/trading/mod.rs
+msgid "Fixed price"
+msgstr "固定价格"
+
+#: src/ui/trading/mod.rs
+msgid "By the risk"
+msgstr "按风险"
+
+#: src/ui/trading/mod.rs
+msgid "Risk amount, $"
+msgstr "风险金额，$"
+
+#: src/ui/trading/mod.rs
+msgid "Set size"
+msgstr "填入数量"
