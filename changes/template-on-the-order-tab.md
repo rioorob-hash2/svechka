@@ -1,0 +1,1 @@
+﻿new: A saved template is picked on the Ordre tab, right where the order is placed: pressing its chip fills the stop, the take ladder and the trailing, you set only the size, and the order opens the whole trade by that shape.

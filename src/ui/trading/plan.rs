@@ -162,6 +162,45 @@ impl Default for PlanState {
     }
 }
 
+/// The saved templates as one row of chips, for the tab that opens the order: a shape of trade is
+/// picked where the order is placed, not on the tab where it was written down. Pressing one
+/// fills the fields the template was saved from; the press that opens the trade follows them.
+pub fn template_row(ui: &mut egui::Ui, state: &mut PlanState, enabled: bool) -> bool {
+    if state.templates.is_empty() {
+        return false;
+    }
+    // The names are read out before the row draws: the row borrows the state it also changes.
+    let kept: Vec<String> = state
+        .templates
+        .iter()
+        .map(|template| template.name.clone())
+        .collect();
+    let mut apply = None;
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        ui.label(kit::text(
+            tr!("Template"),
+            kit::size::CAPTION + 0.5,
+            kit::SEMIBOLD,
+            theme::text_secondary(),
+        ));
+        for (index, name) in kept.iter().enumerate() {
+            if kit::sheet_button(ui, name, false, enabled)
+                .on_hover_text(tr!("Apply this template"))
+                .clicked()
+            {
+                apply = Some(index);
+            }
+        }
+    });
+    let Some(index) = apply else {
+        return false;
+    };
+    state.apply_template(index);
+    state.renaming = None;
+    true
+}
+
 impl PlanState {
     /// The plan as the arithmetic reads it.
     pub fn plan(&self) -> DealPlan {

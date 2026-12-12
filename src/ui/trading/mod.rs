@@ -437,6 +437,14 @@ fn body(
             if protection_fields(ui, state) {
                 state.disarm();
             }
+            // A saved shape of trade is picked here, where the order is placed: pressing one
+            // fills the stop, the ladder and the trailing, and the size is what a person sets.
+            if state.form.protection {
+                let enabled_plan = input.key_present && !input.busy;
+                if plan::template_row(ui, &mut state.plan, enabled_plan) {
+                    state.disarm();
+                }
+            }
             ui.add_space(10.0);
             action_block(ui, state, input, symbol, &mut action);
             position_block(ui, state, input, &mut action, PositionPart::Adds);
@@ -459,8 +467,8 @@ fn body(
             position_block(ui, state, input, &mut action, PositionPart::Takes);
         }
         TileTab::Template => {
+            // The editor only: a shape of trade is written down here and opened from the order.
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Saved, &mut action);
-            plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Send, &mut action);
         }
     }
     if let Some((message, failed)) = &input.message {
@@ -1343,7 +1351,13 @@ fn action_block(
             if kit::destructive_sheet_button(ui, Icon::Triangle, tr!("Send the order")).clicked()
                 && enabled
             {
-                *action = Some(TileAction::Send);
+                // With protection on, the order is a trade: its entry, its stop, its ladder and
+                // its trailing go together, and the plan is what carries them.
+                *action = Some(if state.form.protection {
+                    TileAction::OpenDeal(state.plan.plan())
+                } else {
+                    TileAction::Send
+                });
                 state.confirming = false;
             }
         } else {

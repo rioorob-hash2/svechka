@@ -16956,6 +16956,7 @@ msgstr ""
 #: src/ui/drawing/properties/templates.rs
 #: src/ui/drawing/properties/tests.rs
 #: src/ui/trading/mod.rs
+#: src/ui/trading/plan.rs
 msgid "Template"
 msgstr ""
 
