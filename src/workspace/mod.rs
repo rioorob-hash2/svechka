@@ -782,7 +782,7 @@ impl ChartWorkspace {
             // a frame and every pull sprang back. The strip the panel draws at its top is what moves
             // it, and the number it writes here is the height the next frame gets.
             let answer = egui::Panel::bottom(egui::Id::new(("account_panel", self.id)))
-                .resizable(false)
+                .resizable(true)
                 .default_size(size)
                 .min_size(96.0)
                 .frame(egui::Frame::new().fill(ui::kit::window()))
