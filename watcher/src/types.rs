@@ -80,6 +80,11 @@ pub struct Rule {
     /// The trailing steps, in the order they are reached. Empty leaves the trailing stop alone.
     #[serde(default)]
     pub trailing: Vec<Step>,
+    /// The fixed stop is called off once the exchange follows the price: a position with both a stop
+    /// and a trailing stop has two exits, and the person asked for the trailing one to be the one
+    /// that stays.
+    #[serde(default)]
+    pub cancel_stop_on_trailing: bool,
     /// When the adds still standing are called off.
     #[serde(default)]
     pub cancel_adds_at: CancelAt,
@@ -201,6 +206,9 @@ pub struct Tracked {
     pub steps: usize,
     /// The stop was moved to the entry: the trade cannot lose now.
     pub breakeven: bool,
+    /// The fixed stop was called off once the trailing stop followed the price, once.
+    #[serde(default)]
+    pub stop_cleared: bool,
     /// The adds were called off, once.
     pub adds_cancelled: bool,
 }
@@ -222,6 +230,8 @@ pub enum What {
     Stop { price: f64, breakeven: bool },
     /// The trailing stop was set: a distance behind the price, becoming active at a price.
     Trailing { distance: f64, activation: f64 },
+    /// The position's own stop was called off: the trailing stop is what closes the trade now.
+    StopCleared,
     /// Our adds were called off.
     Cancelled { ids: Vec<String> },
     /// The take ladder was rebuilt for the position the adds left: every rung as a price and a size,
@@ -231,14 +241,15 @@ pub enum What {
 
 impl What {
     /// Whether this is worth a message of its own rather than a line in the digest: a stop that
-    /// cannot be lost, and a trailing stop that has nowhere further to go, are news at once.
+    /// cannot be lost, and a stop that is gone because the trailing one follows the price, are news
+    /// at once — either way the trade is protected by something else from now on.
     pub fn is_urgent(&self) -> bool {
         matches!(
             self,
             Self::Stop {
                 breakeven: true,
                 ..
-            }
+            } | Self::StopCleared
         )
     }
 }

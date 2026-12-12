@@ -49,9 +49,10 @@ pub struct Trail {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct DealPlan {
     /// The stop's distance from the entry, in percent; zero means a plan without a stop.
-    /// The rung the stop goes to break-even after, `1`-based: `1` means the first take.
-    pub breakeven_rung: u8,
     pub stop_percent: f64,
+    /// The rung the stop goes to break-even after, `1`-based: `1` means the first take. `None` is a
+    /// plan that leaves the stop where it was put — the switch a person turns off on the template.
+    pub breakeven: Option<u8>,
     pub rungs: Vec<Rung>,
     pub trail: Option<Trail>,
 }
@@ -388,7 +389,7 @@ mod tests {
     fn make(stop: f64, rungs: &[Rung]) -> DealPlan {
         DealPlan {
             stop_percent: stop,
-            breakeven_rung: 1,
+            breakeven: Some(1),
             rungs: rungs.to_vec(),
             trail: None,
         }

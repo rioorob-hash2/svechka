@@ -17660,6 +17660,10 @@ msgstr ""
 msgid "The first bar shown reads 100; the rest are 100 plus their change."
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "The fixed stop is called off once the trailing stop follows the price."
+msgstr ""
+
 #: src/model/editor_theme/roles.rs
 msgid "The guide of the block the caret is in."
 msgstr ""

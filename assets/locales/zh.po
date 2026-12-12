@@ -15021,6 +15021,9 @@ msgstr "括号及其配对括号后面的填充色，或没有配对的括号后
 msgid "The first bar shown reads 100; the rest are 100 plus their change."
 msgstr "显示的第一根K线为 100，其余为 100 加上各自的涨跌幅。"
 
+msgid "The fixed stop is called off once the trailing stop follows the price."
+msgstr "一旦追踪止损开始跟随价格，固定止损即被撤销。"
+
 #: src/model/editor_theme/roles.rs
 msgid "The guide of the block the caret is in."
 msgstr "文本光标所在代码块的参考线。"

@@ -52,17 +52,36 @@ pub const PLAN_SETTING: &str = "bybit.dealPlan";
 /// and few enough that each one is still chosen on purpose, not scrolled past.
 pub const MAX_TEMPLATES: usize = 4;
 
+/// How long a name a person gives a kept plan may be: a chip is a row, not a paragraph.
+const MAX_NAME_CHARS: usize = 32;
+
+/// The width of the field a kept plan is renamed in: a few words, no more than the row holds.
+const RENAME_FIELD_WIDTH: f32 = 148.0;
+
 /// A whole plan kept under a name, so a shape of trade can be brought back without typing it again.
 /// The text is kept as it was typed, like the plan itself: a template is a form, not an answer.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Template {
-    /// What the chip says: the stop and the rungs, read back from the plan it was saved from.
+    /// What the chip says: the name the person gave the plan, or — until they give one — the stop
+    /// and the rungs it was saved with.
     pub name: String,
     pub stop: String,
     pub rows: Vec<PlanRow>,
     pub trail_on: bool,
     pub trail_rung: usize,
     pub trail_distance: String,
+}
+
+impl Template {
+    /// Whether two kept plans are the same shape of trade. The numbers are what a chip brings back,
+    /// so saving a plan twice is one chip — and a name already given to it stays the person's.
+    fn same_shape(&self, other: &Self) -> bool {
+        self.stop == other.stop
+            && self.rows == other.rows
+            && self.trail_on == other.trail_on
+            && self.trail_rung == other.trail_rung
+            && self.trail_distance == other.trail_distance
+    }
 }
 
 /// One rung as typed: how far from the entry it takes the position off, and how much of it.
@@ -92,6 +111,9 @@ pub struct PlanState {
     /// The rung the stop goes to break-even after, `0`-based; the first rung until a person says
     /// otherwise.
     pub breakeven_rung: usize,
+    /// Whether the stop goes to break-even at all: a trade can run without one, and the switch is
+    /// the person's.
+    pub breakeven_on: bool,
     /// The rung the trailing stop starts at, `0`-based; a rung the plan loses falls back to the first.
     pub trail_rung: usize,
     /// The trailing distance behind the price, in percent.
@@ -101,12 +123,18 @@ pub struct PlanState {
     pub confirming: bool,
     /// The plans kept as templates, in the order they were saved.
     pub templates: Vec<Template>,
+    /// The kept plan being renamed, by its place in the row, and what has been typed so far.
+    pub renaming: Option<usize>,
+    pub rename_text: String,
+    /// The rename field has just appeared and takes the keyboard once.
+    pub rename_focused: bool,
 }
 
 impl Default for PlanState {
     fn default() -> Self {
         Self {
             breakeven_rung: 0,
+            breakeven_on: true,
             stop: "3".to_owned(),
             rows: vec![
                 PlanRow {
@@ -127,6 +155,9 @@ impl Default for PlanState {
             trail_distance: "1".to_owned(),
             confirming: false,
             templates: Vec::new(),
+            renaming: None,
+            rename_text: String::new(),
+            rename_focused: false,
         }
     }
 }
@@ -152,7 +183,9 @@ impl PlanState {
         });
         DealPlan {
             stop_percent: stop.unwrap_or(0.0),
-            breakeven_rung: (self.breakeven_rung as u8).max(1),
+            breakeven: self
+                .breakeven_on
+                .then(|| (self.breakeven_rung as u8).max(1)),
             rungs: self.rows.iter().map(PlanRow::rung).collect(),
             trail,
         }
@@ -167,6 +200,7 @@ impl PlanState {
             "trailOn": self.trail_on,
             "trailRung": self.trail_rung,
             "breakevenRung": self.breakeven_rung,
+            "breakevenOn": self.breakeven_on,
             "trailDistance": self.trail_distance,
             "templates": self
                 .templates
@@ -237,6 +271,12 @@ impl PlanState {
                 .and_then(serde_json::Value::as_u64)
                 .map(|rung| (rung as usize).min(rows.len().saturating_sub(1)))
                 .unwrap_or(default.breakeven_rung),
+            // A record written before the switch existed had the stop going to break-even: that is
+            // what the plan did then, and it is what reopening it must still say.
+            breakeven_on: value
+                .get("breakevenOn")
+                .and_then(serde_json::Value::as_bool)
+                .unwrap_or(default.breakeven_on),
             // A rung the record lost is a rung the trailing stop cannot start at.
             trail_rung: value
                 .get("trailRung")
@@ -253,6 +293,11 @@ impl PlanState {
             confirming: false,
             rows,
             templates,
+            // A rename is a press made now, never one left open from a launch before: the record
+            // keeps names, not half-typed ones.
+            renaming: None,
+            rename_text: String::new(),
+            rename_focused: false,
         }
     }
 
@@ -269,16 +314,27 @@ impl PlanState {
     }
 
     /// Keeps the plan as it stands for later. A plan already kept is not saved twice: tapping the
-    /// same shape back in adds nothing a person would want to choose between.
+    /// same shape back in adds nothing a person would want to choose between — and a name already
+    /// given to that shape stays.
     pub fn save_template(&mut self) {
         if self.templates.len() >= MAX_TEMPLATES {
             return;
         }
         let template = self.snapshot();
-        if self.templates.contains(&template) {
+        if self.templates.iter().any(|kept| kept.same_shape(&template)) {
             return;
         }
         self.templates.push(template);
+    }
+
+    /// Names a kept plan as the person types it. An empty field falls back to the numbers the plan
+    /// was saved with, so a chip never loses the words that say what pressing it opens.
+    pub fn rename_template(&mut self, index: usize, typed: &str) {
+        let Some(template) = self.templates.get_mut(index) else {
+            return;
+        };
+        template.name =
+            clean_name(typed).unwrap_or_else(|| name_of(&template.stop, &template.rows));
     }
 
     /// Brings a kept plan back into the editor. The confirmation goes with it: what is on the fields
@@ -366,8 +422,18 @@ fn text_of(value: &serde_json::Value, name: &str) -> String {
         .to_owned()
 }
 
-/// The name a kept plan is known by on its chip: its stop and its rungs, as they were typed, so the
-/// chip says what pressing it brings back without a sheet of its own.
+/// A name as a chip holds it: trimmed, with the runs of whitespace inside squeezed to one and the
+/// whole cut to [`MAX_NAME_CHARS`]. `None` when nothing is left, which is a chip that keeps the name
+/// its numbers gave it.
+fn clean_name(text: &str) -> Option<String> {
+    let squeezed = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let capped: String = squeezed.chars().take(MAX_NAME_CHARS).collect();
+    (!capped.is_empty()).then_some(capped)
+}
+
+/// The name a kept plan is known by on its chip, until a person gives it one: its stop and its
+/// rungs, as they were typed, so the chip says what pressing it brings back without a sheet of its
+/// own.
 fn name_of(stop: &str, rows: &[PlanRow]) -> String {
     let stop = stop.trim();
     let targets: Vec<&str> = rows
@@ -482,15 +548,53 @@ pub fn block(
     let mut apply = None;
     let mut remove = None;
     let mut keep = false;
+    let mut renaming: Option<usize> = None;
+    let mut renamed: Option<(usize, String)> = None;
+    let mut rename_cancelled = false;
     ui.add_space(6.0);
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
         for (index, name) in kept.iter().enumerate() {
+            // The chip being renamed is a field in its place: what it says is being replaced, so
+            // the words of the old name are not a press any more.
+            if state.renaming == Some(index) {
+                let edit = kit::inline_field(
+                    ui,
+                    ("plan-rename", index),
+                    tr!("Name"),
+                    &mut state.rename_text,
+                    RENAME_FIELD_WIDTH,
+                );
+                if !state.rename_focused {
+                    edit.request_focus();
+                    state.rename_focused = true;
+                }
+                let entered =
+                    edit.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
+                let kept_it =
+                    kit::push_button(ui, Some(Icon::Check), "", enabled).clicked() || entered;
+                let dropped_it = !kept_it
+                    && (kit::push_button(ui, Some(Icon::Xmark), "", enabled).clicked()
+                        || edit.lost_focus());
+                if kept_it {
+                    renamed = Some((index, state.rename_text.clone()));
+                } else if dropped_it {
+                    rename_cancelled = true;
+                }
+                ui.add_space(4.0);
+                continue;
+            }
             if kit::sheet_button(ui, name, false, enabled)
                 .on_hover_text(tr!("Apply this template"))
                 .clicked()
             {
                 apply = Some(index);
+            }
+            if kit::push_button(ui, Some(Icon::Pencil), "", enabled)
+                .on_hover_text(tr!("Rename"))
+                .clicked()
+            {
+                renaming = Some(index);
             }
             if kit::push_button(ui, Some(Icon::Xmark), "", enabled)
                 .on_hover_text(tr!("Remove this template"))
@@ -506,14 +610,32 @@ pub fn block(
             keep = true;
         }
     });
+    if let Some(index) = renaming {
+        state.renaming = Some(index);
+        state.rename_text = kept[index].clone();
+        state.rename_focused = false;
+    }
+    if let Some((index, typed)) = renamed {
+        state.rename_template(index, &typed);
+        state.renaming = None;
+        state.rename_focused = false;
+    }
+    if rename_cancelled {
+        state.renaming = None;
+        state.rename_focused = false;
+    }
     if keep {
         state.save_template();
+        state.renaming = None;
     }
     if let Some(index) = apply {
         state.apply_template(index);
+        state.renaming = None;
     }
     if let Some(index) = remove {
         state.remove_template(index);
+        // The renamed chip may be a different one now: the row's places all moved.
+        state.renaming = None;
     }
     }
 
@@ -712,27 +834,34 @@ pub fn block(
     }
 
     if shows(Section::Trailing) {
-    // Break-even: the stop goes to the entry once a take has paid for the trade. The first rung
-    // is often a small slice, so the person names the rung that is worth it.
+    // Break-even: the stop goes to the entry once a take has paid for the trade. The switch says
+    // whether the trade has one at all; the rung is the person's, because the first take is often a
+    // small slice and only the second or third pays enough to make the move worth it.
     let rungs: Vec<usize> = (0..state.rows.len())
         .filter(|index| state.rows[*index].rung().target_percent > 0.0)
         .collect();
-    ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing.x = 4.0;
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        kit::switch(ui, &mut state.breakeven_on, tr!("Break-even after"));
         ui.label(kit::text(
             tr!("Break-even after"),
             kit::size::CAPTION + 0.5,
             kit::SEMIBOLD,
             theme::text_secondary(),
         ));
-        for index in &rungs {
-            let selected = state.breakeven_rung == *index;
-            let label = tr!("TP{number}", number = index + 1);
-            if kit::choice_button(ui, &label, selected, true).clicked() {
-                state.breakeven_rung = *index;
-            }
-        }
     });
+    if state.breakeven_on {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.x = 4.0;
+            for index in &rungs {
+                let selected = state.breakeven_rung == *index;
+                let label = tr!("TP{number}", number = index + 1);
+                if kit::choice_button(ui, &label, selected, true).clicked() {
+                    state.breakeven_rung = *index;
+                }
+            }
+        });
+    }
     }
 
     let mut pressed = Pressed { plan: None, ready };
@@ -843,6 +972,13 @@ fn confirmation(
             distance = format.format(entry * trail.distance_percent / 100.0),
             activation = format.format(DealPlan::level(side, entry, activation))
         ));
+        // The fixed stop goes with the trailing one, and a stop that disappears from under a trade
+        // is the one thing a person must not be surprised by: the sentence is part of what they are
+        // shown before it is sent.
+        lines.push(
+            tr!("The fixed stop is called off once the trailing stop follows the price.")
+                .to_owned(),
+        );
     }
     lines.join("\n")
 }
@@ -1087,8 +1223,7 @@ mod tests {
                 },
             ];
             // The editor as it opens, and the same plan after its first press.
-            for (name, confirming) in [("trade-plan", false), ("trade-plan-confirm", true)] {
-                state.confirming = confirming;
+            let mut draw = |screen: &mut Screen, state: &mut PlanState, name: &str| {
                 let mut last = None;
                 for frame in 0..2 {
                     let output = screen.run(Vec::new(), |ui| {
@@ -1098,7 +1233,7 @@ mod tests {
                         egui::Frame::new().inner_margin(12.0).show(ui, |ui| {
                             block(
                                 ui,
-                                &mut state,
+                                state,
                                 Side::Buy,
                                 90_000.0,
                                 0.01,
@@ -1116,7 +1251,17 @@ mod tests {
                 if let Some(output) = last {
                     screen.save(&format!("{name}-{suffix}"), output);
                 }
+            };
+            for (name, confirming) in [("trade-plan", false), ("trade-plan-confirm", true)] {
+                state.confirming = confirming;
+                draw(&mut screen, &mut state, name);
             }
+            // A chip being renamed: the field stands where the name was, with the two presses that
+            // keep the name or drop it.
+            state.confirming = false;
+            state.renaming = Some(1);
+            state.rename_text = "мой шорт".to_owned();
+            draw(&mut screen, &mut state, "trade-plan-rename");
         }
     }
 
@@ -1188,5 +1333,38 @@ mod tests {
         state.remove_template(0);
         assert_eq!(state.templates.len(), MAX_TEMPLATES - 1);
         assert_eq!(state.templates[0].name, "4% · 2/5/15");
+    }
+
+    /// A kept plan takes the name a person gives it, whitespace and all; an empty field goes back to
+    /// the numbers, so a chip always says what pressing it opens.
+    #[test]
+    fn a_kept_plan_takes_the_name_a_person_gives_it() {
+        let mut state = PlanState::default();
+        state.save_template();
+        let numbers = state.templates[0].name.clone();
+        state.rename_template(0, "  мой   шорт  ");
+        assert_eq!(state.templates[0].name, "мой шорт");
+        state.rename_template(0, "   ");
+        assert_eq!(state.templates[0].name, numbers);
+        // A name longer than a chip holds is cut, not refused.
+        state.rename_template(0, &"я".repeat(MAX_NAME_CHARS + 10));
+        assert_eq!(state.templates[0].name.chars().count(), MAX_NAME_CHARS);
+        // No such chip is nothing to rename.
+        state.rename_template(9, "ничего");
+        assert_eq!(state.templates.len(), 1);
+    }
+
+    /// The name a person gave survives the record, and saving the same shape of trade again neither
+    /// adds a second chip nor puts the numbers back.
+    #[test]
+    fn a_given_name_survives_the_record_and_a_second_saving() {
+        let mut state = PlanState::default();
+        state.save_template();
+        state.rename_template(0, "шорт вход в 2 %");
+        let read = PlanState::from_value(&state.to_value());
+        assert_eq!(read.templates[0].name, "шорт вход в 2 %");
+        state.save_template();
+        assert_eq!(state.templates.len(), 1, "the same shape is one chip");
+        assert_eq!(state.templates[0].name, "шорт вход в 2 %");
     }
 }

@@ -207,8 +207,12 @@ pub fn decide(
         }
     }
 
-    // 1. Break-even: the trade cannot lose from here.
+    // 1. Break-even: the trade cannot lose from here. A trade the trailing stop already leads has no
+    // stop of its own to move — putting one back would hand it a second exit the person did not ask
+    // for.
+    let led_by_trailing = rule.cancel_stop_on_trailing && position.trailing > 0.0;
     if !tracked.breakeven
+        && !led_by_trailing
         && let Some(trigger) = rule.breakeven
     {
         let reached = match trigger {
@@ -281,6 +285,24 @@ pub fn decide(
                 },
             });
         }
+    }
+
+    // 2b. The fixed stop and the trailing stop are two exits on one position, and the trailing one
+    // was asked for: once the exchange reports a distance it follows at, the fixed stop is called
+    // off and the trailing stop is the only thing that can close the trade. The request waits for
+    // that reported distance, so a trailing stop the exchange refused never leaves the position
+    // with no stop at all.
+    if rule.cancel_stop_on_trailing
+        && !tracked.stop_cleared
+        && position.trailing > 0.0
+        && position.stop > 0.0
+    {
+        tracked.stop_cleared = true;
+        actions.push(Action {
+            symbol: symbol.clone(),
+            detail: "фиксированный стоп снят: ведёт трейлинг".to_owned(),
+            what: What::StopCleared,
+        });
     }
 
     // 3. The adds still standing, called off at the take the rule names.
@@ -380,6 +402,7 @@ mod tests {
                 },
             ],
             cancel_adds_at: CancelAt::Tp1,
+            cancel_stop_on_trailing: false,
             takes: Vec::new(),
         }
     }
@@ -541,6 +564,7 @@ mod tests {
             rungs: vec![0.004, 0.003, 0.005],
             steps: 0,
             breakeven: false,
+            stop_cleared: false,
             adds_cancelled: false,
         }
     }
@@ -600,6 +624,65 @@ mod tests {
         position.mark = 47_000.0;
         assert!(decide(&rule(), &position, &ladder(), &mut state, market()).is_empty());
         assert_eq!(state.steps, 2);
+    }
+
+    /// When the template asks for it, the fixed stop is called off once the exchange follows the
+    /// price: the trailing stop is the trade's only exit from then on. The request waits for the
+    /// distance the exchange reports, so a trailing stop it refused never leaves the position with
+    /// no stop at all.
+    #[test]
+    fn the_fixed_stop_is_called_off_once_the_trailing_follows() {
+        let mut asked = rule();
+        asked.cancel_stop_on_trailing = true;
+        asked.breakeven = None;
+        let mut position = long();
+        position.trailing = 480.0;
+        let mut state = tracked();
+        let actions = decide(&asked, &position, &[], &mut state, market());
+        assert!(
+            actions
+                .iter()
+                .any(|action| action.what == What::StopCleared),
+            "{actions:?}"
+        );
+        assert!(state.stop_cleared, "a stop is called off once");
+        let again = decide(&asked, &position, &[], &mut state, market());
+        assert!(!again.iter().any(|a| a.what == What::StopCleared));
+        // Nothing follows the price yet, so the position keeps the stop it has.
+        let mut state = tracked();
+        let mut unprotected = long();
+        unprotected.trailing = 0.0;
+        let actions = decide(&asked, &unprotected, &[], &mut state, market());
+        assert!(!actions.iter().any(|a| a.what == What::StopCleared));
+        assert!(!state.stop_cleared);
+        // A rule that does not ask for it leaves the stop where it is.
+        let mut state = tracked();
+        let actions = decide(&rule(), &position, &[], &mut state, market());
+        assert!(!actions.iter().any(|a| a.what == What::StopCleared));
+    }
+
+    /// A trade whose trailing stop already follows has no stop of its own to move: the break-even a
+    /// later take asks for is not the fixed stop coming back.
+    #[test]
+    fn a_trade_led_by_its_trailing_stop_sets_no_break_even() {
+        let mut asked = rule();
+        asked.cancel_stop_on_trailing = true;
+        asked.breakeven = Some(Breakeven::AtTake(2));
+        let mut position = long();
+        position.mark = 48_400.0; // +3.4 %
+        position.size = 0.005; // the first two rungs are behind it
+        position.trailing = 480.0;
+        position.stop = 0.0;
+        let mut state = tracked();
+        state.stop_cleared = true;
+        let actions = decide(&asked, &position, &ladder(), &mut state, market());
+        assert!(
+            !actions
+                .iter()
+                .any(|action| matches!(action.what, What::Stop { .. })),
+            "{actions:?}"
+        );
+        assert!(!state.breakeven);
     }
 
     /// A short mirrors both: the stop goes down to the entry minus the fees, and the steps count

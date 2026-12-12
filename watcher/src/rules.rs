@@ -35,6 +35,15 @@ pub fn apply(
                 *distance,
                 *activation,
             ),
+            What::StopCleared => client.stop(
+                &position.symbol,
+                position.take_profit,
+                // A zero is how the position is told it carries no stop; the trailing pair stays
+                // out of the body, which leaves the distance the exchange follows untouched.
+                0.0,
+                0.0,
+                0.0,
+            ),
             What::Cancelled { ids } => ids.iter().try_for_each(|id| {
                 client
                     .cancel(&position.symbol, id)
@@ -141,6 +150,10 @@ pub fn describe(action: &Action, position: &Position) -> String {
             // for a new ladder both come through here, so the word is the one that fits both.
             format!("{} {side}: снято наших ордеров: {}", action.symbol, ids.len())
         }
+        What::StopCleared => format!(
+            "{} {side}: фиксированный стоп снят, ведёт трейлинг",
+            action.symbol
+        ),
         What::Ladder { rungs } => {
             let nearest = rungs.first().map(|(price, _)| *price).unwrap_or(0.0);
             format!(
@@ -173,7 +186,16 @@ pub fn summary(rule: &Rule) -> String {
             .iter()
             .map(|step| format!("+{} % → {} %", step.at_percent, step.distance_percent))
             .collect();
-        format!("трейлинг: {}", steps.join(", "))
+        // The fixed stop that goes with them is worth saying: from the moment the exchange
+        // follows the price, nothing else closes the trade.
+        if rule.cancel_stop_on_trailing {
+            format!(
+                "трейлинг (фиксированный стоп снимается): {}",
+                steps.join(", ")
+            )
+        } else {
+            format!("трейлинг: {}", steps.join(", "))
+        }
     };
     let adds = match rule.cancel_adds_at {
         CancelAt::Tp1 => "докупки снимаются на TP1",
@@ -207,6 +229,7 @@ mod tests {
                 distance_percent: 1.0,
             }],
             cancel_adds_at: CancelAt::Tp1,
+            cancel_stop_on_trailing: false,
             takes: Vec::new(),
         }
     }
@@ -228,6 +251,7 @@ mod tests {
             rungs: vec![0.004, 0.003, 0.005],
             steps: 2,
             breakeven: true,
+            stop_cleared: true,
             adds_cancelled: true,
         };
         assert!(forget(&mut tracked));

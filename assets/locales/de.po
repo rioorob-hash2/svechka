@@ -15072,6 +15072,9 @@ msgstr "Die Füllung hinter einer Klammer und ihrem Gegenstück oder hinter eine
 msgid "The first bar shown reads 100; the rest are 100 plus their change."
 msgstr "Der erste sichtbare Balken steht bei 100; alle anderen bei 100 plus ihrer Änderung."
 
+msgid "The fixed stop is called off once the trailing stop follows the price."
+msgstr "Der feste Stop wird aufgehoben, sobald der Trailing-Stop dem Preis folgt."
+
 #: src/model/editor_theme/roles.rs
 msgid "The guide of the block the caret is in."
 msgstr "Die Einzugslinie des Blocks, in dem der Textcursor steht."

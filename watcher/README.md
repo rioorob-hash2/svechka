@@ -18,6 +18,7 @@ the window is shut. Rules are pushed over HTTP with a bearer token; the account 
   "costPercent": 0.13,
   "trailing": [{ "atPercent": 2.0, "distancePercent": 1.0 },
                { "atPercent": 5.0, "distancePercent": 0.5 }],
+  "cancelStopOnTrailing": true,
   "cancelAddsAt": "tp1"
 }
 ```
@@ -27,6 +28,9 @@ the window is shut. Rules are pushed over HTTP with a bearer token; the account 
 - `trailing`: the steps, each `atPercent` of profit starting a distance `distancePercent` behind the
   price. Bybit follows a trailing stop by a *price distance*, not a percent, which is why the step
   carries both.
+- `cancelStopOnTrailing`: `true` calls the position's own stop off once the exchange reports the
+  trailing distance it follows at — the trailing stop is then the trade's only exit, and the request
+  waits for that reported distance so a refused trailing stop never leaves the position unprotected.
 - `cancelAddsAt`: `"tp1"`, `"tp2"` or `"never"` — when the app's own adds are called off.
 - Only the app's own orders are ever cancelled or amended: they carry the client ids the terminal
   gives them (`svechka-…`, `svechka-avg-…`). The person's manual orders are read and left alone.

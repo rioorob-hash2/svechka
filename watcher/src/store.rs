@@ -210,6 +210,7 @@ mod tests {
                 distance_percent: 1.0,
             }],
             cancel_adds_at: CancelAt::Tp1,
+            cancel_stop_on_trailing: false,
             takes: Vec::new(),
         }
     }

@@ -83,18 +83,24 @@ pub fn rule(
             })
         })
         .collect();
+    // The first rung reads as the plain word the watcher always understood; a later rung names
+    // itself, because the worker counts the sizes the rungs took off the position. `null` is a plan
+    // that keeps its stop where it was put.
+    let breakeven = match plan.breakeven {
+        None => serde_json::Value::Null,
+        Some(1) => serde_json::json!("firstTake"),
+        Some(rung) => serde_json::json!({ "atTake": rung }),
+    };
+    // Two exits on one position are one too many: a plan that trails hands the trade to the trailing
+    // stop, and the watcher calls the fixed one off once the exchange follows the price.
+    let cancels_stop = !trailing.is_empty();
     serde_json::json!({
         "symbol": symbol,
         "timeframeSecs": timeframe_secs,
-        // The first rung reads as the plain word the watcher always understood; a later rung
-        // names itself, because the worker counts the sizes the rungs took off the position.
-        "breakeven": if plan.breakeven_rung <= 1 {
-            serde_json::json!("firstTake")
-        } else {
-            serde_json::json!({ "atTake": plan.breakeven_rung })
-        },
+        "breakeven": breakeven,
         "costPercent": COST_PERCENT,
         "trailing": trailing,
+        "cancelStopOnTrailing": cancels_stop,
         "cancelAddsAt": cancel_at.name(),
         "takes": takes,
     })
@@ -157,7 +163,7 @@ mod tests {
     fn plan(trail: Option<Trail>) -> DealPlan {
         DealPlan {
             stop_percent: 3.0,
-            breakeven_rung: 1,
+            breakeven: Some(1),
             rungs: vec![
                 Rung {
                     target_percent: 2.0,
@@ -188,6 +194,8 @@ mod tests {
         assert_eq!(value["cancelAddsAt"], "tp2");
         assert_eq!(value["trailing"][0]["atPercent"], 5.0, "the second rung");
         assert_eq!(value["trailing"][0]["distancePercent"], 0.8);
+        // A plan that trails hands the trade to the trailing stop: the fixed stop goes with it.
+        assert_eq!(value["cancelStopOnTrailing"], true);
         // The ladder goes with the rule: an add can fill while the window is closed.
         assert_eq!(
             value["takes"],
@@ -205,6 +213,8 @@ mod tests {
         let value = rule(&plan(None), "BTCUSDT", 60, CancelAt::Tp1);
         assert_eq!(value["trailing"], serde_json::json!([]));
         assert_eq!(value["cancelAddsAt"], "tp1");
+        // Nothing trails, so nothing takes the fixed stop away.
+        assert_eq!(value["cancelStopOnTrailing"], false);
         // A trailing rung that takes nothing off is not a step either.
         let trail = Trail {
             activation_rung: 9,
@@ -213,6 +223,21 @@ mod tests {
         assert_eq!(
             rule(&plan(Some(trail)), "BTCUSDT", 60, CancelAt::Tp1)["trailing"],
             serde_json::json!([])
+        );
+    }
+
+    /// The template's own break-even switch reaches the watcher: off is "no break-even at all", and
+    /// later rungs name themselves so the worker counts the takes that paid for the trade.
+    #[test]
+    fn the_break_even_switch_reaches_the_rule() {
+        let mut off = plan(None);
+        off.breakeven = None;
+        assert_eq!(rule(&off, "BTCUSDT", 60, CancelAt::Tp1)["breakeven"], serde_json::Value::Null);
+        let mut third = plan(None);
+        third.breakeven = Some(3);
+        assert_eq!(
+            rule(&third, "BTCUSDT", 60, CancelAt::Tp1)["breakeven"]["atTake"],
+            3
         );
     }
 }

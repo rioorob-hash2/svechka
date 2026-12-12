@@ -15072,6 +15072,9 @@ msgstr "El relleno detrás de un corchete y su pareja, o detrás de uno sin pare
 msgid "The first bar shown reads 100; the rest are 100 plus their change."
 msgstr "La primera barra visible vale 100; el resto son 100 más su variación."
 
+msgid "The fixed stop is called off once the trailing stop follows the price."
+msgstr "El stop fijo se retira en cuanto el trailing stop sigue al precio."
+
 #: src/model/editor_theme/roles.rs
 msgid "The guide of the block the caret is in."
 msgstr "La guía del bloque donde está el cursor de texto."

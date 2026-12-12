@@ -630,7 +630,7 @@ mod tests {
     fn plan() -> DealPlan {
         DealPlan {
             stop_percent: 3.0,
-            breakeven_rung: 1,
+            breakeven: Some(1),
             rungs: vec![
                 Rung {
                     target_percent: 2.0,

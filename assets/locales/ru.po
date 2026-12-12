@@ -16133,6 +16133,9 @@ msgid "The first bar shown reads 100; the rest are 100 plus their change."
 msgstr ""
 "Первый отображённый бар равен 100; остальные равны 100 плюс их изменение."
 
+msgid "The fixed stop is called off once the trailing stop follows the price."
+msgstr "Фиксированный стоп снимается, как только трейлинг-стоп начинает идти за ценой."
+
 #: src/model/editor_theme/roles.rs
 msgid "The guide of the block the caret is in."
 msgstr "Направляющая блока, в котором находится курсор."
