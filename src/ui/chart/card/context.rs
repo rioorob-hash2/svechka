@@ -240,9 +240,10 @@ impl ChartCard {
     /// Sets what the pointer may do to those levels: the tick a dropped stop lands on, and whether
     /// the key on file may move one at all. Read from the exchange's own description of the key, so
     /// a read-only key draws the lines without offering to change them.
-    pub fn set_account_stops_movable(&mut self, tick: f64, movable: bool) {
+    pub fn set_account_stops_movable(&mut self, tick: f64, movable: bool, hint: Option<String>) {
         self.account_tick = tick;
         self.account_movable = movable;
+        self.account_hint = hint;
     }
 
     /// The position's stops dropped on new prices since the last call.

@@ -210,7 +210,10 @@ pub fn decide(
     // 1. Break-even: the trade cannot lose from here. A trade the trailing stop already leads has no
     // stop of its own to move — putting one back would hand it a second exit the person did not ask
     // for.
-    let led_by_trailing = rule.cancel_stop_on_trailing && position.trailing > 0.0;
+    // A distance the exchange has not started following is no exit yet: only a trailing stop with
+    // an activation price it has reached leads the trade.
+    let led_by_trailing =
+        rule.cancel_stop_on_trailing && position.trailing > 0.0 && position.active_price > 0.0;
     if !tracked.breakeven
         && !led_by_trailing
         && let Some(trigger) = rule.breakeven
@@ -245,7 +248,12 @@ pub fn decide(
         .trailing
         .iter()
         .enumerate()
-        .filter(|(_, step)| profit >= step.at_percent)
+        // A step that names a take waits for it: the trade is led by the trailing only once the
+        // plan has been paid something, which is what a person setting it up expects.
+        .filter(|(_, step)| match step.at_take {
+            Some(rung) => takes_filled >= usize::from(rung),
+            None => profit >= step.at_percent,
+        })
         .map(|(index, _)| index)
         .next_back();
     if let Some(index) = reached
@@ -292,9 +300,13 @@ pub fn decide(
     // off and the trailing stop is the only thing that can close the trade. The request waits for
     // that reported distance, so a trailing stop the exchange refused never leaves the position
     // with no stop at all.
+    // The fixed stop goes only when the exchange is really following the price: a trailing stop
+    // waiting for an activation it has not reached is dormant, and calling the stop off for it
+    // leaves the trade with no exit at all — the price then runs through where the stop was.
     if rule.cancel_stop_on_trailing
         && !tracked.stop_cleared
         && position.trailing > 0.0
+        && position.active_price > 0.0
         && position.stop > 0.0
     {
         tracked.stop_cleared = true;
@@ -349,6 +361,7 @@ mod tests {
             stop: 45_400.0,
             trailing: 0.0,
             take_profit: 0.0,
+            active_price: 0.0,
         }
     }
 
@@ -395,10 +408,12 @@ mod tests {
                 Step {
                     at_percent: 2.0,
                     distance_percent: 1.0,
+                    at_take: None,
                 },
                 Step {
                     at_percent: 5.0,
                     distance_percent: 0.5,
+                    at_take: None,
                 },
             ],
             cancel_adds_at: CancelAt::Tp1,
@@ -626,6 +641,25 @@ mod tests {
         assert_eq!(state.steps, 2);
     }
 
+    /// A distance the exchange has not started following is no exit: the fixed stop stays, because
+    /// a trade with a dormant trailing stop and no stop of its own has nothing to close it at all.
+    #[test]
+    fn a_trailing_stop_that_is_only_waiting_keeps_the_fixed_stop() {
+        let mut asked = rule();
+        asked.cancel_stop_on_trailing = true;
+        asked.breakeven = None;
+        let mut position = long();
+        position.trailing = 480.0;
+        position.active_price = 0.0;
+        let mut state = tracked();
+        let actions = decide(&asked, &position, &[], &mut state, market());
+        assert!(
+            !actions.iter().any(|action| action.what == What::StopCleared),
+            "{actions:?}"
+        );
+        assert!(!state.stop_cleared);
+    }
+
     /// When the template asks for it, the fixed stop is called off once the exchange follows the
     /// price: the trailing stop is the trade's only exit from then on. The request waits for the
     /// distance the exchange reports, so a trailing stop it refused never leaves the position with
@@ -637,6 +671,8 @@ mod tests {
         asked.breakeven = None;
         let mut position = long();
         position.trailing = 480.0;
+        // The exchange reports where it started following: a distance alone is dormant.
+        position.active_price = 47_900.0;
         let mut state = tracked();
         let actions = decide(&asked, &position, &[], &mut state, market());
         assert!(
@@ -672,6 +708,8 @@ mod tests {
         position.mark = 48_400.0; // +3.4 %
         position.size = 0.005; // the first two rungs are behind it
         position.trailing = 480.0;
+        // The exchange reports where it started following: a distance alone is dormant.
+        position.active_price = 47_900.0;
         position.stop = 0.0;
         let mut state = tracked();
         state.stop_cleared = true;

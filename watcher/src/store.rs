@@ -208,6 +208,7 @@ mod tests {
             trailing: vec![Step {
                 at_percent: 2.0,
                 distance_percent: 1.0,
+                at_take: None,
             }],
             cancel_adds_at: CancelAt::Tp1,
             cancel_stop_on_trailing: false,

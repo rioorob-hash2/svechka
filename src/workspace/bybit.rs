@@ -253,6 +253,33 @@ impl AccountOnCharts {
 
     /// Whether the person may move this market's stop lines from the chart: the exchange on screen
     /// is the one this app writes to, the key on file may trade, and the market holds one position.
+    /// Why a stop on the chart cannot be taken hold of, in the words the chart shows on hover: a
+    /// line that cannot move and says nothing reads as a broken chart.
+    pub(in crate::workspace) fn stops_refusal(
+        &self,
+        source: DataSource,
+        symbol: &str,
+    ) -> Option<String> {
+        if !self.enabled {
+            return Some(crate::i18n::tr!("The account is not shown on the chart.").to_owned());
+        }
+        if self.venue != Venue::Bybit {
+            return Some(crate::i18n::tr!("Only a Bybit account is moved from here.").to_owned());
+        }
+        let Some(snapshot) = self.snapshot.as_ref() else {
+            return Some(crate::i18n::tr!("The account has not been read yet.").to_owned());
+        };
+        if !bybit_trading::may_trade(&snapshot.api_key) {
+            return Some(crate::i18n::tr!("The key on file may not trade.").to_owned());
+        }
+        if self.open_position(source, symbol).is_none() {
+            return Some(
+                crate::i18n::tr!("This market has no position to set a stop on.").to_owned(),
+            );
+        }
+        None
+    }
+
     pub(in crate::workspace) fn may_move_stops(&self, source: DataSource, symbol: &str) -> bool {
         if !self.enabled || self.venue != Venue::Bybit {
             return false;

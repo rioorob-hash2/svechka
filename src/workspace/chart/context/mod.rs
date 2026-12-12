@@ -881,9 +881,16 @@ impl ChartWorkspace {
             // The position's two stops are lines the pointer may move when the key on file has the
             // right to trade: the tick a drop lands on is the chart's own. A replay rewinds the
             // market past the price the exchange would judge the drop against, so nothing moves.
+            let may_move = !replaying && self.bybit.may_move_stops(chart.source, &chart.symbol);
+            let refusal = if may_move || replaying {
+                None
+            } else {
+                self.bybit.stops_refusal(chart.source, &chart.symbol)
+            };
             chart.chart.set_account_stops_movable(
                 Self::paper_instrument(chart).tick_size,
-                !replaying && self.bybit.may_move_stops(chart.source, &chart.symbol),
+                may_move,
+                refusal,
             );
             chart.chart.set_ticket_levels(
                 if focused == Some(chart.id) {

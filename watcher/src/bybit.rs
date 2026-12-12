@@ -592,6 +592,7 @@ fn positions_of(result: &Value) -> Result<Vec<Position>, String> {
             mark: number(row, "markPrice"),
             stop: number(row, "stopLoss"),
             trailing: number(row, "trailingStop"),
+            active_price: number(row, "activePrice"),
             take_profit: number(row, "takeProfit"),
         });
     }

@@ -22698,3 +22698,19 @@ msgstr "Von Hand"
 #: src/ui/trading/mod.rs
 msgid "Fill the fields from this template"
 msgstr "Felder aus dieser Vorlage füllen"
+
+#: src/workspace/bybit.rs
+msgid "The account is not shown on the chart."
+msgstr "Das Konto wird nicht im Chart gezeigt."
+
+#: src/workspace/bybit.rs
+msgid "Only a Bybit account is moved from here."
+msgstr "Nur ein Bybit-Konto wird von hier bewegt."
+
+#: src/workspace/bybit.rs
+msgid "The key on file may not trade."
+msgstr "Der Schlüssel darf nicht handeln."
+
+#: src/workspace/bybit.rs
+msgid "This market has no position to set a stop on."
+msgstr "Dieser Markt hat keine Position für einen Stop."

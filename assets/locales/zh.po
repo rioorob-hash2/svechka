@@ -22415,3 +22415,19 @@ msgstr "手工"
 #: src/ui/trading/mod.rs
 msgid "Fill the fields from this template"
 msgstr "用此模板填充字段"
+
+#: src/workspace/bybit.rs
+msgid "The account is not shown on the chart."
+msgstr "未在图表上显示账户。"
+
+#: src/workspace/bybit.rs
+msgid "Only a Bybit account is moved from here."
+msgstr "这里只能移动 Bybit 账户。"
+
+#: src/workspace/bybit.rs
+msgid "The key on file may not trade."
+msgstr "该密钥没有交易权限。"
+
+#: src/workspace/bybit.rs
+msgid "This market has no position to set a stop on."
+msgstr "该市场没有可设置止损的仓位。"

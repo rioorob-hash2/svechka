@@ -47,8 +47,15 @@ pub enum Breakeven {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Step {
+    /// The profit, in per cent, the step starts at. Used when no take is named.
+    #[serde(default)]
     pub at_percent: f64,
     pub distance_percent: f64,
+    /// The take this step starts after, `1`-based. A step that names one waits for that take to
+    /// fill instead of for a profit: the plan's first rung is often far away, and a trailing
+    /// that starts on a profit of its own takes the trade over before the plan ever paid.
+    #[serde(default)]
+    pub at_take: Option<u8>,
 }
 
 /// When the adds still standing are called off: at the first take, at the second, or never.
@@ -162,6 +169,11 @@ pub struct Position {
     pub stop: f64,
     /// The trailing distance the exchange follows, in price; zero for none.
     pub trailing: f64,
+    /// The price the trailing starts at, as the exchange reports it; zero when it has none and is
+    /// therefore not following anything yet. A distance without this is a dormant trailing stop,
+    /// and it must not be taken for the exit that guards the trade.
+    #[serde(default)]
+    pub active_price: f64,
     /// The take profit the position carries, in price; zero for none.
     pub take_profit: f64,
 }

@@ -144,6 +144,7 @@ impl Overlays for LiveOverlays<'_> {
             &self.card.account_levels,
             &self.card.account_palette,
             self.card.account_movable,
+            self.card.account_hint.as_deref(),
         ) {
             self.account_moves.push(moved);
         }

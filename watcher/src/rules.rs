@@ -227,6 +227,7 @@ mod tests {
             trailing: vec![Step {
                 at_percent: 2.0,
                 distance_percent: 1.0,
+                at_take: None,
             }],
             cancel_adds_at: CancelAt::Tp1,
             cancel_stop_on_trailing: false,
@@ -272,6 +273,7 @@ mod tests {
             stop: 45_400.0,
             trailing: 0.0,
             take_profit: 0.0,
+            active_price: 0.0,
         };
         let scale = 10f64.powf(position.mark.abs().log10().floor() - 4.0);
         assert!((scale - 1.0).abs() < 1e-9, "47 200 → a step of 1");
@@ -288,6 +290,7 @@ mod tests {
             stop: 46_860.8,
             trailing: 0.0,
             take_profit: 0.0,
+            active_price: 0.0,
         };
         let action = Action {
             symbol: "BTCUSDT".to_owned(),

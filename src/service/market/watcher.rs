@@ -67,6 +67,10 @@ pub fn rule(
                 serde_json::json!({
                     "atPercent": percent,
                     "distancePercent": trail.distance_percent,
+                    // The stop is led by the trailing once the rung it was set on has really
+                    // filled: a trailing that starts on a profit of its own takes the trade over
+                    // before the plan has paid anything.
+                    "atTake": trail.activation_rung + 1,
                 })
             })
         })

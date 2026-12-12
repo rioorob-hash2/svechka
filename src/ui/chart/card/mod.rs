@@ -409,6 +409,9 @@ pub struct ChartCard {
     /// file may move a stop at all: without the right to trade, the lines are only read.
     account_tick: f64,
     account_movable: bool,
+    /// Why the pointer may not move those stops, said on hover: a line that cannot move and
+    /// says nothing reads as a broken chart.
+    account_hint: Option<String>,
     /// The position's stops dropped on new prices since the workspace last took them.
     account_moves: Vec<crate::service::market::account_levels::LevelMove>,
 }
@@ -497,6 +500,7 @@ impl Default for ChartCard {
             account_palette: crate::service::market::account_levels::Palette::default(),
             account_tick: 0.0,
             account_movable: false,
+            account_hint: None,
             account_moves: Vec::new(),
         }
     }

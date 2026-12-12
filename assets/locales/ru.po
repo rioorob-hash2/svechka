@@ -24397,3 +24397,19 @@ msgstr "Вручную"
 #: src/ui/trading/mod.rs
 msgid "Fill the fields from this template"
 msgstr "Заполнить поля этим шаблоном"
+
+#: src/workspace/bybit.rs
+msgid "The account is not shown on the chart."
+msgstr "Счёт не показывается на графике."
+
+#: src/workspace/bybit.rs
+msgid "Only a Bybit account is moved from here."
+msgstr "Отсюда двигается только счёт Bybit."
+
+#: src/workspace/bybit.rs
+msgid "The key on file may not trade."
+msgstr "У ключа нет права торговли."
+
+#: src/workspace/bybit.rs
+msgid "This market has no position to set a stop on."
+msgstr "На этом рынке нет позиции, чтобы ставить стоп."

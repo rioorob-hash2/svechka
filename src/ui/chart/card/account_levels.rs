@@ -212,6 +212,7 @@ pub(in crate::ui) fn show(
     levels: &[AccountLevel],
     palette: &Palette,
     movable: bool,
+    refusal: Option<&str>,
 ) -> Option<LevelMove> {
     let mut dragged: Option<LevelMove> = None;
     let mut released = None;
@@ -231,6 +232,26 @@ pub(in crate::ui) fn show(
         .into_iter()
         .map(|(index, rect, _)| (index, rect))
         .collect();
+    if !movable {
+        // Nothing here can be moved: the plates still say why, because a line nobody can take
+        // hold of without a word is a line that looks broken.
+        if let Some(refusal) = refusal {
+            for (index, level) in levels.iter().enumerate() {
+                if Stop::of(level).is_none() {
+                    continue;
+                }
+                let Some(plate) = plates.get(&index) else {
+                    continue;
+                };
+                ui.interact(
+                    plate.expand(3.0),
+                    Id::new(("account-level-hint", chart, index)),
+                    eframe::egui::Sense::hover(),
+                )
+                .on_hover_text(refusal);
+            }
+        }
+    }
     if movable {
         for (index, level) in levels.iter().enumerate() {
             let Some(target) = Held::of(level) else {
@@ -481,6 +502,7 @@ mod tests {
                 levels,
                 &Palette::default(),
                 movable,
+                None,
             );
         });
         moved

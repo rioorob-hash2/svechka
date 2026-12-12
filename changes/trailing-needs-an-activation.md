@@ -1,0 +1,3 @@
+﻿fixed: The watcher no longer takes the position's fixed stop off for a trailing stop that is only waiting to start. A distance without an activation price is a dormant trailing stop, and a trade left with neither has nothing to close it — the price runs straight through where the stop used to be.
+new: A trailing step can name the take it starts after, so the trailing begins when the plan has actually paid something instead of on a profit of its own.
+new: A level on the chart says on hover why it cannot be pulled — the account is not shown, the key may not trade, or the market holds no position.
