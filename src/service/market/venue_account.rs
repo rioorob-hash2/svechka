@@ -209,6 +209,21 @@ pub struct WalletBalance {
     pub coins: Vec<CoinBalance>,
 }
 
+/// A trade that ended: what it was, where it opened and closed, and what it made. The record the
+/// exchange keeps after the position is gone, for the table of closed trades.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ClosedPosition {
+    pub symbol: String,
+    pub side: Side,
+    pub qty: f64,
+    pub entry: f64,
+    pub exit: f64,
+    /// After every fee the exchange charged.
+    pub profit: f64,
+    /// When it closed, in seconds since the epoch.
+    pub closed_at: i64,
+}
+
 /// One open position, as every exchange can describe it.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Position {

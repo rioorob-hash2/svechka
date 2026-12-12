@@ -22345,3 +22345,7 @@ msgstr "止盈 {price}"
 #: src/ui/account_panel.rs
 msgid "Our orders on this market"
 msgstr "本市场的我们的订单"
+
+#: src/ui/account_panel.rs
+msgid "A trade appears here once it is out of the position."
+msgstr "平仓后交易会显示在这里。"

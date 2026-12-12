@@ -48,6 +48,11 @@ pub(super) struct TradePane {
     state: TileState,
     /// The account, the rules and the writes in flight, one at a time so two presses cannot race.
     account: Option<Pending<Result<AccountSnapshot, String>>>,
+    /// The trades that ended, read when a person opens their table rather than on the account's
+    /// own rhythm: the exchange charges a request for a page nobody asked to see.
+    closed: Vec<crate::service::market::venue_account::ClosedPosition>,
+    closed_job: Option<Pending<Result<Vec<crate::service::market::venue_account::ClosedPosition>, String>>>,
+    closed_at: Option<Instant>,
     rules: Option<Pending<Result<TradingRules, String>>>,
     rules_for: Option<(String, Network)>,
     order: Option<Pending<Result<String, String>>>,
@@ -228,6 +233,35 @@ impl ChartWorkspace {
     }
 
     /// The panel at the right while it is shown.
+    /// The trades that ended, read when the table is opened and read again only once it has aged:
+    /// a page of history is not something to ask for every fifteen seconds.
+    fn tick_closed_trades(&mut self, ctx: &egui::Context, venue: Venue, network: Network) {
+        if let Some(answer) = self.trade_tile.closed_job.as_mut().and_then(|pending| pending.poll())
+        {
+            self.trade_tile.closed_job = None;
+            self.trade_tile.closed_at = Some(Instant::now());
+            match answer {
+                Ok(trades) => self.trade_tile.closed = trades,
+                Err(error) => {
+                    self.trade_tile.closed.clear();
+                    self.trade_tile.message = Some((error, true));
+                }
+            }
+        }
+        let due = self
+            .trade_tile
+            .closed_at
+            .is_none_or(|at| at.elapsed() >= Duration::from_secs(60));
+        if !due || self.trade_tile.closed_job.is_some() || venue != Venue::Bybit {
+            return;
+        }
+        let ctx = ctx.clone();
+        self.trade_tile.closed_job = Some(work_queue::start(Some(&ctx), move || {
+            crate::service::market::bybit_account::BybitAccount::from_saved(network)
+                .and_then(|account| account.closed_positions())
+                .map_err(|error| error.to_string())
+        }));
+    }
     /// The account is read for the panel under the chart even when the ticket is closed: the panel is
     /// the place a person looks at what they hold, and a closed ticket is not a closed account.
     pub(super) fn tick_account_panel(&mut self, ctx: &egui::Context) {
@@ -239,7 +273,11 @@ impl ChartWorkspace {
     /// balances, read from the same snapshot the ticket keeps. What a row asks for is carried out
     /// here, through the paths the ticket already uses.
     pub(super) fn show_account_panel(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
-        let (_, network) = self.tile_venue();
+        let (venue, network) = self.tile_venue();
+        let wants_closed = self.account.tab == crate::ui::account_panel::Tab::Closed;
+        if wants_closed {
+            self.tick_closed_trades(ctx, venue, network);
+        }
         let snapshot = self.trade_tile.snapshot.clone();
         let focused = self.focused_market_chart().map(|chart| chart.symbol.clone());
         let asked = crate::ui::account_panel::show(
@@ -247,6 +285,7 @@ impl ChartWorkspace {
             &mut self.account,
             snapshot.as_ref(),
             focused.as_deref(),
+            &self.trade_tile.closed,
         );
         match asked {
             // A row selected is a market looked at; switching the chart from here would move the

@@ -9,7 +9,9 @@
 
 use crate::format;
 use crate::i18n::tr;
-use crate::service::market::venue_account::{AccountSnapshot, CoinBalance, OpenOrder, Position};
+use crate::service::market::venue_account::{
+    AccountSnapshot, ClosedPosition, CoinBalance, OpenOrder, Position,
+};
 use crate::ui::icons::Icon;
 use crate::ui::paper::grid::{self as grid, Col, col};
 use crate::ui::theme;
@@ -26,16 +28,19 @@ pub enum Tab {
     Positions,
     Orders,
     Balances,
+    /// The trades that ended: the exchange keeps them after the position is gone.
+    Closed,
 }
 
 impl Tab {
-    const ALL: [Self; 3] = [Self::Positions, Self::Orders, Self::Balances];
+    const ALL: [Self; 4] = [Self::Positions, Self::Orders, Self::Balances, Self::Closed];
 
     fn title(self) -> &'static str {
         match self {
             Self::Positions => tr!("Positions"),
             Self::Orders => tr!("Orders"),
             Self::Balances => tr!("Balances"),
+            Self::Closed => tr!("Closed"),
         }
     }
 }
@@ -67,9 +72,10 @@ pub fn show(
     state: &mut State,
     snapshot: Option<&AccountSnapshot>,
     focused: Option<&str>,
+    closed: &[ClosedPosition],
 ) -> Option<Action> {
     let mut action = None;
-    header(ui, state, snapshot);
+    header(ui, state, snapshot, closed);
     ui.add_space(6.0);
     match snapshot {
         Some(snapshot) => {
@@ -102,6 +108,11 @@ pub fn show(
                         .auto_shrink([false, false])
                         .show(ui, |ui| action = balances(ui, snapshot));
                 }
+                Tab::Closed => {
+                    egui::ScrollArea::vertical()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| action = closed_table(ui, closed));
+                }
             }
         }
         None => empty(ui),
@@ -110,7 +121,12 @@ pub fn show(
 }
 
 /// The tabs, and how much is behind each of them.
-fn header(ui: &mut egui::Ui, state: &mut State, snapshot: Option<&AccountSnapshot>) {
+fn header(
+    ui: &mut egui::Ui,
+    state: &mut State,
+    snapshot: Option<&AccountSnapshot>,
+    closed: &[ClosedPosition],
+) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
         for tab in Tab::ALL {
@@ -118,6 +134,7 @@ fn header(ui: &mut egui::Ui, state: &mut State, snapshot: Option<&AccountSnapsho
                 (Tab::Positions, Some(snapshot)) => snapshot.open_positions().len(),
                 (Tab::Orders, Some(snapshot)) => working(snapshot).len(),
                 (Tab::Balances, Some(snapshot)) => snapshot.held_coins().len(),
+                (Tab::Closed, _) => closed.len(),
                 _ => 0,
             };
             let label = if count > 0 {
@@ -487,6 +504,54 @@ fn price_scale(ui: &mut egui::Ui, position: &Position, take_of_ours: f64) {
         tr!("Take {price}", price = level(match take { 0.0 => entry, other => other })),
     ));
 }
+/// The trades that ended: what was bought or sold, where it opened and closed, and what it made.
+fn closed_table(ui: &mut egui::Ui, rows: &[ClosedPosition]) -> Option<Action> {
+    if rows.is_empty() {
+        empty_hint(
+            ui,
+            tr!("No closed trades"),
+            tr!("A trade appears here once it is out of the position."),
+        );
+        return None;
+    }
+    let cols: [Col; 6] = [
+        col(tr!("Market"), 100.0, 1.0, false),
+        col(tr!("Side"), 52.0, 0.0, false),
+        col(tr!("Size"), 58.0, 0.0, true),
+        col(tr!("Entry"), 88.0, 1.0, true),
+        col(tr!("Exit"), 88.0, 1.0, true),
+        col(tr!("PnL"), 82.0, 0.0, true),
+    ];
+    grid::show(ui, "account-closed", &cols, rows.len(), |ui, row, column| {
+        let trade = &rows[row];
+        let primary = theme::text_primary();
+        match column {
+            0 => grid::text_cell(ui, &trade.symbol, primary),
+            1 => grid::tag(
+                ui,
+                &trade.side.label(),
+                if trade.side.is_long() {
+                    theme::UP
+                } else {
+                    theme::DOWN
+                },
+            ),
+            2 => grid::figure(ui, &amount(trade.qty), theme_tokens::text_secondary()),
+            3 => grid::figure(ui, &format::price(trade.entry), theme_tokens::text_secondary()),
+            4 => grid::figure(ui, &format::price(trade.exit), theme_tokens::text_secondary()),
+            _ => grid::figure_bold(
+                ui,
+                &money(trade.profit),
+                if trade.profit < 0.0 {
+                    theme::DOWN
+                } else {
+                    theme::UP
+                },
+            ),
+        }
+    });
+    None
+}
 /// The working orders, with a cross on each: the same cross the ticket puts on its own.
 fn orders(ui: &mut egui::Ui, snapshot: &AccountSnapshot) -> Option<Action> {
     let rows = working(snapshot);
@@ -702,6 +767,37 @@ mod tests {
         }
     }
 
+    fn closed_trades() -> Vec<ClosedPosition> {
+        vec![
+            ClosedPosition {
+                symbol: "BTCUSDT".to_owned(),
+                side: Side::Sell,
+                qty: 0.004,
+                entry: 47_486.9,
+                exit: 46_531.1,
+                profit: 3.62,
+                closed_at: 1_797_000_000,
+            },
+            ClosedPosition {
+                symbol: "ETHUSDT".to_owned(),
+                side: Side::Buy,
+                qty: 0.25,
+                entry: 2_980.5,
+                exit: 2_941.2,
+                profit: -10.12,
+                closed_at: 1_796_900_000,
+            },
+            ClosedPosition {
+                symbol: "SOLUSDT".to_owned(),
+                side: Side::Buy,
+                qty: 3.0,
+                entry: 138.4,
+                exit: 141.9,
+                profit: 10.35,
+                closed_at: 1_796_800_000,
+            },
+        ]
+    }
     /// The panel as it will read: a table per tab, drawn against a mock account so the shape can be
     /// looked at without an exchange.
     #[test]
@@ -713,6 +809,7 @@ mod tests {
         }
         let _restore = theme::RestoreDefaultTheme;
         let account = snapshot();
+        let closed = closed_trades();
         for (suffix, app_theme) in [
             ("dark", AppTheme::Dark),
             ("light", AppTheme::Light),
@@ -722,6 +819,7 @@ mod tests {
                 ("positions", Tab::Positions),
                 ("orders", Tab::Orders),
                 ("balances", Tab::Balances),
+                ("closed", Tab::Closed),
             ] {
                 let mut screen = Screen::new(egui::vec2(1_100.0, 430.0));
                 theme::apply(&screen.ctx, app_theme);
@@ -737,7 +835,13 @@ mod tests {
                             .rect_filled(ui.max_rect(), 0.0, theme::background());
                         egui::Frame::new().inner_margin(10.0).show(ui, |ui| {
                             ui.set_min_width(1_060.0);
-                            let _ = show(ui, &mut state, Some(&account), Some("BTCUSDT"));
+                            let _ = show(
+                                ui,
+                                &mut state,
+                                Some(&account),
+                                Some("BTCUSDT"),
+                                &closed,
+                            );
                         });
                     });
                     if frame == 1 {

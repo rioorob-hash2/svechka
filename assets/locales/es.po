@@ -22562,3 +22562,7 @@ msgstr "Toma {price}"
 #: src/ui/account_panel.rs
 msgid "Our orders on this market"
 msgstr "Nuestros pedidos en este mercado"
+
+#: src/ui/account_panel.rs
+msgid "A trade appears here once it is out of the position."
+msgstr "Una operación aparece aquí cuando sale de la posición."

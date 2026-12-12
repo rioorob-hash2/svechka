@@ -22628,3 +22628,7 @@ msgstr "Ziel {price}"
 #: src/ui/account_panel.rs
 msgid "Our orders on this market"
 msgstr "Unsere Aufträge in diesem Markt"
+
+#: src/ui/account_panel.rs
+msgid "A trade appears here once it is out of the position."
+msgstr "Ein Trade erscheint hier, sobald er aus der Position ist."

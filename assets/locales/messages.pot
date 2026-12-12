@@ -571,6 +571,10 @@ msgstr ""
 msgid "A trade appears here once a position is closed."
 msgstr ""
 
+#: src/ui/account_panel.rs
+msgid "A trade appears here once it is out of the position."
+msgstr ""
+
 #: src/service/market/bybit_trading.rs
 msgid "A trailing stop starts at a price only with its distance."
 msgstr ""
@@ -3836,6 +3840,7 @@ msgstr[1] ""
 msgid "Close {title}"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/paper/tables.rs
 msgid "Closed"
 msgstr ""
@@ -6510,6 +6515,7 @@ msgstr ""
 msgid "Executions of your orders are listed here."
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/paper/tables.rs
 msgid "Exit"
 msgstr ""
@@ -10596,6 +10602,7 @@ msgstr ""
 msgid "No clients yet. Generate a credential above to connect one."
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/paper/tables.rs
 msgid "No closed trades"
 msgstr ""

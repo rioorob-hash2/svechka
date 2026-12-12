@@ -26,8 +26,8 @@ use crate::i18n::tr;
 use crate::service::keychain::exchange_keys;
 use crate::service::market::exchange_clock;
 use crate::service::market::venue_account::{
-    AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, Network, OpenOrder, OrderCategory,
-    Position, ReadOnlyAccount, Side, Venue, WalletBalance,
+    AccountError, AccountSnapshot, ApiKeyInfo, ClosedPosition, CoinBalance, Network, OpenOrder,
+    OrderCategory, Position, ReadOnlyAccount, Side, Venue, WalletBalance,
 };
 use crate::service::net::http;
 use hmac::{Hmac, Mac};
@@ -45,6 +45,8 @@ const WALLET_PATH: &str = "/v5/account/wallet-balance";
 const POSITIONS_PATH: &str = "/v5/position/list";
 const ORDERS_PATH: &str = "/v5/order/realtime";
 const API_KEY_PATH: &str = "/v5/user/query-api";
+/// Positions that ended: Bybit keeps their own record of entry, exit and profit.
+const CLOSED_PATH: &str = "/v5/position/closed-pnl";
 
 /// The wallet the balance is read from: Bybit's unified trading account.
 const ACCOUNT_TYPE: &str = "accountType=UNIFIED";
@@ -443,12 +445,63 @@ fn category_of(result: &Value) -> Result<OrderCategory, AccountError> {
         .ok_or_else(|| AccountError::Data(format!("an unknown category `{stated}`")))
 }
 
+/// One trade that ended, as `/v5/position/closed-pnl` records it: what the position was, the average
+/// it opened and closed at, and the profit after the exchange's own fees.
+#[derive(Clone, Debug, Default, Deserialize)]
+struct RawClosed {
+    #[serde(default)]
+    symbol: String,
+    #[serde(default)]
+    side: String,
+    #[serde(default, deserialize_with = "number")]
+    qty: f64,
+    #[serde(default, deserialize_with = "number")]
+    avg_entry_price: f64,
+    #[serde(default, deserialize_with = "number")]
+    avg_exit_price: f64,
+    /// Bybit subtracts every fee it charged before it writes this number.
+    #[serde(default, deserialize_with = "number")]
+    closed_pnl: f64,
+    #[serde(default, deserialize_with = "millis")]
+    created_time: i64,
+    #[serde(default, deserialize_with = "millis")]
+    updated_time: i64,
+}
+
+/// The trades that ended, newest first: the exchange keeps them in its own order, and a person
+/// reads the last trade first.
+pub fn parse_closed(body: &str) -> Result<Vec<ClosedPosition>, AccountError> {
+    let result: Value = result_of(body)?;
+    let list = result
+        .get("list")
+        .and_then(Value::as_array)
+        .ok_or_else(|| AccountError::Data("expected a closed-trade list".to_owned()))?;
+    let mut closed: Vec<ClosedPosition> = list
+        .iter()
+        .map(|row| -> Result<ClosedPosition, AccountError> {
+            let raw: RawClosed = serde_json::from_value(row.clone())
+                .map_err(|error| AccountError::Data(error.to_string()))?;
+            let _ = raw.created_time;
+            Ok(ClosedPosition {
+                symbol: raw.symbol,
+                side: Side::of(&raw.side),
+                qty: raw.qty,
+                entry: raw.avg_entry_price,
+                exit: raw.avg_exit_price,
+                profit: raw.closed_pnl,
+                closed_at: raw.updated_time / 1000,
+            })
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    closed.sort_by_key(|trade| std::cmp::Reverse(trade.closed_at));
+    Ok(closed)
+}
+
 /// Every order of an answer, every one of them in the answer's own category. A spot row carries no
 /// `tpslMode` and no position to close, and it may state `reduceOnly`, `takeProfit` and `stopLoss`
 /// as zeros or leave them out: a field that is not there reads as its empty value, as everywhere in
 /// this adapter.
-pub fn parse_orders(body: &str) -> Result<Vec<OpenOrder>, AccountError> {
-    let result: Value = result_of(body)?;
+pub fn parse_orders(body: &str) -> Result<Vec<OpenOrder>, AccountError> {    let result: Value = result_of(body)?;
     let category = category_of(&result)?;
     let list = result
         .get("list")
@@ -685,6 +738,13 @@ impl BybitAccount {
     /// What the key may do: the panel shows it so a key without trading rights is visible.
     pub fn api_key_info(&self) -> Result<ApiKeyInfo, AccountError> {
         parse_api_key(&self.get(API_KEY_PATH, "")?)
+    }
+
+    /// The trades that ended, newest first, as the exchange records them: the average the position
+    /// opened at, the average it closed at, and the profit after its own fees.
+    pub fn closed_positions(&self) -> Result<Vec<ClosedPosition>, AccountError> {
+        let query = format!("{}&limit=50", category_query(OrderCategory::Linear));
+        parse_closed(&self.get(CLOSED_PATH, &query)?)
     }
 }
 

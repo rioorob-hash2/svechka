@@ -24327,3 +24327,7 @@ msgstr "Тейк {price}"
 #: src/ui/account_panel.rs
 msgid "Our orders on this market"
 msgstr "Наши ордера на этом рынке"
+
+#: src/ui/account_panel.rs
+msgid "A trade appears here once it is out of the position."
+msgstr "Сделка появится здесь, когда выйдет из позиции."

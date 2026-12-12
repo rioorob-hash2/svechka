@@ -1,0 +1,1 @@
+﻿new: A Closed tab in the account panel: every trade that ended, with its side, size, entry, exit and the profit after fees, read from the exchange when the tab is opened rather than on the account's own rhythm.
