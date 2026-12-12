@@ -1144,6 +1144,10 @@ msgstr ""
 msgid "Add {market} to {list}"
 msgstr ""
 
+#: src/ui/chart/card/account_levels.rs
+msgid "Add {price} · {qty} {coin}"
+msgstr ""
+
 #: src/ui/webhook/picker.rs
 msgid "Add {token} to the message"
 msgstr ""
@@ -10197,6 +10201,7 @@ msgstr ""
 #: src/ui/drawing/properties/content.rs
 #: src/ui/portfolio/sheets.rs
 #: src/ui/settings/pine_studio/mod.rs
+#: src/ui/trading/plan.rs
 #: src/ui/watchlist/sidebar/modals.rs
 #: src/ui/webhook/editor.rs
 msgid "Name"
@@ -13754,6 +13759,7 @@ msgstr ""
 #: src/pine_studio/sheets.rs
 #: src/ui/drawing/properties/templates.rs
 #: src/ui/settings/pine_studio/mod.rs
+#: src/ui/trading/plan.rs
 #: src/ui/watchlist/sidebar/mod.rs
 #: src/ui/workspace/layout_prompts.rs
 #: src/ui/workspace/toolbar.rs
@@ -16243,6 +16249,10 @@ msgstr ""
 msgid "Stop loss"
 msgstr ""
 
+#: src/ui/chart/card/account_levels.rs
+msgid "Stop order {price}"
+msgstr ""
+
 #: src/trading/confirm.rs
 #: src/trading/edit/mod.rs
 #: src/ui/risk/mod.rs
@@ -16268,7 +16278,6 @@ msgid "Stop triggered; PAPER stop-limit activated"
 msgstr ""
 
 #: src/ui/account_panel.rs
-#: src/ui/chart/card/account_levels.rs
 msgid "Stop {price}"
 msgstr ""
 
@@ -16801,6 +16810,10 @@ msgstr ""
 
 #: src/ui/trading/plan.rs
 msgid "TP{number}"
+msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "TP{number} · {price} · {share}%"
 msgstr ""
 
 #: src/ui/window/tab_bar/menu.rs
@@ -19394,6 +19407,7 @@ msgstr ""
 msgid "Triangle pattern"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/trade/tables.rs
 msgid "Trigger"
 msgstr ""

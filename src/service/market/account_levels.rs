@@ -241,6 +241,12 @@ pub struct AccountLevel {
     /// The exchange's id of the order this level is, so a line the person moves can be amended;
     /// `None` for the levels a position carries, which move by a stop request instead.
     pub order_id: Option<String>,
+    /// The name the app gave the order, when it gave one: a ladder rung and an add are both
+    /// reduce-only limits of ours, and the name is what says which is which.
+    pub client_id: Option<String>,
+    /// What share of the position this order takes off, in percent: the rung's size over the
+    /// position's. `None` where there is no position to take a share of.
+    pub share: Option<f64>,
 }
 
 /// Every level of `symbol` the account holds, cheapest first. Empty when the chart's market is not
@@ -277,6 +283,8 @@ pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> V
             pnl: None,
             market: None,
             order_id: None,
+            client_id: None,
+            share: None,
         };
         add(
             &mut levels,
@@ -332,6 +340,16 @@ pub fn move_order(levels: &mut [AccountLevel], order_id: &str, price: f64) {
     levels.sort_by(|a, b| a.price.total_cmp(&b.price));
 }
 
+/// What share of the position an order takes off, in percent: the rung's size over the size the
+/// position has. An order against no position takes none of it.
+fn share_of(positions: &[&Position], order: &OpenOrder) -> Option<f64> {
+    // An order against a position is a reduce-only one, and a position holds one market: the
+    // market is the order's own category, read from the order rather than from the position.
+    let position = positions.first()?;
+    let size = position.size.abs();
+    (size > 0.0 && order.qty > 0.0 && order.reduce_only).then(|| order.qty / size * 100.0)
+}
+
 fn add_order(
     levels: &mut Vec<AccountLevel>,
     positions: &[&Position],
@@ -348,6 +366,8 @@ fn add_order(
         pnl: None,
         market: Some(order.category),
         order_id: Some(order.order_id.clone()),
+        client_id: (!order.client_id.is_empty()).then(|| order.client_id.clone()),
+        share: share_of(positions, order),
     };
     // A resting order has a price. A conditional one has a trigger instead, and the order list
     // carries both fields for both kinds, empty as zero.

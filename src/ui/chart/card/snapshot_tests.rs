@@ -462,6 +462,8 @@ fn with_account(harness: &mut Harness) {
             pnl: Some(12.5),
             market: None,
             order_id: None,
+            client_id: None,
+            share: None,
         },
         crate::service::market::account_levels::AccountLevel {
             kind: crate::service::market::account_levels::LevelKind::Liquidation,
@@ -472,6 +474,8 @@ fn with_account(harness: &mut Harness) {
             pnl: None,
             market: None,
             order_id: None,
+            client_id: None,
+            share: None,
         },
         crate::service::market::account_levels::AccountLevel {
             kind: crate::service::market::account_levels::LevelKind::Limit,
@@ -482,6 +486,8 @@ fn with_account(harness: &mut Harness) {
             pnl: None,
             market: None,
             order_id: None,
+            client_id: None,
+            share: None,
         },
     ]);
 }

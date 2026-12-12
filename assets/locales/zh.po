@@ -22379,3 +22379,15 @@ msgstr "保本于"
 #: src/ui/trading/plan.rs
 msgid "TP{number}"
 msgstr "TP{number}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "TP{number} · {price} · {share}%"
+msgstr "TP{number} · {price} · {share}%"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Add {price} · {qty} {coin}"
+msgstr "加仓 {price} · {qty} {coin}"
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Stop order {price}"
+msgstr "止损单 {price}"

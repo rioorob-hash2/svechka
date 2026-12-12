@@ -559,11 +559,14 @@ fn orders(ui: &mut egui::Ui, snapshot: &AccountSnapshot) -> Option<Action> {
         empty_hint(ui, tr!("No working orders"), tr!("An order appears here until it fills or is called off."));
         return None;
     }
-    let cols: [Col; 5] = [
-        col(tr!("Market"), 104.0, 1.0, false),
-        col(tr!("Side"), 62.0, 0.0, false),
-        col(tr!("Price"), 92.0, 1.0, true),
-        col(tr!("Quantity"), 84.0, 1.0, true),
+    // A conditional order works off its trigger, not off a price: without the column it read as a
+    // market order at no price at all.
+    let cols: [Col; 6] = [
+        col(tr!("Market"), 100.0, 1.0, false),
+        col(tr!("Side"), 58.0, 0.0, false),
+        col(tr!("Price"), 86.0, 1.0, true),
+        col(tr!("Trigger"), 86.0, 1.0, true),
+        col(tr!("Quantity"), 76.0, 1.0, true),
         col(tr!("Action"), 44.0, 0.0, true),
     ];
     let mut action = None;
@@ -590,7 +593,16 @@ fn orders(ui: &mut egui::Ui, snapshot: &AccountSnapshot) -> Option<Action> {
                 },
                 primary,
             ),
-            3 => grid::figure(ui, &amount(order.qty), theme_tokens::text_secondary()),
+            3 => grid::figure(
+                ui,
+                &if order.trigger_price > 0.0 {
+                    format::price(order.trigger_price)
+                } else {
+                    "·".to_owned()
+                },
+                theme_tokens::text_secondary(),
+            ),
+            4 => grid::figure(ui, &amount(order.qty), theme_tokens::text_secondary()),
             _ => {
                 if kit::push_button(ui, Some(Icon::Xmark), "", true)
                     .on_hover_text(tr!("Call this order off"))

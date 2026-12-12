@@ -69,9 +69,26 @@ fn text(level: &AccountLevel, price: f64, format: PriceFormat) -> String {
         LevelKind::Liquidation => tr!("Liq. {price}", price = price),
         LevelKind::StopLoss => tr!("SL {price}", price = price),
         LevelKind::TakeProfit => tr!("TP {price}", price = price),
-        LevelKind::Trigger => tr!("Stop {price}", price = price),
+        LevelKind::Trigger => tr!("Stop order {price}", price = price),
         // The two markets share a symbol, and the chart shows one of them: a limit of the other
         // says so, so two orders at one price stay tellable apart.
+        // Our own orders say what they are: a ladder rung names its rung and the share it takes
+        // off, an add says it is an add. Anybody else's limit stays a limit.
+        LevelKind::Limit if level.client_id.is_some() => match name_of(level) {
+            Some(OrderName::Rung(number)) => tr!(
+                "TP{number} · {price} · {share}%",
+                number = number,
+                price = price,
+                share = share(level.share)
+            ),
+            Some(OrderName::Add) => tr!(
+                "Add {price} · {qty} {coin}",
+                price = price,
+                qty = quantity(level.qty),
+                coin = level.coin.clone()
+            ),
+            None => tr!("Limit {price} · {qty} {coin}", price = price, qty = quantity(level.qty), coin = level.coin.clone()),
+        },
         LevelKind::Limit => match level.market {
             Some(crate::service::market::venue_account::OrderCategory::Linear) => tr!(
                 "Perp limit {price} · {qty} {coin}",
@@ -86,6 +103,39 @@ fn text(level: &AccountLevel, price: f64, format: PriceFormat) -> String {
                 coin = level.coin.clone()
             ),
         },
+    }
+}
+
+/// What one of our own orders is, read from the name the app gave it: a rung of the take ladder
+/// (`…-t2`), an add (`…-avg-…`), or something else of ours.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum OrderName {
+    /// The rung, `1`-based, as the ladder numbers it.
+    Rung(u32),
+    /// An add to the position.
+    Add,
+}
+
+fn name_of(level: &AccountLevel) -> Option<OrderName> {
+    let client_id = level.client_id.as_deref()?;
+    if !client_id.starts_with("svechka-") {
+        return None;
+    }
+    if client_id.contains("-avg-") {
+        return Some(OrderName::Add);
+    }
+    client_id
+        .rsplit_once("-t")
+        .and_then(|(_, rung)| rung.parse::<u32>().ok())
+        .map(OrderName::Rung)
+}
+
+/// A share of the position as the ladder writes it: one decimal, and nothing when there is no
+/// position to take a share of.
+fn share(share: Option<f64>) -> String {
+    match share {
+        Some(share) if share.is_finite() => format!("{share:.1}"),
+        _ => "-".to_owned(),
     }
 }
 
@@ -347,7 +397,36 @@ mod tests {
             pnl: None,
             market: None,
             order_id: None,
+            client_id: None,
+            share: None,
         }
+    }
+
+    /// A take of the ladder and an add of ours are both reduce-only limits: the name the app
+    /// gave them is what a person reads, and the share says how much of the position it takes.
+    #[test]
+    fn our_own_orders_say_what_they_are() {
+        let format = PriceFormat::AUTO;
+        let said = |level: AccountLevel| text(&level, level.price, format);
+        assert_eq!(
+            said(AccountLevel {
+                kind: LevelKind::Limit,
+                client_id: Some("svechka-w-1797-t2".to_owned()),
+                share: Some(34.0),
+                qty: 0.002,
+                ..level(LevelKind::Limit, 48_027.0)
+            }),
+            "TP2 · 48,027 · 34.0%"
+        );
+        assert_eq!(
+            said(AccountLevel {
+                kind: LevelKind::Limit,
+                client_id: Some("svechka-avg-1797-1".to_owned()),
+                qty: 0.003,
+                ..level(LevelKind::Limit, 48_396.0)
+            }),
+            "Add 48,396 · 0.003 BTC"
+        );
     }
 
     #[test]
@@ -368,7 +447,7 @@ mod tests {
         );
         assert_eq!(said(&level(LevelKind::StopLoss, 58_000.0)), "SL 58,000");
         assert_eq!(said(&level(LevelKind::TakeProfit, 62_000.0)), "TP 62,000");
-        assert_eq!(said(&level(LevelKind::Trigger, 59_000.0)), "Stop 59,000");
+        assert_eq!(said(&level(LevelKind::Trigger, 59_000.0)), "Stop order 59,000");
         assert_eq!(
             said(&AccountLevel {
                 qty: 0.5,
@@ -537,6 +616,8 @@ mod tests {
         let levels = vec![AccountLevel {
             qty: 0.5,
             order_id: Some("order-7".to_owned()),
+            client_id: None,
+            share: None,
             market: Some(OrderCategory::Linear),
             ..level(LevelKind::Limit, 60_500.0)
         }];
@@ -739,6 +820,8 @@ mod tests {
                 pnl: None,
                 market: None,
                 order_id: None,
+                client_id: None,
+                share: None,
             },
             AccountLevel {
                 kind: LevelKind::TakeProfit,
@@ -749,6 +832,8 @@ mod tests {
                 pnl: None,
                 market: None,
                 order_id: None,
+                client_id: None,
+                share: None,
             },
             AccountLevel {
                 kind: LevelKind::Entry,
@@ -759,6 +844,8 @@ mod tests {
                 pnl: Some(842.5),
                 market: None,
                 order_id: None,
+                client_id: None,
+                share: None,
             },
             AccountLevel {
                 kind: LevelKind::StopLoss,
@@ -769,6 +856,8 @@ mod tests {
                 pnl: None,
                 market: None,
                 order_id: None,
+                client_id: None,
+                share: None,
             },
             AccountLevel {
                 kind: LevelKind::Limit,
@@ -779,6 +868,8 @@ mod tests {
                 pnl: None,
                 market: None,
                 order_id: None,
+                client_id: None,
+                share: None,
             },
             AccountLevel {
                 kind: LevelKind::Liquidation,
@@ -789,6 +880,8 @@ mod tests {
                 pnl: None,
                 market: None,
                 order_id: None,
+                client_id: None,
+                share: None,
             },
         ];
         let plot = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 400.0));
