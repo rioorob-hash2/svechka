@@ -1,0 +1,1 @@
+﻿new: A stop, a take or a resting limit is taken hold of by its plate, not by its line: the line under the pointer is now the chart's to pan, so the chart can be moved under a level without dragging the level along.

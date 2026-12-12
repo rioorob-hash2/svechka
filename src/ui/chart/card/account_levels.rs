@@ -166,8 +166,23 @@ pub(in crate::ui) fn show(
     let mut dragged: Option<LevelMove> = None;
     let mut released = None;
     let mut held: Option<Held> = None;
+    // Where each label sits, measured before anything is drawn: the plate a person sees is the
+    // plate they can take hold of.
+    let resting: Vec<(usize, f32, String, Color32)> = levels
+        .iter()
+        .enumerate()
+        .filter_map(|(index, level)| {
+            let y = scale.y(level.price);
+            (y.is_finite() && plot.y_range().contains(y))
+                .then(|| (index, y, text(level, level.price, format), color(level, palette)))
+        })
+        .collect();
+    let plates: std::collections::HashMap<usize, Rect> = layout_labels(ui.painter(), plot, &resting)
+        .into_iter()
+        .map(|(index, rect, _)| (index, rect))
+        .collect();
     if movable {
-        for level in levels {
+        for (index, level) in levels.iter().enumerate() {
             let Some(target) = Held::of(level) else {
                 continue;
             };
@@ -175,11 +190,15 @@ pub(in crate::ui) fn show(
             if !y.is_finite() || !plot.y_range().contains(y) {
                 continue;
             }
+            // Only a plate takes hold: the line itself is the chart's to pan, so a person can
+            // move the chart under a level without dragging the level along.
+            let Some(plate) = plates.get(&index) else {
+                continue;
+            };
             let grab = level_drag::grab(
                 ui,
                 Id::new(("account-level", chart, &target)),
-                plot,
-                y,
+                *plate,
                 scale,
                 tick,
                 format,
@@ -231,8 +250,8 @@ fn draw(
     held: Option<&Held>,
 ) {
     let clip = painter.with_clip_rect(plot);
-    let mut labels: Vec<(f32, String, Color32)> = Vec::new();
-    for level in levels {
+    let mut labels: Vec<(usize, f32, String, Color32)> = Vec::new();
+    for (index, level) in levels.iter().enumerate() {
         let target = Held::of(level);
         let moving = dragged.and_then(|moved| match (moved, target.as_ref()) {
             (LevelMove::Stop(stop), Some(Held::Stop(grabbed))) if stop.stop == *grabbed => {
@@ -268,21 +287,37 @@ fn draw(
                 LEVEL_DASH.1,
             ));
         }
-        labels.push((y, text(level, price, format), tint));
+        labels.push((index, y, text(level, price, format), tint));
     }
     paint_labels(&clip, plot, labels);
 }
 
 /// The labels, in a column at the left of the plot: pushed apart where levels crowd, and the ones
 /// that would run out of room at the bottom of a crowded plot left off rather than piled up.
-fn paint_labels(painter: &Painter, plot: Rect, mut labels: Vec<(f32, String, Color32)>) {
-    labels.sort_by(|a, b| a.0.total_cmp(&b.0));
+fn paint_labels(painter: &Painter, plot: Rect, labels: Vec<(usize, f32, String, Color32)>) {
+    for (index, rect, morsel) in layout_labels(painter, plot, &labels) {
+        let _ = index;
+        painter.rect_filled(rect, LABEL_RADIUS, morsel.1);
+        painter.galley(rect.min + LABEL_PAD, morsel.0, Color32::WHITE);
+    }
+}
+
+/// Where each label lands: in a column at the left of the plot, pushed apart where levels crowd,
+/// and the ones that would run out of room at the bottom of a crowded plot left off rather than
+/// piled up. The caller paints the plates and takes hold of them by these same rects.
+fn layout_labels(
+    painter: &Painter,
+    plot: Rect,
+    labels: &[(usize, f32, String, Color32)],
+) -> Vec<(usize, Rect, (std::sync::Arc<eframe::egui::Galley>, Color32))> {
+    let mut order: Vec<(usize, f32, String, Color32)> = labels.to_vec();
+    order.sort_by(|a, b| a.1.total_cmp(&b.1));
     let mut top = plot.top();
-    for (y, text, tint) in labels {
-        let galley = painter.layout_no_wrap(text, FontId::proportional(LABEL_SIZE), Color32::WHITE);
+    let mut placed = Vec::new();
+    for (index, y, said, tint) in order {
+        let galley = painter.layout_no_wrap(said, FontId::proportional(LABEL_SIZE), Color32::WHITE);
         let plate = galley.size() + LABEL_PAD * 2.0;
-        let half = plate.y / 2.0;
-        let plate_top = (y - half).max(top);
+        let plate_top = (y - plate.y / 2.0).max(top);
         if plate_top + plate.y > plot.bottom() {
             continue;
         }
@@ -291,9 +326,9 @@ fn paint_labels(painter: &Painter, plot: Rect, mut labels: Vec<(f32, String, Col
             pos2(plot.left() + LABEL_MARGIN, plate_top),
             vec2(plate.x, plate.y),
         );
-        painter.rect_filled(rect, LABEL_RADIUS, tint);
-        painter.galley(rect.min + LABEL_PAD, galley, Color32::WHITE);
+        placed.push((index, rect, (galley, tint)));
     }
+    placed
 }
 
 #[cfg(test)]
@@ -382,6 +417,11 @@ mod tests {
     }
 
     /// The chart the drag test works on: 54,000 at the bottom of the plot, 63,000 at the top.
+    /// A press on the plate of a level at `y`: the column at the left of the plot, a few pixels in.
+    fn plate_at(plot: Rect, inset: f32, y: f32) -> egui::Pos2 {
+        pos2(plot.left() + inset, y)
+    }
+
     fn chart() -> (Rect, PriceScale, Vec<AccountLevel>) {
         let plot = Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 400.0));
         let scale = PriceScale::linear(54_000.0, 63_000.0, plot.top(), plot.bottom());
@@ -394,11 +434,39 @@ mod tests {
         (plot, scale, levels)
     }
 
+    /// The line under the pointer belongs to the chart: only a plate takes hold, so a person can
+    /// pan the chart under a level without dragging the level along.
+    #[test]
+    fn a_press_on_the_line_away_from_its_plate_moves_nothing() {
+        let (plot, scale, levels) = chart();
+        let mut screen = crate::ui::render_tests::Screen::new(vec2(700.0, 500.0));
+        let on_the_line = pos2(300.0, scale.y(58_600.0));
+        let pulled = pos2(on_the_line.x, on_the_line.y + 40.0);
+        assert_eq!(
+            frame(&mut screen, vec![egui::Event::PointerMoved(on_the_line)], plot, &scale, &levels, true),
+            None
+        );
+        assert_eq!(
+            frame(&mut screen, vec![pointer(on_the_line, true)], plot, &scale, &levels, true),
+            None
+        );
+        assert_eq!(
+            frame(&mut screen, vec![egui::Event::PointerMoved(pulled)], plot, &scale, &levels, true),
+            None,
+            "the chart pans, the level stays"
+        );
+        assert_eq!(
+            frame(&mut screen, vec![pointer(pulled, false)], plot, &scale, &levels, true),
+            None,
+            "a press on the line is not a level drop"
+        );
+    }
+
     #[test]
     fn a_stop_follows_the_pointer_and_is_reported_when_it_is_let_go() {
         let (plot, scale, levels) = chart();
         let mut screen = crate::ui::render_tests::Screen::new(vec2(700.0, 500.0));
-        let at = pos2(300.0, scale.y(58_600.0));
+        let at = plate_at(plot, 20.0, scale.y(58_600.0));
         let dropped = at.y + 40.0;
 
         frame(
@@ -473,7 +541,7 @@ mod tests {
             ..level(LevelKind::Limit, 60_500.0)
         }];
         let mut screen = crate::ui::render_tests::Screen::new(vec2(700.0, 500.0));
-        let at = pos2(300.0, scale.y(60_500.0));
+        let at = plate_at(plot, 20.0, scale.y(60_500.0));
         frame(
             &mut screen,
             vec![egui::Event::PointerMoved(at)],
@@ -527,7 +595,7 @@ mod tests {
         let (plot, scale, levels) = chart();
         for price in [60_000.0, 55_000.0] {
             let mut screen = crate::ui::render_tests::Screen::new(vec2(700.0, 500.0));
-            let at = pos2(300.0, scale.y(price));
+            let at = plate_at(plot, 20.0, scale.y(price));
             frame(
                 &mut screen,
                 vec![egui::Event::PointerMoved(at)],
@@ -576,7 +644,7 @@ mod tests {
     fn a_key_that_may_not_trade_draws_the_lines_and_moves_none() {
         let (plot, scale, levels) = chart();
         let mut screen = crate::ui::render_tests::Screen::new(vec2(700.0, 500.0));
-        let at = pos2(300.0, scale.y(58_600.0));
+        let at = plate_at(plot, 20.0, scale.y(58_600.0));
         frame(
             &mut screen,
             vec![egui::Event::PointerMoved(at)],

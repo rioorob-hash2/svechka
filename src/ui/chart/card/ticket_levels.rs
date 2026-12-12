@@ -60,11 +60,23 @@ pub(in crate::ui) fn show(
         if !y.is_finite() || !plot.y_range().contains(y) {
             continue;
         }
+        // The plate is both what is drawn and what is taken hold of: its size is measured here,
+        // once, so the words a person sees are the words they can grab.
+        let label = text(level, price, format);
+        let galley = ui.painter().layout_no_wrap(
+            label.clone(),
+            egui::FontId::proportional(LABEL_SIZE),
+            color(level),
+        );
+        let size = galley.size() + LABEL_PAD * 2.0;
+        let plate = Rect::from_min_size(
+            pos2(plot.right() - size.x - LABEL_MARGIN, y - size.y / 2.0),
+            size,
+        );
         let grab = level_drag::grab(
             ui,
             Id::new(("ticket-level", chart, level.short())),
-            plot,
-            y,
+            plate,
             scale,
             tick,
             format,
@@ -86,17 +98,7 @@ pub(in crate::ui) fn show(
             ),
         );
         // The plate sits at the right edge, where the account's own levels keep the left free.
-        let label = text(level, price, format);
-        let galley = ui.painter().layout_no_wrap(
-            label.clone(),
-            egui::FontId::proportional(LABEL_SIZE),
-            tint,
-        );
-        let plate = galley.size() + LABEL_PAD * 2.0;
-        let rect = Rect::from_min_size(
-            pos2(plot.right() - plate.x - LABEL_MARGIN, y - plate.y / 2.0),
-            vec2(plate.x, plate.y),
-        );
+        let rect = plate;
         if plot.contains_rect(rect) {
             painter.rect_filled(
                 rect,

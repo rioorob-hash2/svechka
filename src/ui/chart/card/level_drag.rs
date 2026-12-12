@@ -30,18 +30,20 @@ impl Grab {
     }
 }
 
-/// The line at `y`, and where the pointer has taken it. The band spans the plot, so a line is
-/// grabbed anywhere along it, and the band is the chart's to pan only where no line is.
+/// The line at `y`, and where the pointer has taken it. Only the plate takes hold вЂ” the line itself is
+/// the chart's to pan wherever the pointer is not on a plate, so a person can move the chart under a
+/// level instead of fighting it.
 pub(super) fn grab(
     ui: &mut Ui,
     id: Id,
-    plot: Rect,
-    y: f32,
+    plate: Rect,
     scale: &PriceScale,
     tick: f64,
     format: PriceFormat,
 ) -> Grab {
-    let band = Rect::from_min_max(pos2(plot.left(), y - GRAB), pos2(plot.right(), y + GRAB));
+    // The plate is what a finger aims at; it is given a few pixels of slack on every side, so a
+    // press just outside the words still takes hold of them.
+    let band = plate.expand(GRAB * 0.5);
     let response = ui.interact(band, id, Sense::click_and_drag());
     if response.hovered() || response.dragged() {
         ui.ctx().set_cursor_icon(CursorIcon::ResizeVertical);
