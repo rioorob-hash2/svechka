@@ -37,6 +37,9 @@ const LEVERAGE_FIELD_WIDTH: f32 = 56.0;
 
 /// The width of a take's percent field, beside its price.
 const TAKE_SHARE_WIDTH: f32 = 48.0;
+/// What a rung comes to in size, and what its price earns: two read-outs a rung carries.
+const TAKE_QTY_WIDTH: f32 = 64.0;
+const TAKE_PERCENT_WIDTH: f32 = 56.0;
 
 /// What the panel knows about the world it is drawn in.
 pub struct TileInput<'a> {
@@ -1149,6 +1152,38 @@ fn position_block(
                 .to_owned(),
         );
     }
+    // The columns a rung is read in, said once above them: a price, its share of the position, the
+    // size that share comes to and what the price earns there.
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        let caption = |ui: &mut egui::Ui, text: &str, width: f32| {
+            ui.allocate_ui_with_layout(
+                egui::vec2(width, ui.available_height()),
+                egui::Layout::right_to_left(egui::Align::Center),
+                |ui| {
+                    ui.label(kit::text(
+                        text,
+                        kit::size::CAPTION,
+                        kit::REGULAR,
+                        theme::text_tertiary(),
+                    ));
+                },
+            );
+        };
+        let button = kit::sheet_button_width(ui, tr!("Place"), false);
+        let name = 52.0;
+        caption(ui, tr!("Price"), (ui.available_width()
+            - button
+            - name
+            - TAKE_SHARE_WIDTH
+            - TAKE_QTY_WIDTH
+            - TAKE_PERCENT_WIDTH
+            - 5.0 * ui.spacing().item_spacing.x)
+            .max(MIN_FIELD_WIDTH));
+        caption(ui, tr!("Share %"), TAKE_SHARE_WIDTH);
+        caption(ui, tr!("Size"), TAKE_QTY_WIDTH);
+        caption(ui, tr!("Profit %"), TAKE_PERCENT_WIDTH);
+    });
     for index in 0..TAKE_ROWS {
         let row = &mut state.takes[index];
         let step = row.step();
@@ -1162,12 +1197,12 @@ fn position_block(
                 theme::text_secondary(),
             ));
             let button = kit::sheet_button_width(ui, tr!("Place"), false);
-            let share = worth.map(|_| 64.0).unwrap_or(0.0);
             let price = (ui.available_width()
                 - button
                 - TAKE_SHARE_WIDTH
-                - share
-                - 4.0 * ui.spacing().item_spacing.x)
+                - TAKE_QTY_WIDTH
+                - TAKE_PERCENT_WIDTH
+                - 5.0 * ui.spacing().item_spacing.x)
                 .max(MIN_FIELD_WIDTH);
             kit::inline_field(
                 ui,
@@ -1183,18 +1218,42 @@ fn position_block(
                 &mut row.percent,
                 TAKE_SHARE_WIDTH,
             );
-            // A rung that can be read says what it earns; a rung still being typed says nothing.
-            if let Some(rung) = worth {
-                ui.label(kit::text(
-                    tr!("{percent}%", percent = format!("{:.1}", rung.percent)),
-                    kit::size::CAPTION + 0.5,
-                    kit::REGULAR,
-                    if rung.profit < 0.0 {
-                        theme::DOWN
-                    } else {
-                        theme::UP
-                    },
-                ));
+            // The rung as the exchange would place it: the size the share comes to, and what the
+            // price earns there — two numbers a person checks before pressing anything.
+            match worth {
+                Some(rung) => {
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(TAKE_QTY_WIDTH, ui.available_height()),
+                        egui::Layout::right_to_left(egui::Align::Center),
+                        |ui| {
+                            ui.label(kit::text(
+                                &crate::format::headline(rung.qty, false),
+                                kit::size::CAPTION + 0.5,
+                                kit::REGULAR,
+                                theme::text_secondary(),
+                            ));
+                        },
+                    );
+                    ui.allocate_ui_with_layout(
+                        egui::vec2(TAKE_PERCENT_WIDTH, ui.available_height()),
+                        egui::Layout::right_to_left(egui::Align::Center),
+                        |ui| {
+                            ui.label(kit::text(
+                                tr!("{percent}%", percent = format!("{:.1}", rung.percent)),
+                                kit::size::CAPTION + 0.5,
+                                kit::REGULAR,
+                                if rung.profit < 0.0 {
+                                    theme::DOWN
+                                } else {
+                                    theme::UP
+                                },
+                            ));
+                        },
+                    );
+                }
+                None => {
+                    ui.add_space(TAKE_QTY_WIDTH + TAKE_PERCENT_WIDTH + 2.0 * ui.spacing().item_spacing.x);
+                }
             }
             let ready = plan.ready(index, |qty| input.rules.is_tradable_qty(qty));
             if kit::sheet_button(ui, tr!("Place"), false, enabled && ready).clicked() {
@@ -1202,6 +1261,33 @@ fn position_block(
             }
             let _ = label;
         });
+    }
+    // Where the ladder meets, as one price: the rungs weighted by what each takes off. It is the
+    // number a person compares with the market, not the rungs one by one.
+    if !plan.rungs.is_empty() {
+        let taken: f64 = plan.rungs.iter().map(|rung| rung.qty).sum();
+        if taken > 0.0 {
+            let average = plan
+                .rungs
+                .iter()
+                .map(|rung| rung.step.price * rung.qty)
+                .sum::<f64>()
+                / taken;
+            ui.horizontal(|ui| {
+                ui.label(kit::text(
+                    tr!("Average take"),
+                    kit::size::CAPTION + 0.5,
+                    kit::REGULAR,
+                    theme::text_secondary(),
+                ));
+                ui.label(kit::text(
+                    &crate::format::price(average),
+                    kit::size::CALLOUT,
+                    kit::SEMIBOLD,
+                    theme::text_primary(),
+                ));
+            });
+        }
     }
     // What already stands on the exchange, so a rung is not placed twice: the account's own
     // reduce-only limits on this market, as prices.

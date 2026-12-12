@@ -24338,3 +24338,15 @@ msgstr "Сумма риска, $"
 #: src/ui/trading/mod.rs
 msgid "Set size"
 msgstr "Подставить объём"
+
+#: src/ui/trading/mod.rs
+msgid "Share %"
+msgstr "Доля %"
+
+#: src/ui/trading/mod.rs
+msgid "Profit %"
+msgstr "Прибыль %"
+
+#: src/ui/trading/mod.rs
+msgid "Average take"
+msgstr "Средний тейк"

@@ -22356,3 +22356,15 @@ msgstr "风险金额，$"
 #: src/ui/trading/mod.rs
 msgid "Set size"
 msgstr "填入数量"
+
+#: src/ui/trading/mod.rs
+msgid "Share %"
+msgstr "占比 %"
+
+#: src/ui/trading/mod.rs
+msgid "Profit %"
+msgstr "利润 %"
+
+#: src/ui/trading/mod.rs
+msgid "Average take"
+msgstr "平均止盈"

@@ -157,6 +157,9 @@ pub fn describe(action: &Action, position: &Position) -> String {
 pub fn summary(rule: &Rule) -> String {
     let breakeven = match rule.breakeven {
         Some(crate::types::Breakeven::FirstTake) => "стоп в безубыток после TP1".to_owned(),
+        Some(crate::types::Breakeven::AtTake(rung)) => {
+            format!("стоп в безубыток после TP{rung}")
+        }
         Some(crate::types::Breakeven::AtPercent(percent)) => {
             format!("стоп в безубыток с +{percent} %")
         }

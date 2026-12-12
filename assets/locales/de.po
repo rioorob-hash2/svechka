@@ -22639,3 +22639,15 @@ msgstr "Risikobetrag, $"
 #: src/ui/trading/mod.rs
 msgid "Set size"
 msgstr "Größe setzen"
+
+#: src/ui/trading/mod.rs
+msgid "Share %"
+msgstr "Anteil %"
+
+#: src/ui/trading/mod.rs
+msgid "Profit %"
+msgstr "Gewinn %"
+
+#: src/ui/trading/mod.rs
+msgid "Average take"
+msgstr "Durchschnittlicher Take"

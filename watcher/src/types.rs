@@ -35,6 +35,9 @@ impl Side {
 pub enum Breakeven {
     /// As soon as the first take fills: the position is already paid for, and the rest rides free.
     FirstTake,
+    /// As soon as the `n`-th take fills: the person names the rung, because the first one may be a
+    /// small slice and only the second or third pays enough to make the stop worth moving.
+    AtTake(u8),
     /// As soon as the position is `percent` in profit.
     AtPercent(f64),
 }

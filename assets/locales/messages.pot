@@ -2120,6 +2120,10 @@ msgstr ""
 msgid "Average high-low"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Average take"
+msgstr ""
+
 #: src/ui/portfolio/cloud_import.rs
 msgid "Average {percent} from the file’s prices"
 msgstr ""
@@ -12837,6 +12841,7 @@ msgstr ""
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/risk/mod.rs
 #: src/ui/trade/tables.rs
+#: src/ui/trading/mod.rs
 msgid "Price"
 msgstr ""
 
@@ -13037,6 +13042,10 @@ msgstr ""
 
 #: src/pine_studio/profiler/ui.rs
 msgid "Profiling… {done} of {total} bars"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Profit %"
 msgstr ""
 
 #: src/pine_studio/drawer/figures.rs
@@ -15360,6 +15369,10 @@ msgstr ""
 msgid "Shapes"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Share %"
+msgstr ""
+
 #: src/ui/settings/window.rs
 msgid "Share a picture of a chart, and choose what it shows."
 msgstr ""
@@ -15762,6 +15775,7 @@ msgstr ""
 #: src/ui/market_flow/book/tape.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/paper/tables.rs
+#: src/ui/trading/mod.rs
 msgid "Size"
 msgstr ""
 

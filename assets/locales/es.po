@@ -22573,3 +22573,15 @@ msgstr "Importe de riesgo, $"
 #: src/ui/trading/mod.rs
 msgid "Set size"
 msgstr "Fijar tamaño"
+
+#: src/ui/trading/mod.rs
+msgid "Share %"
+msgstr "Cuota %"
+
+#: src/ui/trading/mod.rs
+msgid "Profit %"
+msgstr "Beneficio %"
+
+#: src/ui/trading/mod.rs
+msgid "Average take"
+msgstr "Take medio"

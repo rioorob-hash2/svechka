@@ -162,6 +162,18 @@ pub fn decide(
     let taken = (tracked.size_at_ladder - position.size).max(0.0);
     let first_rung = tracked.rungs.first().copied().unwrap_or(0.0);
     let first_take_filled = first_rung > 0.0 && taken + 1e-9 >= first_rung;
+    // How many rungs are behind the position: a person may name the second or the third as the one
+    // that pays for the trade.
+    let takes_filled = tracked
+        .rungs
+        .iter()
+        .map(|qty| qty.max(0.0))
+        .scan(0.0, |sum, qty| {
+            *sum += qty;
+            Some(*sum)
+        })
+        .filter(|sum| taken + 1e-9 >= *sum)
+        .count();
 
     // The ladder an add left: the takes that stand were built for the size the position had before
     // it, so they cover part of the position and the rest rides with no target at all. It is
@@ -201,6 +213,7 @@ pub fn decide(
     {
         let reached = match trigger {
             Breakeven::FirstTake => first_take_filled,
+            Breakeven::AtTake(rung) => takes_filled >= usize::from(rung),
             Breakeven::AtPercent(percent) => position.profit_percent() >= percent,
         };
         if reached {
