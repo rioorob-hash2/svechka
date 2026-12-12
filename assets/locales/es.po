@@ -22492,3 +22492,7 @@ msgstr "Abrir el corto con la plantilla"
 #: src/workspace/trading.rs
 msgid "Send the template"
 msgstr "Enviar la plantilla"
+
+#: src/ui/trading/mod.rs
+msgid "The whole size the free margin allows at this leverage"
+msgstr "Todo el tamaño que permite el margen libre con este apalancamiento"

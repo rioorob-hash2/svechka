@@ -22275,3 +22275,7 @@ msgstr "按模板开空"
 #: src/workspace/trading.rs
 msgid "Send the template"
 msgstr "发送模板"
+
+#: src/ui/trading/mod.rs
+msgid "The whole size the free margin allows at this leverage"
+msgstr "该杠杆下可用保证金能承受的全部数量"

@@ -24257,3 +24257,7 @@ msgstr "Открыть шорт по шаблону"
 #: src/workspace/trading.rs
 msgid "Send the template"
 msgstr "Отправить шаблон"
+
+#: src/ui/trading/mod.rs
+msgid "The whole size the free margin allows at this leverage"
+msgstr "Весь объём, который позволяет свободная маржа при этом плече"

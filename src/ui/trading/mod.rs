@@ -587,8 +587,27 @@ fn quantity_row(
         label.on_hover_text(format!("{money}\n{capacity}\n{}", tr!("In the base coin")));
         let field = (ui.available_width() * 0.38).clamp(76.0, 120.0);
         kit::inline_field(ui, "tile-qty", "0.001", &mut state.form.qty, field);
+        // The whole size the account can carry, one press away: the slider reaches it too, but a
+        // person who wants all of it should not have to drag a track to the end.
+        if kit::push_button(
+            ui,
+            None,
+            tr!("Max"),
+            budget.capacity() > 0.0 && price > 0.0,
+        )
+        .on_hover_text(tr!(
+            "The whole size the free margin allows at this leverage"
+        ))
+        .clicked()
+        {
+            state.form.percent = 100.0;
+            state
+                .form
+                .set_size_from_percent(&input.rules, budget, price);
+            picked = true;
+        }
         let room = ui.available_width() - ui.spacing().item_spacing.x;
-        picked = percent_slider(ui, state, input, price, budget, room);
+        picked = percent_slider(ui, state, input, price, budget, room) || picked;
     });
     picked
 }

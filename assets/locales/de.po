@@ -22558,3 +22558,7 @@ msgstr "Short per Vorlage eröffnen"
 #: src/workspace/trading.rs
 msgid "Send the template"
 msgstr "Vorlage senden"
+
+#: src/ui/trading/mod.rs
+msgid "The whole size the free margin allows at this leverage"
+msgstr "Die ganze Größe, die die freie Margin bei diesem Hebel zulässt"

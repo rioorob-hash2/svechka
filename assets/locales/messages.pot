@@ -9748,6 +9748,7 @@ msgid "Match…"
 msgstr ""
 
 #: src/model/chart/replay.rs
+#: src/ui/trading/mod.rs
 msgid "Max"
 msgstr ""
 
@@ -18356,6 +18357,10 @@ msgstr ""
 
 #: src/model/chart/snapshot/studio.rs
 msgid "The whole chart that has the focus"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "The whole size the free margin allows at this leverage"
 msgstr ""
 
 #: src/ui/tradingview/words.rs
