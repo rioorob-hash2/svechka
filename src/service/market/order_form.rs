@@ -359,8 +359,9 @@ fn read(text: &str) -> Entry {
 /// because that is the key a Russian keyboard has. A space *inside* the number is a typo rather than
 /// a thousands separator: guessing which spaces were meant as grouping would accept `1 2` as 12.
 fn number(text: &str) -> Option<f64> {
-    let value: f64 = text.trim().replace(',', ".").parse().ok()?;
-    (value.is_finite() && value >= 0.0).then_some(value)
+    // The one reader every field that takes a number uses: a comma is a decimal point for a size
+    // (`0,003`) and grouping for a price (`46,000`), told apart by what each can only mean.
+    crate::service::market::numbers::read(text)
 }
 
 /// A protection price off its field, on the tick, or the refusal of a field that is not a number.

@@ -455,7 +455,8 @@ impl ChartWorkspace {
         // and every level of the plan would be a percentage of an average nobody planned.
         if self.trade_tile.position_row(Some(&symbol)).is_some() {
             self.trade_tile.message = Some((
-                tr!("A template opens a new trade: this market already holds a position.").to_owned(),
+                tr!("A template opens a new trade: this market already holds a position.")
+                    .to_owned(),
                 true,
             ));
             return;
@@ -1409,12 +1410,9 @@ fn typed_leverage(typed: &str) -> Option<f64> {
 /// free balance on a unified account that does not report one.
 /// A typed price, zero when the field is empty: Bybit reads zero as "no level here".
 fn typed_money(typed: &str) -> f64 {
-    typed
-        .trim()
-        .parse::<f64>()
-        .ok()
-        .filter(|value| value.is_finite() && *value >= 0.0)
-        .unwrap_or(0.0)
+    // The one reader every field that takes a number uses: `0,003` is three thousandths, and
+    // `46,000` is forty-six thousand.
+    crate::service::market::numbers::read(typed).unwrap_or(0.0)
 }
 
 /// A typed protection price, or `None` for an empty field: a level is a number or nothing.

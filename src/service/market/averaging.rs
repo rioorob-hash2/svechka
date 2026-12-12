@@ -28,17 +28,14 @@ pub struct AddOrder {
 }
 
 impl AddOrder {
+    /// The price and the size as the fields hold them. A comma is the decimal point a Russian
+    /// keyboard has — `0,003` is three thousandths, never three — which is the whole reason
+    /// [`crate::service::market::numbers`] exists: a size read as a thousand times itself sends an
+    /// order the account cannot pay for, and the exchange answers "ab not enough".
     fn numbers(&self) -> (f64, f64) {
-        let read = |text: &str| {
-            text.trim()
-                .replace([' ', ',', '\u{a0}'], "")
-                .parse::<f64>()
-                .ok()
-                .filter(|value| value.is_finite())
-        };
         (
-            read(&self.price).unwrap_or(0.0),
-            read(&self.qty).unwrap_or(0.0),
+            crate::service::market::numbers::read(&self.price).unwrap_or(0.0),
+            crate::service::market::numbers::read(&self.qty).unwrap_or(0.0),
         )
     }
 }

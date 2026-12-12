@@ -29,6 +29,7 @@ pub mod okx_account;
 pub mod order_form;
 pub mod deal_plan;
 pub mod averaging;
+pub mod numbers;
 pub mod watcher;
 pub mod take_ladder;
 pub(in crate::service) mod paging;

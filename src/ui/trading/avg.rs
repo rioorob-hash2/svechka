@@ -64,11 +64,9 @@ impl Row {
 /// pasted as it was read. `None` for text that is not a number: a row still being typed has no
 /// price yet.
 fn read(text: &str) -> Option<f64> {
-    text.trim()
-        .replace([' ', ',', '\u{a0}'], "")
-        .parse::<f64>()
-        .ok()
-        .filter(|value| value.is_finite())
+    // One reader for every field: a comma is the decimal point a Russian keyboard has, and a
+    // size typed as `0,003` is three thousandths — not three.
+    crate::service::market::numbers::read(text)
 }
 
 /// The block as the panel keeps it between frames: the adds as typed, how many the plan has spent,
