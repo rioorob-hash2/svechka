@@ -661,7 +661,7 @@ pub fn block(
             for index in &starts {
                 let selected = state.trail_rung == *index;
                 let label = tr!("from TP{number}", number = index + 1);
-                if kit::sheet_button(ui, &label, selected, true)
+                if kit::choice_button(ui, &label, selected, true)
                     .on_hover_text(tr!(
                         "Start the trailing stop once this take's price is reached"
                     ))

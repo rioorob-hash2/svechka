@@ -469,21 +469,36 @@ mod tests {
     }
 
     #[test]
-    fn a_space_inside_a_number_is_a_typo_and_not_a_thousands_separator() {
-        for typed in ["1 000", "soon", "-1"] {
+    fn a_space_groups_thousands_in_threes_and_is_a_typo_otherwise() {
+        // The panel writes a price as `60 623.8`, so the same text typed back is a number.
+        for typed in ["0,006", "0.25"] {
+            let form = OrderForm {
+                qty: typed.to_owned(),
+                ..ticket()
+            };
+            assert!(request(&form).is_ok(), "{typed:?}");
+        }
+        // A group that is not three digits long is a typo, not a number.
+        for typed in ["1 2", "soon", "-1"] {
             let form = OrderForm {
                 qty: typed.to_owned(),
                 ..ticket()
             };
             assert_eq!(request(&form), Err(Refusal::Quantity), "{typed:?}");
         }
-        for typed in ["60 623.8", "soon", "-1"] {
+        for typed in ["60 62.8", "soon", "-1"] {
             let form = OrderForm {
                 price: typed.to_owned(),
                 ..ticket()
             };
             assert_eq!(request(&form), Err(Refusal::Price), "{typed:?}");
         }
+        // A price the panel writes itself reads back as the same price.
+        let form = OrderForm {
+            price: "60 623.8".to_owned(),
+            ..ticket()
+        };
+        assert!(request(&form).is_ok(), "the panel's own spelling");
     }
 
     #[test]

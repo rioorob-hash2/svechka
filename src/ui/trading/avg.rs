@@ -370,7 +370,7 @@ pub fn block(ui: &mut egui::Ui, state: &mut AvgState, input: &Input) -> Option<A
         ui.spacing_mut().item_spacing.x = GAP;
         for choice in [CancelAt::Tp1, CancelAt::Tp2, CancelAt::Never] {
             let selected = state.cancel_at == choice;
-            if kit::sheet_button(ui, cancel_label(choice), selected, true).clicked() {
+            if kit::choice_button(ui, cancel_label(choice), selected, true).clicked() {
                 state.cancel_at = choice;
                 action = Some(Action::CancelAt(choice));
             }

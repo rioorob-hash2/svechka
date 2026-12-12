@@ -9,17 +9,40 @@
 
 /// The number in `text`, or `None` when the text is not one.
 ///
-/// Spaces and the non-breaking space group digits and are dropped wherever they stand; a dot is the
-/// decimal point; a comma is a decimal point unless it can only be grouping.
+/// Spaces group a price's thousands (`47 555,8`) — the panel writes them that way itself — and a
+/// group that is not three digits long is a typo rather than a number: `1 2` is nobody's twelve.
+/// A dot is the decimal point; a comma is one unless it can only be grouping.
 pub fn read(text: &str) -> Option<f64> {
-    let text = text.trim();
+    let text = text.trim().replace('\u{a0}', " ");
     if text.is_empty() {
         return None;
     }
-    let cleaned: String = text
-        .chars()
-        .filter(|character| !matches!(character, ' ' | '\u{a0}'))
-        .collect();
+    // A leading plus is a sign a person may type; a minus is refused below, since a field that takes
+    // a price or a size has no negative one.
+    let text = text.strip_prefix('+').unwrap_or(&text).trim();
+    // The whole part may group its thousands with spaces; a fraction never does.
+    let split = text
+        .find(|character| character == '.' || character == ',')
+        .unwrap_or(text.len());
+    let (whole, rest) = text.split_at(split);
+    let groups: Vec<&str> = whole.split_whitespace().collect();
+    let digits = |group: &str| {
+        !group.is_empty() && group.chars().all(|character| character.is_ascii_digit())
+    };
+    // A number written without spaces may be as long as it likes; a spaced one groups in threes.
+    let grouped = match groups.as_slice() {
+        [single] => digits(single),
+        [first, rest @ ..] => {
+            digits(first)
+                && first.len() <= 3
+                && rest.iter().all(|group| digits(group) && group.len() == 3)
+        }
+        [] => false,
+    };
+    if !grouped {
+        return None;
+    }
+    let cleaned: String = format!("{}{}", groups.concat(), rest);
     let signed: f64 = if cleaned.contains('.') {
         // A dot is the decimal point, so every comma can only be grouping.
         cleaned.replace(',', "").parse().ok()?

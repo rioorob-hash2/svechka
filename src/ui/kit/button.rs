@@ -214,6 +214,72 @@ pub fn sheet_button(ui: &mut Ui, label: &str, prominent: bool, enabled: bool) ->
     sheet_button_in(ui, None, label, prominent, enabled)
 }
 
+/// One button of a set of choices, where exactly one is in force: "call the adds off at TP1, TP2 or
+/// never".
+///
+/// The chosen one is washed in the state colour and names itself in that colour, the others stay
+/// quiet grey. Which of the three is in force is a fact about the trade, and a person should read it
+/// at a glance rather than compare two shades of the same grey — the reason this control exists
+/// beside [`sheet_button`].
+pub fn choice_button(ui: &mut Ui, label: &str, chosen: bool, enabled: bool) -> egui::Response {
+    let text = galley(
+        ui,
+        label,
+        size::BODY,
+        if chosen { MEDIUM } else { REGULAR },
+        Color32::PLACEHOLDER,
+        f32::INFINITY,
+    );
+    let width = sheet_width(text.size().x);
+    let sense = if enabled {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, response) = ui.allocate_exact_size(vec2(width, 28.0), sense);
+    let response = crate::ui::accessibility::label(response, label);
+    let pressed = response.is_pointer_button_down_on();
+    let hovered = response.hovered() && enabled;
+    let wash = |alpha: f32| theme::UP.gamma_multiply(alpha);
+    let (fill, color, edge) = if !enabled {
+        (primary(0.06), theme::text_tertiary(), None)
+    } else if chosen {
+        // A wash of the state colour, not a lamp: the app is flat, and the colour says "this one".
+        let alpha = if pressed {
+            0.34
+        } else if hovered {
+            0.3
+        } else {
+            0.26
+        };
+        (wash(alpha), theme::UP, Some(wash(0.55)))
+    } else {
+        (
+            primary(if pressed {
+                0.18
+            } else if hovered {
+                0.14
+            } else {
+                0.1
+            }),
+            theme::text_secondary(),
+            None,
+        )
+    };
+    ui.painter().rect_filled(rect, 7.0, fill);
+    if let Some(edge) = edge {
+        ui.painter()
+            .rect_stroke(rect, 7.0, Stroke::new(1.0, edge), StrokeKind::Inside);
+    }
+    ui.painter()
+        .galley(rect.center() - text.size() / 2.0, text, color);
+    if enabled {
+        response.on_hover_cursor(egui::CursorIcon::PointingHand)
+    } else {
+        response
+    }
+}
+
 /// `sheet_button` under an id the sheet can put the keyboard focus on (`kit::focus::start_on`).
 /// `ring` draws the focus ring while the button has it, like a dialog's buttons.
 pub fn sheet_button_focusable(
