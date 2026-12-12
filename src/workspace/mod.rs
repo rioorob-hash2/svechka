@@ -245,6 +245,8 @@ pub struct ChartWorkspace {
     market_flow: market_flow::MarketFlowPane,
     /// The order ticket at the right, opened from the toolbar.
     trade_tile: trading::TradePane,
+    /// The account panel under the chart: positions, working orders and balances across markets.
+    account: crate::ui::account_panel::State,
     /// The order sheet and the orders panel, and the venue they trade on.
     trade: TradeSide,
     /// The chart menu's state: the open menu, its messages, and the panels it toggles.
@@ -385,6 +387,7 @@ impl ChartWorkspace {
             watchlist_pane: WatchlistPane::default(),
             market_flow: market_flow::MarketFlowPane::default(),
             trade_tile: trading::TradePane::default(),
+            account: crate::ui::account_panel::State::default(),
             trade: TradeSide::default(),
             context: ContextState::default(),
             snapshot: SnapshotState::default(),
@@ -761,6 +764,15 @@ impl ChartWorkspace {
                 .min_size(150.0)
                 .frame(egui::Frame::new().fill(ui::kit::window()))
                 .show(ui, |ui| self.show_table_panel(ui));
+        }
+
+        if self.account.open {
+            egui::Panel::bottom(egui::Id::new(("account_panel", self.id)))
+                .resizable(true)
+                .default_size(220.0)
+                .min_size(96.0)
+                .frame(egui::Frame::new().fill(ui::kit::window()))
+                .show(ui, |ui| self.show_account_panel(ui, &ctx));
         }
 
         egui::CentralPanel::default()

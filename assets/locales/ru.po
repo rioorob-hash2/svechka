@@ -24279,3 +24279,39 @@ msgstr "Снято докупок: {count}."
 #: src/ui/theme/mod.rs
 msgid "Navy"
 msgstr "Морская"
+
+#: src/ui/account_panel.rs
+msgid "A position appears here once a trade fills."
+msgstr "Позиция появится здесь, когда сделка нальётся."
+
+#: src/ui/account_panel.rs
+msgid "An order appears here until it fills or is called off."
+msgstr "Ордер виден здесь, пока не нальётся или не будет снят."
+
+#: src/ui/account_panel.rs
+msgid "Call this order off"
+msgstr "Снять этот ордер"
+
+#: src/ui/account_panel.rs
+msgid "Close this position at the market"
+msgstr "Закрыть эту позицию по рынку"
+
+#: src/ui/account_panel.rs
+msgid "Hide the account panel"
+msgstr "Скрыть панель счёта"
+
+#: src/ui/account_panel.rs
+msgid "Show the account panel"
+msgstr "Показать панель счёта"
+
+#: src/ui/account_panel.rs
+msgid "PnL"
+msgstr "PnL"
+
+#: src/ui/account_panel.rs
+msgid "The account has not been read yet"
+msgstr "Счёт ещё не прочитан"
+
+#: src/ui/account_panel.rs
+msgid "The positions, orders and balances appear here once the account answers."
+msgstr "Позиции, ордера и балансы появятся здесь, когда счёт ответит."

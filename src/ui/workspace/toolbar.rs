@@ -36,6 +36,8 @@ pub struct ToolbarInput<'a> {
     pub market_flow_visible: bool,
     /// Whether the order ticket is open on the right.
     pub trade_tile_visible: bool,
+    /// Whether the account panel is open under the chart.
+    pub account_visible: bool,
     /// The market the focused chart shows, as its exchange names it; `None` with no chart.
     pub symbol: Option<&'a str>,
     /// The focused market chart the chart type, Indicators and settings buttons act on; `None`
@@ -106,6 +108,8 @@ pub enum ToolbarAction {
     ToggleMarketFlow,
     /// Open or close the order ticket at the right.
     ToggleTradeTile,
+    /// Open or close the account panel under the chart.
+    ToggleAccountPanel,
     OpenPortfolio,
     /// Open the risk calculator tab.
     OpenRisk,
@@ -404,6 +408,11 @@ fn right_items(input: &ToolbarInput) -> Vec<Item> {
     } else {
         tr!("Show Order Ticket")
     };
+    let account_tip = if input.account_visible {
+        tr!("Hide the account panel")
+    } else {
+        tr!("Show the account panel")
+    };
     vec![
         Item::Button(grid_preset),
         Item::Button(auto_view),
@@ -442,6 +451,12 @@ fn right_items(input: &ToolbarInput) -> Vec<Item> {
                 .icon(Icon::Bolt)
                 .active(input.trade_tile_visible)
                 .on_click(ToolbarAction::ToggleTradeTile),
+        ),
+        Item::Button(
+            Button::new("account-panel", account_tip)
+                .icon(Icon::TableTool)
+                .active(input.account_visible)
+                .on_click(ToolbarAction::ToggleAccountPanel),
         ),
         Item::Button(
             Button::new("market-flow", market_flow_tip)
@@ -747,6 +762,7 @@ mod tests {
             watchlist_visible: true,
             market_flow_visible: false,
             trade_tile_visible: false,
+            account_visible: false,
             symbol: focused.then_some("BTCUSDT"),
             chart: focused.then_some(ToolbarChart {
                 id: 1,

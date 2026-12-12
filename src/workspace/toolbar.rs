@@ -82,6 +82,7 @@ impl ChartWorkspace {
             watchlist_visible: self.watchlist_pane.is_visible(),
             market_flow_visible: self.market_flow.is_visible(),
             trade_tile_visible: self.trade_tile.is_visible(),
+            account_visible: self.account.open,
             symbol: symbol.as_deref(),
             chart: self
                 .focused_market_chart()
@@ -136,6 +137,7 @@ impl ChartWorkspace {
                 }
                 ToolbarAction::ToggleMarketFlow => self.market_flow.toggle(),
                 ToolbarAction::ToggleTradeTile => self.trade_tile.toggle(),
+                ToolbarAction::ToggleAccountPanel => self.account.open = !self.account.open,
                 ToolbarAction::OpenPortfolio => actions.push(WorkspaceAction::OpenPortfolio),
                 ToolbarAction::OpenRisk => actions.push(WorkspaceAction::OpenRisk),
                 ToolbarAction::OpenBybit => actions.push(WorkspaceAction::OpenBybit),

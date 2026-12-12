@@ -22297,3 +22297,39 @@ msgstr "已撤销加仓：{count}。"
 #: src/ui/theme/mod.rs
 msgid "Navy"
 msgstr "海军蓝"
+
+#: src/ui/account_panel.rs
+msgid "A position appears here once a trade fills."
+msgstr "成交后，持仓会显示在这里。"
+
+#: src/ui/account_panel.rs
+msgid "An order appears here until it fills or is called off."
+msgstr "订单会显示在此，直到成交或撤销。"
+
+#: src/ui/account_panel.rs
+msgid "Call this order off"
+msgstr "撤销该订单"
+
+#: src/ui/account_panel.rs
+msgid "Close this position at the market"
+msgstr "按市价平掉该持仓"
+
+#: src/ui/account_panel.rs
+msgid "Hide the account panel"
+msgstr "隐藏账户面板"
+
+#: src/ui/account_panel.rs
+msgid "Show the account panel"
+msgstr "显示账户面板"
+
+#: src/ui/account_panel.rs
+msgid "PnL"
+msgstr "盈亏"
+
+#: src/ui/account_panel.rs
+msgid "The account has not been read yet"
+msgstr "账户尚未读取"
+
+#: src/ui/account_panel.rs
+msgid "The positions, orders and balances appear here once the account answers."
+msgstr "账户响应后，持仓、订单与余额会显示在这里。"

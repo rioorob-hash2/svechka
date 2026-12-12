@@ -22580,3 +22580,39 @@ msgstr "Nachlagen gestrichen: {count}."
 #: src/ui/theme/mod.rs
 msgid "Navy"
 msgstr "Marine"
+
+#: src/ui/account_panel.rs
+msgid "A position appears here once a trade fills."
+msgstr "Eine Position erscheint hier, sobald ein Trade gefüllt ist."
+
+#: src/ui/account_panel.rs
+msgid "An order appears here until it fills or is called off."
+msgstr "Ein Auftrag steht hier, bis er gefüllt oder gestrichen wird."
+
+#: src/ui/account_panel.rs
+msgid "Call this order off"
+msgstr "Diesen Auftrag streichen"
+
+#: src/ui/account_panel.rs
+msgid "Close this position at the market"
+msgstr "Diese Position zum Markt schließen"
+
+#: src/ui/account_panel.rs
+msgid "Hide the account panel"
+msgstr "Kontobereich ausblenden"
+
+#: src/ui/account_panel.rs
+msgid "Show the account panel"
+msgstr "Kontobereich einblenden"
+
+#: src/ui/account_panel.rs
+msgid "PnL"
+msgstr "PnL"
+
+#: src/ui/account_panel.rs
+msgid "The account has not been read yet"
+msgstr "Das Konto wurde noch nicht gelesen"
+
+#: src/ui/account_panel.rs
+msgid "The positions, orders and balances appear here once the account answers."
+msgstr "Positionen, Aufträge und Guthaben erscheinen hier, sobald das Konto antwortet."

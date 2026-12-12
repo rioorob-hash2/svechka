@@ -1,0 +1,1 @@
+﻿new: An account panel under the chart, opened from the toolbar: every position across markets with its close button, every working order with a cross, and the coin balances — the table is as wide as the chart, so five columns read.

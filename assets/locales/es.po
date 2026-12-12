@@ -22514,3 +22514,39 @@ msgstr "Compras retiradas: {count}."
 #: src/ui/theme/mod.rs
 msgid "Navy"
 msgstr "Marina"
+
+#: src/ui/account_panel.rs
+msgid "A position appears here once a trade fills."
+msgstr "Una posición aparece aquí cuando se ejecuta una operación."
+
+#: src/ui/account_panel.rs
+msgid "An order appears here until it fills or is called off."
+msgstr "Un pedido aparece aquí hasta que se ejecute o se cancele."
+
+#: src/ui/account_panel.rs
+msgid "Call this order off"
+msgstr "Cancelar este pedido"
+
+#: src/ui/account_panel.rs
+msgid "Close this position at the market"
+msgstr "Cerrar esta posición a mercado"
+
+#: src/ui/account_panel.rs
+msgid "Hide the account panel"
+msgstr "Ocultar el panel de la cuenta"
+
+#: src/ui/account_panel.rs
+msgid "Show the account panel"
+msgstr "Mostrar el panel de la cuenta"
+
+#: src/ui/account_panel.rs
+msgid "PnL"
+msgstr "PnL"
+
+#: src/ui/account_panel.rs
+msgid "The account has not been read yet"
+msgstr "La cuenta aún no se ha leído"
+
+#: src/ui/account_panel.rs
+msgid "The positions, orders and balances appear here once the account answers."
+msgstr "Las posiciones, pedidos y saldos aparecen aquí cuando la cuenta responda."

@@ -1,4 +1,5 @@
 pub mod accessibility;
+pub mod account_panel;
 pub mod alert;
 pub mod broker;
 pub mod bybit;

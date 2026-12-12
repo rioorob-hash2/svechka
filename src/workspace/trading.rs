@@ -228,6 +228,32 @@ impl ChartWorkspace {
     }
 
     /// The panel at the right while it is shown.
+    /// The account panel under the chart: every market the account is in, its working orders and its
+    /// balances, read from the same snapshot the ticket keeps. What a row asks for is carried out
+    /// here, through the paths the ticket already uses.
+    pub(super) fn show_account_panel(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        let (_, network) = self.tile_venue();
+        let snapshot = self.trade_tile.snapshot.clone();
+        let focused = self.focused_market_chart().map(|chart| chart.symbol.clone());
+        let asked = crate::ui::account_panel::show(
+            ui,
+            &mut self.account,
+            snapshot.as_ref(),
+            focused.as_deref(),
+        );
+        match asked {
+            // A row selected is a market looked at; switching the chart from here would move the
+            // ground under the person's hands, so the pick only marks the row for now.
+            Some(crate::ui::account_panel::Action::Focus(_)) | None => {}
+            Some(crate::ui::account_panel::Action::Close(symbol)) => {
+                self.close_tile_position(ctx, network, Some(&symbol))
+            }
+            Some(crate::ui::account_panel::Action::Cancel { symbol, order_id }) => {
+                self.cancel_tile_adds(ctx, network, Some(&symbol), vec![order_id])
+            }
+        }
+    }
+
     pub(super) fn show_trade_tile(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
         if !self.trade_tile.visible {
             return;

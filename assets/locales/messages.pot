@@ -456,6 +456,10 @@ msgstr ""
 msgid "A portfolio with this name already exists."
 msgstr ""
 
+#: src/ui/account_panel.rs
+msgid "A position appears here once a trade fills."
+msgstr ""
+
 #: src/workspace/drawing/links.rs
 msgid "A preview is already being fetched."
 msgstr ""
@@ -729,6 +733,7 @@ msgid "Account size"
 msgstr ""
 
 #: src/trading/edit/mod.rs
+#: src/ui/account_panel.rs
 msgid "Action"
 msgstr ""
 
@@ -1606,6 +1611,10 @@ msgstr ""
 msgid "An indicator lists the alerts it raises."
 msgstr ""
 
+#: src/ui/account_panel.rs
+msgid "An order appears here until it fills or is called off."
+msgstr ""
+
 #: src/model/editor_theme/roles.rs
 msgid "An outline around matching brackets. Fully transparent draws none."
 msgstr ""
@@ -1960,6 +1969,7 @@ msgstr ""
 msgid "Asking the broker to check this change…"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 #: src/ui/portfolio/charts.rs
 #: src/ui/portfolio/cloud_import.rs
@@ -1975,6 +1985,7 @@ msgstr ""
 msgid "Assets"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 msgid "Assets held in this account appear here."
 msgstr ""
@@ -2068,6 +2079,7 @@ msgid "Autosave, on"
 msgstr ""
 
 #: src/trading/paper/stats.rs
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/chart/settings/scripts/mod.rs
@@ -2224,6 +2236,7 @@ msgstr ""
 msgid "Balance resets to {amount}."
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 msgid "Balances"
 msgstr ""
@@ -2674,6 +2687,7 @@ msgid "Buttons"
 msgstr ""
 
 #: src/service/market/venue_account.rs
+#: src/ui/account_panel.rs
 #: src/ui/bybit/order_card.rs
 #: src/ui/trade/fields.rs
 #: src/ui/trading/mod.rs
@@ -2796,6 +2810,10 @@ msgstr ""
 
 #: src/ui/trading/avg.rs
 msgid "Call this add off"
+msgstr ""
+
+#: src/ui/account_panel.rs
+msgid "Call this order off"
 msgstr ""
 
 #: src/pine_studio/profiler/marks.rs
@@ -3686,6 +3704,7 @@ msgstr ""
 
 #: src/pine_studio/editor/diff_view.rs
 #: src/pine_studio/editor/find.rs
+#: src/ui/account_panel.rs
 #: src/ui/chart/indicator_picker/mod.rs
 #: src/ui/chart/symbol_picker/footer.rs
 #: src/ui/kit/dialog/mod.rs
@@ -3796,6 +3815,10 @@ msgstr ""
 
 #: src/ui/trade/panel_header.rs
 msgid "Close the trading panel"
+msgstr ""
+
+#: src/ui/account_panel.rs
+msgid "Close this position at the market"
 msgstr ""
 
 #: src/ui/settings/pine_studio/theme_editor/mod.rs
@@ -7603,6 +7626,10 @@ msgstr ""
 msgid "Hide settings"
 msgstr ""
 
+#: src/ui/workspace/toolbar.rs
+msgid "Hide the account panel"
+msgstr ""
+
 #: src/pine_studio/ai/panel.rs
 msgid "Hide the assistant"
 msgstr ""
@@ -9636,6 +9663,7 @@ msgstr ""
 msgid "Margins"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
 msgid "Mark"
@@ -9651,6 +9679,7 @@ msgstr ""
 
 #: src/trading/confirm.rs
 #: src/trading/edit/mod.rs
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/bybit/order_card.rs
@@ -10528,6 +10557,7 @@ msgstr ""
 msgid "No answer yet."
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 msgid "No balances"
 msgstr ""
@@ -10760,6 +10790,7 @@ msgstr ""
 msgid "No open position."
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/paper/tables.rs
 msgid "No open positions"
 msgstr ""
@@ -10920,6 +10951,7 @@ msgstr ""
 msgid "No weekday is on, so no day qualifies."
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/paper/tables.rs
 msgid "No working orders"
 msgstr ""
@@ -11443,6 +11475,7 @@ msgid "On chart"
 msgstr ""
 
 #: src/trading/broker/backend.rs
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 msgid "On hold"
 msgstr ""
@@ -11843,6 +11876,7 @@ msgstr ""
 msgid "Order value"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 #: src/ui/paper/tables.rs
 msgid "Orders"
@@ -12508,6 +12542,10 @@ msgstr ""
 msgid "Plot a marker when the signal crosses"
 msgstr ""
 
+#: src/ui/account_panel.rs
+msgid "PnL"
+msgstr ""
+
 #: src/model/chart/kind.rs
 #: src/ui/chart/card/crosshair.rs
 #: src/ui/pine/report.rs
@@ -12636,6 +12674,7 @@ msgstr ""
 msgid "Position size"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
 msgid "Positions"
@@ -12768,6 +12807,7 @@ msgstr ""
 
 #: src/trading/confirm.rs
 #: src/trading/edit/mod.rs
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/bybit/order_card.rs
@@ -13052,6 +13092,7 @@ msgid ""
 "decimals stay too."
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/bybit/order_card.rs
 #: src/ui/portfolio/asset_detail.rs
@@ -15033,6 +15074,7 @@ msgid ""
 msgstr ""
 
 #: src/service/market/venue_account.rs
+#: src/ui/account_panel.rs
 #: src/ui/bybit/order_card.rs
 #: src/ui/trade/fields.rs
 #: src/ui/trading/mod.rs
@@ -15497,6 +15539,10 @@ msgstr ""
 msgid "Show the account on the chart"
 msgstr ""
 
+#: src/ui/workspace/toolbar.rs
+msgid "Show the account panel"
+msgstr ""
+
 #: src/ui/chart/settings/style.rs
 msgid "Show the bars' highs and lows on the bricks."
 msgstr ""
@@ -15595,6 +15641,7 @@ msgid "Shuffle"
 msgstr ""
 
 #: src/trading/confirm.rs
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/market_flow/book/tape.rs
@@ -15682,6 +15729,7 @@ msgstr ""
 
 #: src/trading/confirm.rs
 #: src/trading/edit/mod.rs
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/market_flow/book/tape.rs
@@ -17124,6 +17172,10 @@ msgstr ""
 msgid "The account could not be read"
 msgstr ""
 
+#: src/ui/account_panel.rs
+msgid "The account has not been read yet"
+msgstr ""
+
 #: src/ui/trading/mod.rs
 msgid "The account has not been read yet."
 msgstr ""
@@ -17918,6 +17970,10 @@ msgstr ""
 
 #: src/workspace/trading.rs
 msgid "The position's stops were not changed: {error}"
+msgstr ""
+
+#: src/ui/account_panel.rs
+msgid "The positions, orders and balances appear here once the account answers."
 msgstr ""
 
 #: src/pine_studio/drawer/logs/mod.rs
@@ -19061,6 +19117,7 @@ msgid "Top-left corner"
 msgstr ""
 
 #: src/model/forecast/style.rs
+#: src/ui/account_panel.rs
 #: src/ui/broker/panel.rs
 #: src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/transaction_editor.rs
