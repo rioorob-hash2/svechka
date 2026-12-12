@@ -24373,3 +24373,11 @@ msgstr "Докупка {price} · {qty} {coin}"
 #: src/ui/chart/card/account_levels.rs
 msgid "Stop order {price}"
 msgstr "Стоп-ордер {price}"
+
+#: src/ui/trading/mod.rs
+msgid "Send the rule to the watcher"
+msgstr "Переслать правило наблюдателю"
+
+#: src/workspace/trading.rs
+msgid "No watcher is set, so nothing will move this stop while the window is closed."
+msgstr "Наблюдатель не настроен: пока окно закрыто, стоп никто не будет двигать."

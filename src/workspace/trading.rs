@@ -444,6 +444,9 @@ impl ChartWorkspace {
             Some(TileAction::Check) => {
                 self.check_tile_order(ctx, venue, network, symbol.as_deref(), budget)
             }
+            Some(TileAction::PushRule(plan)) => {
+                self.push_tile_rule(ctx, network, plan, symbol.as_deref())
+            }
             Some(TileAction::Send) => {
                 self.send_tile_order(ctx, venue, network, symbol.as_deref(), budget)
             }
@@ -1159,6 +1162,49 @@ impl ChartWorkspace {
                 }));
             }
         }
+    }
+
+    /// Hands the plan to the watcher again, for a trade that is already open: the trailing and the
+    /// break-even are the two things that change while it runs, and the daemon is what acts on
+    /// them with this window closed.
+    fn push_tile_rule(
+        &mut self,
+        ctx: &egui::Context,
+        _network: Network,
+        plan: crate::service::market::deal_plan::DealPlan,
+        symbol: Option<&str>,
+    ) {
+        let Some(symbol) = symbol.map(str::to_owned) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let Some((url, token)) = crate::service::market::watcher::endpoint(&self.store) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!(
+                    "No watcher is set, so nothing will move this stop while the window is closed."
+                )
+                .to_owned(),
+                true,
+            ));
+            return;
+        };
+        let timeframe = self
+            .focused_market_chart()
+            .map(|chart| seconds_of(chart.timeframe))
+            .unwrap_or(0);
+        let rule = crate::service::market::watcher::rule(
+            &plan,
+            &symbol,
+            timeframe,
+            self.trade_tile.state.avg.cancel_at,
+        );
+        let ctx = ctx.clone();
+        self.trade_tile.watch_push = Some(work_queue::start(Some(&ctx), move || {
+            crate::service::market::watcher::push(&url, &token, &rule)
+        }));
     }
 
     fn send_tile_order(

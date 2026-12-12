@@ -22391,3 +22391,11 @@ msgstr "加仓 {price} · {qty} {coin}"
 #: src/ui/chart/card/account_levels.rs
 msgid "Stop order {price}"
 msgstr "止损单 {price}"
+
+#: src/ui/trading/mod.rs
+msgid "Send the rule to the watcher"
+msgstr "发送规则给观察器"
+
+#: src/workspace/trading.rs
+msgid "No watcher is set, so nothing will move this stop while the window is closed."
+msgstr "未配置观察器：窗口关闭时没有人会移动这个止损。"

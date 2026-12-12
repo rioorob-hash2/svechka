@@ -10961,6 +10961,11 @@ msgstr ""
 msgid "No volume data"
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid ""
+"No watcher is set, so nothing will move this stop while the window is closed."
+msgstr ""
+
 #: src/ui/chart/symbol_picker/results.rs
 msgid "No watchlist markets yet"
 msgstr ""
@@ -15198,6 +15203,10 @@ msgstr ""
 #: src/ui/bybit/order_card.rs
 #: src/ui/trading/mod.rs
 msgid "Send the order"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Send the rule to the watcher"
 msgstr ""
 
 #: src/ui/trading/plan.rs

@@ -22674,3 +22674,11 @@ msgstr "Zukauf {price} · {qty} {coin}"
 #: src/ui/chart/card/account_levels.rs
 msgid "Stop order {price}"
 msgstr "Stop-Order {price}"
+
+#: src/ui/trading/mod.rs
+msgid "Send the rule to the watcher"
+msgstr "Regel an den Watcher senden"
+
+#: src/workspace/trading.rs
+msgid "No watcher is set, so nothing will move this stop while the window is closed."
+msgstr "Kein Watcher eingestellt: solange das Fenster zu ist, bewegt niemand diesen Stop."

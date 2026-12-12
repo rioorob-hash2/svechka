@@ -188,6 +188,9 @@ pub enum TileAction {
     },
     /// Set the market's leverage to the typed number.
     SetLeverage,
+    /// Hand the plan to the watcher again, for a position that is already open: the trailing and
+    /// the break-even are what change while the trade runs.
+    PushRule(crate::service::market::deal_plan::DealPlan),
     /// Open a whole trade by its plan: a market entry, then the plan's own stop and takes.
     OpenDeal(crate::service::market::deal_plan::DealPlan),
     /// Place one add of the averaging plan: a plain limit that makes the position bigger.
@@ -461,6 +464,14 @@ fn body(
         }
         TileTab::Trailing => {
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Trailing, &mut action);
+            // A trade that is already open is led by the watcher, so what a person changes here is
+            // the trailing and the break-even — and this is the press that hands them over.
+            if position_open {
+                ui.add_space(8.0);
+                if kit::accent_button(ui, None, tr!("Send the rule to the watcher"), enabled).clicked() {
+                    action = Some(TileAction::PushRule(state.plan.plan()));
+                }
+            }
         }
         TileTab::Takes => {
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Takes, &mut action);
