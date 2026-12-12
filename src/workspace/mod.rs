@@ -778,8 +778,11 @@ impl ChartWorkspace {
             } else {
                 crate::ui::account_panel::OPEN_SIZE
             };
+            // The panel is not resizable through egui: its own memory of the height did not survive
+            // a frame and every pull sprang back. The strip the panel draws at its top is what moves
+            // it, and the number it writes here is the height the next frame gets.
             let answer = egui::Panel::bottom(egui::Id::new(("account_panel", self.id)))
-                .resizable(true)
+                .resizable(false)
                 .default_size(size)
                 .min_size(96.0)
                 .frame(egui::Frame::new().fill(ui::kit::window()))

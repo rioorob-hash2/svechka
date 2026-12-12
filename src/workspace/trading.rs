@@ -273,6 +273,35 @@ impl ChartWorkspace {
     /// balances, read from the same snapshot the ticket keeps. What a row asks for is carried out
     /// here, through the paths the ticket already uses.
     pub(super) fn show_account_panel(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        // The panel's own grip: a hairline at its top that the pointer pulls. egui's resizable
+        // panels forgot the height between frames on this panel, so the height is the workspace's
+        // own number and this strip is the only thing that changes it.
+        let grip = ui.allocate_response(
+            egui::vec2(ui.available_width(), 6.0),
+            egui::Sense::drag(),
+        );
+        if grip.hovered() || grip.dragged() {
+            ctx.set_cursor_icon(egui::CursorIcon::ResizeVertical);
+        }
+        let line = egui::Rect::from_min_size(
+            egui::pos2(grip.rect.left() + 8.0, grip.rect.center().y),
+            egui::vec2((grip.rect.width() - 16.0).max(0.0), 1.0),
+        );
+        ui.painter().rect_filled(
+            line,
+            0.5,
+            if grip.hovered() || grip.dragged() {
+                crate::ui::theme::text_secondary()
+            } else {
+                crate::ui::theme::border()
+            },
+        );
+        if grip.dragged() {
+            // The panel never covers the whole window: a hundred pixels of the chart stay above it.
+            let room = (ui.max_rect().bottom() - 120.0).max(96.0);
+            let pulled = self.account.size - grip.drag_delta().y;
+            self.account.size = pulled.clamp(96.0, room);
+        }
         let (venue, network) = self.tile_venue();
         let wants_closed = self.account.tab == crate::ui::account_panel::Tab::Closed;
         if wants_closed {
