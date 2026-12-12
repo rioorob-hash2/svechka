@@ -24315,3 +24315,11 @@ msgstr "Счёт ещё не прочитан"
 #: src/ui/account_panel.rs
 msgid "The positions, orders and balances appear here once the account answers."
 msgstr "Позиции, ордера и балансы появятся здесь, когда счёт ответит."
+
+#: src/ui/account_panel.rs
+msgid "Take"
+msgstr "Тейк"
+
+#: src/ui/account_panel.rs
+msgid "Take {price}"
+msgstr "Тейк {price}"

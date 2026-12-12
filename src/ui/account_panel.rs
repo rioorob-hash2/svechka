@@ -124,16 +124,17 @@ fn positions(
         let here = focused.is_some_and(|symbol| symbol == position.symbol);
         (!here, position.symbol.clone())
     });
-    let cols: [Col; 6] = [
-        col(tr!("Market"), 104.0, 1.0, false),
-        col(tr!("Side"), 62.0, 0.0, false),
-        col(tr!("Size"), 72.0, 1.0, true),
-        col(tr!("Mark"), 92.0, 1.0, true),
-        col(tr!("PnL"), 92.0, 1.0, true),
-        col(tr!("Action"), 96.0, 0.0, true),
+    let cols: [Col; 8] = [
+        col(tr!("Market"), 100.0, 1.0, false),
+        col(tr!("Side"), 54.0, 0.0, false),
+        col(tr!("Size"), 62.0, 1.0, true),
+        col(tr!("Stop"), 82.0, 0.0, true),
+        col(tr!("Price"), 150.0, 3.0, true),
+        col(tr!("Take"), 82.0, 0.0, true),
+        col(tr!("PnL"), 78.0, 0.0, true),
+        col(tr!("Action"), 86.0, 0.0, true),
     ];
     let mut action = None;
-    let mut picked: Option<String> = None;
     grid::show(ui, "account-positions", &cols, rows.len(), |ui, row, column| {
         let position = rows[row];
         let here = focused.is_some_and(|symbol| symbol == position.symbol);
@@ -143,9 +144,7 @@ fn positions(
             theme_tokens::text_secondary()
         };
         match column {
-            0 => {
-                grid::text_cell(ui, &position.symbol, primary);
-            }
+            0 => grid::text_cell(ui, &position.symbol, primary),
             1 => grid::tag(
                 ui,
                 &position.side_label(),
@@ -156,8 +155,10 @@ fn positions(
                 },
             ),
             2 => grid::figure(ui, &amount(position.size.abs()), primary),
-            3 => grid::figure(ui, &format::price(position.mark_price), theme_tokens::text_secondary()),
-            4 => grid::figure_bold(
+            3 => grid::figure(ui, &level(position.stop_loss), theme_tokens::text_secondary()),
+            4 => price_scale(ui, position),
+            5 => grid::figure(ui, &level(position.take_profit), theme_tokens::text_secondary()),
+            6 => grid::figure_bold(
                 ui,
                 &amount(position.unrealised_pnl),
                 if position.unrealised_pnl < 0.0 {
@@ -176,13 +177,126 @@ fn positions(
             }
         }
     });
-    if let Some(symbol) = picked {
-        state.selected = Some(symbol.clone());
-        action = Some(Action::Focus(symbol));
-    }
     action
 }
 
+/// A stop or a take as a price, or a dash where the position carries none: a zero is not a level.
+fn level(price: f64) -> String {
+    if price > 0.0 {
+        format::price(price)
+    } else {
+        "·".to_owned()
+    }
+}
+
+/// The trade's own scale: the stop at the left, the take at the right, the entry as a tick, and the
+/// price where it stands filled from the entry — green in profit, red in loss. A number says how
+/// much is at stake; a bar says how far along the trade is, which is the thing a person reads first.
+fn price_scale(ui: &mut egui::Ui, position: &Position) {
+    let (rect, response) = ui.allocate_exact_size(
+        egui::vec2(ui.available_width().max(60.0), 30.0),
+        egui::Sense::hover(),
+    );
+    let entry = position.avg_price;
+    if !(entry.is_finite() && entry > 0.0) {
+        return;
+    }
+    // Two ends to read a scale from: a stop and a take, or a stop and the entry, or a percent
+    // around the entry when nobody set either.
+    let stop = position.stop_loss;
+    let take = position.take_profit;
+    let (low, high) = if stop > 0.0 && take > 0.0 && (stop - take).abs() > 0.0 {
+        (stop.min(take), stop.max(take))
+    } else if stop > 0.0 {
+        (stop.min(entry), stop.max(entry))
+    } else {
+        (entry * 0.99, entry * 1.01)
+    };
+    let span = high - low;
+    if !(span.is_finite() && span > 0.0) {
+        return;
+    }
+    let x_of = |price: f64| rect.left() + ((price - low) / span).clamp(0.0, 1.0) as f32 * rect.width();
+    let painter = ui.painter();
+    let track = egui::Rect::from_min_max(
+        egui::pos2(rect.left(), rect.center().y + 2.0),
+        egui::pos2(rect.right(), rect.center().y + 6.0),
+    );
+    painter.rect_filled(track, 2.0, theme_tokens::border());
+    // The two halves are the trade's own: below the entry is the risk for a long and the reward
+    // for a short, and the washes say which is which before a single number is read.
+    let entry_x = x_of(entry);
+    let (below, above) = if position.side.is_long() {
+        (theme::DOWN, theme::UP)
+    } else {
+        (theme::UP, theme::DOWN)
+    };
+    painter.rect_filled(
+        egui::Rect::from_min_max(track.min, egui::pos2(entry_x, track.max.y)),
+        2.0,
+        below.gamma_multiply(0.22),
+    );
+    painter.rect_filled(
+        egui::Rect::from_min_max(egui::pos2(entry_x, track.min.y), track.max),
+        2.0,
+        above.gamma_multiply(0.22),
+    );
+    let price = if position.mark_price > 0.0 {
+        position.mark_price
+    } else {
+        entry
+    };
+    let price_x = x_of(price);
+    let (from, to) = if price_x >= entry_x {
+        (entry_x, price_x)
+    } else {
+        (price_x, entry_x)
+    };
+    let colour = if position.unrealised_pnl < 0.0 {
+        theme::DOWN
+    } else {
+        theme::UP
+    };
+    painter.rect_filled(
+        egui::Rect::from_min_max(
+            egui::pos2(from, track.min.y - 1.0),
+            egui::pos2(to.max(from + 1.5), track.max.y + 1.0),
+        ),
+        2.0,
+        colour.gamma_multiply(0.85),
+    );
+    // The entry: a tick the fill starts from.
+    painter.rect_filled(
+        egui::Rect::from_min_max(
+            egui::pos2(entry_x - 0.75, track.min.y - 3.0),
+            egui::pos2(entry_x + 0.75, track.max.y + 3.0),
+        ),
+        0.0,
+        theme_tokens::text_secondary(),
+    );
+    // The price where it stands, over the marker, as the desk's own panel writes it.
+    let label = kit::galley(
+        ui,
+        &format::price(price),
+        kit::size::CAPTION,
+        kit::MEDIUM,
+        colour,
+        f32::INFINITY,
+    );
+    let label_x = (price_x - label.size().x / 2.0).clamp(rect.left(), rect.right() - label.size().x);
+    painter.galley(
+        egui::pos2(label_x, track.min.y - label.size().y - 3.0),
+        label,
+        egui::Color32::PLACEHOLDER,
+    );
+    painter.circle_filled(egui::pos2(price_x, track.center().y + 1.0), 2.2, colour);
+    response.on_hover_text(format!(
+        "{} · {} · {}",
+        tr!("Entry {price}", price = format::price(entry)),
+        tr!("Stop {price}", price = level(match stop { 0.0 => entry, other => other })),
+        tr!("Take {price}", price = level(match take { 0.0 => entry, other => other })),
+    ));
+}
 /// The working orders, with a cross on each: the same cross the ticket puts on its own.
 fn orders(ui: &mut egui::Ui, snapshot: &AccountSnapshot) -> Option<Action> {
     let rows = working(snapshot);
@@ -337,6 +451,11 @@ mod tests {
                 ..Position::default()
             }
         };
+        let with_levels = |mut position: Position, stop: f64, take: f64| {
+            position.stop_loss = stop;
+            position.take_profit = take;
+            position
+        };
         let order = |symbol: &str, side: Side, price: f64, qty: f64, status: &str| OpenOrder {
             symbol: symbol.to_owned(),
             order_id: format!("{symbol}-{price}"),
@@ -373,9 +492,9 @@ mod tests {
                 ],
             },
             positions: vec![
-                position("BTCUSDT", Side::Sell, -0.005, 47_480.68, 47_512.4, -1.58),
-                position("ETHUSDT", Side::Buy, 0.25, 2_980.5, 2_991.2, 2.68),
-                position("SOLUSDT", Side::Buy, 3.0, 141.2, 140.05, -3.45),
+                with_levels(position("BTCUSDT", Side::Sell, -0.005, 47_480.68, 47_512.4, -1.58), 50_139.5, 46_531.1),
+                with_levels(position("ETHUSDT", Side::Buy, 0.25, 2_980.5, 2_991.2, 2.68), 2_850.0, 3_250.0),
+                with_levels(position("SOLUSDT", Side::Buy, 3.0, 141.2, 140.05, -3.45), 132.0, 160.0),
             ],
             orders: vec![
                 order("BTCUSDT", Side::Sell, 48_396.6, 0.003, "New"),

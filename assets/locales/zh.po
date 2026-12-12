@@ -22333,3 +22333,11 @@ msgstr "账户尚未读取"
 #: src/ui/account_panel.rs
 msgid "The positions, orders and balances appear here once the account answers."
 msgstr "账户响应后，持仓、订单与余额会显示在这里。"
+
+#: src/ui/account_panel.rs
+msgid "Take"
+msgstr "止盈"
+
+#: src/ui/account_panel.rs
+msgid "Take {price}"
+msgstr "止盈 {price}"

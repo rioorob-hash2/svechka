@@ -22550,3 +22550,11 @@ msgstr "La cuenta aún no se ha leído"
 #: src/ui/account_panel.rs
 msgid "The positions, orders and balances appear here once the account answers."
 msgstr "Las posiciones, pedidos y saldos aparecen aquí cuando la cuenta responda."
+
+#: src/ui/account_panel.rs
+msgid "Take"
+msgstr "Toma"
+
+#: src/ui/account_panel.rs
+msgid "Take {price}"
+msgstr "Toma {price}"

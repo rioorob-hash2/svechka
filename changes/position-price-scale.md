@@ -1,0 +1,1 @@
+﻿new: Each position row shows where the trade stands on its own scale: the stop at one end, the take at the other, the entry as a tick and the price filled from the entry — green in profit, red in loss.

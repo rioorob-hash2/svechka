@@ -6329,6 +6329,7 @@ msgstr ""
 msgid "Entry price"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/chart/card/account_levels.rs
 msgid "Entry {price}"
 msgstr ""
@@ -9663,7 +9664,6 @@ msgstr ""
 msgid "Margins"
 msgstr ""
 
-#: src/ui/account_panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
 msgid "Mark"
@@ -16152,6 +16152,7 @@ msgstr ""
 msgid "Stocks need an Alpaca key (Settings)"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -16221,6 +16222,7 @@ msgstr ""
 msgid "Stop triggered; PAPER stop-limit activated"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/chart/card/account_levels.rs
 msgid "Stop {price}"
 msgstr ""
@@ -16776,6 +16778,10 @@ msgstr ""
 msgid "Tabs"
 msgstr ""
 
+#: src/ui/account_panel.rs
+msgid "Take"
+msgstr ""
+
 #: src/ui/workspace/toolbar.rs
 msgid "Take a snapshot"
 msgstr ""
@@ -16806,6 +16812,10 @@ msgstr ""
 #: src/ui/trading/mod.rs
 #: src/ui/trading/plan.rs
 msgid "Take {number}"
+msgstr ""
+
+#: src/ui/account_panel.rs
+msgid "Take {price}"
 msgstr ""
 
 #: src/ui/risk/mod.rs
