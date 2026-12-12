@@ -2,7 +2,7 @@
 //! go to the phone. Kept apart from the judgement so the judgement stays pure, and apart from the
 //! loop so a decision can be replayed against a fake client in a test.
 
-use crate::bybit::Client;
+use crate::bybit::{Client, Market, NewOrder};
 use crate::types::{Action, CancelAt, Position, Rule, Tracked, What};
 
 /// The decisions of one market, carried out: the ones the exchange took, and the ones it refused
@@ -40,26 +40,62 @@ pub fn apply(
                     .cancel(&position.symbol, id)
                     .map_err(|error| format!("{id}: {error}"))
             }),
+            What::Ladder { rungs } => reladder(client, position, rungs),
         };
         done.push((action.clone(), answer));
     }
     done
 }
 
-/// The market's price step, or a thousandth of a percent of the price when the exchange could not be
-/// asked: a stop a tick off is better than a stop not set at all, and the next poll corrects it.
-pub fn tick_for(client: &mut Client, position: &Position) -> f64 {
+/// Rebuilds the take ladder on the exchange: the rungs the decision worked out are placed as
+/// reduce-only limits of their own, each with a client id that says whose it is, so the next
+/// rebuild finds them by name.
+///
+/// The takes that stood are called off before this runs ([`What::Cancelled`] comes first in the
+/// decisions), because two ladders for one position would each ask to take off its own share.
+fn reladder(
+    client: &mut Client,
+    position: &Position,
+    rungs: &[(f64, f64)],
+) -> Result<(), String> {
+    let side = if position.side.is_long() { "Sell" } else { "Buy" };
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|elapsed| elapsed.as_millis())
+        .unwrap_or(0);
+    for (index, (price, qty)) in rungs.iter().enumerate() {
+        let client_id = format!("svechka-w-{stamp}-t{}", index + 1);
+        client.place(&NewOrder {
+            symbol: &position.symbol,
+            side,
+            qty: *qty,
+            price: *price,
+            reduce_only: true,
+            client_id: &client_id,
+        })?;
+    }
+    Ok(())
+}
+
+/// The market's two steps, or a guess from the price when the exchange could not be asked: a stop a
+/// tick off is better than a stop not set at all, and the next poll corrects it.
+pub fn market_for(client: &mut Client, position: &Position) -> Market {
     client
-        .tick(&position.symbol)
+        .market(&position.symbol)
         .ok()
-        .filter(|tick| *tick > 0.0)
+        .filter(|market| market.tick > 0.0 && market.qty_step > 0.0)
         .unwrap_or_else(|| {
             // Five significant digits of the price: the finest step most perpetuals use.
             let scale = 10f64.powf(position.mark.abs().log10().floor() - 4.0);
-            if scale.is_finite() && scale > 0.0 {
+            let tick = if scale.is_finite() && scale > 0.0 {
                 scale
             } else {
                 0.0001
+            };
+            Market {
+                tick,
+                // A thousandth of a coin: the step every perpetual on the exchange trades in.
+                qty_step: 0.001,
             }
         })
 }
@@ -102,6 +138,15 @@ pub fn describe(action: &Action, position: &Position) -> String {
         ),
         What::Cancelled { ids } => {
             format!("{} {side}: снято докупок: {}", action.symbol, ids.len())
+        }
+        What::Ladder { rungs } => {
+            let nearest = rungs.first().map(|(price, _)| *price).unwrap_or(0.0);
+            format!(
+                "{} {side}: лесенка пересобрана на {} тейка, ближний {}",
+                action.symbol,
+                rungs.len(),
+                nearest
+            )
         }
     }
 }
@@ -157,6 +202,7 @@ mod tests {
                 distance_percent: 1.0,
             }],
             cancel_adds_at: CancelAt::Tp1,
+            takes: Vec::new(),
         }
     }
 

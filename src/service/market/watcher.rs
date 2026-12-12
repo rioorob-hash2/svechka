@@ -44,7 +44,9 @@ pub fn endpoint(store: &crate::store::SharedStore) -> Option<(String, String)> {
 }
 
 /// The rule a plan hands over, as the watcher reads it: the break-even after the first take, the
-/// plan's own trailing step (a rung and the distance behind it), and when the adds are called off.
+/// plan's own trailing step (a rung and the distance behind it), when the adds are called off, and
+/// the take ladder — an add that fills leaves the takes covering part of the position, and the
+/// watcher rebuilds them from these rungs on a market whose ticket is closed.
 /// A plan without a trailing stop leaves the watcher's trailing alone, which by its own rule means
 /// the exchange keeps whatever it was given.
 pub fn rule(
@@ -70,6 +72,17 @@ pub fn rule(
         })
         .map(|step| vec![step])
         .unwrap_or_default();
+    let takes: Vec<serde_json::Value> = plan
+        .rungs
+        .iter()
+        .filter(|rung| rung.target_percent > 0.0 && rung.share_percent > 0.0)
+        .map(|rung| {
+            serde_json::json!({
+                "targetPercent": rung.target_percent,
+                "sharePercent": rung.share_percent,
+            })
+        })
+        .collect();
     serde_json::json!({
         "symbol": symbol,
         "timeframeSecs": timeframe_secs,
@@ -77,6 +90,7 @@ pub fn rule(
         "costPercent": COST_PERCENT,
         "trailing": trailing,
         "cancelAddsAt": cancel_at.name(),
+        "takes": takes,
     })
 }
 
@@ -167,6 +181,14 @@ mod tests {
         assert_eq!(value["cancelAddsAt"], "tp2");
         assert_eq!(value["trailing"][0]["atPercent"], 5.0, "the second rung");
         assert_eq!(value["trailing"][0]["distancePercent"], 0.8);
+        // The ladder goes with the rule: an add can fill while the window is closed.
+        assert_eq!(
+            value["takes"],
+            serde_json::json!([
+                { "targetPercent": 2.0, "sharePercent": 34.0 },
+                { "targetPercent": 5.0, "sharePercent": 33.0 },
+            ])
+        );
     }
 
     /// A plan without a trailing stop says nothing about trailing: an empty list leaves the

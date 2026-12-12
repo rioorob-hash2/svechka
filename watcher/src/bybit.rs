@@ -48,6 +48,7 @@ const TRADING_STOP_PATH: &str = "/v5/position/trading-stop";
 const CANCEL_PATH: &str = "/v5/order/cancel";
 const AMEND_PATH: &str = "/v5/order/amend";
 const INSTRUMENTS_PATH: &str = "/v5/market/instruments-info";
+const CREATE_PATH: &str = "/v5/order/create";
 
 /// Bybit's code for a request whose time is outside the window — and, because the exchange tells
 /// the three apart by nothing else, for a signature that does not match and a key it does not know
@@ -85,6 +86,7 @@ pub struct Client {
     offset: Option<i64>,
     /// The price step of each market already looked up. An instrument's rules do not change while
     /// the watcher runs, and a tick is needed for every stop it sets, so a market is asked once.
+    markets: HashMap<String, Market>,
     ticks: HashMap<String, f64>,
 }
 
@@ -123,6 +125,7 @@ impl Client {
             key,
             secret,
             offset: None,
+            markets: HashMap::new(),
             ticks: HashMap::new(),
         })
     }
@@ -237,16 +240,43 @@ impl Client {
     /// A stop set between two steps is a stop the exchange rounds itself, and one it rounds the
     /// wrong way is a stop behind the market that closes the position the moment it is set. The
     /// step is the same for every price of a market, so it is read once and kept.
-    pub fn tick(&mut self, symbol: &str) -> Result<f64, String> {
+    /// The two steps a symbol is traded on: its price tick and its lot size. Everything the watcher
+    /// places or moves is snapped to them, so the exchange keeps what it is sent.
+    pub fn market(&mut self, symbol: &str) -> Result<Market, String> {
         let symbol = symbol.trim();
-        if let Some(tick) = self.ticks.get(symbol) {
-            return Ok(*tick);
+        if let Some(market) = self.markets.get(symbol) {
+            return Ok(*market);
         }
         let query = format!("category={CATEGORY}&symbol={symbol}");
         let result = self.request(INSTRUMENTS_PATH, Payload::Query(&query))?;
-        let tick = tick_of(&result).map_err(|problem| format!("{INSTRUMENTS_PATH}: {problem}"))?;
-        self.ticks.insert(symbol.to_owned(), tick);
-        Ok(tick)
+        let market =
+            steps_of(&result).map_err(|problem| format!("{INSTRUMENTS_PATH}: {problem}"))?;
+        self.markets.insert(symbol.to_owned(), market);
+        self.ticks.insert(symbol.to_owned(), market.tick);
+        Ok(market)
+    }
+
+    /// Places one order and returns the id the exchange gave it. A limit, good until cancelled,
+    /// with a client id the watcher can find it by later.
+    pub fn place(&mut self, order: &NewOrder<'_>) -> Result<String, String> {
+        let body = json!({
+            "category": CATEGORY,
+            "symbol": order.symbol.trim(),
+            "side": order.side, 
+            "orderType": "Limit",
+            "qty": number_text(order.qty),
+            "price": number_text(order.price),
+            "timeInForce": "GTC",
+            "reduceOnly": order.reduce_only,
+            "orderLinkId": order.client_id.trim(),
+        })
+        .to_string();
+        let result = self.request(CREATE_PATH, Payload::Body(&body))?;
+        result
+            .get("orderId")
+            .and_then(Value::as_str)
+            .map(str::to_owned)
+            .ok_or_else(|| format!("{CREATE_PATH}: no order id in the answer"))
     }
 
     /// The exchange's own time minus this machine's, in milliseconds, compensated on every request.
@@ -599,30 +629,53 @@ fn orders_of(result: &Value) -> Result<Vec<Order>, String> {
     Ok(orders)
 }
 
-/// The price step of an instruments answer: `result.list[0].priceFilter.tickSize`, which Bybit
-/// sends as text (`"0.10"`). A market the exchange does not name is a symbol the watcher was given
-/// by mistake, and saying so is better than a stop at a price no step can be found for.
-fn tick_of(result: &Value) -> Result<f64, String> {
-    let row = result
-        .get("list")
-        .and_then(Value::as_array)
-        .and_then(|list| list.first())
-        .ok_or_else(|| "the exchange names no such market".to_owned())?;
-    let step = row
-        .get("priceFilter")
-        .and_then(|filter| filter.get("tickSize"))
-        .and_then(Value::as_str)
-        .ok_or_else(|| "the market's rules hold no price step".to_owned())?;
-    let step: f64 = step
-        .trim()
-        .parse()
-        .map_err(|_| format!("a price step that is not a number: {step}"))?;
-    if step > 0.0 {
-        Ok(step)
-    } else {
-        Err(format!("a price step of {step}"))
-    }
+/// The two steps a symbol is traded on, both as decimals: a price moves by `tick` and a size by
+/// `qty_step`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Market {
+    pub tick: f64,
+    pub qty_step: f64,
 }
+
+/// One order to place: a limit, good until cancelled.
+pub struct NewOrder<'a> {
+    pub symbol: &'a str,
+    /// `Buy` or `Sell`, as the exchange spells it.
+    pub side: &'a str,
+    pub qty: f64,
+    pub price: f64,
+    pub reduce_only: bool,
+    pub client_id: &'a str,
+}
+
+/// The two steps an instruments answer gives: the price tick and the lot size, both as decimals.
+pub fn steps_of(result: &Value) -> Result<Market, String> {
+    let step = |filter: &str, key: &str| -> Result<f64, String> {
+        let text = result
+            .get("list")
+            .and_then(Value::as_array)
+            .and_then(|list| list.first())
+            .and_then(|row| row.get(filter))
+            .and_then(|object| object.get(key))
+            .and_then(Value::as_str)
+            .ok_or_else(|| format!("the market has no {filter}.{key}"))?;
+        let value: f64 = text
+            .trim()
+            .parse()
+            .map_err(|_| format!("a {filter}.{key} that is not a number: {text}"))?;
+        if value > 0.0 {
+            Ok(value)
+        } else {
+            Err(format!("a {filter}.{key} of {value}"))
+        }
+    };
+    Ok(Market {
+        tick: step("priceFilter", "tickSize")?,
+        qty_step: step("lotSizeFilter", "qtyStep")?,
+    })
+}
+
+
 
 /// Which way a position is, as Bybit spells it. A word the watcher does not know is refused rather
 /// than guessed at: the wrong way round is a stop on the wrong side of the market, which closes the

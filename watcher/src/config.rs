@@ -178,15 +178,19 @@ fn poll_once(
                 continue;
             }
         };
-        let tick = rules::tick_for(client, &position);
+        let market = rules::market_for(client, &position);
         let mut tracked = {
             let mut store = lock(shared)?;
             store.tracked(&rule.symbol).clone()
         };
-        let actions = engine::decide(&rule, &position, &orders, &mut tracked, tick);
+        // What the watcher knew before it decided: an action the exchange refuses is not a thing
+        // that happened, so the state stays what it was and the next poll tries again.
+        let before = tracked.clone();
+        let actions = engine::decide(&rule, &position, &orders, &mut tracked, market);
         // What the watcher learnt this poll is kept whether or not it acted: the ladder it records
         // on the first look is the only thing a take filling is ever measured against, and a poll
-        // that decided nothing is exactly the poll that records it.
+        // that decided nothing is exactly the poll that records it. What an action *changed* is
+        // kept only once the exchange took it.
         {
             let mut store = lock(shared)?;
             *store.tracked(&rule.symbol) = tracked.clone();
@@ -195,6 +199,10 @@ fn poll_once(
             continue;
         }
         let done = rules::apply(client, &position, &actions);
+        if done.iter().any(|(_, answer)| answer.is_err()) {
+            let mut store = lock(shared)?;
+            *store.tracked(&rule.symbol) = before;
+        }
         windows.push(digest_window(rule.timeframe_secs));
         for (action, answer) in done {
             let line = match &answer {

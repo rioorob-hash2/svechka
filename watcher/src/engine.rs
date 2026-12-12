@@ -2,6 +2,7 @@
 //! the watcher should do next. Pure — no network, no clock, no store — so every decision can be
 //! tested without an exchange, which is the only way to be sure a stop will not walk the wrong way.
 
+use crate::bybit::Market;
 use crate::types::{Action, Breakeven, CancelAt, Order, Position, Rule, Tracked, What};
 
 /// The stop goes to the entry, past it by what entering and leaving cost: a break-even trade that
@@ -48,6 +49,55 @@ fn snap(value: f64, decimals: u32) -> f64 {
     (value * factor).round() / factor
 }
 
+/// `value` as the largest number of lot steps it covers: a size rounded up would ask the exchange to
+/// take off more of the position than the plan says, and a reduce-only order for more than the
+/// position is refused outright.
+fn round_qty_down(value: f64, step: f64) -> f64 {
+    if !(step.is_finite() && step > 0.0) || !value.is_finite() {
+        return value;
+    }
+    snap((value / step).floor() * step, decimals_of(step))
+}
+
+/// Whether an order is one the app or the watcher sent: both name theirs `svechka-…`, and an order
+/// without that name belongs to the person and is never touched.
+fn is_ours(client_id: &str) -> bool {
+    client_id.starts_with("svechka-")
+}
+
+/// The take ladder for the position as it stands now: each rung of the template priced at the
+/// position's own average, its share of the position floored to the lot step, the last rung taking
+/// what rounding left over when the template takes the whole position.
+pub fn ladder_of(rule: &Rule, position: &Position, market: Market) -> Vec<(f64, f64)> {
+    let step = market.qty_step;
+    if !(step.is_finite() && step > 0.0) {
+        return Vec::new();
+    }
+    let shares: f64 = rule.takes.iter().map(|take| take.share_percent).sum();
+    let whole = (shares - 100.0).abs() < 1e-9;
+    let mut rungs = Vec::with_capacity(rule.takes.len());
+    let mut taken = 0.0;
+    for (index, take) in rule.takes.iter().enumerate() {
+        if !(take.target_percent > 0.0) || !(take.share_percent > 0.0) {
+            continue;
+        }
+        let last = index + 1 == rule.takes.len();
+        let mut qty = round_qty_down(position.size * take.share_percent / 100.0, step);
+        if last && whole {
+            let rest = round_qty_down(position.size - taken, step);
+            if rest > 0.0 {
+                qty = rest;
+            }
+        }
+        if !(qty > 0.0) {
+            continue;
+        }
+        taken += qty;
+        rungs.push((round_to_tick(level_price(position, take.target_percent), market.tick), qty));
+    }
+    rungs
+}
+
 /// Whether a new stop is an improvement: a stop only ever moves toward profit, never away from it,
 /// and never to a price the market has already passed — a stop behind the market would close the
 /// position the moment it was set.
@@ -79,13 +129,13 @@ pub fn decide(
     position: &Position,
     orders: &[Order],
     tracked: &mut Tracked,
-    tick: f64,
+    market: Market,
 ) -> Vec<Action> {
     let mut actions = Vec::new();
     if position.size <= 0.0 || position.entry <= 0.0 {
         return actions;
     }
-    let tick = if tick > 0.0 { tick } else { 0.0001 };
+    let tick = if market.tick > 0.0 { market.tick } else { 0.0001 };
     let symbol = position.symbol.clone();
 
     // The ladder: the first look records the size the takes were built for, because a take filling
@@ -112,6 +162,38 @@ pub fn decide(
     let taken = (tracked.size_at_ladder - position.size).max(0.0);
     let first_rung = tracked.rungs.first().copied().unwrap_or(0.0);
     let first_take_filled = first_rung > 0.0 && taken + 1e-9 >= first_rung;
+
+    // The ladder an add left: the takes that stand were built for the size the position had before
+    // it, so they cover part of the position and the rest rides with no target at all. It is
+    // rebuilt for the size the position has now, from the template the rule carries — the same
+    // rungs, re-priced at the new average, which is exactly what the ticket does for an add placed
+    // by hand. An order of anybody's own is left alone; only what the app and the watcher sent is
+    // called off.
+    let growth = position.size - tracked.size_at_ladder;
+    if growth > market.qty_step / 2.0 && !rule.takes.is_empty() {
+        let rungs = ladder_of(rule, position, market);
+        if !rungs.is_empty() {
+            let ids: Vec<String> = orders
+                .iter()
+                .filter(|order| order.reduce_only && order.price > 0.0 && is_ours(&order.client_id))
+                .map(|order| order.order_id.clone())
+                .collect();
+            if !ids.is_empty() {
+                actions.push(Action {
+                    symbol: symbol.clone(),
+                    detail: format!("снято тейков: {}", ids.len()),
+                    what: What::Cancelled { ids },
+                });
+            }
+            tracked.size_at_ladder = position.size;
+            tracked.rungs = rungs.iter().map(|(_, qty)| *qty).collect();
+            actions.push(Action {
+                symbol: symbol.clone(),
+                detail: format!("лесенка пересобрана на {}", position.size),
+                what: What::Ladder { rungs },
+            });
+        }
+    }
 
     // 1. Break-even: the trade cannot lose from here.
     if !tracked.breakeven
@@ -219,6 +301,7 @@ pub fn decide(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::types::Take;
     use crate::types::{Side, Step};
 
     fn long() -> Position {
@@ -284,6 +367,7 @@ mod tests {
                 },
             ],
             cancel_adds_at: CancelAt::Tp1,
+            takes: Vec::new(),
         }
     }
 
@@ -296,6 +380,102 @@ mod tests {
             } => Some((distance, activation)),
             _ => None,
         })
+    }
+
+    /// The ladder an add leaves is rebuilt for the size the position has now: the rungs of the
+    /// template at the new average, floored to the lot step one by one, the last taking what the
+    /// rounding left so the whole position has a target.
+    #[test]
+    fn an_added_position_gets_its_ladder_rebuilt() {
+        let mut rule = rule();
+        rule.takes = vec![
+            Take {
+                target_percent: 2.0,
+                share_percent: 34.0,
+            },
+            Take {
+                target_percent: 5.0,
+                share_percent: 33.0,
+            },
+            Take {
+                target_percent: 15.0,
+                share_percent: 33.0,
+            },
+        ];
+        let mut position = long();
+        position.entry = 46_796.0;
+        position.size = 0.012;
+        position.mark = 46_796.0;
+        // The ladder that stands was built for 0.006: the add is the growth.
+        let mut state = tracked();
+        state.size_at_ladder = 0.006;
+        state.rungs = vec![0.002, 0.002, 0.002];
+        let actions = decide(&rule, &position, &ladder(), &mut state, market());
+        // What stood is called off first, and only what the app or the watcher sent.
+        let cancelled = actions
+            .iter()
+            .find_map(|action| match &action.what {
+                What::Cancelled { ids } => Some(ids.clone()),
+                _ => None,
+            })
+            .expect("the old takes are called off");
+        assert_eq!(cancelled, vec!["t1", "t2", "t3"], "the person's orders stay");
+        let rungs = actions
+            .iter()
+            .find_map(|action| match &action.what {
+                What::Ladder { rungs } => Some(rungs.clone()),
+                _ => None,
+            })
+            .expect("the new ladder");
+        assert_eq!(
+            rungs,
+            vec![
+                (47_731.9, 0.004),
+                (49_135.8, 0.003),
+                (53_815.4, 0.005),
+            ],
+            "a percent, five and fifteen of the new average"
+        );
+        assert_eq!(state.size_at_ladder, 0.012);
+        assert_eq!(state.rungs, vec![0.004, 0.003, 0.005]);
+    }
+
+    /// Only a position that grew has a ladder to rebuild: the first look records what stands, and a
+    /// take filling shrinks the position rather than growing it.
+    #[test]
+    fn a_ladder_is_rebuilt_only_when_the_position_grew() {
+        let mut rule = rule();
+        rule.takes = vec![Take {
+            target_percent: 2.0,
+            share_percent: 100.0,
+        }];
+        // The first look: nothing has grown, so nothing is rebuilt.
+        let mut position = long();
+        position.size = 0.006;
+        let mut state = tracked();
+        let actions = decide(&rule, &position, &ladder(), &mut state, market());
+        assert!(
+            actions
+                .iter()
+                .all(|action| !matches!(action.what, What::Ladder { .. }))
+        );
+        // A take filled: the position is smaller, and its ladder is not rebuilt either.
+        position.size = 0.004;
+        let actions = decide(&rule, &position, &ladder(), &mut state, market());
+        assert!(
+            actions
+                .iter()
+                .all(|action| !matches!(action.what, What::Ladder { .. }))
+        );
+        // A rule with no template has no ladder to rebuild, whatever the position does.
+        rule.takes.clear();
+        position.size = 0.012;
+        let actions = decide(&rule, &position, &ladder(), &mut state, market());
+        assert!(
+            actions
+                .iter()
+                .all(|action| !matches!(action.what, What::Ladder { .. }))
+        );
     }
 
     /// The ladder as the exchange lists it out of order, and the trade it belongs to.
@@ -330,8 +510,16 @@ mod tests {
             },
         ];
         let mut state = Tracked::default();
-        decide(&rule(), &position, &orders, &mut state, 0.1);
+        decide(&rule(), &position, &orders, &mut state, market());
         assert_eq!(state.rungs, vec![0.002, 0.001, 0.003], "nearest first");
+    }
+
+    /// The market the tests trade on: a tenth of a price step and a thousandth of a coin.
+    fn market() -> Market {
+        Market {
+            tick: 0.1,
+            qty_step: 0.001,
+        }
     }
 
     fn tracked() -> Tracked {
@@ -351,7 +539,7 @@ mod tests {
         let mut position = long();
         position.size = 0.008;
         let mut state = tracked();
-        let actions = decide(&rule(), &position, &ladder(), &mut state, 0.1);
+        let actions = decide(&rule(), &position, &ladder(), &mut state, market());
         let stop = actions
             .iter()
             .find_map(|action| match action.what {
@@ -368,8 +556,8 @@ mod tests {
     #[test]
     fn a_step_is_never_taken_twice() {
         let mut state = tracked();
-        decide(&rule(), &long(), &ladder(), &mut state, 0.1);
-        let again = decide(&rule(), &long(), &ladder(), &mut state, 0.1);
+        decide(&rule(), &long(), &ladder(), &mut state, market());
+        let again = decide(&rule(), &long(), &ladder(), &mut state, market());
         assert!(again.is_empty(), "{again:?}");
     }
 
@@ -384,20 +572,20 @@ mod tests {
         let mut position = long();
         position.mark = 47_970.0; // +2.5 %
         let mut state = tracked();
-        let trailing = trailing_of(&decide(&rule(), &position, &ladder(), &mut state, 0.1))
+        let trailing = trailing_of(&decide(&rule(), &position, &ladder(), &mut state, market()))
             .expect("the first step, taken at once");
         assert_eq!(trailing.1, 47_970.1, "a tick past the market");
         assert_eq!(trailing.0, 479.7, "a percent of the activation");
         // The second step follows the profit the same way.
         position.mark = 49_200.0; // +5.1 %
-        let trailing = trailing_of(&decide(&rule(), &position, &ladder(), &mut state, 0.1))
+        let trailing = trailing_of(&decide(&rule(), &position, &ladder(), &mut state, market()))
             .expect("the second step");
         assert_eq!(trailing.1, 49_200.1);
         assert_eq!(trailing.0, 246.0, "half a percent of the activation");
         assert_eq!(state.steps, 2);
         // Below the step again, nothing moves back.
         position.mark = 47_000.0;
-        assert!(decide(&rule(), &position, &ladder(), &mut state, 0.1).is_empty());
+        assert!(decide(&rule(), &position, &ladder(), &mut state, market()).is_empty());
         assert_eq!(state.steps, 2);
     }
 
@@ -412,7 +600,7 @@ mod tests {
         position.stop = 48_400.0;
         position.size = 0.008;
         let mut state = tracked();
-        let actions = decide(&rule(), &position, &ladder(), &mut state, 0.1);
+        let actions = decide(&rule(), &position, &ladder(), &mut state, market());
         let stop = actions
             .iter()
             .find_map(|action| match action.what {
@@ -433,7 +621,7 @@ mod tests {
         position.stop = 47_000.0;
         position.size = 0.008;
         let mut state = tracked();
-        let actions = decide(&rule(), &position, &ladder(), &mut state, 0.1);
+        let actions = decide(&rule(), &position, &ladder(), &mut state, market());
         assert!(
             !actions
                 .iter()
@@ -446,7 +634,7 @@ mod tests {
         position.size = 0.008;
         let mut state = tracked();
         assert!(
-            !decide(&rule(), &position, &ladder(), &mut state, 0.1)
+            !decide(&rule(), &position, &ladder(), &mut state, market())
                 .iter()
                 .any(|action| matches!(action.what, What::Stop { .. }))
         );
@@ -458,7 +646,7 @@ mod tests {
         let mut position = long();
         position.size = 0.008;
         let mut state = tracked();
-        let actions = decide(&rule(), &position, &ladder(), &mut state, 0.1);
+        let actions = decide(&rule(), &position, &ladder(), &mut state, market());
         let ids = actions
             .iter()
             .find_map(|action| match &action.what {
@@ -468,7 +656,7 @@ mod tests {
             .expect("the adds");
         assert_eq!(ids, vec!["a1".to_owned()], "our add, not the takes");
         assert!(state.adds_cancelled);
-        let again = decide(&rule(), &position, &ladder(), &mut state, 0.1);
+        let again = decide(&rule(), &position, &ladder(), &mut state, market());
         assert!(
             !again
                 .iter()
@@ -478,14 +666,14 @@ mod tests {
         let mut rule = rule();
         rule.cancel_adds_at = CancelAt::Tp2;
         let mut state = tracked();
-        let actions = decide(&rule, &position, &ladder(), &mut state, 0.1);
+        let actions = decide(&rule, &position, &ladder(), &mut state, market());
         assert!(
             !actions
                 .iter()
                 .any(|a| matches!(a.what, What::Cancelled { .. }))
         );
         position.size = 0.005; // the second rung filled
-        let actions = decide(&rule, &position, &ladder(), &mut state, 0.1);
+        let actions = decide(&rule, &position, &ladder(), &mut state, market());
         assert!(
             actions
                 .iter()
@@ -501,7 +689,7 @@ mod tests {
         let mut orders = ladder();
         orders[3].client_id.clear();
         let mut state = tracked();
-        let actions = decide(&rule(), &position, &orders, &mut state, 0.1);
+        let actions = decide(&rule(), &position, &orders, &mut state, market());
         assert!(
             !actions
                 .iter()
@@ -517,7 +705,7 @@ mod tests {
         let mut position = long();
         position.size = 0.0;
         let mut state = tracked();
-        assert!(decide(&rule(), &position, &ladder(), &mut state, 0.1).is_empty());
+        assert!(decide(&rule(), &position, &ladder(), &mut state, market()).is_empty());
         assert!(rule().checked().is_ok());
         let mut bad = rule();
         bad.cost_percent = 9.0;

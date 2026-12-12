@@ -80,6 +80,18 @@ pub struct Rule {
     /// When the adds still standing are called off.
     #[serde(default)]
     pub cancel_adds_at: CancelAt,
+    /// The template's take ladder: a target and a share of the position per rung. An add that fills
+    /// leaves the ladder covering part of the position, and this is what it is rebuilt from.
+    #[serde(default)]
+    pub takes: Vec<Take>,
+}
+
+/// One rung of a template: how far into profit it takes the position off, and how much of it.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Take {
+    pub target_percent: f64,
+    pub share_percent: f64,
 }
 
 fn default_cost_percent() -> f64 {
@@ -209,6 +221,9 @@ pub enum What {
     Trailing { distance: f64, activation: f64 },
     /// Our adds were called off.
     Cancelled { ids: Vec<String> },
+    /// The take ladder was rebuilt for the position the adds left: every rung as a price and a size,
+    /// nearest first.
+    Ladder { rungs: Vec<(f64, f64)> },
 }
 
 impl What {
