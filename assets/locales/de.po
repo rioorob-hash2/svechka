@@ -22624,3 +22624,7 @@ msgstr "Ziel"
 #: src/ui/account_panel.rs
 msgid "Take {price}"
 msgstr "Ziel {price}"
+
+#: src/ui/account_panel.rs
+msgid "Our orders on this market"
+msgstr "Unsere Aufträge in diesem Markt"

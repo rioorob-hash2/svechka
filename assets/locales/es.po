@@ -22558,3 +22558,7 @@ msgstr "Toma"
 #: src/ui/account_panel.rs
 msgid "Take {price}"
 msgstr "Toma {price}"
+
+#: src/ui/account_panel.rs
+msgid "Our orders on this market"
+msgstr "Nuestros pedidos en este mercado"

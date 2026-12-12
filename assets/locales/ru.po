@@ -24323,3 +24323,7 @@ msgstr "Тейк"
 #: src/ui/account_panel.rs
 msgid "Take {price}"
 msgstr "Тейк {price}"
+
+#: src/ui/account_panel.rs
+msgid "Our orders on this market"
+msgstr "Наши ордера на этом рынке"

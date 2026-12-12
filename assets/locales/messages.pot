@@ -774,6 +774,7 @@ msgid "Activity log cleared"
 msgstr ""
 
 #: src/pine_studio/debug/panel/lists.rs
+#: src/ui/account_panel.rs
 #: src/ui/chart/indicator_picker/mod.rs
 #: src/ui/drawing/content/sheet.rs
 #: src/ui/settings/mcp/permissions_sheet.rs
@@ -6314,6 +6315,7 @@ msgstr[1] ""
 msgid "Entire layout"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/paper/tables.rs
@@ -8894,6 +8896,7 @@ msgstr ""
 msgid "Levels based on log scale"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/drawing/properties/tests.rs
@@ -9222,6 +9225,7 @@ msgstr ""
 msgid "Liq. {price}"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/trading/position.rs
 msgid "Liquidation"
@@ -9453,6 +9457,7 @@ msgstr ""
 
 #: src/pine_studio/drawer/trades.rs
 #: src/service/market/venue_account.rs
+#: src/ui/account_panel.rs
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/pine/report.rs
@@ -9664,6 +9669,7 @@ msgstr ""
 msgid "Margins"
 msgstr ""
 
+#: src/ui/account_panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
 msgid "Mark"
@@ -11940,6 +11946,10 @@ msgstr ""
 
 #: src/model/editor_theme/roles.rs
 msgid "Other uses of the name under the caret."
+msgstr ""
+
+#: src/ui/account_panel.rs
+msgid "Our orders on this market"
 msgstr ""
 
 #: src/ui/chart/settings/style.rs
@@ -15348,6 +15358,7 @@ msgstr ""
 
 #: src/pine_studio/drawer/trades.rs
 #: src/service/market/venue_account.rs
+#: src/ui/account_panel.rs
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/market_flow/mod.rs
 #: src/ui/pine/report.rs

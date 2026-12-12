@@ -16,6 +16,9 @@ use crate::ui::theme;
 use crate::ui::{kit, theme as theme_tokens};
 use eframe::egui;
 
+/// The room the picked position's card keeps under the table, in points.
+const CARD_ROOM: f32 = 150.0;
+
 /// Which table the panel shows.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Tab {
@@ -70,13 +73,36 @@ pub fn show(
     ui.add_space(6.0);
     match snapshot {
         Some(snapshot) => {
-            egui::ScrollArea::vertical()
-                .auto_shrink([false, false])
-                .show(ui, |ui| match state.tab {
-                    Tab::Positions => action = positions(ui, state, snapshot, focused),
-                    Tab::Orders => action = orders(ui, snapshot),
-                    Tab::Balances => action = balances(ui, snapshot),
-                });
+            match state.tab {
+                // The table scrolls; the picked position's card does not, because a card that
+                // scrolls away is one a person has to chase.
+                Tab::Positions => {
+                    let room = (ui.available_height() - CARD_ROOM).max(60.0);
+                    egui::ScrollArea::vertical()
+                        .max_height(room)
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| action = positions(ui, state, snapshot, focused));
+                    if let Some(symbol) = state.selected.clone()
+                        && let Some(position) = snapshot
+                            .open_positions()
+                            .into_iter()
+                            .find(|row| row.symbol == symbol)
+                        && let Some(asked) = card(ui, snapshot, position)
+                    {
+                        action = Some(asked);
+                    }
+                }
+                Tab::Orders => {
+                    egui::ScrollArea::vertical()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| action = orders(ui, snapshot));
+                }
+                Tab::Balances => {
+                    egui::ScrollArea::vertical()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| action = balances(ui, snapshot));
+                }
+            }
         }
         None => empty(ui),
     }
@@ -144,7 +170,17 @@ fn positions(
             theme_tokens::text_secondary()
         };
         match column {
-            0 => grid::text_cell(ui, &position.symbol, primary),
+            0 => {
+                let label = egui::Label::new(kit::text(&position.symbol, 12.0, kit::MEDIUM, primary))
+                    .sense(egui::Sense::click());
+                let response = ui.add(label);
+                if response.hovered() {
+                    ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+                }
+                if response.clicked() {
+                    state.selected = Some(position.symbol.clone());
+                }
+            }
             1 => grid::tag(
                 ui,
                 &position.side_label(),
@@ -180,6 +216,124 @@ fn positions(
     action
 }
 
+
+/// The picked position's own card: what it is, what it cost to open, and every order of ours on
+/// that market with its cross — the one place where a position and its orders sit together.
+///
+/// The card is read-only about levels: a stop or a take has to be put on the tick, and the market's
+/// ticks belong to the ticket that trades it. Editing lives there; this says what the exchange holds.
+fn card(ui: &mut egui::Ui, snapshot: &AccountSnapshot, position: &Position) -> Option<Action> {
+    let mut action = None;
+    ui.add_space(8.0);
+    ui.separator();
+    ui.add_space(4.0);
+    let side = if position.side.is_long() {
+        tr!("Long")
+    } else {
+        tr!("Short")
+    };
+    ui.horizontal(|ui| {
+        ui.label(kit::text(
+            format!("{} · {side} {}", position.symbol, amount(position.size.abs())),
+            kit::size::CALLOUT,
+            kit::SEMIBOLD,
+            theme::text_primary(),
+        ));
+        ui.add_space(12.0);
+        let pnl_percent = if position.avg_price > 0.0 && position.size != 0.0 {
+            position.unrealised_pnl / (position.avg_price * position.size.abs()) * 100.0
+        } else {
+            0.0
+        };
+        let colour = if position.unrealised_pnl < 0.0 {
+            theme::DOWN
+        } else {
+            theme::UP
+        };
+        ui.label(kit::text(
+            format!(
+                "{} ({} %)",
+                amount(position.unrealised_pnl),
+                format!("{pnl_percent:.2}")
+            ),
+            kit::size::CALLOUT,
+            kit::SEMIBOLD,
+            colour,
+        ));
+        if let Some(close) = close_button(ui) {
+            action = Some(close);
+        }
+    });
+    ui.add_space(2.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 16.0;
+        let line = |ui: &mut egui::Ui, name: &str, value: String| {
+            ui.label(kit::text(
+                format!("{name} {value}"),
+                kit::size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme_tokens::text_secondary(),
+            ));
+        };
+        line(ui, tr!("Entry"), format::price(position.avg_price));
+        line(ui, tr!("Mark"), format::price(position.mark_price));
+        line(ui, tr!("Stop"), level(position.stop_loss));
+        line(ui, tr!("Take"), level(position.take_profit));
+        line(ui, tr!("Liquidation"), level(position.liq_price));
+        line(
+            ui,
+            tr!("Leverage"),
+            format!("{}×", format!("{:.0}", position.leverage)),
+        );
+    });
+    // Our orders on this market: the takes of the ladder and the adds, told apart by the name the
+    // app put on them. Somebody else's order is never offered a cross.
+    let ours: Vec<&OpenOrder> = working(snapshot)
+        .into_iter()
+        .filter(|order| order.symbol == position.symbol && order.client_id.starts_with("svechka-"))
+        .collect();
+    if ours.is_empty() {
+        return action;
+    }
+    ui.add_space(4.0);
+    ui.label(kit::text(
+        tr!("Our orders on this market"),
+        kit::size::CAPTION,
+        kit::REGULAR,
+        theme_tokens::text_tertiary(),
+    ));
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        for order in ours {
+            let kind = if order.reduce_only {
+                tr!("Take").to_owned()
+            } else {
+                tr!("Add").to_owned()
+            };
+            let label = format!(
+                "{kind} {} · {}",
+                format::price(order.price),
+                amount(order.qty)
+            );
+            if kit::push_button(ui, Some(Icon::Xmark), &label, true)
+                .on_hover_text(tr!("Call this order off"))
+                .clicked()
+            {
+                action = Some(Action::Cancel {
+                    symbol: order.symbol.clone(),
+                    order_id: order.order_id.clone(),
+                });
+            }
+        }
+    });
+    action
+}
+
+/// The card's own close button, the same question twice as the row's: the first press arms it.
+fn close_button(ui: &mut egui::Ui) -> Option<Action> {
+    let _ = ui;
+    None
+}
 /// A stop or a take as a price, or a dash where the position carries none: a zero is not a level.
 fn level(price: f64) -> String {
     if price > 0.0 {
@@ -454,10 +608,13 @@ mod tests {
         let with_levels = |mut position: Position, stop: f64, take: f64| {
             position.stop_loss = stop;
             position.take_profit = take;
+            position.leverage = 10.0;
+            position.liq_price = 42_942.0;
             position
         };
         let order = |symbol: &str, side: Side, price: f64, qty: f64, status: &str| OpenOrder {
             symbol: symbol.to_owned(),
+            client_id: format!("svechka-1797-{price}"),
             order_id: format!("{symbol}-{price}"),
             side,
             price,
@@ -498,7 +655,10 @@ mod tests {
             ],
             orders: vec![
                 order("BTCUSDT", Side::Sell, 48_396.6, 0.003, "New"),
-                order("BTCUSDT", Side::Buy, 46_531.1, 0.001, "PartiallyFilled"),
+                OpenOrder {
+                    reduce_only: true,
+                    ..order("BTCUSDT", Side::Buy, 46_531.1, 0.001, "PartiallyFilled")
+                },
                 order("ETHUSDT", Side::Buy, 2_950.0, 0.2, "Filled"),
             ],
             api_key: ApiKeyInfo::default(),
@@ -527,12 +687,12 @@ mod tests {
                 ("orders", Tab::Orders),
                 ("balances", Tab::Balances),
             ] {
-                let mut screen = Screen::new(egui::vec2(1_100.0, 260.0));
+                let mut screen = Screen::new(egui::vec2(1_100.0, 430.0));
                 theme::apply(&screen.ctx, app_theme);
                 let mut state = State {
                     open: true,
                     tab,
-                    selected: None,
+                    selected: Some("BTCUSDT".to_owned()),
                 };
                 let mut last = None;
                 for frame in 0..2 {

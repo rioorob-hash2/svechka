@@ -22341,3 +22341,7 @@ msgstr "止盈"
 #: src/ui/account_panel.rs
 msgid "Take {price}"
 msgstr "止盈 {price}"
+
+#: src/ui/account_panel.rs
+msgid "Our orders on this market"
+msgstr "本市场的我们的订单"
