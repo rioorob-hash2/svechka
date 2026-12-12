@@ -900,60 +900,11 @@ fn position_block(
     let Some(position) = input.position.as_ref() else {
         return;
     };
-    ui.add_space(10.0);
-    ui.separator();
-    ui.add_space(6.0);
-    ui.label(kit::text(
-        tr!("Position"),
-        kit::size::HEADLINE,
-        kit::SEMIBOLD,
-        theme::text_primary(),
-    ));
-    ui.add_space(6.0);
-    // The position as the exchange's own numbers, in the columns a trader reads first: what it is,
-    // what it is worth, and what stands behind it.
-    position::table(ui, position, &input.takes_placed, input.leverage);
-    // A trailing stop the exchange is following is a distance, not a level: it says where the stop
-    // stands without drawing a line that would move every tick.
-    if position.trailing_stop > 0.0 {
-        ui.horizontal(|ui| {
-            ui.label(kit::text(
-                tr!("Trailing"),
-                kit::size::CALLOUT,
-                kit::REGULAR,
-                theme::text_secondary(),
-            ));
-            ui.label(kit::text(
-                tr!(
-                    "{distance} behind the price",
-                    distance = crate::format::price(position.trailing_stop)
-                ),
-                kit::size::CALLOUT,
-                kit::SEMIBOLD,
-                theme::text_secondary(),
-            ));
-        });
-    }
-    ui.add_space(8.0);
+    // The position itself — what it is, what it is worth, the trailing distance the exchange is
+    // following, and the press that closes it — lives in the account panel under the chart. This
+    // column keeps only what changes the position: its adds, its levels and its ladder.
     let enabled = input.key_present && !input.busy;
-    ui.horizontal(|ui| {
-        let label = if state.closing {
-            tr!("Close at the market")
-        } else {
-            tr!("Close the position")
-        };
-        if kit::destructive_sheet_button(ui, Icon::Triangle, label).clicked() && enabled {
-            if state.closing {
-                *action = Some(TileAction::ClosePosition);
-                state.closing = false;
-            } else {
-                state.closing = true;
-            }
-        }
-        if state.closing && kit::sheet_button(ui, tr!("Cancel"), false, true).clicked() {
-            state.closing = false;
-        }
-    });
+    ui.add_space(8.0);
     // Adding to the position on purpose: the person's own limits below the market, and what the
     // position becomes — the average, the risk the stop keeps, and the ladder rebuilt from it.
     state.avg.standing = input.carried.iter().filter(|order| order.is_add()).count();
