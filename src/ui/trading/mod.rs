@@ -613,7 +613,7 @@ fn price_row(ui: &mut egui::Ui, state: &mut TileState, input: &TileInput) -> boo
         });
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
-            if kit::push_button(ui, None, tr!("Last"), input.last_price.is_some()).clicked()
+            if kit::accent_button(ui, None, tr!("Last"), input.last_price.is_some()).clicked()
                 && let Some(last) = input.last_price
             {
                 state.form.price = number(last);
@@ -670,7 +670,7 @@ fn quantity_row(
         kit::inline_field(ui, "tile-qty", "0.001", &mut state.form.qty, field);
         // The whole size the account can carry, one press away: the slider reaches it too, but a
         // person who wants all of it should not have to drag a track to the end.
-        if kit::push_button(
+        if kit::accent_button(
             ui,
             None,
             tr!("Max"),
@@ -772,7 +772,7 @@ fn leverage_row(
         ));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
-            if kit::sheet_button(ui, tr!("Apply"), false, enabled).clicked() {
+            if kit::accent_button(ui, None, tr!("Apply"), enabled).clicked() {
                 *action = Some(TileAction::SetLeverage);
             }
             kit::inline_field(
@@ -1044,7 +1044,7 @@ fn position_block(
             ));
             kit::inline_field(ui, id, "0.00", value, field);
         }
-        if kit::sheet_button(ui, tr!("Apply"), false, enabled).clicked() {
+        if kit::accent_button(ui, None, tr!("Apply"), enabled).clicked() {
             *action = Some(TileAction::SetStops);
         }
     });

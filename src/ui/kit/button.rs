@@ -209,6 +209,75 @@ pub fn footer_button(
     }
 }
 
+/// A button that does something to what stands beside it — "Last", "Max", "Apply" — in the state
+/// colour, but quieter than the chosen one of a set: a green wash of its own, a green hairline and
+/// green words, at the height of the field it sits with.
+pub fn accent_button(
+    ui: &mut Ui,
+    icon: Option<Icon>,
+    label: &str,
+    enabled: bool,
+) -> egui::Response {
+    let text = galley(
+        ui,
+        label,
+        size::BODY,
+        REGULAR,
+        Color32::PLACEHOLDER,
+        f32::INFINITY,
+    );
+    let width = push_button_width(ui, icon, label);
+    let sense = if enabled {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, response) = ui.allocate_exact_size(vec2(width, 28.0), sense);
+    let response = crate::ui::accessibility::label(response, label);
+    let pressed = response.is_pointer_button_down_on();
+    let hovered = response.hovered() && enabled;
+    let wash = |alpha: f32| theme::UP.gamma_multiply(alpha);
+    let (fill, color, edge) = if !enabled {
+        (primary(0.06), theme::text_tertiary(), None)
+    } else {
+        (
+            wash(if pressed {
+                0.26
+            } else if hovered {
+                0.2
+            } else {
+                0.14
+            }),
+            theme::UP,
+            Some(wash(0.5)),
+        )
+    };
+    ui.painter().rect_filled(rect, 7.0, fill);
+    if let Some(edge) = edge {
+        ui.painter()
+            .rect_stroke(rect, 7.0, Stroke::new(1.0, edge), StrokeKind::Inside);
+    }
+    let mut at = rect.center() - text.size() / 2.0;
+    if let Some(icon) = icon {
+        let size = vec2(14.0, 14.0);
+        at.x -= size.x / 2.0 + 3.0;
+        icons::paint(
+            ui.painter(),
+            Rect::from_min_size(
+                egui::pos2(at.x - size.x, rect.center().y - size.y / 2.0),
+                size,
+            ),
+            icon,
+            color,
+        );
+    }
+    ui.painter().galley(at, text, color);
+    if enabled {
+        response.on_hover_cursor(egui::CursorIcon::PointingHand)
+    } else {
+        response
+    }
+}
 /// A large sheet button: the prominent one is accent-filled, the other a quiet fill.
 pub fn sheet_button(ui: &mut Ui, label: &str, prominent: bool, enabled: bool) -> egui::Response {
     sheet_button_in(ui, None, label, prominent, enabled)

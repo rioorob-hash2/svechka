@@ -490,7 +490,7 @@ pub fn block(
             ui.add_space(4.0);
         }
         if kept.len() < MAX_TEMPLATES
-            && kit::sheet_button(ui, tr!("Keep this template"), false, enabled).clicked()
+            && kit::accent_button(ui, None, tr!("Keep this template"), enabled).clicked()
         {
             keep = true;
         }
