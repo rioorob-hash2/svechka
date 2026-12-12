@@ -65,8 +65,8 @@ pub struct OrderForm {
     pub price: String,
     /// Typed, in the base coin; rounded to the lot step when read.
     pub qty: String,
-    /// The size a slider picked as a share of what the account can spend, 0..=100. Zero means the
-    /// slider is not in charge: the person typed the size.
+    /// Where the slider's thumb stands, 0..=100. It is what the slider last picked, written into
+    /// `qty` at the moment it was picked: it is never a second authority over the size.
     pub percent: f64,
     pub reduce_only: bool,
     /// The protection fields are only read when `protection` is on, which is how the toggle is drawn
@@ -105,12 +105,13 @@ impl OrderForm {
         self.read_price(rules).unwrap_or(0.0)
     }
 
-    /// The size in the base coin, rounded to the lot step. The slider, when it is in charge, turns
-    /// `percent` of what the budget buys into a size at `price`.
-    pub fn qty_value(&self, rules: &TradingRules, budget: Budget, price: f64) -> f64 {
+    /// The size is the field and only the field. A slider writes what it picked into that field
+    /// (`set_size_from_percent`), so what the ticket shows is what it sends — a slider that kept its
+    /// own number made a typed size invisible and the ticket refused an order it was showing.
+    pub fn qty_value(&self, rules: &TradingRules) -> f64 {
         // A field that cannot be read is no size at all, which is what a ticket with an empty one
         // shows before the person types.
-        self.read_qty(rules, budget, price).unwrap_or(0.0)
+        self.read_qty(rules).unwrap_or(0.0)
     }
 
     /// The order's value in USDT: its size at the price it is measured at.
@@ -179,7 +180,7 @@ impl OrderForm {
         if !(entry.is_finite() && entry > 0.0) {
             return None;
         }
-        let size = self.qty_value(rules, budget, entry);
+        let size = self.qty_value(rules);
         (size > 0.0).then_some(Sizing { size, entry })
     }
 
@@ -228,7 +229,7 @@ impl OrderForm {
     ) -> Result<TradeRequest, Refusal> {
         let price = self.read_price(rules)?;
         let sized_at = if price > 0.0 { price } else { reference_price };
-        let qty = self.read_qty(rules, budget, sized_at)?;
+        let qty = self.read_qty(rules)?;
         let (take_profit, stop_loss) = if self.protection {
             // A protection price sits on the same tick as the order's own: the exchange rounds
             // nothing for the sheet, so both are rounded here or both are refused.
@@ -272,10 +273,7 @@ impl OrderForm {
 
     /// The order's size, or the refusal of a quantity that is not a number. Only a typed size can be
     /// unreadable: the one the slider wrote is a number by construction.
-    fn read_qty(&self, rules: &TradingRules, budget: Budget, price: f64) -> Result<f64, Refusal> {
-        if self.percent > 0.0 {
-            return Ok(self.size_from_percent(rules, budget, price));
-        }
+    fn read_qty(&self, rules: &TradingRules) -> Result<f64, Refusal> {
         match read(&self.qty) {
             Entry::Number(value) => Ok(rules.round_qty(value)),
             // Nothing typed is no size to send, and text that is not a number is no size either:
@@ -438,12 +436,12 @@ mod tests {
             qty: "12.3456".to_owned(),
             ..ticket()
         };
-        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 12.346);
+        assert_eq!(form.qty_value(&rules()), 12.346);
         let form = OrderForm {
             qty: "12.3454".to_owned(),
             ..ticket()
         };
-        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 12.345);
+        assert_eq!(form.qty_value(&rules()), 12.345);
         // The request carries the rounded size, not the one that was typed.
         assert_eq!(request(&ticket()).expect("an order").qty, 0.001);
     }
@@ -454,12 +452,12 @@ mod tests {
             qty: " 0,5 ".to_owned(),
             ..ticket()
         };
-        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.5);
+        assert_eq!(form.qty_value(&rules()), 0.5);
         let form = OrderForm {
             qty: "+0.25".to_owned(),
             ..ticket()
         };
-        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.25);
+        assert_eq!(form.qty_value(&rules()), 0.25);
         // A comma in the price too, put on the tick like any other.
         let form = OrderForm {
             price: " +60000,04 ".to_owned(),
@@ -525,34 +523,40 @@ mod tests {
     fn the_risk_stays_a_share_of_the_account_however_much_the_leverage_buys() {
         // The same ticket at 10× holds ten times the size, so ten times the money is at risk: the
         // share the ticket warns about is of the account, never of what the margin allows.
-        let form = OrderForm {
+        let mut form = OrderForm {
             percent: 100.0,
             protection: true,
             stop_loss: "60000".to_owned(),
             ..ticket()
         };
+        // What the slider picked is the field's number from then on, and that number is the size
+        // at every leverage: the margin needed changes, the money at risk does not.
+        form.set_size_from_percent(&rules(), money(), 60_623.8);
         let share = form
             .risk_share(&rules(), leveraged(10.0), 0.0)
             .expect("a share");
-        assert!((share - 10.23).abs() < 0.02, "{share}");
         let plain = form.risk_share(&rules(), money(), 0.0).expect("a share");
-        assert!((plain - 1.0).abs() < 0.02, "{plain}");
+        assert!((share - plain).abs() < 1e-9, "{share} against {plain}");
+        // A thousand USDT account, a coin bought at 60 623.8 with a stop at 60 000: the risk is
+        // about ten USDT, which is a shade over one per cent of the account.
+        assert!((plain - 1.03).abs() < 0.05, "{plain}");
     }
 
     #[test]
-    fn the_slider_rounds_the_size_down_and_is_the_only_field_read() {
+    fn the_slider_writes_its_size_into_the_field_and_the_field_is_what_is_read() {
         let mut form = ticket();
         form.percent = 50.0;
         // Half of 1000 USDT at 60 623.8 is 0.00824… of a coin: eight lots, and not the ninth.
         form.set_size_from_percent(&rules(), money(), 60_623.8);
         assert_eq!(form.qty, "0.008");
-        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.008);
-        // While the slider is in charge the typed size is not read at all.
+        assert_eq!(form.qty_value(&rules()), 0.008);
+        // A size typed after the slider moved is the size the ticket sends: where the thumb stands
+        // is a memory of what it picked, not a second number the ticket works from.
         form.qty = "0.5".to_owned();
-        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.008);
-        // At rest it is the field the ticket reads.
-        form.percent = 0.0;
-        assert_eq!(form.qty_value(&rules(), money(), 60_623.8), 0.5);
+        assert_eq!(form.qty_value(&rules()), 0.5);
+        // And the slider takes over again the moment it is moved.
+        form.set_size_from_percent(&rules(), money(), 60_623.8);
+        assert_eq!(form.qty_value(&rules()), 0.008);
     }
 
     #[test]
@@ -756,7 +760,7 @@ mod tests {
     }
 
     #[test]
-    fn a_market_order_has_no_price_so_the_slider_cannot_size_it() {
+    fn a_market_order_sends_the_size_in_the_field_and_needs_no_price_for_it() {
         // The slider turns money into a size at a price, and a market order's price is the book's:
         // a ticket that asked for 50% of the account here has no size to send, and the exchange's own
         // check is the one that says so.
@@ -765,9 +769,11 @@ mod tests {
             percent: 50.0,
             ..ticket()
         };
+        // The number in the field is the order: a share of the money cannot be turned into a
+        // size without a price, and the person's own typed size needs none.
         let order = request(&form).expect("a request");
-        assert_eq!(order.qty, 0.0);
-        assert!(order.validate(&trading_key()).is_err());
+        assert_eq!(order.qty, 0.001);
+        assert!(order.validate(&trading_key()).is_ok());
     }
 
     #[test]

@@ -123,6 +123,9 @@ pub struct PlanState {
     pub confirming: bool,
     /// The plans kept as templates, in the order they were saved.
     pub templates: Vec<Template>,
+    /// The template the fields were last filled from, so the chip that did it stays lit: a person
+    /// who has several saved shapes must be able to see which one the press will open.
+    pub active: Option<usize>,
     /// The kept plan being renamed, by its place in the row, and what has been typed so far.
     pub renaming: Option<usize>,
     pub rename_text: String,
@@ -155,6 +158,7 @@ impl Default for PlanState {
             trail_distance: "1".to_owned(),
             confirming: false,
             templates: Vec::new(),
+            active: None,
             renaming: None,
             rename_text: String::new(),
             rename_focused: false,
@@ -176,6 +180,7 @@ pub fn template_row(ui: &mut egui::Ui, state: &mut PlanState, enabled: bool) -> 
         .map(|template| template.name.clone())
         .collect();
     let mut apply = None;
+    let mut none = false;
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
         ui.label(kit::text(
@@ -184,18 +189,29 @@ pub fn template_row(ui: &mut egui::Ui, state: &mut PlanState, enabled: bool) -> 
             kit::SEMIBOLD,
             theme::text_secondary(),
         ));
+        // One press writes the fields by hand: the chip says so and takes the light away from any
+        // template, because nothing is what the fields are following.
+        if kit::choice_button(ui, tr!("By hand"), state.active.is_none(), enabled).clicked() {
+            none = true;
+        }
         for (index, name) in kept.iter().enumerate() {
-            if kit::sheet_button(ui, name, false, enabled)
-                .on_hover_text(tr!("Apply this template"))
+            let chosen = state.active == Some(index);
+            if kit::choice_button(ui, name, chosen, enabled)
+                .on_hover_text(tr!("Fill the fields from this template"))
                 .clicked()
             {
                 apply = Some(index);
             }
         }
     });
+    if none {
+        state.active = None;
+        return false;
+    }
     let Some(index) = apply else {
         return false;
     };
+    state.active = Some(index);
     state.apply_template(index);
     state.renaming = None;
     true
@@ -305,6 +321,8 @@ impl PlanState {
             .unwrap_or_default();
         Self {
             stop: text("stop").unwrap_or(default.stop),
+            // A record says where the fields came from when it can; the chip stands dark otherwise.
+            active: None,
             breakeven_rung: value
                 .get("breakevenRung")
                 .and_then(serde_json::Value::as_u64)

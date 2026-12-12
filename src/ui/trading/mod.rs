@@ -410,7 +410,7 @@ fn body(
     ui.add_space(6.0);
     let price = price_of(state, input);
     let budget = input.budget;
-    let plan_size = state.form.qty_value(&input.rules, budget, price);
+    let plan_size = state.form.qty_value(&input.rules);
     let enabled = input.key_present && !input.busy;
     let position_open = input.position.is_some();
     match state.tab {
@@ -441,12 +441,13 @@ fn body(
                 state.disarm();
             }
             // A saved shape of trade is picked here, where the order is placed: pressing one
-            // fills the stop, the ladder and the trailing, and the size is what a person sets.
-            if state.form.protection {
-                let enabled_plan = input.key_present && !input.busy;
-                if plan::template_row(ui, &mut state.plan, enabled_plan) {
-                    state.disarm();
-                }
+            // fills the stop, the ladder and the trailing, turns the protection on and leaves the
+            // size to the person. It stands here whether the switch is on or off — a template is
+            // what turns it on, and a chip behind the switch is a chip nobody finds.
+            let armed = input.key_present && !input.busy;
+            if plan::template_row(ui, &mut state.plan, armed) {
+                state.form.protection = true;
+                state.disarm();
             }
             ui.add_space(10.0);
             action_block(ui, state, input, symbol, &mut action);
@@ -1332,9 +1333,20 @@ fn action_block(
 ) {
     let enabled = input.key_present && !input.busy;
     if !state.confirming {
-        let label = match state.form.side {
-            Side::Buy => tr!("Buy {coin}", coin = coin_of(symbol)),
-            Side::Sell => tr!("Sell {coin}", coin = coin_of(symbol)),
+        // With protection on the press opens a whole trade by the shape on the fields, and it says
+        // so: a person who picked a template has to see that the press will use it.
+        let label: String = if state.form.protection {
+            match state.form.side {
+                Side::Buy => tr!("Open long by the template"),
+                Side::Sell => tr!("Open short by the template"),
+            }
+            .to_owned()
+        } else {
+            match state.form.side {
+                Side::Buy => tr!("Buy {coin}", coin = coin_of(symbol)),
+                Side::Sell => tr!("Sell {coin}", coin = coin_of(symbol)),
+            }
+            .to_owned()
         };
         if kit::large_prominent_button(ui, &label, enabled, ui.available_width()).clicked()
             && enabled
@@ -1401,7 +1413,7 @@ fn action_block(
 fn confirmation(state: &TileState, input: &TileInput, symbol: &str) -> String {
     let size = state
         .form
-        .qty_value(&input.rules, input.budget, price_of(state, input));
+        .qty_value(&input.rules);
     let amount = format!("{size} {symbol}", size = number(size));
     match state.form.kind {
         Kind::Limit => tr!(

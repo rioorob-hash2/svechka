@@ -845,6 +845,7 @@ mod tests {
                     open: true,
                     tab,
                     selected: Some("BTCUSDT".to_owned()),
+                    size: OPEN_SIZE,
                 };
                 let mut last = None;
                 for frame in 0..2 {

@@ -586,7 +586,7 @@ impl ChartWorkspace {
             .trade_tile
             .state
             .form
-            .qty_value(&rules, budget, reference);
+            .qty_value(&rules);
         if !(size > 0.0) || !rules.is_tradable_qty(size) {
             self.trade_tile.message =
                 Some((tr!("The size must be greater than zero.").to_owned(), true));
@@ -1123,7 +1123,7 @@ impl ChartWorkspace {
         };
         let rules = self.trade_tile.rules_value;
         let price = self.trade_tile.state.form.price_value(&rules);
-        let size = self.trade_tile.state.form.qty_value(&rules, budget, price);
+        let size = self.trade_tile.state.form.qty_value(&rules);
         if !rules.is_tradable_qty(size) && size <= 0.0 {
             return Err(crate::i18n::tr!("The size must be greater than zero.").to_owned());
         }

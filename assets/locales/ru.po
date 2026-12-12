@@ -24381,3 +24381,19 @@ msgstr "Переслать правило наблюдателю"
 #: src/workspace/trading.rs
 msgid "No watcher is set, so nothing will move this stop while the window is closed."
 msgstr "Наблюдатель не настроен: пока окно закрыто, стоп никто не будет двигать."
+
+#: src/ui/trading/mod.rs
+msgid "Open long by the template"
+msgstr "Открыть лонг по шаблону"
+
+#: src/ui/trading/mod.rs
+msgid "Open short by the template"
+msgstr "Открыть шорт по шаблону"
+
+#: src/ui/trading/mod.rs
+msgid "By hand"
+msgstr "Вручную"
+
+#: src/ui/trading/mod.rs
+msgid "Fill the fields from this template"
+msgstr "Заполнить поля этим шаблоном"

@@ -2764,6 +2764,10 @@ msgstr ""
 msgid "By Type"
 msgstr ""
 
+#: src/ui/trading/plan.rs
+msgid "By hand"
+msgstr ""
+
 #: src/ui/trading/mod.rs
 msgid "By the risk"
 msgstr ""
@@ -6882,6 +6886,10 @@ msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Fill the bands"
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "Fill the fields from this template"
 msgstr ""
 
 #: src/model/broker/ticket.rs
@@ -11757,10 +11765,18 @@ msgstr ""
 msgid "Open link"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Open long by the template"
+msgstr ""
+
 #: src/trading/broker/backend.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/trade/order_sheet/open_orders.rs
 msgid "Open orders"
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "Open short by the template"
 msgstr ""
 
 #: src/ui/settings/api_keys.rs

@@ -22682,3 +22682,19 @@ msgstr "Regel an den Watcher senden"
 #: src/workspace/trading.rs
 msgid "No watcher is set, so nothing will move this stop while the window is closed."
 msgstr "Kein Watcher eingestellt: solange das Fenster zu ist, bewegt niemand diesen Stop."
+
+#: src/ui/trading/mod.rs
+msgid "Open long by the template"
+msgstr "Long nach Vorlage eröffnen"
+
+#: src/ui/trading/mod.rs
+msgid "Open short by the template"
+msgstr "Short nach Vorlage eröffnen"
+
+#: src/ui/trading/mod.rs
+msgid "By hand"
+msgstr "Von Hand"
+
+#: src/ui/trading/mod.rs
+msgid "Fill the fields from this template"
+msgstr "Felder aus dieser Vorlage füllen"

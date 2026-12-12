@@ -22399,3 +22399,19 @@ msgstr "发送规则给观察器"
 #: src/workspace/trading.rs
 msgid "No watcher is set, so nothing will move this stop while the window is closed."
 msgstr "未配置观察器：窗口关闭时没有人会移动这个止损。"
+
+#: src/ui/trading/mod.rs
+msgid "Open long by the template"
+msgstr "按模板开多"
+
+#: src/ui/trading/mod.rs
+msgid "Open short by the template"
+msgstr "按模板开空"
+
+#: src/ui/trading/mod.rs
+msgid "By hand"
+msgstr "手工"
+
+#: src/ui/trading/mod.rs
+msgid "Fill the fields from this template"
+msgstr "用此模板填充字段"

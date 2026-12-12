@@ -22616,3 +22616,19 @@ msgstr "Enviar la regla al vigilante"
 #: src/workspace/trading.rs
 msgid "No watcher is set, so nothing will move this stop while the window is closed."
 msgstr "Sin vigilante configurado: con la ventana cerrada, nadie moverá este stop."
+
+#: src/ui/trading/mod.rs
+msgid "Open long by the template"
+msgstr "Abrir largo por plantilla"
+
+#: src/ui/trading/mod.rs
+msgid "Open short by the template"
+msgstr "Abrir corto por plantilla"
+
+#: src/ui/trading/mod.rs
+msgid "By hand"
+msgstr "A mano"
+
+#: src/ui/trading/mod.rs
+msgid "Fill the fields from this template"
+msgstr "Rellenar los campos con esta plantilla"
