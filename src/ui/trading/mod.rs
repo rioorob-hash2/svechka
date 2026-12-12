@@ -199,6 +199,16 @@ pub enum TileAction {
     Close,
 }
 
+/// What the ticket does to a position that is already open: add to it, set its levels, or shape its
+/// ladder. Each has a tab of its own.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum PositionPart {
+    #[default]
+    Adds,
+    Stops,
+    Takes,
+}
+
 /// What part of the ticket is on show: the order, the stop, the trailing step, the takes, or the
 /// template that opens the whole trade.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -422,16 +432,18 @@ fn body(
             }
             ui.add_space(10.0);
             action_block(ui, state, input, symbol, &mut action);
-            position_block(ui, state, input, &mut action);
+            position_block(ui, state, input, &mut action, PositionPart::Adds);
         }
         TileTab::Stop => {
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Stop, &mut action);
+            position_block(ui, state, input, &mut action, PositionPart::Stops);
         }
         TileTab::Trailing => {
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Trailing, &mut action);
         }
         TileTab::Takes => {
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Takes, &mut action);
+            position_block(ui, state, input, &mut action, PositionPart::Takes);
         }
         TileTab::Template => {
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Saved, &mut action);
@@ -896,6 +908,7 @@ fn position_block(
     state: &mut TileState,
     input: &TileInput,
     action: &mut Option<TileAction>,
+    part: PositionPart,
 ) {
     let Some(position) = input.position.as_ref() else {
         return;
@@ -904,7 +917,10 @@ fn position_block(
     // following, and the press that closes it — lives in the account panel under the chart. This
     // column keeps only what changes the position: its adds, its levels and its ladder.
     let enabled = input.key_present && !input.busy;
-    ui.add_space(8.0);
+    // The three things the ticket does to a position that is already open: add to it, set its levels,
+    // or shape its ladder. Each has a tab of its own, so each part is drawn alone.
+    if part == PositionPart::Adds {
+        ui.add_space(8.0);
     // Adding to the position on purpose: the person's own limits below the market, and what the
     // position becomes — the average, the risk the stop keeps, and the ladder rebuilt from it.
     state.avg.standing = input.carried.iter().filter(|order| order.is_add()).count();
@@ -949,6 +965,9 @@ fn position_block(
             avg::Action::CancelAt(at) => state.avg.cancel_at = at,
         }
     }
+        return;
+    }
+    if part == PositionPart::Stops {
     ui.add_space(8.0);
     let mut open = state.stops_open;
     if kit::switch(
@@ -999,6 +1018,8 @@ fn position_block(
             *action = Some(TileAction::SetStops);
         }
     });
+        return;
+    }
     ui.add_space(8.0);
     // The ladder is four numbers a rung and one line of arithmetic: the shares must fit inside the
     // position, and each rung says what it is worth before anything is sent.
