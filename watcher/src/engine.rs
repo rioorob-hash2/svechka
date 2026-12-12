@@ -92,11 +92,22 @@ pub fn decide(
     // is only visible against the size the ladder was placed for.
     if tracked.size_at_ladder <= 0.0 {
         tracked.size_at_ladder = position.size;
-        tracked.rungs = orders
+        // The ladder as the position meets it, not as the exchange happens to list it: the first
+        // take is the nearest one to the entry, and a list ordered by creation time would make
+        // "the first take filled" mean whichever order was sent first.
+        let mut rungs: Vec<(f64, f64)> = orders
             .iter()
-            .filter(|order| order.reduce_only)
-            .map(|order| order.qty)
+            .filter(|order| order.reduce_only && order.price > 0.0)
+            .map(|order| (order.price, order.qty))
             .collect();
+        rungs.sort_by(|left, right| {
+            if position.side.is_long() {
+                left.0.total_cmp(&right.0)
+            } else {
+                right.0.total_cmp(&left.0)
+            }
+        });
+        tracked.rungs = rungs.into_iter().map(|(_, qty)| qty).collect();
     }
     let taken = (tracked.size_at_ladder - position.size).max(0.0);
     let first_rung = tracked.rungs.first().copied().unwrap_or(0.0);
@@ -285,6 +296,42 @@ mod tests {
             } => Some((distance, activation)),
             _ => None,
         })
+    }
+
+    /// The ladder as the exchange lists it out of order, and the trade it belongs to.
+    /// The first take is the nearest level, so the rungs are ordered by price: a list in creation
+    /// order would make "TP1 filled" mean whichever order was sent first.
+    #[test]
+    fn the_ladder_is_read_in_the_order_the_position_meets_it() {
+        let mut position = long();
+        position.size = 0.006;
+        position.mark = 47_600.0;
+        let orders = vec![
+            Order {
+                order_id: "t3".to_owned(),
+                client_id: "svechka-1-t3".to_owned(),
+                price: 53_820.0,
+                qty: 0.003,
+                reduce_only: true,
+            },
+            Order {
+                order_id: "t2".to_owned(),
+                client_id: "svechka-1-t2".to_owned(),
+                price: 49_140.0,
+                qty: 0.001,
+                reduce_only: true,
+            },
+            Order {
+                order_id: "t1".to_owned(),
+                client_id: "svechka-1-t1".to_owned(),
+                price: 47_736.0,
+                qty: 0.002,
+                reduce_only: true,
+            },
+        ];
+        let mut state = Tracked::default();
+        decide(&rule(), &position, &orders, &mut state, 0.1);
+        assert_eq!(state.rungs, vec![0.002, 0.001, 0.003], "nearest first");
     }
 
     fn tracked() -> Tracked {
