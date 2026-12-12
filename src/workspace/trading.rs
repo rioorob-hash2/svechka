@@ -4,7 +4,7 @@
 //! exchange, and it never sends anything without the panel's second press.
 
 use super::ChartWorkspace;
-use crate::i18n::{join_list, join_sentences, tr};
+use crate::i18n::{join_list, join_sentences, tr, tr_n};
 use crate::model::PriceFormat;
 use crate::service::market::account_levels::venue_symbol;
 use crate::service::market::bybit_trading::{BybitTrader, TradeRequest, TradingStop};
@@ -302,6 +302,7 @@ impl ChartWorkspace {
                                 == crate::service::market::venue_account::OrderCategory::Linear
                     })
                     .map(|order| crate::ui::trading::CarriedOrder {
+                        order_id: order.order_id.clone(),
                         client_id: order.client_id.clone(),
                         price: order.price,
                         qty: order.qty,
@@ -396,6 +397,9 @@ impl ChartWorkspace {
             Some(TileAction::PlaceAveraging { price, qty }) => {
                 self.place_tile_averaging(ctx, network, symbol.as_deref(), price, qty, last)
             }
+            Some(TileAction::CancelOrders { ids }) => {
+                self.cancel_tile_adds(ctx, network, symbol.as_deref(), ids)
+            }
             None => {}
         }
     }
@@ -426,6 +430,41 @@ impl ChartWorkspace {
                 .map(|()| String::new())
                 .map_err(|error| error.to_string())
         }));
+        self.trade_tile.read_at = None;
+    }
+
+    /// Calls off the adds standing on the exchange, one request per id: an add left behind is money
+    /// working at a price nobody chose any more, and the person pressed its cross.
+    fn cancel_tile_adds(
+        &mut self,
+        ctx: &egui::Context,
+        network: Network,
+        symbol: Option<&str>,
+        ids: Vec<String>,
+    ) {
+        let Some(symbol) = symbol.map(str::to_owned) else {
+            return;
+        };
+        if ids.is_empty() {
+            return;
+        }
+        let count = ids.len();
+        let ctx = ctx.clone();
+        self.trade_tile.message = None;
+        self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
+            let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+            for id in &ids {
+                trader
+                    .cancel(&symbol, id)
+                    .map_err(|error| error.to_string())?;
+            }
+            Ok(tr!(
+                "Adds called off: {count}.",
+                count = count
+            )
+            .to_owned())
+        }));
+        // The account is read again as soon as the exchange has answered.
         self.trade_tile.read_at = None;
     }
 

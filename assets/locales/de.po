@@ -22562,3 +22562,21 @@ msgstr "Vorlage senden"
 #: src/ui/trading/mod.rs
 msgid "The whole size the free margin allows at this leverage"
 msgstr "Die ganze Größe, die die freie Margin bei diesem Hebel zulässt"
+
+#: src/ui/trading/avg.rs
+#: src/workspace/trading.rs
+msgid "Call this add off"
+msgstr "Diese Nachlage streichen"
+
+#: src/ui/trading/avg.rs
+#: src/workspace/trading.rs
+msgid "Call them all off"
+msgstr "Alle Nachlagen streichen"
+
+#: src/workspace/trading.rs
+msgid "Adds called off: {count}."
+msgstr "Nachlagen gestrichen: {count}."
+
+#: src/ui/theme/mod.rs
+msgid "Navy"
+msgstr "Marine"

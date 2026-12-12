@@ -16,16 +16,20 @@ pub enum AppTheme {
     Light,
     #[default]
     Dark,
+    /// Deep blue-grey: the terminal of a trading desk, a shade darker than the panel it is copied
+    /// from. A theme of its own rather than a tint of [`Self::Dark`], because its greys are blues.
+    Navy,
 }
 
 impl AppTheme {
-    pub const ALL: [Self; 3] = [Self::System, Self::Light, Self::Dark];
+    pub const ALL: [Self; 4] = [Self::System, Self::Light, Self::Dark, Self::Navy];
 
     pub fn title(self) -> &'static str {
         match self {
             Self::System => crate::i18n::tr!("System"),
             Self::Light => crate::i18n::tr!("Light"),
             Self::Dark => crate::i18n::tr!("Dark"),
+            Self::Navy => crate::i18n::tr!("Navy"),
         }
     }
 
@@ -33,7 +37,7 @@ impl AppTheme {
         match self {
             Self::System => egui::ThemePreference::System,
             Self::Light => egui::ThemePreference::Light,
-            Self::Dark => egui::ThemePreference::Dark,
+            Self::Dark | Self::Navy => egui::ThemePreference::Dark,
         }
     }
 }
@@ -74,6 +78,23 @@ const DARK: Palette = Palette {
     ink: Color32::WHITE,
 };
 
+/// The blued greys of a trading desk's own terminal, twenty per cent darker than the panel they are
+/// taken from: the same steel wallpaper, with the lights turned down so the candles carry the eye.
+const NAVY: Palette = Palette {
+    background: Color32::from_rgb(13, 22, 29),
+    chrome: Color32::from_rgb(17, 28, 37),
+    surface: Color32::from_rgb(19, 32, 42),
+    surface_selected: Color32::from_rgb(31, 48, 61),
+    border: Color32::from_rgb(39, 57, 70),
+    grid: Color32::from_rgb(30, 45, 57),
+    text_primary: Color32::from_rgb(203, 216, 226),
+    text_secondary: Color32::from_rgb(124, 143, 158),
+    text_tertiary: Color32::from_rgb(82, 99, 114),
+    separator: Color32::from_rgb(39, 57, 70),
+    editor_background: Color32::from_rgb(10, 18, 24),
+    ink: Color32::WHITE,
+};
+
 /// macOS's light system colours: `windowBackgroundColor`, white content, `labelColor` at the
 /// secondary/tertiary opacities over white.
 const LIGHT: Palette = Palette {
@@ -103,6 +124,7 @@ mod state {
     use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
 
     static LIGHT_ACTIVE: AtomicBool = AtomicBool::new(false);
+    static NAVY_ACTIVE: AtomicBool = AtomicBool::new(false);
     static CHOICE: AtomicU8 = AtomicU8::new(super::DEFAULT_CHOICE);
 
     pub fn light() -> bool {
@@ -110,6 +132,12 @@ mod state {
     }
     pub fn set_light(light: bool) {
         LIGHT_ACTIVE.store(light, Ordering::Relaxed);
+    }
+    pub fn navy() -> bool {
+        NAVY_ACTIVE.load(Ordering::Relaxed)
+    }
+    pub fn set_navy(navy: bool) {
+        NAVY_ACTIVE.store(navy, Ordering::Relaxed);
     }
     pub fn choice() -> u8 {
         CHOICE.load(Ordering::Relaxed)
@@ -125,6 +153,7 @@ mod state {
 
     thread_local! {
         static LIGHT_ACTIVE: Cell<bool> = const { Cell::new(false) };
+        static NAVY_ACTIVE: Cell<bool> = const { Cell::new(false) };
         static CHOICE: Cell<u8> = const { Cell::new(super::DEFAULT_CHOICE) };
     }
 
@@ -133,6 +162,12 @@ mod state {
     }
     pub fn set_light(light: bool) {
         LIGHT_ACTIVE.with(|cell| cell.set(light));
+    }
+    pub fn navy() -> bool {
+        NAVY_ACTIVE.with(Cell::get)
+    }
+    pub fn set_navy(navy: bool) {
+        NAVY_ACTIVE.with(|cell| cell.set(navy));
     }
     pub fn choice() -> u8 {
         CHOICE.with(Cell::get)
@@ -154,6 +189,7 @@ pub(crate) struct RestoreDefaultTheme;
 impl Drop for RestoreDefaultTheme {
     fn drop(&mut self) {
         state::set_light(false);
+        state::set_navy(false);
         state::set_choice(DEFAULT_CHOICE);
     }
 }
@@ -167,7 +203,13 @@ pub fn choice() -> AppTheme {
 }
 
 fn palette() -> &'static Palette {
-    if is_light() { &LIGHT } else { &DARK }
+    if state::navy() {
+        &NAVY
+    } else if is_light() {
+        &LIGHT
+    } else {
+        &DARK
+    }
 }
 
 pub fn is_light() -> bool {
@@ -391,7 +433,20 @@ pub fn apply(ctx: &egui::Context, theme: AppTheme) {
 
 /// Points the palette at the context's resolved theme. Called at the top of every frame.
 pub fn sync(ctx: &egui::Context) {
-    state::set_light(ctx.theme() == egui::Theme::Light);
+    // The palette follows the choice the person made, not only the platform's answer: two dark
+    // themes cannot be told apart by `ctx.theme()` alone, and a theme that silently turned into
+    // the other one on a repaint would be the worst kind of setting.
+    let chosen = AppTheme::ALL
+        .get(state::choice() as usize)
+        .copied()
+        .unwrap_or_default();
+    let light = match chosen {
+        AppTheme::Light => true,
+        AppTheme::Dark | AppTheme::Navy => false,
+        AppTheme::System => ctx.theme() == egui::Theme::Light,
+    };
+    state::set_light(light);
+    state::set_navy(chosen == AppTheme::Navy);
 }
 
 fn visuals(theme: egui::Theme, palette: &Palette) -> egui::Visuals {
@@ -806,7 +861,7 @@ mod tests {
         assert_eq!(THEME_KEY, "appTheme");
         for (theme, raw) in AppTheme::ALL
             .into_iter()
-            .zip(["\"System\"", "\"Light\"", "\"Dark\""])
+            .zip(["\"System\"", "\"Light\"", "\"Dark\"", "\"Navy\""])
         {
             assert_eq!(serde_json::to_string(&theme).unwrap(), raw);
             assert_eq!(serde_json::from_str::<AppTheme>(raw).unwrap(), theme);

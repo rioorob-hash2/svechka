@@ -22279,3 +22279,21 @@ msgstr "发送模板"
 #: src/ui/trading/mod.rs
 msgid "The whole size the free margin allows at this leverage"
 msgstr "该杠杆下可用保证金能承受的全部数量"
+
+#: src/ui/trading/avg.rs
+#: src/workspace/trading.rs
+msgid "Call this add off"
+msgstr "撤销该加仓"
+
+#: src/ui/trading/avg.rs
+#: src/workspace/trading.rs
+msgid "Call them all off"
+msgstr "撤销全部加仓"
+
+#: src/workspace/trading.rs
+msgid "Adds called off: {count}."
+msgstr "已撤销加仓：{count}。"
+
+#: src/ui/theme/mod.rs
+msgid "Navy"
+msgstr "海军蓝"

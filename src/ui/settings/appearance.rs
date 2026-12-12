@@ -413,6 +413,7 @@ fn icon(theme: AppTheme) -> Icon {
         AppTheme::System => Icon::CircleLeftHalfFill,
         AppTheme::Light => Icon::SunMaxFill,
         AppTheme::Dark => Icon::MoonFill,
+        AppTheme::Navy => Icon::MoonFill,
     }
 }
 
@@ -437,6 +438,9 @@ fn tile(ui: &mut egui::Ui, rect: Rect, theme: AppTheme, label: &TileLabel, selec
     match theme {
         AppTheme::Light => mini_window(painter, preview, false, CornerRadius::same(8)),
         AppTheme::Dark => mini_window(painter, preview, true, CornerRadius::same(8)),
+        // The navy tile is its own picture: two dark tiles that look alike would be a choice
+        // between names, not themes.
+        AppTheme::Navy => mini_window_navy(painter, preview, CornerRadius::same(8)),
         AppTheme::System => {
             let (left, right) = preview.split_left_right_at_fraction(0.5);
             mini_window(painter, left, false, corners(8, true, false));
@@ -452,6 +456,15 @@ fn tile(ui: &mut egui::Ui, rect: Rect, theme: AppTheme, label: &TileLabel, selec
 
     paint_tile_label(painter, preview, label, selected);
     response.clicked()
+}
+
+/// The navy theme as a miniature window: its own three blues, drawn the way `mini_window` draws the
+/// greys.
+fn mini_window_navy(painter: &egui::Painter, rect: Rect, radius: CornerRadius) {
+    let background = Color32::from_rgb(13, 22, 29);
+    let bar = Color32::from_rgb(19, 32, 42);
+    let card = Color32::from_rgb(31, 48, 61);
+    mini_window_in(painter, rect, radius, background, bar, card);
 }
 
 fn corners(radius: u8, left: bool, right: bool) -> CornerRadius {
@@ -475,7 +488,19 @@ fn mini_window(painter: &egui::Painter, rect: Rect, dark: bool, radius: CornerRa
     let background = if dark { gray(0.13) } else { gray(0.96) };
     let bar = if dark { gray(0.2) } else { gray(0.88) };
     let card = if dark { gray(0.2) } else { Color32::WHITE };
+    mini_window_in(painter, rect, radius, background, bar, card);
+}
 
+/// The same window in the colours it is given: what tells a dark theme's miniature from another
+/// dark one's.
+fn mini_window_in(
+    painter: &egui::Painter,
+    rect: Rect,
+    radius: CornerRadius,
+    background: Color32,
+    bar: Color32,
+    card: Color32,
+) {
     painter.rect_filled(rect, radius, background);
     painter.rect_filled(
         Rect::from_min_size(rect.min, Vec2::new(rect.width(), 14.0)),

@@ -1172,6 +1172,10 @@ msgstr ""
 msgid "Address"
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid "Adds called off: {count}."
+msgstr ""
+
 #: src/model/pine/bundled/mod.rs
 msgid ""
 "Adds the bar's volume on an up close and subtracts it on a down close, with a "
@@ -2784,6 +2788,14 @@ msgstr ""
 
 #: src/ui/trading/avg.rs
 msgid "Call off the adds at"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "Call them all off"
+msgstr ""
+
+#: src/ui/trading/avg.rs
+msgid "Call this add off"
 msgstr ""
 
 #: src/pine_studio/profiler/marks.rs
@@ -10197,6 +10209,10 @@ msgstr ""
 
 #: src/ui/chart/settings/canvas.rs
 msgid "Navigation"
+msgstr ""
+
+#: src/ui/theme/mod.rs
+msgid "Navy"
 msgstr ""
 
 #: src/ui/drawing/properties/fib_pages.rs

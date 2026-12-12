@@ -74,6 +74,8 @@ pub struct TileInput<'a> {
 /// One of our own resting orders, as the account last reported it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CarriedOrder {
+    /// The exchange's id, for cancelling it.
+    pub order_id: String,
     /// The client's own name for the order; empty for an order the app did not place.
     pub client_id: String,
     pub price: f64,
@@ -189,6 +191,10 @@ pub enum TileAction {
     PlaceAveraging {
         price: f64,
         qty: f64,
+    },
+    /// Call off the adds still standing on the exchange, by their ids.
+    CancelOrders {
+        ids: Vec<String>,
     },
     Close,
 }
@@ -876,6 +882,16 @@ fn position_block(
     // Adding to the position on purpose: the person's own limits below the market, and what the
     // position becomes — the average, the risk the stop keeps, and the ladder rebuilt from it.
     state.avg.standing = input.carried.iter().filter(|order| order.is_add()).count();
+    let standing: Vec<avg::Standing> = input
+        .carried
+        .iter()
+        .filter(|order| order.is_add())
+        .map(|order| avg::Standing {
+            order_id: order.order_id.clone(),
+            price: order.price,
+            qty: order.qty,
+        })
+        .collect();
     let plan = state.plan.plan();
     if let Some(asked) = avg::block(
         ui,
@@ -891,9 +907,11 @@ fn position_block(
             plan: &plan,
             enabled,
             position_open: true,
+            standing: &standing,
         },
     ) {
         match asked {
+            avg::Action::Cancel { ids } => *action = Some(TileAction::CancelOrders { ids }),
             avg::Action::Place {
                 price,
                 qty,
@@ -1249,12 +1267,14 @@ mod tests {
     #[test]
     fn our_orders_are_told_apart_by_the_name_the_app_gave_them() {
         let take = CarriedOrder {
+            order_id: "t2".to_owned(),
             client_id: "svechka-1796929000-t2".to_owned(),
             price: 48_310.4,
             qty: 0.002,
             reduce_only: true,
         };
         let add = CarriedOrder {
+            order_id: "a1".to_owned(),
             client_id: format!(
                 "{}{}",
                 crate::service::market::averaging::CLIENT_PREFIX,
@@ -1265,6 +1285,7 @@ mod tests {
             reduce_only: false,
         };
         let manual = CarriedOrder {
+            order_id: "m1".to_owned(),
             client_id: String::new(),
             price: 47_000.0,
             qty: 0.01,

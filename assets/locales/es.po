@@ -22496,3 +22496,21 @@ msgstr "Enviar la plantilla"
 #: src/ui/trading/mod.rs
 msgid "The whole size the free margin allows at this leverage"
 msgstr "Todo el tamaño que permite el margen libre con este apalancamiento"
+
+#: src/ui/trading/avg.rs
+#: src/workspace/trading.rs
+msgid "Call this add off"
+msgstr "Quitar esta compra"
+
+#: src/ui/trading/avg.rs
+#: src/workspace/trading.rs
+msgid "Call them all off"
+msgstr "Quitar todas las compras"
+
+#: src/workspace/trading.rs
+msgid "Adds called off: {count}."
+msgstr "Compras retiradas: {count}."
+
+#: src/ui/theme/mod.rs
+msgid "Navy"
+msgstr "Marina"

@@ -195,10 +195,21 @@ pub struct Input<'a> {
     /// The panel may send an order: a key that may trade, and nothing on its way.
     pub enabled: bool,
     pub position_open: bool,
+    /// The adds standing on the exchange right now, each with the id it can be called off by.
+    pub standing: &'a [Standing],
+}
+
+/// One add standing on the exchange: what it would make the position, and how to name it when
+/// calling it off.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Standing {
+    pub order_id: String,
+    pub price: f64,
+    pub qty: f64,
 }
 
 /// What the block asks its owner to do.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Action {
     /// Place one add as a plain limit on the position's own side, and call off whatever stands at
     /// `cancel_at`.
@@ -209,6 +220,8 @@ pub enum Action {
     },
     /// The person chose when the adds still standing are called off.
     CancelAt(CancelAt),
+    /// Call off the adds standing on the exchange: one by its id, or all of them.
+    Cancel { ids: Vec<String> },
 }
 
 /// What one add comes to once it fills: the position after it, the take ladder rebuilt at the new
@@ -377,17 +390,55 @@ pub fn block(ui: &mut egui::Ui, state: &mut AvgState, input: &Input) -> Option<A
         }
     });
 
-    // What already stands on the exchange, so the same add is not placed twice: a counted line
-    // rather than a sentence built out of pieces.
-    if state.standing > 0 {
+    // What already stands on the exchange, so the same add is not placed twice — and so it can be
+    // called off, each by its own cross: an add left behind is money working at a price nobody
+    // chose any more.
+    if !input.standing.is_empty() {
         hint(
             ui,
             tr_n!(
-                state.standing,
+                input.standing.len(),
                 "{count} add stands on the exchange",
                 "{count} adds stand on the exchange"
             ),
         );
+        for add in input.standing {
+            ui.horizontal(|ui| {
+                let width = kit::push_button_width(ui, Some(Icon::Xmark), "");
+                let label = kit::galley(
+                    ui,
+                    &format!(
+                        "{} · {}",
+                        crate::format::price(add.price),
+                        crate::format::headline(add.qty, false)
+                    ),
+                    kit::size::CAPTION + 0.5,
+                    kit::REGULAR,
+                    theme::text_secondary(),
+                    f32::INFINITY,
+                );
+                // The row ends where the panel does: the numbers are cut, the cross never is.
+                ui.add_sized(
+                    [ui.available_width() - width - ui.spacing().item_spacing.x, 20.0],
+                    egui::Label::new(label).truncate(),
+                );
+                if kit::push_button(ui, Some(Icon::Xmark), "", input.enabled)
+                    .on_hover_text(tr!("Call this add off"))
+                    .clicked()
+                {
+                    action = Some(Action::Cancel {
+                        ids: vec![add.order_id.clone()],
+                    });
+                }
+            });
+        }
+        if input.standing.len() > 1
+            && kit::push_button(ui, None, tr!("Call them all off"), input.enabled).clicked()
+        {
+            action = Some(Action::Cancel {
+                ids: input.standing.iter().map(|add| add.order_id.clone()).collect(),
+            });
+        }
     }
     action
 }
@@ -610,6 +661,7 @@ mod tests {
             plan,
             enabled: true,
             position_open: true,
+            standing: &[],
         }
     }
 
