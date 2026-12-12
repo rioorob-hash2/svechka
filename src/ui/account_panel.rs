@@ -169,6 +169,12 @@ fn positions(
         } else {
             theme_tokens::text_secondary()
         };
+        // The far end of the trade: the position's own take, or the nearest rung of its ladder.
+        let take = if position.take_profit > 0.0 {
+            position.take_profit
+        } else {
+            take_of(snapshot, position).unwrap_or(0.0)
+        };
         match column {
             0 => {
                 let label = egui::Label::new(kit::text(&position.symbol, 12.0, kit::MEDIUM, primary))
@@ -192,8 +198,8 @@ fn positions(
             ),
             2 => grid::figure(ui, &amount(position.size.abs()), primary),
             3 => grid::figure(ui, &level(position.stop_loss), theme_tokens::text_secondary()),
-            4 => price_scale(ui, position, take_of(snapshot, position)),
-            5 => grid::figure(ui, &level(position.take_profit), theme_tokens::text_secondary()),
+            4 => price_scale(ui, position, take),
+            5 => grid::figure(ui, &level(take), theme_tokens::text_secondary()),
             6 => grid::figure_bold(
                 ui,
                 &money(position.unrealised_pnl),
@@ -374,7 +380,7 @@ fn money(value: f64) -> String {
 /// The trade's own scale: the stop at the left, the take at the right, the entry as a tick, and the
 /// price where it stands filled from the entry — green in profit, red in loss. A number says how
 /// much is at stake; a bar says how far along the trade is, which is the thing a person reads first.
-fn price_scale(ui: &mut egui::Ui, position: &Position, take_of_ours: Option<f64>) {
+fn price_scale(ui: &mut egui::Ui, position: &Position, take_of_ours: f64) {
     let (rect, response) = ui.allocate_exact_size(
         egui::vec2(ui.available_width().max(60.0), 30.0),
         egui::Sense::hover(),
@@ -388,11 +394,7 @@ fn price_scale(ui: &mut egui::Ui, position: &Position, take_of_ours: Option<f64>
     let stop = position.stop_loss;
     // The far end of the scale: the position's own take, or the nearest take of ours, because the
     // ladder's rungs are orders of their own and the position itself carries no take.
-    let take = if position.take_profit > 0.0 {
-        position.take_profit
-    } else {
-        take_of_ours.unwrap_or(0.0)
-    };
+    let take = take_of_ours;
     let (low, high) = if stop > 0.0 && take > 0.0 && (stop - take).abs() > 0.0 {
         (stop.min(take), stop.max(take))
     } else if stop > 0.0 {
