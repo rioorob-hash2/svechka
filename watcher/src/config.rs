@@ -184,14 +184,17 @@ fn poll_once(
             store.tracked(&rule.symbol).clone()
         };
         let actions = engine::decide(&rule, &position, &orders, &mut tracked, tick);
+        // What the watcher learnt this poll is kept whether or not it acted: the ladder it records
+        // on the first look is the only thing a take filling is ever measured against, and a poll
+        // that decided nothing is exactly the poll that records it.
+        {
+            let mut store = lock(shared)?;
+            *store.tracked(&rule.symbol) = tracked.clone();
+        }
         if actions.is_empty() {
             continue;
         }
         let done = rules::apply(client, &position, &actions);
-        {
-            let mut store = lock(shared)?;
-            *store.tracked(&rule.symbol) = tracked;
-        }
         windows.push(digest_window(rule.timeframe_secs));
         for (action, answer) in done {
             let line = match &answer {

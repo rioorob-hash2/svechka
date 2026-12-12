@@ -108,11 +108,15 @@ impl Rule {
             ));
         }
         for step in &self.trailing {
+            // A distance of half the price or more is a typo, not a trailing stop: the exchange
+            // would follow so far behind that the step means nothing. The distance is a percent of
+            // the price, so it is bounded on its own, never against the step it is reached at.
             let sane = step.at_percent.is_finite()
                 && step.at_percent > 0.0
+                && step.at_percent < 1_000.0
                 && step.distance_percent.is_finite()
                 && step.distance_percent > 0.0
-                && step.distance_percent < step.at_percent * 4.0;
+                && step.distance_percent < 50.0;
             if !sane {
                 return Err(format!(
                     "{}: a trailing step of {}/{} makes no sense",

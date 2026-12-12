@@ -478,11 +478,13 @@ fn now_ms() -> i64 {
     }
 }
 
-/// A request's timestamp: this machine's time with the exchange's offset taken off. A machine a
-/// second fast would otherwise sign a time a second ahead of the exchange, which is exactly what
-/// Bybit refuses.
+/// A request's timestamp: this machine's time with the exchange's offset added, where the offset is
+/// the exchange's clock minus this machine's. A machine twelve seconds fast is signed with the time
+/// twelve seconds earlier, which is the time the exchange will accept; taking the offset off instead
+/// would push the stamp twice as far ahead — the mistake a live run found, and the reason this is a
+/// named function with a test.
 fn stamp(offset_ms: i64, machine_ms: i64) -> i64 {
-    machine_ms - offset_ms
+    machine_ms + offset_ms
 }
 
 /// Bybit's own time out of a time answer: `result.timeSecond` in whole seconds, or the top-level
@@ -764,19 +766,21 @@ mod tests {
         assert_eq!(header(&write, "X-BAPI-TIMESTAMP"), "1781000000123");
     }
 
-    /// Every request is stamped with this machine's clock minus the exchange's offset. A machine a
-    /// second and a half fast would sign a time ahead of the exchange and be refused for it, which
-    /// is why the offset is read at all; a machine that is behind signs ahead of itself, up to the
-    /// exchange's own time and no further.
+    /// Every request is stamped with this machine's clock plus the exchange's offset, where the
+    /// offset is the exchange's own time minus this machine's. A machine twelve seconds fast signs
+    /// with the exchange's time, not with a time twelve seconds ahead of it — the live run this
+    /// function is named after found the sign inverted, and Bybit refused the stamp for it.
     #[test]
-    fn a_timestamp_is_the_local_clock_with_the_offset_taken_off() {
-        assert_eq!(stamp(1_500, 1_781_000_000_000), 1_780_999_998_500);
-        assert_eq!(stamp(-2_000, 1_781_000_000_000), 1_781_000_002_000);
+    fn a_timestamp_is_the_local_clock_corrected_by_the_exchange() {
+        // The exchange is a second and a half behind this machine: the stamp comes out earlier.
+        assert_eq!(stamp(-1_500, 1_781_000_000_000), 1_780_999_998_500);
+        // The exchange is two seconds ahead: the stamp comes out later.
+        assert_eq!(stamp(2_000, 1_781_000_000_000), 1_781_000_002_000);
         assert_eq!(stamp(0, 1_781_000_000_000), 1_781_000_000_000);
 
         // The time a header carries is the compensated one, not the machine's.
         let mut client = client();
-        client.offset = Some(1_500);
+        client.offset = Some(-1_500);
         let before = now_ms();
         let stamped = client.timestamp();
         let after = now_ms();

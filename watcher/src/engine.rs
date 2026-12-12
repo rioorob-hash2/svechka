@@ -142,7 +142,24 @@ pub fn decide(
         && index + 1 > tracked.steps
     {
         let step = rule.trailing[index];
-        let activation = round_to_tick(level_price(position, step.at_percent), tick);
+        // The exchange follows a trailing stop from a price it has not reached yet: an activation the
+        // market has already passed is refused (TrailingProfit ... should greater than last_price).
+        // A step whose level is already behind the market therefore starts from the next tick, which
+        // is what "from here on" means — the alternative is a request the exchange throws away.
+        let level = round_to_tick(level_price(position, step.at_percent), tick);
+        let past = if position.side.is_long() {
+            level <= position.mark
+        } else {
+            level >= position.mark
+        };
+        let activation = if past {
+            round_to_tick(
+                position.mark + if position.side.is_long() { tick } else { -tick },
+                tick,
+            )
+        } else {
+            level
+        };
         let distance = round_to_tick(activation * step.distance_percent / 100.0, tick);
         if distance > 0.0 {
             tracked.steps = index + 1;
@@ -259,6 +276,17 @@ mod tests {
         }
     }
 
+    /// The trailing decision of a set of actions, if there is one.
+    fn trailing_of(actions: &[Action]) -> Option<(f64, f64)> {
+        actions.iter().find_map(|action| match action.what {
+            What::Trailing {
+                distance,
+                activation,
+            } => Some((distance, activation)),
+            _ => None,
+        })
+    }
+
     fn tracked() -> Tracked {
         Tracked {
             size_at_ladder: 0.012,
@@ -302,37 +330,23 @@ mod tests {
     /// percent moves it to the second, tighter one.
     #[test]
     fn the_trailing_steps_follow_the_profit() {
+        // A step is reached only when the market is at its level, so the activation is always the
+        // next tick past the market: the exchange follows from here on, by this step's distance.
+        // A step the market has already passed activates on the next tick: the exchange refuses an
+        // activation behind the last price.
         let mut position = long();
         position.mark = 47_970.0; // +2.5 %
         let mut state = tracked();
-        let actions = decide(&rule(), &position, &ladder(), &mut state, 0.1);
-        let trailing = actions
-            .iter()
-            .find_map(|action| match action.what {
-                What::Trailing {
-                    distance,
-                    activation,
-                } => Some((distance, activation)),
-                _ => None,
-            })
-            .expect("the first step");
-        assert_eq!(trailing.1, 47_736.0, "activation at +2 % of the entry");
-        assert_eq!(trailing.0, 477.4, "a percent of the activation");
-        assert_eq!(state.steps, 1);
+        let trailing = trailing_of(&decide(&rule(), &position, &ladder(), &mut state, 0.1))
+            .expect("the first step, taken at once");
+        assert_eq!(trailing.1, 47_970.1, "a tick past the market");
+        assert_eq!(trailing.0, 479.7, "a percent of the activation");
+        // The second step follows the profit the same way.
         position.mark = 49_200.0; // +5.1 %
-        let actions = decide(&rule(), &position, &ladder(), &mut state, 0.1);
-        let trailing = actions
-            .iter()
-            .find_map(|action| match action.what {
-                What::Trailing {
-                    distance,
-                    activation,
-                } => Some((distance, activation)),
-                _ => None,
-            })
+        let trailing = trailing_of(&decide(&rule(), &position, &ladder(), &mut state, 0.1))
             .expect("the second step");
-        assert_eq!(trailing.1, 49_140.0);
-        assert_eq!(trailing.0, 245.7, "half a percent of the activation");
+        assert_eq!(trailing.1, 49_200.1);
+        assert_eq!(trailing.0, 246.0, "half a percent of the activation");
         assert_eq!(state.steps, 2);
         // Below the step again, nothing moves back.
         position.mark = 47_000.0;
@@ -460,12 +474,12 @@ mod tests {
         assert!(rule().checked().is_ok());
         let mut bad = rule();
         bad.cost_percent = 9.0;
-        assert!(bad.checked().is_err());
+        assert!(bad.checked().is_err(), "costs: {bad:?}");
         let mut bad = rule();
         bad.trailing[0].distance_percent = 0.0;
-        assert!(bad.checked().is_err());
+        assert!(bad.checked().is_err(), "trailing: {bad:?}");
         let mut bad = rule();
         bad.symbol = "  ".to_owned();
-        assert!(bad.checked().is_err());
+        assert!(bad.checked().is_err(), "symbol: {bad:?}");
     }
 }
