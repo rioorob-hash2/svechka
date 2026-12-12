@@ -452,11 +452,6 @@ msgstr ""
 msgid "A plan needs at least one take."
 msgstr ""
 
-#: src/ui/trading/plan.rs
-#: src/workspace/trading.rs
-msgid "A plan opens a new trade: this market already holds a position."
-msgstr ""
-
 #: src/ui/portfolio/sheets.rs
 msgid "A portfolio with this name already exists."
 msgstr ""
@@ -545,6 +540,11 @@ msgstr ""
 
 #: src/ui/risk/mod.rs
 msgid "A take-profit must be greater than zero."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "A template opens a new trade: this market already holds a position."
 msgstr ""
 
 #: src/model/chart/template/mod.rs
@@ -1794,7 +1794,7 @@ msgid "Apply template {name}"
 msgstr ""
 
 #: src/ui/trading/plan.rs
-msgid "Apply this plan"
+msgid "Apply this template"
 msgstr ""
 
 #: src/ui/chart/settings/templates/mod.rs
@@ -8502,7 +8502,7 @@ msgid "Keep the same symbol across linked tabs."
 msgstr ""
 
 #: src/ui/trading/plan.rs
-msgid "Keep this plan"
+msgid "Keep this template"
 msgstr ""
 
 #: src/ui/settings/window.rs
@@ -11704,7 +11704,7 @@ msgid "Open the Oanda API documentation"
 msgstr ""
 
 #: src/ui/trading/plan.rs
-msgid "Open the long by the plan"
+msgid "Open the long by the template"
 msgstr ""
 
 #: src/ui/settings/about.rs
@@ -11712,7 +11712,7 @@ msgid "Open the release page on GitHub"
 msgstr ""
 
 #: src/ui/trading/plan.rs
-msgid "Open the short by the plan"
+msgid "Open the short by the template"
 msgstr ""
 
 #: src/ui/settings/api_keys.rs
@@ -15101,7 +15101,7 @@ msgid "Send the order"
 msgstr ""
 
 #: src/ui/trading/plan.rs
-msgid "Send the plan"
+msgid "Send the template"
 msgstr ""
 
 #: src/ui/webhook/settings.rs
@@ -17862,20 +17862,8 @@ msgstr ""
 msgid "The picture is not available yet"
 msgstr ""
 
-#: src/ui/trading/plan.rs
-msgid "The plan enters at the market, then sets the stop and its takes."
-msgstr ""
-
-#: src/ui/trading/plan.rs
-msgid "The plan enters at the market: fill the size in first."
-msgstr ""
-
 #: src/service/market/averaging.rs
 msgid "The plan has used all {count} adds."
-msgstr ""
-
-#: src/ui/trading/plan.rs
-msgid "The plan needs a key that may trade, and no order on its way."
 msgstr ""
 
 #: src/workspace/trading.rs
@@ -18257,6 +18245,18 @@ msgstr ""
 
 #: src/workspace/trading.rs
 msgid "The takes were rebuilt for {size}: {prices}."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "The template enters at the market, then sets the stop and its takes."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "The template enters at the market: fill the size in first."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "The template needs a key that may trade, and no order on its way."
 msgstr ""
 
 #: src/ui/settings/provider_card.rs
@@ -19104,7 +19104,7 @@ msgid "Tracking Since"
 msgstr ""
 
 #: src/ui/trading/plan.rs
-msgid "Trade plan"
+msgid "Trade template"
 msgstr ""
 
 #: src/ui/market_flow/book/ladder.rs

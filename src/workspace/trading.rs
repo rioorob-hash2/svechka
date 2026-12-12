@@ -455,7 +455,7 @@ impl ChartWorkspace {
         // and every level of the plan would be a percentage of an average nobody planned.
         if self.trade_tile.position_row(Some(&symbol)).is_some() {
             self.trade_tile.message = Some((
-                tr!("A plan opens a new trade: this market already holds a position.").to_owned(),
+                tr!("A template opens a new trade: this market already holds a position.").to_owned(),
                 true,
             ));
             return;
@@ -1263,7 +1263,7 @@ fn run_deal(network: Network, entry: TradeRequest, plan: DealPlan) -> Result<Str
         .any(|position| position.symbol == symbol && position.is_open())
     {
         return Err(
-            tr!("A plan opens a new trade: this market already holds a position.").to_owned(),
+            tr!("A template opens a new trade: this market already holds a position.").to_owned(),
         );
     }
     trader.place(&entry).map_err(|error| {

@@ -22087,10 +22087,6 @@ msgid "The shares are more than the position: take a hundred percent or less."
 msgstr "Las partes superan la posición: usa cien por ciento o menos."
 
 #: src/ui/trading/plan.rs
-msgid "Trade plan"
-msgstr "Plan de operación"
-
-#: src/ui/trading/plan.rs
 msgid "{shares}% off"
 msgstr "{shares} % tomado"
 
@@ -22160,32 +22156,6 @@ msgstr ""
 #: src/ui/trading/plan.rs
 msgid "A trailing stop starts at a price only with its distance."
 msgstr "Un trailing stop empieza en un precio solo con su distancia."
-
-#: src/ui/trading/plan.rs
-msgid "The plan enters at the market: fill the size in first."
-msgstr "El plan entra a mercado: rellene antes la cantidad."
-
-#: src/ui/trading/plan.rs
-msgid "The plan needs a key that may trade, and no order on its way."
-msgstr ""
-"El plan necesita una clave que pueda operar y ningún pedido en curso."
-
-#: src/ui/trading/plan.rs
-msgid "The plan enters at the market, then sets the stop and its takes."
-msgstr "El plan entra a mercado y luego coloca el stop y sus tomas."
-
-#: src/ui/trading/plan.rs
-msgid "Open the long by the plan"
-msgstr "Abrir el largo según el plan"
-
-#: src/ui/trading/plan.rs
-msgid "Open the short by the plan"
-msgstr "Abrir el corto según el plan"
-
-#: src/ui/trading/plan.rs
-msgid "A plan opens a new trade: this market already holds a position."
-msgstr ""
-"Un plan abre una operación nueva: este mercado ya tiene una posición."
 
 #: src/ui/trading/plan.rs
 msgid ""
@@ -22262,10 +22232,6 @@ msgstr "Trailing"
 #: src/ui/trading/mod.rs
 msgid "{distance} behind the price"
 msgstr "{distance} tras el precio"
-
-#: src/ui/trading/plan.rs
-msgid "Send the plan"
-msgstr "Enviar el plan"
 
 #: src/ui/trading/plan.rs
 msgid "{side} {size} at the market · stop {stop}"
@@ -22437,16 +22403,8 @@ msgid "TP"
 msgstr "TP"
 
 #: src/ui/trading/plan.rs
-msgid "Apply this plan"
-msgstr "Aplicar este plan"
-
-#: src/ui/trading/plan.rs
 msgid "Remove this template"
 msgstr "Quitar esta plantilla"
-
-#: src/ui/trading/plan.rs
-msgid "Keep this plan"
-msgstr "Guardar este plan"
 
 #: src/service/market/bybit_trading.rs
 #: src/workspace/chart/context/mod.rs
@@ -22484,3 +22442,53 @@ msgstr "El vigilante tiene la regla."
 #: src/workspace/trading.rs
 msgid "The watcher did not take the rule: {error}"
 msgstr "El vigilante no aceptó la regla: {error}"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Trade template"
+msgstr "Plantilla de operación"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Apply this template"
+msgstr "Aplicar esta plantilla"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Keep this template"
+msgstr "Guardar esta plantilla"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "A template opens a new trade: this market already holds a position."
+msgstr "Una plantilla abre una operación nueva: este mercado ya tiene una posición."
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The template enters at the market: fill the size in first."
+msgstr "La plantilla entra a mercado: primero indica el tamaño."
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The template needs a key that may trade, and no order on its way."
+msgstr "La plantilla necesita una clave que pueda operar y ningún pedido en curso."
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The template enters at the market, then sets the stop and its takes."
+msgstr "La plantilla entra a mercado y luego pone el stop y las tomas."
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Open the long by the template"
+msgstr "Abrir el largo con la plantilla"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Open the short by the template"
+msgstr "Abrir el corto con la plantilla"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Send the template"
+msgstr "Enviar la plantilla"

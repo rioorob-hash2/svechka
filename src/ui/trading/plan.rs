@@ -410,7 +410,7 @@ pub fn block(
     ui.add_space(8.0);
     ui.horizontal(|ui| {
         ui.label(kit::text(
-            tr!("Trade plan"),
+            tr!("Trade template"),
             kit::size::CALLOUT + 1.0,
             kit::SEMIBOLD,
             theme::text_primary(),
@@ -456,7 +456,7 @@ pub fn block(
         ui.spacing_mut().item_spacing.x = 4.0;
         for (index, name) in kept.iter().enumerate() {
             if kit::sheet_button(ui, name, false, enabled)
-                .on_hover_text(tr!("Apply this plan"))
+                .on_hover_text(tr!("Apply this template"))
                 .clicked()
             {
                 apply = Some(index);
@@ -470,7 +470,7 @@ pub fn block(
             ui.add_space(4.0);
         }
         if kept.len() < MAX_TEMPLATES
-            && kit::sheet_button(ui, tr!("Keep this plan"), false, enabled).clicked()
+            && kit::sheet_button(ui, tr!("Keep this template"), false, enabled).clicked()
         {
             keep = true;
         }
@@ -685,7 +685,7 @@ pub fn block(
     if position_open {
         hint(
             ui,
-            tr!("A plan opens a new trade: this market already holds a position.").to_owned(),
+            tr!("A template opens a new trade: this market already holds a position.").to_owned(),
         );
     } else if let Some(reason) = refusal {
         hint(ui, reason.text());
@@ -693,9 +693,9 @@ pub fn block(
         hint(
             ui,
             if entry <= 0.0 || size <= 0.0 {
-                tr!("The plan enters at the market: fill the size in first.")
+                tr!("The template enters at the market: fill the size in first.")
             } else {
-                tr!("The plan needs a key that may trade, and no order on its way.")
+                tr!("The template needs a key that may trade, and no order on its way.")
             }
             .to_owned(),
         );
@@ -710,11 +710,11 @@ pub fn block(
     if !state.confirming {
         hint(
             ui,
-            tr!("The plan enters at the market, then sets the stop and its takes.").to_owned(),
+            tr!("The template enters at the market, then sets the stop and its takes.").to_owned(),
         );
         let label = match side {
-            Side::Buy => tr!("Open the long by the plan"),
-            Side::Sell => tr!("Open the short by the plan"),
+            Side::Buy => tr!("Open the long by the template"),
+            Side::Sell => tr!("Open the short by the template"),
         };
         if kit::large_prominent_button(ui, &label, ready, ui.available_width()).clicked() && ready {
             state.confirming = true;
@@ -732,7 +732,7 @@ pub fn block(
     );
     ui.add_space(6.0);
     ui.horizontal(|ui| {
-        if kit::destructive_sheet_button(ui, Icon::Triangle, tr!("Send the plan")).clicked() {
+        if kit::destructive_sheet_button(ui, Icon::Triangle, tr!("Send the template")).clicked() {
             state.confirming = false;
             pressed.plan = Some(plan);
         }

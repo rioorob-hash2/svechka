@@ -21885,10 +21885,6 @@ msgid "The shares are more than the position: take a hundred percent or less."
 msgstr "占比超过仓位：请用 100% 或更少。"
 
 #: src/ui/trading/plan.rs
-msgid "Trade plan"
-msgstr "交易计划"
-
-#: src/ui/trading/plan.rs
 msgid "{shares}% off"
 msgstr "已平 {shares}%"
 
@@ -21959,30 +21955,6 @@ msgid "A trailing stop starts at a price only with its distance."
 msgstr "移动止损只有带距离时才能从价格开始。"
 
 #: src/ui/trading/plan.rs
-msgid "The plan enters at the market: fill the size in first."
-msgstr "计划按市价入场：请先填写数量。"
-
-#: src/ui/trading/plan.rs
-msgid "The plan needs a key that may trade, and no order on its way."
-msgstr "计划需要一个可交易的密钥，且没有正在发送的订单。"
-
-#: src/ui/trading/plan.rs
-msgid "The plan enters at the market, then sets the stop and its takes."
-msgstr "计划按市价入场，然后设置止损和各档止盈。"
-
-#: src/ui/trading/plan.rs
-msgid "Open the long by the plan"
-msgstr "按计划开多"
-
-#: src/ui/trading/plan.rs
-msgid "Open the short by the plan"
-msgstr "按计划开空"
-
-#: src/ui/trading/plan.rs
-msgid "A plan opens a new trade: this market already holds a position."
-msgstr "计划开的是新仓：该市场已有持仓。"
-
-#: src/ui/trading/plan.rs
 msgid ""
 "The plan was not opened: the market's rules could not be read: {error}."
 msgstr "计划未开仓：无法读取市场规则：{error}。"
@@ -22049,10 +22021,6 @@ msgstr "移动止损"
 #: src/ui/trading/mod.rs
 msgid "{distance} behind the price"
 msgstr "距价格 {distance}"
-
-#: src/ui/trading/plan.rs
-msgid "Send the plan"
-msgstr "发送计划"
 
 #: src/ui/trading/plan.rs
 msgid "{side} {size} at the market · stop {stop}"
@@ -22218,16 +22186,8 @@ msgid "TP"
 msgstr "TP"
 
 #: src/ui/trading/plan.rs
-msgid "Apply this plan"
-msgstr "应用此计划"
-
-#: src/ui/trading/plan.rs
 msgid "Remove this template"
 msgstr "移除此模板"
-
-#: src/ui/trading/plan.rs
-msgid "Keep this plan"
-msgstr "保存此计划"
 
 #: src/service/market/bybit_trading.rs
 #: src/workspace/chart/context/mod.rs
@@ -22265,3 +22225,53 @@ msgstr "看护服务已收到规则。"
 #: src/workspace/trading.rs
 msgid "The watcher did not take the rule: {error}"
 msgstr "看护服务未接受规则：{error}"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Trade template"
+msgstr "交易模板"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Apply this template"
+msgstr "应用此模板"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Keep this template"
+msgstr "保存此模板"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "A template opens a new trade: this market already holds a position."
+msgstr "模板会开一笔新交易：该市场已有持仓。"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The template enters at the market: fill the size in first."
+msgstr "模板按市价进场：请先填写数量。"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The template needs a key that may trade, and no order on its way."
+msgstr "模板需要可交易的密钥，且没有正在发送的订单。"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The template enters at the market, then sets the stop and its takes."
+msgstr "模板按市价进场，然后设置止损与止盈。"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Open the long by the template"
+msgstr "按模板开多"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Open the short by the template"
+msgstr "按模板开空"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Send the template"
+msgstr "发送模板"

@@ -23859,10 +23859,6 @@ msgid "The shares are more than the position: take a hundred percent or less."
 msgstr "Доли больше позиции: оставь сто процентов или меньше."
 
 #: src/ui/trading/plan.rs
-msgid "Trade plan"
-msgstr "План сделки"
-
-#: src/ui/trading/plan.rs
 msgid "{shares}% off"
 msgstr "снято {shares} %"
 
@@ -23931,30 +23927,6 @@ msgstr "Отступ и цена трейлинг-стопа не могут б�
 #: src/ui/trading/plan.rs
 msgid "A trailing stop starts at a price only with its distance."
 msgstr "Трейлинг-стоп начинается с цены только вместе с отступом."
-
-#: src/ui/trading/plan.rs
-msgid "The plan enters at the market: fill the size in first."
-msgstr "План входит по рынку: сначала заполните количество."
-
-#: src/ui/trading/plan.rs
-msgid "The plan needs a key that may trade, and no order on its way."
-msgstr "Плану нужен ключ с правом торговли и без ордера в пути."
-
-#: src/ui/trading/plan.rs
-msgid "The plan enters at the market, then sets the stop and its takes."
-msgstr "План входит по рынку, затем ставит стоп и тейки."
-
-#: src/ui/trading/plan.rs
-msgid "Open the long by the plan"
-msgstr "Открыть лонг по плану"
-
-#: src/ui/trading/plan.rs
-msgid "Open the short by the plan"
-msgstr "Открыть шорт по плану"
-
-#: src/ui/trading/plan.rs
-msgid "A plan opens a new trade: this market already holds a position."
-msgstr "План открывает новую сделку: по этому рынку уже есть позиция."
 
 #: src/ui/trading/plan.rs
 msgid ""
@@ -24028,10 +24000,6 @@ msgstr "Трейлинг"
 #: src/ui/trading/mod.rs
 msgid "{distance} behind the price"
 msgstr "{distance} за ценой"
-
-#: src/ui/trading/plan.rs
-msgid "Send the plan"
-msgstr "Отправить план"
 
 #: src/ui/trading/plan.rs
 msgid "{side} {size} at the market · stop {stop}"
@@ -24200,16 +24168,8 @@ msgid "TP"
 msgstr "ТП"
 
 #: src/ui/trading/plan.rs
-msgid "Apply this plan"
-msgstr "Применить этот план"
-
-#: src/ui/trading/plan.rs
 msgid "Remove this template"
 msgstr "Убрать шаблон"
-
-#: src/ui/trading/plan.rs
-msgid "Keep this plan"
-msgstr "Сохранить план"
 
 #: src/service/market/bybit_trading.rs
 #: src/workspace/chart/context/mod.rs
@@ -24247,3 +24207,53 @@ msgstr "Наблюдатель принял правило."
 #: src/workspace/trading.rs
 msgid "The watcher did not take the rule: {error}"
 msgstr "Наблюдатель не принял правило: {error}"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Trade template"
+msgstr "Шаблон сделки"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Apply this template"
+msgstr "Применить этот шаблон"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Keep this template"
+msgstr "Сохранить шаблон"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "A template opens a new trade: this market already holds a position."
+msgstr "Шаблон открывает новую сделку: в этом рынке уже есть позиция."
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The template enters at the market: fill the size in first."
+msgstr "Шаблон входит по рынку: сначала заполните количество."
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The template needs a key that may trade, and no order on its way."
+msgstr "Шаблону нужен ключ с правом торговли и без ордера в пути."
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "The template enters at the market, then sets the stop and its takes."
+msgstr "Шаблон входит по рынку, затем ставит стоп и тейки."
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Open the long by the template"
+msgstr "Открыть лонг по шаблону"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Open the short by the template"
+msgstr "Открыть шорт по шаблону"
+
+#: src/ui/trading/plan.rs
+#: src/workspace/trading.rs
+msgid "Send the template"
+msgstr "Отправить шаблон"
