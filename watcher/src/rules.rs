@@ -137,7 +137,9 @@ pub fn describe(action: &Action, position: &Position) -> String {
             action.symbol, distance, activation
         ),
         What::Cancelled { ids } => {
-            format!("{} {side}: снято докупок: {}", action.symbol, ids.len())
+            // The ids say how many, not what they were: an add called off at TP1 and a take cleared
+            // for a new ladder both come through here, so the word is the one that fits both.
+            format!("{} {side}: снято наших ордеров: {}", action.symbol, ids.len())
         }
         What::Ladder { rungs } => {
             let nearest = rungs.first().map(|(price, _)| *price).unwrap_or(0.0);
