@@ -152,13 +152,13 @@ fn positions(
     });
     let cols: [Col; 8] = [
         col(tr!("Market"), 100.0, 1.0, false),
-        col(tr!("Side"), 54.0, 0.0, false),
-        col(tr!("Size"), 62.0, 1.0, true),
-        col(tr!("Stop"), 82.0, 0.0, true),
-        col(tr!("Price"), 150.0, 3.0, true),
-        col(tr!("Take"), 82.0, 0.0, true),
-        col(tr!("PnL"), 78.0, 0.0, true),
-        col(tr!("Action"), 86.0, 0.0, true),
+        col(tr!("Side"), 52.0, 0.0, false),
+        col(tr!("Size"), 58.0, 0.0, true),
+        col(tr!("Stop"), 80.0, 0.0, true),
+        col(tr!("Price"), 220.0, 4.0, true),
+        col(tr!("Take"), 80.0, 0.0, true),
+        col(tr!("PnL"), 82.0, 0.0, true),
+        col(tr!("Action"), 84.0, 0.0, true),
     ];
     let mut action = None;
     grid::show(ui, "account-positions", &cols, rows.len(), |ui, row, column| {
@@ -192,11 +192,11 @@ fn positions(
             ),
             2 => grid::figure(ui, &amount(position.size.abs()), primary),
             3 => grid::figure(ui, &level(position.stop_loss), theme_tokens::text_secondary()),
-            4 => price_scale(ui, position),
+            4 => price_scale(ui, position, take_of(snapshot, position)),
             5 => grid::figure(ui, &level(position.take_profit), theme_tokens::text_secondary()),
             6 => grid::figure_bold(
                 ui,
-                &amount(position.unrealised_pnl),
+                &money(position.unrealised_pnl),
                 if position.unrealised_pnl < 0.0 {
                     theme::DOWN
                 } else {
@@ -343,10 +343,38 @@ fn level(price: f64) -> String {
     }
 }
 
+/// The nearest of our take orders on the position's market, which is where the ladder starts: the
+/// position itself carries no take — its rungs are orders of their own.
+fn take_of(snapshot: &AccountSnapshot, position: &Position) -> Option<f64> {
+    let mark = if position.mark_price > 0.0 {
+        position.mark_price
+    } else {
+        position.avg_price
+    };
+    working(snapshot)
+        .into_iter()
+        .filter(|order| {
+            order.symbol == position.symbol
+                && order.reduce_only
+                && order.price > 0.0
+                && order.client_id.starts_with("svechka-")
+        })
+        .min_by(|left, right| {
+            (left.price - mark)
+                .abs()
+                .total_cmp(&(right.price - mark).abs())
+        })
+        .map(|order| order.price)
+}
+
+/// Money with its cents: a profit quoted to eight decimals is a number nobody asked for.
+fn money(value: f64) -> String {
+    format!("{value:.2}")
+}
 /// The trade's own scale: the stop at the left, the take at the right, the entry as a tick, and the
 /// price where it stands filled from the entry — green in profit, red in loss. A number says how
 /// much is at stake; a bar says how far along the trade is, which is the thing a person reads first.
-fn price_scale(ui: &mut egui::Ui, position: &Position) {
+fn price_scale(ui: &mut egui::Ui, position: &Position, take_of_ours: Option<f64>) {
     let (rect, response) = ui.allocate_exact_size(
         egui::vec2(ui.available_width().max(60.0), 30.0),
         egui::Sense::hover(),
@@ -358,7 +386,13 @@ fn price_scale(ui: &mut egui::Ui, position: &Position) {
     // Two ends to read a scale from: a stop and a take, or a stop and the entry, or a percent
     // around the entry when nobody set either.
     let stop = position.stop_loss;
-    let take = position.take_profit;
+    // The far end of the scale: the position's own take, or the nearest take of ours, because the
+    // ladder's rungs are orders of their own and the position itself carries no take.
+    let take = if position.take_profit > 0.0 {
+        position.take_profit
+    } else {
+        take_of_ours.unwrap_or(0.0)
+    };
     let (low, high) = if stop > 0.0 && take > 0.0 && (stop - take).abs() > 0.0 {
         (stop.min(take), stop.max(take))
     } else if stop > 0.0 {

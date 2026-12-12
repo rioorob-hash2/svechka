@@ -384,6 +384,21 @@ pub struct Pressed {
     pub ready: bool,
 }
 
+/// One part of the template editor: the ticket splits it across tabs, and `None` draws all of it.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Section {
+    /// The plans kept for reuse, and the press that keeps the one on the fields.
+    Saved,
+    /// Where the stop goes, as a percent of the entry and as a price.
+    Stop,
+    /// The take ladder: a distance and a share per rung.
+    Takes,
+    /// The trailing stop, and the rung it starts at.
+    Trailing,
+    /// What the plan says it will do, and the press that opens it.
+    Send,
+}
+
 /// The plan editor. It draws the plan as it stands and returns it only when the person pressed the
 /// button that sends it: the first press shows what the plan comes to at this ticket, the second —
 /// signed with the warning triangle, as everywhere else in the panel — orders it.
@@ -396,7 +411,11 @@ pub fn block(
     format: PriceFormat,
     enabled: bool,
     position_open: bool,
+    section: Option<Section>,
 ) -> Pressed {
+    // A tab shows one part of the editor; `None` draws the whole column, which is how the
+    // gallery and the tests see it.
+    let shows = |part: Section| section.is_none_or(|only| only == part);
     let before = state.plan();
     let plan = state.plan();
     let priced = plan.priced(side, entry);
@@ -440,6 +459,7 @@ pub fn block(
         });
     });
 
+    if shows(Section::Saved) {
     // The plans kept for reuse: a chip per shape of trade, and the press that keeps the one on the
     // fields. The names are read out before the row is drawn, because the row is borrowed while it
     // draws and the list is changed after it.
@@ -484,7 +504,9 @@ pub fn block(
     if let Some(index) = remove {
         state.remove_template(index);
     }
+    }
 
+    if shows(Section::Stop) {
     // The stop: a distance from the entry, typed in percent. It sits on the row's own field, and
     // what it is a percent of is said beside it rather than in a sentence under the block.
     ui.horizontal(|ui| {
@@ -522,7 +544,9 @@ pub fn block(
             }
         });
     });
+    }
 
+    if shows(Section::Takes) {
     // The rungs: as many as the person wants, each with its own distance and its own share.
     // A rung taken out is asked for inside the row and done after it: the row is borrowed by the
     // fields while it is drawn.
@@ -620,7 +644,9 @@ pub fn block(
             state.add_row();
         }
     });
+    }
 
+    if shows(Section::Trailing) {
     // Trailing: the exchange follows the price once a rung is reached. The rungs the trailing stop
     // may start at are the ones the plan has — an empty row is not a price.
     let starts: Vec<usize> = (0..state.rows.len())
@@ -672,7 +698,10 @@ pub fn block(
             }
         });
     }
+    }
 
+    let mut pressed = Pressed { plan: None, ready };
+    if shows(Section::Send) {
     if ready {
         hint(
             ui,
@@ -706,7 +735,6 @@ pub fn block(
         state.confirming = false;
     }
 
-    let mut pressed = Pressed { plan: None, ready };
     if !state.confirming {
         hint(
             ui,
@@ -740,6 +768,7 @@ pub fn block(
             state.confirming = false;
         }
     });
+    }
     pressed
 }
 
@@ -939,6 +968,7 @@ mod tests {
                             PriceFormat::AUTO,
                             enabled,
                             position_open,
+                            None,
                         )
                     })
                     .inner
@@ -1040,6 +1070,7 @@ mod tests {
                                 PriceFormat::AUTO,
                                 true,
                                 false,
+                                None,
                             );
                         });
                     });

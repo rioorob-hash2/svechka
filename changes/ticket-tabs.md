@@ -1,0 +1,2 @@
+﻿new: The order ticket is split across tabs — Order, SL, Trailing, TP and Template — so the stop, the trailing step, the take ladder and the saved templates each have their own place instead of one long column.
+fixed: The account panel reads the account even with the order ticket closed, quotes a profit in money's own two decimals, and draws a position's price scale against the nearest take of its ladder.

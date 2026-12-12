@@ -228,6 +228,13 @@ impl ChartWorkspace {
     }
 
     /// The panel at the right while it is shown.
+    /// The account is read for the panel under the chart even when the ticket is closed: the panel is
+    /// the place a person looks at what they hold, and a closed ticket is not a closed account.
+    pub(super) fn tick_account_panel(&mut self, ctx: &egui::Context) {
+        let (venue, network) = self.tile_venue();
+        self.tick_tile_account(ctx, venue, network);
+    }
+
     /// The account panel under the chart: every market the account is in, its working orders and its
     /// balances, read from the same snapshot the ticket keeps. What a row asks for is carried out
     /// here, through the paths the ticket already uses.

@@ -199,9 +199,37 @@ pub enum TileAction {
     Close,
 }
 
+/// What part of the ticket is on show: the order, the stop, the trailing step, the takes, or the
+/// template that opens the whole trade.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum TileTab {
+    #[default]
+    Order,
+    Stop,
+    Trailing,
+    Takes,
+    Template,
+}
+
+impl TileTab {
+    const ALL: [Self; 5] = [Self::Order, Self::Stop, Self::Trailing, Self::Takes, Self::Template];
+
+    fn title(self) -> &'static str {
+        match self {
+            Self::Order => tr!("Order"),
+            Self::Stop => tr!("SL"),
+            Self::Trailing => tr!("Trailing"),
+            Self::Takes => tr!("TP"),
+            Self::Template => tr!("Template"),
+        }
+    }
+}
+
 /// The panel's state between frames.
 #[derive(Default)]
 pub struct TileState {
+    /// Which part of the ticket is on show.
+    pub tab: TileTab,
     pub form: OrderForm,
     /// The big button was pressed: the confirmation and the send are on show.
     pub confirming: bool,
@@ -356,55 +384,60 @@ fn body(
     action: Option<TileAction>,
 ) -> Option<TileAction> {
     let mut action = action;
-    if side_row(ui, &mut state.form.side) {
+    if tab_row(ui, &mut state.tab) {
         state.disarm();
     }
     ui.add_space(6.0);
-    // What the order is and whether it carries protection: two choices about one order, so they
-    // share a row and the ticket keeps its height.
-    if kind_row(ui, state) {
-        state.disarm();
-    }
-    ui.add_space(6.0);
-
     let price = price_of(state, input);
     let budget = input.budget;
-
-    if price_row(ui, state, input) {
-        state.disarm();
-    }
-    ui.add_space(6.0);
-    if quantity_row(ui, state, input, price, budget) {
-        state.disarm();
-    }
-    ui.add_space(6.0);
-    leverage_row(ui, state, input, &mut action);
-    balance_row(ui, input);
-    ui.add_space(8.0);
-    summary(ui, state, input, budget, price);
-    if protection_fields(ui, state) {
-        state.disarm();
-    }
-    ui.add_space(10.0);
-    action_block(ui, state, input, symbol, &mut action);
-    // The plan: a stop and a ladder of takes as percentages, opened as one trade. The size is the
-    // one the ticket would send, so the risk on the button is the real one. The first press shows
-    // what the plan comes to; the signed press beside it orders the lot.
     let plan_size = state.form.qty_value(&input.rules, budget, price);
-    let pressed = plan::block(
-        ui,
-        &mut state.plan,
-        state.form.side,
-        price,
-        plan_size,
-        crate::model::PriceFormat::AUTO,
-        input.key_present && !input.busy,
-        input.position.is_some(),
-    );
-    if let Some(plan) = pressed.plan {
-        action = Some(TileAction::OpenDeal(plan));
+    let enabled = input.key_present && !input.busy;
+    let position_open = input.position.is_some();
+    match state.tab {
+        TileTab::Order => {
+            if side_row(ui, &mut state.form.side) {
+                state.disarm();
+            }
+            ui.add_space(6.0);
+            // What the order is and whether it carries protection: two choices about one order, so
+            // they share a row and the ticket keeps its height.
+            if kind_row(ui, state) {
+                state.disarm();
+            }
+            ui.add_space(6.0);
+            if price_row(ui, state, input) {
+                state.disarm();
+            }
+            ui.add_space(6.0);
+            if quantity_row(ui, state, input, price, budget) {
+                state.disarm();
+            }
+            ui.add_space(6.0);
+            leverage_row(ui, state, input, &mut action);
+            balance_row(ui, input);
+            ui.add_space(8.0);
+            summary(ui, state, input, budget, price);
+            if protection_fields(ui, state) {
+                state.disarm();
+            }
+            ui.add_space(10.0);
+            action_block(ui, state, input, symbol, &mut action);
+            position_block(ui, state, input, &mut action);
+        }
+        TileTab::Stop => {
+            plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Stop, &mut action);
+        }
+        TileTab::Trailing => {
+            plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Trailing, &mut action);
+        }
+        TileTab::Takes => {
+            plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Takes, &mut action);
+        }
+        TileTab::Template => {
+            plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Saved, &mut action);
+            plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Send, &mut action);
+        }
     }
-    position_block(ui, state, input, &mut action);
     if let Some((message, failed)) = &input.message {
         ui.add_space(6.0);
         ui.label(kit::text(
@@ -419,6 +452,48 @@ fn body(
         ));
     }
     action
+}
+
+/// The template editor on one tab: the stop, the takes, the trailing step, or the press that opens
+/// the trade. The header is drawn with every part, so the tab always says what the plan comes to.
+fn plan_section(
+    ui: &mut egui::Ui,
+    state: &mut TileState,
+    price: f64,
+    size: f64,
+    enabled: bool,
+    position_open: bool,
+    section: plan::Section,
+    action: &mut Option<TileAction>,
+) {
+    let pressed = plan::block(
+        ui,
+        &mut state.plan,
+        state.form.side,
+        price,
+        size,
+        crate::model::PriceFormat::AUTO,
+        enabled,
+        position_open,
+        Some(section),
+    );
+    if let Some(plan) = pressed.plan {
+        *action = Some(TileAction::OpenDeal(plan));
+    }
+}
+/// The ticket's tabs: the order, the stop, the trailing step, the takes and the template. Returns
+/// whether the choice moved, so the confirmation under the button is withdrawn.
+fn tab_row(ui: &mut egui::Ui, tab: &mut TileTab) -> bool {
+    let before = *tab;
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        for each in TileTab::ALL {
+            if kit::choice_button(ui, each.title(), *tab == each, true).clicked() {
+                *tab = each;
+            }
+        }
+    });
+    before != *tab
 }
 
 /// The kind of order and whether it carries protection: one row for the two choices that say what

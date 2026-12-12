@@ -11827,6 +11827,7 @@ msgstr ""
 
 #: src/ui/broker/panel.rs
 #: src/ui/bybit/order_card.rs
+#: src/ui/trading/mod.rs
 msgid "Order"
 msgstr ""
 
@@ -14468,6 +14469,7 @@ msgstr ""
 msgid "SELL"
 msgstr ""
 
+#: src/ui/trading/mod.rs
 #: src/ui/trading/position.rs
 msgid "SL"
 msgstr ""
@@ -16744,6 +16746,7 @@ msgstr ""
 msgid "TEST · {name}"
 msgstr ""
 
+#: src/ui/trading/mod.rs
 #: src/ui/trading/position.rs
 msgid "TP"
 msgstr ""
@@ -16903,6 +16906,7 @@ msgstr ""
 
 #: src/ui/drawing/properties/templates.rs
 #: src/ui/drawing/properties/tests.rs
+#: src/ui/trading/mod.rs
 msgid "Template"
 msgstr ""
 
