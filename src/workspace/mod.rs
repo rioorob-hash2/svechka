@@ -770,12 +770,24 @@ impl ChartWorkspace {
         }
 
         if self.account.open {
-            egui::Panel::bottom(egui::Id::new(("account_panel", self.id)))
+            // The height the person dragged the panel to is kept here and handed back every
+            // frame: the panel's own memory of it is not enough, and a height that is forgotten
+            // between frames is a panel that springs back as soon as it is pulled up.
+            let size = if self.account.size > 0.0 {
+                self.account.size
+            } else {
+                crate::ui::account_panel::OPEN_SIZE
+            };
+            let answer = egui::Panel::bottom(egui::Id::new(("account_panel", self.id)))
                 .resizable(true)
-                .default_size(220.0)
+                .default_size(size)
                 .min_size(96.0)
                 .frame(egui::Frame::new().fill(ui::kit::window()))
                 .show(ui, |ui| self.show_account_panel(ui, &ctx));
+            let height = answer.response.rect.height();
+            if height.is_finite() && height > 0.0 {
+                self.account.size = height;
+            }
         }
 
         egui::CentralPanel::default()

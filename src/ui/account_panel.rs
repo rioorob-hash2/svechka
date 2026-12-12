@@ -52,7 +52,13 @@ pub struct State {
     pub tab: Tab,
     /// The market whose row is picked out: the one the chart is showing, or the one pressed last.
     pub selected: Option<String>,
+    /// The height the panel stands at, kept between frames: a panel that forgets it springs back to
+    /// its first size the moment it is pulled up.
+    pub size: f32,
 }
+
+/// The height the panel opens at, before anybody pulls it.
+pub const OPEN_SIZE: f32 = 220.0;
 
 /// What the panel asks its owner to do.
 #[derive(Clone, Debug, PartialEq)]
