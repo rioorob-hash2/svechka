@@ -9566,6 +9566,10 @@ msgstr ""
 msgid "Lower line"
 msgstr ""
 
+#: src/ui/account_panel.rs
+msgid "Lower the panel"
+msgstr ""
+
 #: src/ui/market_flow/mod.rs
 msgid "Lower the size to see the smaller ones."
 msgstr ""
@@ -11591,6 +11595,10 @@ msgstr ""
 msgid "Only PNG and JPEG pictures can be added."
 msgstr ""
 
+#: src/workspace/bybit.rs
+msgid "Only a Bybit account is moved from here."
+msgstr ""
+
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Only count days that…"
 msgstr ""
@@ -13208,6 +13216,10 @@ msgstr ""
 
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Radius point"
+msgstr ""
+
+#: src/ui/account_panel.rs
+msgid "Raise the panel"
 msgstr ""
 
 #: src/ui/replay/bar.rs
@@ -17277,7 +17289,12 @@ msgid "The account has not been read yet"
 msgstr ""
 
 #: src/ui/trading/mod.rs
+#: src/workspace/bybit.rs
 msgid "The account has not been read yet."
+msgstr ""
+
+#: src/workspace/bybit.rs
+msgid "The account is not shown on the chart."
 msgstr ""
 
 #: src/ui/broker/panel.rs
@@ -17765,6 +17782,10 @@ msgstr ""
 msgid ""
 "The key in secure storage was replaced but the saved MCP state could not be "
 "cleared. Choose Reset MCP Access again."
+msgstr ""
+
+#: src/workspace/bybit.rs
+msgid "The key on file may not trade."
 msgstr ""
 
 #: src/platform.rs
@@ -18882,6 +18903,10 @@ msgstr ""
 
 #: src/ui/bybit/mod.rs
 msgid "This key may trade"
+msgstr ""
+
+#: src/workspace/bybit.rs
+msgid "This market has no position to set a stop on."
 msgstr ""
 
 #: src/model/chart/kind.rs

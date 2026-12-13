@@ -878,6 +878,9 @@ mod tests {
                     tab,
                     selected: Some("BTCUSDT".to_owned()),
                     size: OPEN_SIZE,
+                    top: 0.0,
+                    pulling: false,
+                    force: false,
                 };
                 let mut last = None;
                 for frame in 0..2 {
