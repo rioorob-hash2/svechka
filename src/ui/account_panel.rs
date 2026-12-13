@@ -216,6 +216,8 @@ fn positions(
                 }
                 if response.clicked() {
                     state.selected = Some(position.symbol.clone());
+                    // A press on the market is a press for the market: the chart follows it.
+                    action = Some(Action::Focus(position.symbol.clone()));
                 }
             }
             1 => grid::tag(

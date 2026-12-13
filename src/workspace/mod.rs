@@ -715,6 +715,13 @@ impl ChartWorkspace {
         // a ticket with a job in flight has every button greyed out and nothing to say why.
         self.tick_trade_tile(&ctx);
         self.show_trade_tile(ui, &ctx);
+        // The account's own read, and the lines it puts on the charts: the charts below ask it for
+        // those levels on this very frame, so a tick nobody runs is an account that never answers
+        // and a chart that never draws a position it holds.
+        self.bybit.tick(&self.store, &ctx);
+        // And the lines are handed to the charts here: a read that answers changes nothing on a
+        // chart that is never told about it.
+        self.sync_context_panels();
         if self.account.open {
             // The account is a window of its own: it is dragged and resized by the window's own
             // frame, which behaves, while a panel docked to the chart kept forgetting its height.

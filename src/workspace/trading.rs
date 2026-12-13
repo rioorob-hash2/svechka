@@ -317,9 +317,19 @@ impl ChartWorkspace {
             &self.trade_tile.closed,
         );
         match asked {
-            // A row selected is a market looked at; switching the chart from here would move the
-            // ground under the person's hands, so the pick only marks the row for now.
-            Some(crate::ui::account_panel::Action::Focus(_)) | None => {}
+            // A row pressed is a market asked for: the chart in focus moves to it, which is what a
+            // person means by pressing the instrument they hold.
+            Some(crate::ui::account_panel::Action::Focus(symbol)) => {
+                let source = match venue {
+                    Venue::Binance => crate::model::DataSource::Binance,
+                    Venue::Okx => crate::model::DataSource::Okx,
+                    Venue::Bybit => crate::model::DataSource::Bybit,
+                };
+                let result =
+                    crate::service::SearchResult::new(source, symbol.clone(), symbol.clone());
+                self.replace_focused_market(&result, ctx);
+            }
+            None => {}
             Some(crate::ui::account_panel::Action::Close(symbol)) => {
                 self.close_tile_position(ctx, network, Some(&symbol))
             }
