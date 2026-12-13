@@ -21713,7 +21713,7 @@ msgstr "ШОРТ"
 #: src/model/paper/format.rs
 msgctxt "badge"
 msgid "SL"
-msgstr "SL"
+msgstr "Стоп"
 
 #: src/model/paper/format.rs
 msgctxt "badge"
@@ -22046,7 +22046,7 @@ msgstr "рыночный"
 #: src/model/paper/note.rs
 msgctxt "order type in a sentence"
 msgid "Stop"
-msgstr "стоп"
+msgstr "Стоп"
 
 #: src/model/paper/note.rs
 msgctxt "order type in a sentence"
@@ -24154,7 +24154,7 @@ msgstr "Доступно {usdt} USDT"
 
 #: src/ui/trading/position.rs
 msgid "SL"
-msgstr "СЛ"
+msgstr "Стоп"
 
 #: src/ui/trading/position.rs
 msgid "TP"
@@ -24375,7 +24375,7 @@ msgstr "Стоп-ордер {price}"
 
 #: src/ui/trading/mod.rs
 msgid "Send the rule to the watcher"
-msgstr "Переслать правило наблюдателю"
+msgstr "Переслать правило сторожу"
 
 #: src/workspace/trading.rs
 msgid "No watcher is set, so nothing will move this stop while the window is closed."

@@ -233,7 +233,7 @@ impl TileTab {
     fn title(self) -> &'static str {
         match self {
             Self::Order => tr!("Order"),
-            Self::Stop => tr!("SL"),
+            Self::Stop => tr!("Stop"),
             Self::Takes => tr!("TP"),
             Self::Template => tr!("Template"),
         }
