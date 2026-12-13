@@ -265,6 +265,13 @@ impl AccountOnCharts {
         }
     }
 
+    /// The last answer this workspace read, for the windows beside the charts: the positions window
+    /// reads the account whether or not the ticket is open, and its own read is the one that keeps
+    /// the charts' lines current.
+    pub(in crate::workspace) fn snapshot(&self) -> Option<&AccountSnapshot> {
+        self.snapshot.as_deref()
+    }
+
     /// Whether the person may move this market's stop lines from the chart: the exchange on screen
     /// is the one this app writes to, the key on file may trade, and the market holds one position.
     /// Why a stop on the chart cannot be taken hold of, in the words the chart shows on hover: a

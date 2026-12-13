@@ -307,7 +307,13 @@ impl ChartWorkspace {
         if wants_closed {
             self.tick_closed_trades(ctx, venue, network);
         }
-        let snapshot = self.trade_tile.snapshot.clone();
+        // The window reads the account whether or not the ticket is open: the workspace's own read
+        // is the one that keeps the charts' lines current, and it answers here too.
+        let snapshot = self
+            .trade_tile
+            .snapshot
+            .clone()
+            .or_else(|| self.bybit.snapshot().cloned());
         let focused = self.focused_market_chart().map(|chart| chart.symbol.clone());
         let asked = crate::ui::account_panel::show(
             ui,

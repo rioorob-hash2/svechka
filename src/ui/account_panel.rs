@@ -21,6 +21,10 @@ use eframe::egui;
 /// The room the picked position's card keeps under the table, in points.
 const CARD_ROOM: f32 = 150.0;
 
+/// The widest the price scale in a row gets, in points: the entry, the stop and the take on one line
+/// are three marks, and a bar longer than this reads as a chart of its own.
+const SCALE_WIDTH: f32 = 110.0;
+
 /// Which table the panel shows.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum Tab {
@@ -186,7 +190,7 @@ fn positions(
         col(tr!("Side"), 52.0, 0.0, false),
         col(tr!("Size"), 58.0, 0.0, true),
         col(tr!("Stop"), 80.0, 0.0, true),
-        col(tr!("Price"), 220.0, 4.0, true),
+        col(tr!("Price"), 150.0, 3.0, true),
         col(tr!("Take"), 80.0, 0.0, true),
         col(tr!("PnL"), 82.0, 0.0, true),
         col(tr!("Action"), 84.0, 0.0, true),
@@ -415,7 +419,9 @@ fn money(value: f64) -> String {
 /// much is at stake; a bar says how far along the trade is, which is the thing a person reads first.
 fn price_scale(ui: &mut egui::Ui, position: &Position, take_of_ours: f64) {
     let (rect, response) = ui.allocate_exact_size(
-        egui::vec2(ui.available_width().max(60.0), 30.0),
+        // As wide as the column needs, not as wide as it happens to be: a scale stretched across a
+        // whole row says less than one a glance can take in.
+        egui::vec2(ui.available_width().clamp(60.0, SCALE_WIDTH), 30.0),
         egui::Sense::hover(),
     );
     let entry = position.avg_price;
