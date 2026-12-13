@@ -560,38 +560,42 @@ pub fn block(
         .map(|stop| (size * (entry - stop)).abs())
         .unwrap_or(0.0);
 
-    ui.add_space(8.0);
-    ui.horizontal(|ui| {
-        ui.label(kit::text(
-            tr!("Trade template"),
-            kit::size::CALLOUT + 1.0,
-            kit::SEMIBOLD,
-            theme::text_primary(),
-        ));
-        if let Some(stop) = priced.stop {
+    // One title for the whole rule: the trailing stop and the break-even are the stop's own second
+    // half, drawn in the same tab, so the header is written once for both sections.
+    if matches!(section, None | Some(Section::Stop)) {
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
             ui.label(kit::text(
-                tr!("stop {price}", price = format.format(stop)),
-                kit::size::CAPTION + 0.5,
-                kit::REGULAR,
-                theme::DOWN,
+                tr!("Trade template"),
+                kit::size::CALLOUT + 1.0,
+                kit::SEMIBOLD,
+                theme::text_primary(),
             ));
-        }
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.label(kit::text(
-                tr!(
-                    "{shares}% off",
-                    shares = format!("{:.0}", plan.taken_percent())
-                ),
-                kit::size::CAPTION + 0.5,
-                kit::REGULAR,
-                if plan.left_percent().abs() < 1e-9 {
-                    theme::text_tertiary()
-                } else {
-                    theme::text_secondary()
-                },
-            ));
+            if let Some(stop) = priced.stop {
+                ui.label(kit::text(
+                    tr!("stop {price}", price = format.format(stop)),
+                    kit::size::CAPTION + 0.5,
+                    kit::REGULAR,
+                    theme::DOWN,
+                ));
+            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(kit::text(
+                    tr!(
+                        "{shares}% off",
+                        shares = format!("{:.0}", plan.taken_percent())
+                    ),
+                    kit::size::CAPTION + 0.5,
+                    kit::REGULAR,
+                    if plan.left_percent().abs() < 1e-9 {
+                        theme::text_tertiary()
+                    } else {
+                        theme::text_secondary()
+                    },
+                ));
+            });
         });
-    });
+    }
 
     if shows(Section::Saved) {
     // The plans kept for reuse: a chip per shape of trade, and the press that keeps the one on the

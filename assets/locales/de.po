@@ -14,17 +14,32 @@ msgstr ""
 msgid "A request is still on its way: the position was not closed."
 msgstr "Eine Anfrage ist noch unterwegs: die Position wurde nicht geschlossen."
 
+msgid "After TP{rung} the stop moves to the entry, past it by the round trip's cost."
+msgstr "Nach TP{rung} geht der Stop an den Einstieg, um die Kosten des Hin und Zurück darüber."
+
 msgid "Closed P&L"
 msgstr "Realisierter G&V"
 
 msgid "No closed trades yet."
 msgstr "Noch keine geschlossenen Trades."
 
+msgid "Take the trailing stop off the exchange"
+msgstr "Den Trailing-Stop von der Börse nehmen"
+
+msgid "The exchange is following the price {distance} behind it now."
+msgstr "Die Börse folgt dem Preis jetzt {distance} dahinter."
+
 msgid "The history is read from Bybit only."
 msgstr "Die Historie wird nur von Bybit gelesen."
 
+msgid "The stop stands at {stop}."
+msgstr "Der Stop steht bei {stop}."
+
 msgid "Trade history"
 msgstr "Handelshistorie"
+
+msgid "Trailing starts once TP{rung} fills: {distance} behind the price."
+msgstr "Trailing beginnt, sobald TP{rung} greift: {distance} hinter dem Preis."
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"fontFamily\" is not a usable font name."
@@ -22267,10 +22282,6 @@ msgstr ""
 
 
 
-
-#: src/ui/trading/mod.rs
-msgid "Trailing"
-msgstr "Trailing"
 
 
 #: src/ui/trading/plan.rs

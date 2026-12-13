@@ -191,6 +191,8 @@ pub enum TileAction {
     /// Hand the plan to the watcher again, for a position that is already open: the trailing and
     /// the break-even are what change while the trade runs.
     PushRule(crate::service::market::deal_plan::DealPlan),
+    /// Take the exchange's trailing stop off the position, leaving its stop and its take standing.
+    ClearTrailing,
     /// Open a whole trade by its plan: a market entry, then the plan's own stop and takes.
     OpenDeal(crate::service::market::deal_plan::DealPlan),
     /// Place one add of the averaging plan: a plain limit that makes the position bigger.
@@ -215,26 +217,24 @@ pub enum PositionPart {
     Takes,
 }
 
-/// What part of the ticket is on show: the order, the stop, the trailing step, the takes, or the
-/// template that opens the whole trade.
+/// What part of the ticket is on show: the order, the stop (with the trailing and the break-even
+/// that move it), the takes, or the template that opens the whole trade.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub enum TileTab {
     #[default]
     Order,
     Stop,
-    Trailing,
     Takes,
     Template,
 }
 
 impl TileTab {
-    const ALL: [Self; 5] = [Self::Order, Self::Stop, Self::Trailing, Self::Takes, Self::Template];
+    const ALL: [Self; 4] = [Self::Order, Self::Stop, Self::Takes, Self::Template];
 
     fn title(self) -> &'static str {
         match self {
             Self::Order => tr!("Order"),
             Self::Stop => tr!("SL"),
-            Self::Trailing => tr!("Trailing"),
             Self::Takes => tr!("TP"),
             Self::Template => tr!("Template"),
         }
@@ -460,19 +460,35 @@ fn body(
             if risk_row(ui, state, price, side, stop_percent) {
                 state.disarm();
             }
+            // The trailing stop and the break-even belong here: they move the stop, and a stop that
+            // moves is the same decision as a stop that stands. One tab, one job.
             ui.add_space(8.0);
-            position_block(ui, state, input, &mut action, PositionPart::Stops);
-        }
-        TileTab::Trailing => {
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Trailing, &mut action);
             // A trade that is already open is led by the watcher, so what a person changes here is
-            // the trailing and the break-even — and this is the press that hands them over.
+            // the trailing and the break-even — and the sentence says what the change will do
+            // before it is handed over.
             if position_open {
-                ui.add_space(8.0);
+                for line in rule_sentence(state, input) {
+                    hint(ui, line);
+                }
+                ui.add_space(6.0);
                 if kit::accent_button(ui, None, tr!("Send the rule to the watcher"), enabled).clicked() {
                     action = Some(TileAction::PushRule(state.plan.plan()));
                 }
+                // The exchange's own trailing stop may be following already; the person can take it
+                // off without touching the stop the rule keeps.
+                if input
+                    .position
+                    .as_ref()
+                    .is_some_and(|position| position.trailing_stop > 0.0)
+                    && kit::sheet_button(ui, tr!("Take the trailing stop off the exchange"), false, enabled)
+                        .clicked()
+                {
+                    action = Some(TileAction::ClearTrailing);
+                }
             }
+            ui.add_space(8.0);
+            position_block(ui, state, input, &mut action, PositionPart::Stops);
         }
         TileTab::Takes => {
             plan_section(ui, state, price, plan_size, enabled, position_open, plan::Section::Takes, &mut action);
@@ -1453,6 +1469,44 @@ fn hint(ui: &mut egui::Ui, text: String) {
         kit::REGULAR,
         theme::text_secondary(),
     ));
+}
+
+/// What the rule will do to the position that is open, in the person's own words: when the stop
+/// starts following, how far behind the price it rides, and where the stop stands right now. Fields
+/// alone read as a form; a sentence reads as an outcome, which is what the press sends.
+fn rule_sentence(state: &TileState, input: &TileInput) -> Vec<String> {
+    let Some(position) = input.position.as_ref() else {
+        return Vec::new();
+    };
+    let plan = state.plan.plan();
+    let price = |value: f64| crate::format::price(value);
+    let mut lines = Vec::new();
+    match &plan.trail {
+        Some(trail) => {
+            let rung = trail.activation_rung + 1;
+            let distance = position.mark_price * trail.distance_percent / 100.0;
+            lines.push(tr!(
+                "Trailing starts once TP{rung} fills: {distance} behind the price.",
+                rung = rung.to_string(),
+                distance = price(distance)
+            ));
+        }
+        None if position.trailing_stop > 0.0 => lines.push(tr!(
+            "The exchange is following the price {distance} behind it now.",
+            distance = price(position.trailing_stop)
+        )),
+        None => {}
+    }
+    if let Some(rung) = plan.breakeven {
+        lines.push(tr!(
+            "After TP{rung} the stop moves to the entry, past it by the round trip's cost.",
+            rung = rung.to_string()
+        ));
+    }
+    if position.stop_loss > 0.0 {
+        lines.push(tr!("The stop stands at {stop}.", stop = price(position.stop_loss)));
+    }
+    lines
 }
 
 /// An amount of USDT as the ticket's small print shows it: two decimals, grouped by three.

@@ -251,6 +251,20 @@ impl AccountOnCharts {
         }
     }
 
+    /// The position a market holds, by the exchange's own name for it: a request that only removes
+    /// the exchange's trailing stop needs the stop and the take it must keep, and no chart.
+    pub(in crate::workspace) fn position_by_symbol(&self, symbol: &str) -> Option<&Position> {
+        let snapshot = self.snapshot.as_ref()?;
+        let mut held = snapshot
+            .open_positions()
+            .into_iter()
+            .filter(|position| position.symbol.eq_ignore_ascii_case(symbol));
+        match (held.next(), held.next()) {
+            (Some(position), None) => Some(position),
+            _ => None,
+        }
+    }
+
     /// Whether the person may move this market's stop lines from the chart: the exchange on screen
     /// is the one this app writes to, the key on file may trade, and the market holds one position.
     /// Why a stop on the chart cannot be taken hold of, in the words the chart shows on hover: a

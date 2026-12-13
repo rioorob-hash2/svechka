@@ -18,6 +18,9 @@ msgstr "Запрос ещё в пути: позиция не закрыта."
 msgid "Add its script to the chart to re-arm it"
 msgstr "Добавьте его скрипт на график, чтобы снова включить оповещение"
 
+msgid "After TP{rung} the stop moves to the entry, past it by the round trip's cost."
+msgstr "После TP{rung} стоп переедет к входу — чуть дальше него на стоимость круга."
+
 msgid "Closed P&L"
 msgstr "Закрытый P&L"
 
@@ -44,11 +47,23 @@ msgstr "Скрипт не компилируется"
 msgid "Script stopped with an error"
 msgstr "Скрипт остановлен из-за ошибки"
 
+msgid "Take the trailing stop off the exchange"
+msgstr "Снять трейлинг с биржи"
+
+msgid "The exchange is following the price {distance} behind it now."
+msgstr "Биржа уже ведёт цену: {distance} позади неё."
+
 msgid "The history is read from Bybit only."
 msgstr "История читается только с Bybit."
 
+msgid "The stop stands at {stop}."
+msgstr "Стоп сейчас {stop}."
+
 msgid "Trade history"
 msgstr "История сделок"
+
+msgid "Trailing starts once TP{rung} fills: {distance} behind the price."
+msgstr "Трейлинг включится после TP{rung}: {distance} позади цены."
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"fontFamily\" is not a usable font name."
@@ -23971,10 +23986,6 @@ msgstr "Позиция открыта без стопа: закройте её �
 
 
 
-
-#: src/ui/trading/mod.rs
-msgid "Trailing"
-msgstr "Трейлинг"
 
 
 #: src/ui/trading/plan.rs

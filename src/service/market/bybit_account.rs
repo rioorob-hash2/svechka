@@ -36,7 +36,12 @@ use serde_json::Value;
 use sha2::Sha256;
 
 /// How long a request stays valid at Bybit's end, in milliseconds (`X-BAPI-RECV-WINDOW`).
-pub const RECV_WINDOW_MS: u64 = 5_000;
+///
+/// Ten seconds rather than five: a machine whose clock has drifted — which is most of them, by a
+/// few seconds a month — signs a request the exchange reads as wrongly dated (error 10002) and the
+/// whole account page goes blind, while the ask itself was perfectly fine. The window is a tolerance
+/// for a clock, not a licence: it is still one order of magnitude under Bybit's own ceiling.
+pub const RECV_WINDOW_MS: u64 = 10_000;
 
 /// Where Bybit publishes its own time; public, and signed by nobody.
 pub(crate) const TIME_PATH: &str = "/v5/market/time";

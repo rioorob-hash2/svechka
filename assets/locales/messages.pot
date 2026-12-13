@@ -1202,6 +1202,11 @@ msgstr ""
 msgid "Adjustment"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid ""
+"After TP{rung} the stop moves to the entry, past it by the round trip's cost."
+msgstr ""
+
 #: src/pine_studio/editor/gutter/changes.rs
 msgid "After line {line}: {count} line deleted since last save"
 msgid_plural "After line {line}: {count} lines deleted since last save"
@@ -16900,6 +16905,10 @@ msgid "Take the live price of {symbol}"
 msgstr ""
 
 #: src/ui/trading/mod.rs
+msgid "Take the trailing stop off the exchange"
+msgstr ""
+
+#: src/ui/trading/mod.rs
 #: src/ui/trading/plan.rs
 msgid "Take {number}"
 msgstr ""
@@ -17656,6 +17665,10 @@ msgstr ""
 msgid "The exchange could not be reached: {error}"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "The exchange is following the price {distance} behind it now."
+msgstr ""
+
 #: src/workspace/chart/context/mod.rs
 msgid "The exchange rate for this alert is not available yet."
 msgstr ""
@@ -18387,6 +18400,10 @@ msgstr ""
 msgid "The stop must be at least 0.01% from the entry."
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "The stop stands at {stop}."
+msgstr ""
+
 #: src/workspace/trading.rs
 msgid "The stop was not set: {error}."
 msgstr ""
@@ -18882,6 +18899,7 @@ msgid "This key may trade"
 msgstr ""
 
 #: src/workspace/bybit.rs
+#: src/workspace/trading.rs
 msgid "This market has no position to set a stop on."
 msgstr ""
 
@@ -19349,7 +19367,7 @@ msgid "Traditional"
 msgstr ""
 
 #: src/ui/trading/mod.rs
-msgid "Trailing"
+msgid "Trailing starts once TP{rung} fills: {distance} behind the price."
 msgstr ""
 
 #: src/ui/trading/plan.rs

@@ -493,6 +493,9 @@ impl ChartWorkspace {
                 self.close_tile_position(ctx, network, symbol.as_deref())
             }
             Some(TileAction::SetStops) => self.set_tile_stops(ctx, network, symbol.as_deref()),
+            Some(TileAction::ClearTrailing) => {
+                self.clear_tile_trailing(ctx, network, symbol.as_deref())
+            }
             Some(TileAction::SetLeverage) => {
                 self.set_tile_leverage(ctx, network, symbol.as_deref())
             }
@@ -1035,6 +1038,35 @@ impl ChartWorkspace {
             symbol: symbol.to_owned(),
             take_profit: typed_money(&self.trade_tile.state.position_take_profit),
             stop_loss: typed_money(&self.trade_tile.state.position_stop_loss),
+            trailing_stop: 0.0,
+            active_price: 0.0,
+        };
+        self.set_position_stops(ctx, network, stop);
+    }
+
+    /// Takes the exchange's trailing stop off the position and leaves its stop and its take where
+    /// they stand: the trailing is the one level a request removes without naming a price, and a zero
+    /// is how the exchange is told there is none. The other two must still go, or the request clears
+    /// them as well.
+    fn clear_tile_trailing(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+        let Some(symbol) = symbol else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let Some(position) = self.bybit.position_by_symbol(symbol) else {
+            self.trade_tile.message = Some((
+                crate::i18n::tr!("This market has no position to set a stop on.").to_owned(),
+                true,
+            ));
+            return;
+        };
+        let stop = TradingStop {
+            symbol: position.symbol.clone(),
+            take_profit: position.take_profit,
+            stop_loss: position.stop_loss,
             trailing_stop: 0.0,
             active_price: 0.0,
         };
