@@ -24191,15 +24191,15 @@ msgstr "Запрос ещё в пути: линия не сдвинута."
 
 #: src/workspace/trading.rs
 msgid "The trade opened; no watcher is set, so nothing will move its stop while this window is closed."
-msgstr "Сделка открыта; наблюдатель не настроен — пока окно закрыто, стоп никто не двинет."
+msgstr "Сделка открыта; сторож не настроен — пока окно закрыто, стоп никто не двинет."
 
 #: src/workspace/trading.rs
 msgid "The watcher has the rule."
-msgstr "Наблюдатель принял правило."
+msgstr "Сторож принял правило."
 
 #: src/workspace/trading.rs
 msgid "The watcher did not take the rule: {error}"
-msgstr "Наблюдатель не принял правило: {error}"
+msgstr "Сторож не принял правило: {error}"
 
 #: src/ui/trading/plan.rs
 #: src/workspace/trading.rs
@@ -24379,7 +24379,7 @@ msgstr "Переслать правило сторожу"
 
 #: src/workspace/trading.rs
 msgid "No watcher is set, so nothing will move this stop while the window is closed."
-msgstr "Наблюдатель не настроен: пока окно закрыто, стоп никто не будет двигать."
+msgstr "Сторож не настроен: пока окно закрыто, стоп никто не будет двигать."
 
 #: src/ui/trading/mod.rs
 msgid "Open long by the template"
