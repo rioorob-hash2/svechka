@@ -1704,12 +1704,31 @@ fn available_usdt(snapshot: &AccountSnapshot) -> Option<f64> {
 
 /// The order's own name, so a resent order is recognisable in Bybit's list.
 fn client_id() -> String {
-    format!("svechka-{}", crate::clock::now_ms())
+    // The name the exchange keeps for this order: ours, and different from every other order this
+    // process sends. A ladder places its rungs in one breath, so the millisecond alone is not enough
+    // — two orders inside it would carry one name, and the exchange refuses the second as a
+    // duplicate (`110072`).
+    static ORDINAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let ordinal = ORDINAL.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    format!("svechka-{}-{ordinal}", crate::clock::now_ms())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Two orders sent in one breath carry two names: the exchange refuses the second of a pair that
+    /// shares one (`110072`), and a ladder is exactly such a pair.
+    #[test]
+    fn every_order_gets_a_name_of_its_own() {
+        let first = client_id();
+        let second = client_id();
+        assert_ne!(first, second);
+        assert!(first.starts_with("svechka-"));
+        assert!(second.starts_with("svechka-"));
+        // The exchange keeps at most thirty-six characters of it.
+        assert!(first.len() <= 36 && second.len() <= 36);
+    }
 
     #[test]
     fn the_panel_starts_closed_and_toggles() {
