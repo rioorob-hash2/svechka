@@ -44,8 +44,6 @@ const DASH: &str = "—";
 pub enum BybitAction {
     /// Open Settings on the Bybit page, where the key is saved.
     OpenSettings,
-    /// Close this market's position at the market, reduce-only.
-    ClosePosition(String),
 }
 
 /// One exchange account, as the tab shows it.
@@ -69,6 +67,9 @@ pub struct BybitTab {
     refresh: bool,
     /// A cancellation in flight.
     cancelling: Option<Pending<Result<(), String>>>,
+    /// A close in flight: one order at a time, on the market its row names.
+    closing: Option<Pending<Result<(), String>>>,
+    close_error: Option<String>,
     /// The trades that are over, newest first, and the read that keeps them current.
     closed: Vec<ClosedPosition>,
     closed_job: Option<Pending<Result<Vec<ClosedPosition>, String>>>,
@@ -111,6 +112,8 @@ impl BybitTab {
             refresh: false,
 
             cancelling: None,
+            closing: None,
+            close_error: None,
             closed: Vec::new(),
             closed_job: None,
             closed_at: None,
@@ -227,6 +230,7 @@ impl BybitTab {
 
     fn poll(&mut self) {
         self.poll_cancel();
+        self.poll_close();
         let Some(pending) = &mut self.pending else {
             return;
         };
@@ -260,6 +264,22 @@ impl BybitTab {
                 self.refresh = true;
             }
             Err(error) => self.cancel_error = Some(error),
+        }
+    }
+
+    /// The close's answer: the account is read again either way, because a position that is gone is
+    /// news too, and a refusal is the one thing the person has to see.
+    fn poll_close(&mut self) {
+        let Some(answer) = self.closing.as_mut().and_then(|pending| pending.poll()) else {
+            return;
+        };
+        self.closing = None;
+        match answer {
+            Ok(()) => {
+                self.close_error = None;
+                self.refresh = true;
+            }
+            Err(error) => self.close_error = Some(error),
         }
     }
 
@@ -462,12 +482,10 @@ impl BybitTab {
         ui.add_space(12.0);
         self.show_key(ui, &snapshot.api_key);
         ui.add_space(12.0);
-        self.show_positions(ui, &snapshot);
-        ui.add_space(12.0);
         self.show_orders(ui, &snapshot);
         ui.add_space(12.0);
-        // What a person reaches for at the foot of the page is the position and the press that
-        // closes it, not a ticket for opening another one.
+        // The positions, once, with the press that closes one: the page used to draw the same table
+        // twice, once without that press, which only asked which of the two was the real one.
         self.show_positions_with_close(ui, &snapshot);
         ui.add_space(12.0);
         self.show_closed(ui);
@@ -675,57 +693,12 @@ impl BybitTab {
         });
     }
 
-    fn show_positions(&self, ui: &mut egui::Ui, snapshot: &AccountSnapshot) {
-        kit::card_frame(false).show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.label(kit::text(
-                tr!("Positions"),
-                kit::size::HEADLINE,
-                kit::SEMIBOLD,
-                theme::text_primary(),
-            ));
-            ui.add_space(8.0);
-            let positions = snapshot.open_positions();
-            if positions.is_empty() {
-                empty_line(ui, tr!("No open position."));
-                return;
-            }
-            egui::Grid::new(("bybit-positions", self.id))
-                .num_columns(8)
-                .striped(true)
-                .spacing([18.0, 6.0])
-                .show(ui, |ui| {
-                    for title in [
-                        tr!("Symbol"),
-                        tr!("Side"),
-                        tr!("Size"),
-                        tr!("Entry"),
-                        tr!("Mark"),
-                        tr!("Unrealised P&L"),
-                        tr!("Leverage"),
-                        tr!("Liquidation"),
-                    ] {
-                        ui.label(kit::text(
-                            title,
-                            kit::size::CAPTION + 0.5,
-                            kit::SEMIBOLD,
-                            theme::text_secondary(),
-                        ));
-                    }
-                    ui.end_row();
-                    for position in positions {
-                        position_row(ui, position);
-                        ui.end_row();
-                    }
-                });
-        });
-    }
-
     /// The same positions again, at the foot of the page, with the press that closes one: the order
     /// card that stood here opened trades nobody asked this page for, while the thing a person
     /// reaches for after reading the table is the way out of the position.
     fn show_positions_with_close(&mut self, ui: &mut egui::Ui, snapshot: &AccountSnapshot) {
         let mut pressed = None;
+        let busy = self.closing.is_some();
         kit::card_frame(false).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.label(kit::text(
@@ -766,15 +739,31 @@ impl BybitTab {
                     ui.end_row();
                     for position in positions {
                         position_row(ui, position);
-                        if kit::sheet_button(ui, tr!("Close"), false, true).clicked() {
-                            pressed = Some(position.symbol.clone());
+                        if kit::destructive_button(ui, tr!("Close")).clicked() && !busy {
+                            pressed = Some((position.symbol.clone(), position.side, position.size.abs()));
                         }
                         ui.end_row();
                     }
                 });
         });
-        if let Some(symbol) = pressed {
-            self.actions.push(BybitAction::ClosePosition(symbol));
+        if let Some(error) = &self.close_error {
+            ui.add_space(6.0);
+            ui.label(kit::text(
+                error.as_str(),
+                kit::size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme::ORANGE,
+            ));
+        }
+        if let Some((symbol, side, size)) = pressed {
+            let (network, ctx) = (self.environment, ui.ctx().clone());
+            self.close_error = None;
+            self.closing = Some(work_queue::start(Some(&ctx), move || {
+                BybitTrader::from_saved(network)
+                    .and_then(|trader| trader.close_position(&symbol, side, size))
+                    .map(|_| ())
+                    .map_err(|error| error.to_string())
+            }));
         }
     }
 

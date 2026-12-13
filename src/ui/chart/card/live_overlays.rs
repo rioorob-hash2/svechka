@@ -20,6 +20,8 @@ pub(super) struct LiveOverlays<'a> {
     pub alert_moves: Vec<lines::AlertMove>,
     pub ticket_moves: Vec<super::ticket_levels::Moved>,
     pub account_moves: Vec<crate::service::market::account_levels::LevelMove>,
+    /// The position's close was pressed on its entry plate.
+    pub account_close: bool,
     pub alert_toggled: Vec<crate::model::alert::AlertId>,
     pub alert_deleted: Vec<crate::model::alert::AlertId>,
     pub paper: (Vec<PaperOverlayAction>, Option<MarkerMenu>),
@@ -146,7 +148,10 @@ impl Overlays for LiveOverlays<'_> {
             self.card.account_movable,
             self.card.account_hint.as_deref(),
         ) {
-            self.account_moves.push(moved);
+            match moved {
+                account_levels::LevelAction::Move(moved) => self.account_moves.push(moved),
+                account_levels::LevelAction::Close => self.account_close = true,
+            }
         }
         // The ticket's levels above the account's: they are what the pointer can still move.
         self.ticket_moves.extend(super::ticket_levels::show(

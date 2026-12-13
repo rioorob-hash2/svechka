@@ -935,6 +935,18 @@ impl ChartWorkspace {
     /// still holding a line: only letting go counts. The line stays where it was dropped until the
     /// account is read after the answer, and goes back if the exchange refused.
     fn apply_account_moves(&mut self, ctx: &Context) {
+        // The position's own close, pressed on its entry plate: the same reduce-only market order
+        // the ticket sends, for the market the chart shows.
+        let closing: Vec<String> = self
+            .charts
+            .iter_mut()
+            .filter_map(|chart| {
+                chart
+                    .chart
+                    .take_account_close()
+                    .then(|| chart.symbol.clone())
+            })
+            .collect();
         let moved: Vec<(crate::model::DataSource, String, AccountMove)> = self
             .charts
             .iter_mut()
@@ -947,10 +959,21 @@ impl ChartWorkspace {
                     .map(move |moved| (source, symbol.clone(), moved))
             })
             .collect();
+        let (_, network) = self.tile_venue();
+        for symbol in closing {
+            if self.trade_tile.writing() {
+                self.trade_tile.refuse(tr!(
+                    "A request is still on its way: the position was not closed."
+                )
+                .to_owned());
+                break;
+            }
+            self.close_tile_position(ctx, network, Some(&symbol));
+            break;
+        }
         if moved.is_empty() {
             return;
         }
-        let (_, network) = self.tile_venue();
         for (source, symbol, moved) in moved {
             if self.trade_tile.writing() {
                 self.trade_tile.refuse(

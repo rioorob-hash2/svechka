@@ -983,15 +983,12 @@ impl ChartWorkspace {
 
     /// Closes the position on the ticket's market at the market price, reduce-only: the same order
     /// path as any other, with the opposite side and the whole size.
-    ///
-    /// The account page's own Close press comes here too: the page reads, and the workspace is the
-    /// one that trades, so a press there is this same order for the market it names.
-    pub(crate) fn close_position_on(&mut self, ctx: &egui::Context, symbol: &str) {
-        let (_, network) = self.tile_venue();
-        self.close_tile_position(ctx, network, Some(symbol));
-    }
-
-    fn close_tile_position(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+    pub(super) fn close_tile_position(
+        &mut self,
+        ctx: &egui::Context,
+        network: Network,
+        symbol: Option<&str>,
+    ) {
         let Some(symbol) = symbol else {
             self.trade_tile.message = Some((
                 crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),

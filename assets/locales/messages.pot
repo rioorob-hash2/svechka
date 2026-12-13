@@ -477,6 +477,10 @@ msgstr ""
 msgid "A request is still on its way: the line was not moved."
 msgstr ""
 
+#: src/workspace/chart/context/mod.rs
+msgid "A request is still on its way: the position was not closed."
+msgstr ""
+
 #: src/ui/drawing/properties/fib_pages.rs
 msgid "A second background, behind the other set of levels."
 msgstr ""
@@ -3831,6 +3835,7 @@ msgid "Close the trading panel"
 msgstr ""
 
 #: src/ui/account_panel.rs
+#: src/ui/chart/card/account_levels.rs
 msgid "Close this position at the market"
 msgstr ""
 

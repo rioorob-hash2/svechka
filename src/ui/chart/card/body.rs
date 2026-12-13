@@ -28,6 +28,8 @@ pub(super) struct OverlayResults {
     pub alert_moves: Vec<lines::AlertMove>,
     pub ticket_moves: Vec<ticket_levels::Moved>,
     pub account_moves: Vec<crate::service::market::account_levels::LevelMove>,
+    /// The position's own close was pressed on its entry plate.
+    pub account_close: bool,
     pub alert_toggled: Vec<crate::model::alert::AlertId>,
     pub alert_deleted: Vec<crate::model::alert::AlertId>,
     pub paper: (Vec<PaperOverlayAction>, Option<MarkerMenu>),
@@ -270,6 +272,7 @@ impl ChartCard {
             alert_moves,
             ticket_moves,
             account_moves,
+            account_close,
             alert_toggled,
             alert_deleted,
             paper,
@@ -286,6 +289,7 @@ impl ChartCard {
         self.alert_moves.extend(alert_moves);
         self.ticket_moves.extend(ticket_moves);
         self.account_moves.extend(account_moves);
+        self.account_close |= account_close;
         for id in alert_toggled {
             if !self.alert_open.remove(&id) {
                 self.alert_open.insert(id);
@@ -526,6 +530,7 @@ impl ChartCard {
             alert_moves: Vec::new(),
             ticket_moves: Vec::new(),
             account_moves: Vec::new(),
+            account_close: false,
             alert_toggled: Vec::new(),
             alert_deleted: Vec::new(),
             paper: (Vec::new(), None),
@@ -556,6 +561,7 @@ impl ChartCard {
             alert_moves,
             ticket_moves,
             account_moves,
+            account_close,
             alert_toggled,
             alert_deleted,
             paper,
@@ -580,6 +586,7 @@ impl ChartCard {
                 alert_moves,
                 ticket_moves,
                 account_moves,
+                account_close,
                 alert_toggled,
                 alert_deleted,
                 paper,

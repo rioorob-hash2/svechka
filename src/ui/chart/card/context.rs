@@ -250,6 +250,11 @@ impl ChartCard {
     pub fn take_account_moves(&mut self) -> Vec<crate::service::market::account_levels::LevelMove> {
         std::mem::take(&mut self.account_moves)
     }
+
+    /// Whether the position's own close was pressed since the last call.
+    pub fn take_account_close(&mut self) -> bool {
+        std::mem::take(&mut self.account_close)
+    }
 }
 
 #[cfg(test)]

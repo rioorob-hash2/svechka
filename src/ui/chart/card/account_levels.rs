@@ -169,6 +169,15 @@ enum Held {
     Order { order_id: String },
 }
 
+/// What a press on the account's own lines asks for: a level dropped on a new price, or the way out
+/// of the position the lines belong to.
+#[derive(Clone, Debug, PartialEq)]
+pub(in crate::ui) enum LevelAction {
+    Move(LevelMove),
+    /// Close the whole position at the market, reduce-only.
+    Close,
+}
+
 impl Held {
     /// The line's own handle, or `None` for a level that cannot be moved: the entry, the
     /// liquidation, and an order whose price is not one the exchange amends.
@@ -213,7 +222,8 @@ pub(in crate::ui) fn show(
     palette: &Palette,
     movable: bool,
     refusal: Option<&str>,
-) -> Option<LevelMove> {
+) -> Option<LevelAction> {
+    let mut closing = false;
     let mut dragged: Option<LevelMove> = None;
     let mut released = None;
     let mut held: Option<Held> = None;
@@ -303,7 +313,54 @@ pub(in crate::ui) fn show(
         dragged.as_ref(),
         held.as_ref(),
     );
-    released
+    // The way out of the position, beside its entry plate: a press closes the whole of it at the
+    // market, which is the one press a person looks for on a chart that has a position on it.
+    if movable
+        && let Some((index, level)) = levels
+            .iter()
+            .enumerate()
+            .find(|(_, level)| level.kind == LevelKind::Entry && level.pnl.is_some())
+        && let Some(plate) = plates.get(&index)
+    {
+        let _ = level;
+        let hit = Rect::from_min_size(
+            pos2(plate.right() + 4.0, plate.center().y - 8.0),
+            vec2(16.0, 16.0),
+        );
+        let button = ui.interact(
+            hit,
+            Id::new(("account-level-close", chart)),
+            eframe::egui::Sense::click(),
+        );
+        let hovered = button.hovered();
+        if hovered {
+            ui.ctx().set_cursor_icon(eframe::egui::CursorIcon::PointingHand);
+        }
+        ui.painter().rect_filled(
+            hit,
+            3.0,
+            palette
+                .stop_loss
+                .gamma_multiply(if hovered { 0.95 } else { 0.55 }),
+        );
+        ui.painter().text(
+            hit.center(),
+            eframe::egui::Align2::CENTER_CENTER,
+            "✕",
+            FontId::proportional(LABEL_SIZE),
+            Color32::WHITE,
+        );
+        button
+            .clone()
+            .on_hover_text(tr!("Close this position at the market"));
+        if button.clicked() {
+            closing = true;
+        }
+    }
+    if closing {
+        return Some(LevelAction::Close);
+    }
+    released.map(LevelAction::Move)
 }
 
 /// Every level that is on the plot, line and label. `dragged` is the line the pointer holds, drawn
@@ -490,7 +547,7 @@ mod tests {
         levels: &[AccountLevel],
         movable: bool,
     ) -> Option<LevelMove> {
-        let mut moved = None;
+        let mut moved: Option<LevelAction> = None;
         screen.run(events, |ui| {
             moved = show(
                 ui,
@@ -505,7 +562,10 @@ mod tests {
                 None,
             );
         });
-        moved
+        match moved {
+            Some(LevelAction::Move(moved)) => Some(moved),
+            _ => None,
+        }
     }
 
     fn pointer(at: egui::Pos2, pressed: bool) -> egui::Event {

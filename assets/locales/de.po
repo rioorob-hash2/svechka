@@ -11,6 +11,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "A request is still on its way: the position was not closed."
+msgstr "Eine Anfrage ist noch unterwegs: die Position wurde nicht geschlossen."
+
 msgid "Closed P&L"
 msgstr "Realisierter G&V"
 

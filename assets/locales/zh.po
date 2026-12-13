@@ -11,6 +11,9 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "A request is still on its way: the position was not closed."
+msgstr "仍有请求在途中：仓位未被平掉。"
+
 msgid "Closed P&L"
 msgstr "已平仓盈亏"
 

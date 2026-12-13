@@ -414,6 +414,8 @@ pub struct ChartCard {
     account_hint: Option<String>,
     /// The position's stops dropped on new prices since the workspace last took them.
     account_moves: Vec<crate::service::market::account_levels::LevelMove>,
+    /// The position's own close was pressed on its entry plate since the workspace last took it.
+    account_close: bool,
 }
 
 /// A saved bullish/bearish colour as an opaque `Rgba`.
@@ -502,6 +504,7 @@ impl Default for ChartCard {
             account_movable: false,
             account_hint: None,
             account_moves: Vec::new(),
+            account_close: false,
         }
     }
 }
