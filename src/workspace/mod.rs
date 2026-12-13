@@ -712,82 +712,25 @@ impl ChartWorkspace {
         self.show_market_flow_panel(ui, &ctx);
         self.show_trade_tile(ui, &ctx);
         if self.account.open {
-            self.tick_account_panel(&ctx);
-        }
-        self.tick_trade_tile(&ctx);
-
-        actions.extend(self.show_trade_panels(ui, paper));
-
-        self.show_broker_dialogs(&ctx);
-        self.bybit.tick(&self.store, &ctx);
-        self.sync_context_panels();
-        if self.context.tree_chart.is_some() {
-            egui::Panel::right(egui::Id::new(("object_tree", self.id)))
-                .resizable(true)
-                .default_size(280.0)
-                .min_size(220.0)
-                .max_size(520.0)
-                .frame(
-                    egui::Frame::new()
-                        .fill(ui::theme::chrome())
-                        .inner_margin(egui::Margin::ZERO),
-                )
-                .show(ui, |ui| self.show_tree_panel(ui));
-        }
-        if self.context.stats_chart.is_some() {
-            egui::Panel::right(egui::Id::new(("session_stats", self.id)))
-                .resizable(true)
-                .default_size(340.0)
-                .min_size(280.0)
-                .max_size(560.0)
-                .frame(
-                    egui::Frame::new()
-                        .fill(ui::theme::chrome())
-                        .inner_margin(egui::Margin::ZERO),
-                )
-                .show(ui, |ui| self.show_stats_panel(ui));
-        }
-        if self.context.logs.chart.is_some() {
-            egui::Panel::right(egui::Id::new(("pine_logs", self.id)))
-                .resizable(true)
-                .default_size(320.0)
-                .min_size(240.0)
-                .max_size(640.0)
-                .frame(
-                    egui::Frame::new()
-                        .fill(ui::theme::chrome())
-                        .inner_margin(egui::Margin::ZERO),
-                )
-                .show(ui, |ui| self.show_logs_panel(ui));
-        }
-        if self.context.table_chart.is_some() {
-            egui::Panel::bottom(egui::Id::new(("chart_table", self.id)))
-                .resizable(true)
-                .default_size(260.0)
-                .min_size(150.0)
-                .frame(egui::Frame::new().fill(ui::kit::window()))
-                .show(ui, |ui| self.show_table_panel(ui));
-        }
-
-        if self.account.open {
-            // The height the person dragged the panel to is kept here and handed back every
-            // frame: the panel's own memory of it is not enough, and a height that is forgotten
-            // between frames is a panel that springs back as soon as it is pulled up.
-            let size = if self.account.size > 0.0 {
-                self.account.size
+            // The panel's height belongs to egui while the person drags its edge: forcing a size
+            // every frame — which is what an exact size does — takes the drag away and leaves the
+            // panel frozen. A press on its own raise or lower button forces one frame instead, so
+            // egui stores the height the button asked for and hands it back next frame.
+            let id = egui::Id::new(("account_panel", self.id));
+            let mut panel = egui::Panel::bottom(id)
+                .min_size(crate::ui::account_panel::MIN_SIZE)
+                .frame(egui::Frame::new().fill(ui::kit::window()));
+            panel = if self.account.force {
+                self.account.force = false;
+                panel.exact_size(self.account.size)
+            } else if self.account.size <= 0.0 {
+                // The first frame: the height it opens at.
+                panel.resizable(true).default_size(crate::ui::account_panel::OPEN_SIZE)
             } else {
-                crate::ui::account_panel::OPEN_SIZE
+                panel.resizable(true)
             };
-            // The panel is not resizable through egui: its own memory of the height did not survive
-            // a frame and every pull sprang back. The strip the panel draws at its top is what moves
-            // it, and the number it writes here is the height the next frame gets.
-            let answer = egui::Panel::bottom(egui::Id::new(("account_panel", self.id)))
-                // The height is forced every frame: a panel that keeps its own memory of the size
-                // springs back the moment it is pulled, which is what this one used to do.
-                .exact_size(size)
-                .min_size(96.0)
-                .frame(egui::Frame::new().fill(ui::kit::window()))
-                .show(ui, |ui| self.show_account_panel(ui, &ctx));
+            let answer = panel.show(ui, |ui| self.show_account_panel(ui, &ctx));
+            // What the panel stands at, for the buttons to start from.
             let height = answer.response.rect.height();
             if height.is_finite() && height > 0.0 {
                 self.account.size = height;

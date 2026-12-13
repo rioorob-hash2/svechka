@@ -22431,3 +22431,11 @@ msgstr "该密钥没有交易权限。"
 #: src/workspace/bybit.rs
 msgid "This market has no position to set a stop on."
 msgstr "该市场没有可设置止损的仓位。"
+
+#: src/ui/account_panel.rs
+msgid "Raise the panel"
+msgstr "升高面板"
+
+#: src/ui/account_panel.rs
+msgid "Lower the panel"
+msgstr "降低面板"
