@@ -186,14 +186,17 @@ fn positions(
         (!here, position.symbol.clone())
     });
     let cols: [Col; 8] = [
-        col(tr!("Market"), 100.0, 1.0, false),
-        col(tr!("Side"), 52.0, 0.0, false),
-        col(tr!("Size"), 58.0, 0.0, true),
-        col(tr!("Stop"), 80.0, 0.0, true),
-        col(tr!("Price"), 150.0, 3.0, true),
-        col(tr!("Take"), 80.0, 0.0, true),
-        col(tr!("PnL"), 82.0, 0.0, true),
-        col(tr!("Action"), 84.0, 0.0, true),
+        // The minimums are what the window may shrink to before the table scrolls: the market's name
+        // and the press that closes it are what a person comes for, so those keep their room.
+        col(tr!("Market"), 84.0, 1.0, false),
+        col(tr!("Side"), 46.0, 0.0, false),
+        col(tr!("Size"), 54.0, 0.0, true),
+        // A price is eight characters before it is a word: 0.048280 must not read as 0.048…
+        col(tr!("Stop"), 78.0, 0.0, true),
+        col(tr!("Price"), 110.0, 3.0, true),
+        col(tr!("Take"), 78.0, 0.0, true),
+        col(tr!("PnL"), 66.0, 0.0, true),
+        col(tr!("Action"), 76.0, 0.0, true),
     ];
     let mut action = None;
     grid::show(ui, "account-positions", &cols, rows.len(), |ui, row, column| {
@@ -418,11 +421,13 @@ fn money(value: f64) -> String {
 /// price where it stands filled from the entry — green in profit, red in loss. A number says how
 /// much is at stake; a bar says how far along the trade is, which is the thing a person reads first.
 fn price_scale(ui: &mut egui::Ui, position: &Position, take_of_ours: f64) {
-    let (rect, response) = ui.allocate_exact_size(
-        // As wide as the column needs, not as wide as it happens to be: a scale stretched across a
-        // whole row says less than one a glance can take in.
-        egui::vec2(ui.available_width().clamp(60.0, SCALE_WIDTH), 30.0),
-        egui::Sense::hover(),
+    // The cell keeps its column, the scale sits in the middle of it: a mark that hugs the left edge
+    // reads as one more column of text.
+    let (cell, response) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), 30.0), egui::Sense::hover());
+    let rect = egui::Rect::from_center_size(
+        cell.center(),
+        egui::vec2(cell.width().clamp(60.0, SCALE_WIDTH), 30.0),
     );
     let entry = position.avg_price;
     if !(entry.is_finite() && entry > 0.0) {
