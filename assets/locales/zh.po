@@ -22432,4 +22432,10 @@ msgstr "该密钥没有交易权限。"
 msgid "This market has no position to set a stop on."
 msgstr "该市场没有可设置止损的仓位。"
 
+#: src/ui/trading/mod.rs
+msgid "A request is on its way: the buttons come back when the exchange answers."
+msgstr "请求进行中：交易所回复后按钮恢复。"
 
+#: src/ui/trading/mod.rs
+msgid "No key is set for this account: the ticket cannot send anything."
+msgstr "此账户未设置密钥：票据无法发送。"

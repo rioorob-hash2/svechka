@@ -710,6 +710,10 @@ impl ChartWorkspace {
 
         self.show_watchlist_panel(ui, &ctx);
         self.show_market_flow_panel(ui, &ctx);
+        // The ticket's own jobs — an order, a plan's chain, a stop request, an amend — are polled
+        // here, every frame, whatever the ticket is showing: a job nobody polls never ends, and
+        // a ticket with a job in flight has every button greyed out and nothing to say why.
+        self.tick_trade_tile(&ctx);
         self.show_trade_tile(ui, &ctx);
         if self.account.open {
             // The account is a window of its own: it is dragged and resized by the window's own

@@ -1332,6 +1332,20 @@ fn action_block(
     action: &mut Option<TileAction>,
 ) {
     let enabled = input.key_present && !input.busy;
+    // A press that does nothing and says nothing reads as a broken ticket: the reason stands under
+    // it, in the same words the rest of the panel uses.
+    if !enabled {
+        hint(
+            ui,
+            if input.busy {
+                tr!("A request is on its way: the buttons come back when the exchange answers.")
+                    .to_owned()
+            } else {
+                tr!("No key is set for this account: the ticket cannot send anything.").to_owned()
+            },
+        );
+        ui.add_space(6.0);
+    }
     if !state.confirming {
         // With protection on the press opens a whole trade by the shape on the fields, and it says
         // so: a person who picked a template has to see that the press will use it.

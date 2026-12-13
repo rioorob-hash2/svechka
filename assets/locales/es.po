@@ -22649,4 +22649,10 @@ msgstr "La clave no puede operar."
 msgid "This market has no position to set a stop on."
 msgstr "Este mercado no tiene posición para un stop."
 
+#: src/ui/trading/mod.rs
+msgid "A request is on its way: the buttons come back when the exchange answers."
+msgstr "Hay una solicitud en curso: los botones vuelven cuando responda la bolsa."
 
+#: src/ui/trading/mod.rs
+msgid "No key is set for this account: the ticket cannot send anything."
+msgstr "No hay clave para esta cuenta: el ticket no puede enviar nada."

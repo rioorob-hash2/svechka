@@ -24414,4 +24414,10 @@ msgstr "У ключа нет права торговли."
 msgid "This market has no position to set a stop on."
 msgstr "На этом рынке нет позиции, чтобы ставить стоп."
 
+#: src/ui/trading/mod.rs
+msgid "A request is on its way: the buttons come back when the exchange answers."
+msgstr "Запрос в пути: кнопки вернутся, когда биржа ответит."
 
+#: src/ui/trading/mod.rs
+msgid "No key is set for this account: the ticket cannot send anything."
+msgstr "Ключ для этого счёта не настроен: тикет ничего не отправит."

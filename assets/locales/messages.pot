@@ -476,6 +476,11 @@ msgstr ""
 msgid "A replay started, so the live order was closed unsent."
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid ""
+"A request is on its way: the buttons come back when the exchange answers."
+msgstr ""
+
 #: src/workspace/chart/context/mod.rs
 msgid "A request is still on its way: the line was not moved."
 msgstr ""
@@ -10732,6 +10737,10 @@ msgstr ""
 
 #: src/ui/settings/api_keys.rs
 msgid "No key is saved yet."
+msgstr ""
+
+#: src/ui/trading/mod.rs
+msgid "No key is set for this account: the ticket cannot send anything."
 msgstr ""
 
 #: src/ui/settings/broker_words.rs

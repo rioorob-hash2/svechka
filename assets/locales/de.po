@@ -22715,4 +22715,10 @@ msgstr "Der Schlüssel darf nicht handeln."
 msgid "This market has no position to set a stop on."
 msgstr "Dieser Markt hat keine Position für einen Stop."
 
+#: src/ui/trading/mod.rs
+msgid "A request is on its way: the buttons come back when the exchange answers."
+msgstr "Eine Anfrage läuft: die Knöpfe kommen zurück, sobald die Börse antwortet."
 
+#: src/ui/trading/mod.rs
+msgid "No key is set for this account: the ticket cannot send anything."
+msgstr "Für dieses Konto ist kein Schlüssel hinterlegt: das Ticket kann nichts senden."
