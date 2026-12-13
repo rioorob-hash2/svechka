@@ -447,8 +447,9 @@ fn category_of(result: &Value) -> Result<OrderCategory, AccountError> {
 
 /// One trade that ended, as `/v5/position/closed-pnl` records it: what the position was, the average
 /// it opened and closed at, and the profit after the exchange's own fees.
-#[derive(Clone, Debug, Default, Deserialize)]
-struct RawClosed {
+    #[derive(Clone, Debug, Default, Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct RawClosed {
     #[serde(default)]
     symbol: String,
     #[serde(default)]
@@ -1413,6 +1414,7 @@ mod tests {
             ORDERS_PATH,
             API_KEY_PATH,
             TIME_PATH,
+            CLOSED_PATH,
         ] {
             assert!(text.contains(path), "{path} is missing");
         }
@@ -1423,6 +1425,9 @@ mod tests {
             ORDERS_PATH,
             API_KEY_PATH,
             TIME_PATH,
+            // The trade history: a page of trades that ended, read by the account panel and the
+            // account page's own history card.
+            CLOSED_PATH,
         ];
         for path in expected {
             assert!(
@@ -1431,5 +1436,37 @@ mod tests {
             );
         }
         assert_eq!(paths.len(), expected.len(), "{paths:?}");
+    }
+
+    /// The history as `/v5/position/closed-pnl` really writes it: camelCase fields, numbers as
+    /// strings. A field name the struct does not expect is not an error — it reads as zero — so a
+    /// trade whose entry, exit and profit all come out as zero means the names drifted, and this
+    /// checks the numbers rather than the shape.
+    #[test]
+    fn a_closed_trade_keeps_its_prices_and_its_profit() {
+        let body = r#"{"retCode":0,"retMsg":"OK","result":{"category":"linear","list":[
+            {"symbol":"TWTUSDT","orderType":"Market","side":"Sell","qty":"420.6",
+             "avgEntryPrice":"0.2393","avgExitPrice":"0.2380","closedPnl":"-0.5467",
+             "createdTime":"1797151000000","updatedTime":"1797152000000"},
+            {"symbol":"BTCUSDT","side":"Buy","qty":"0.003","avgEntryPrice":"47486.9",
+             "avgExitPrice":"48000.5","closedPnl":"1.5408",
+             "createdTime":"1797140000000","updatedTime":"1797140600000"}]}}"#;
+        let closed = parse_closed(body).expect("a closed-trade answer");
+        assert_eq!(closed.len(), 2);
+        let newest = &closed[0];
+        assert_eq!(newest.symbol, "TWTUSDT", "newest first");
+        assert_eq!(newest.side, Side::Sell);
+        assert!((newest.qty - 420.6).abs() < 1e-9);
+        assert!((newest.entry - 0.2393).abs() < 1e-9);
+        assert!((newest.exit - 0.2380).abs() < 1e-9);
+        assert!((newest.profit + 0.5467).abs() < 1e-9, "a loss stays negative");
+        assert_eq!(newest.closed_at, 1_797_152_000);
+        let older = &closed[1];
+        assert_eq!(older.symbol, "BTCUSDT");
+        assert_eq!(older.side, Side::Buy);
+        assert!((older.entry - 47_486.9).abs() < 1e-9);
+        assert!((older.exit - 48_000.5).abs() < 1e-9);
+        assert!((older.profit - 1.5408).abs() < 1e-9);
+        assert_eq!(older.closed_at, 1_797_140_600);
     }
 }

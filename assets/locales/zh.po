@@ -11,6 +11,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "Closed P&L"
+msgstr "已平仓盈亏"
+
+msgid "No closed trades yet."
+msgstr "还没有已平仓的交易。"
+
+msgid "The history is read from Bybit only."
+msgstr "历史记录仅从 Bybit 读取。"
+
+msgid "Trade history"
+msgstr "交易历史"
+
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"fontFamily\" is not a usable font name."
 msgstr "“fontFamily”不是可用的字体名称。"

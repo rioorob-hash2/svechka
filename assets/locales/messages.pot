@@ -3849,8 +3849,13 @@ msgid "Close {title}"
 msgstr ""
 
 #: src/ui/account_panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
 msgid "Closed"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Closed P&L"
 msgstr ""
 
 #: src/ui/drawing/layer/forecast_shapes.rs
@@ -6524,6 +6529,7 @@ msgid "Executions of your orders are listed here."
 msgstr ""
 
 #: src/ui/account_panel.rs
+#: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
 msgid "Exit"
 msgstr ""
@@ -10620,6 +10626,10 @@ msgstr ""
 
 #: src/pine_studio/drawer/trades.rs
 msgid "No closed trades yet"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "No closed trades yet."
 msgstr ""
 
 #: src/ui/bybit/mod.rs
@@ -17699,6 +17709,10 @@ msgstr ""
 msgid "The highlighted row of the suggestion list."
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "The history is read from Bybit only."
+msgstr ""
+
 #: src/model/portfolio/card.rs
 msgid "The holdings that gained the most over a range"
 msgstr ""
@@ -19265,6 +19279,10 @@ msgstr ""
 
 #: src/ui/portfolio/statistics/mod.rs
 msgid "Tracking Since"
+msgstr ""
+
+#: src/ui/bybit/mod.rs
+msgid "Trade history"
 msgstr ""
 
 #: src/ui/trading/plan.rs

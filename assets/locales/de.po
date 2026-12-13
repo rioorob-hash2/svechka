@@ -11,6 +11,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Closed P&L"
+msgstr "Realisierter G&V"
+
+msgid "No closed trades yet."
+msgstr "Noch keine geschlossenen Trades."
+
+msgid "The history is read from Bybit only."
+msgstr "Die Historie wird nur von Bybit gelesen."
+
+msgid "Trade history"
+msgstr "Handelshistorie"
+
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"fontFamily\" is not a usable font name."
 msgstr "„fontFamily“ ist kein verwendbarer Schriftname."

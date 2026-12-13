@@ -11,8 +11,8 @@ use crate::i18n::tr;
 use crate::service::market::account_levels::SHOW_ON_CHART_SETTING;
 use crate::service::market::bybit_trading::BybitTrader;
 use crate::service::market::venue_account::{
-    self, AccountError, AccountSnapshot, ApiKeyInfo, CoinBalance, NETWORK_SETTING, Network,
-    OpenOrder, Position, VENUE_SETTING, Venue,
+    self, AccountError, AccountSnapshot, ApiKeyInfo, ClosedPosition, CoinBalance, NETWORK_SETTING,
+    Network, OpenOrder, Position, VENUE_SETTING, Venue,
 };
 use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
@@ -31,6 +31,10 @@ fn key_saved(venue: Venue, network: Network) -> bool {
 
 /// How often the tab asks Bybit on its own.
 const REFRESH: Duration = Duration::from_secs(15);
+
+/// How often the trade history is asked for: a page of closed trades is not something to read on
+/// the fifteen-second rhythm of the living account.
+const HISTORY_REFRESH: Duration = Duration::from_secs(60);
 
 /// What a metric says when Bybit does not report it: a dash, never a zero nobody sent.
 const DASH: &str = "—";
@@ -65,6 +69,10 @@ pub struct BybitTab {
     refresh: bool,
     /// A cancellation in flight.
     cancelling: Option<Pending<Result<(), String>>>,
+    /// The trades that are over, newest first, and the read that keeps them current.
+    closed: Vec<ClosedPosition>,
+    closed_job: Option<Pending<Result<Vec<ClosedPosition>, String>>>,
+    closed_at: Option<Instant>,
     cancel_error: Option<String>,
     actions: Vec<BybitAction>,
 }
@@ -103,6 +111,9 @@ impl BybitTab {
             refresh: false,
 
             cancelling: None,
+            closed: Vec::new(),
+            closed_job: None,
+            closed_at: None,
             cancel_error: None,
             actions: Vec::new(),
         }
@@ -125,6 +136,7 @@ impl BybitTab {
         let ctx = ui.ctx().clone();
         self.poll();
         self.tick(&ctx);
+        self.tick_closed(&ctx);
 
         egui::Panel::top(egui::Id::new(("bybit-header", self.id)))
             .exact_size(kit::bar::HEIGHT)
@@ -164,6 +176,11 @@ impl BybitTab {
     fn start(&mut self, ctx: &egui::Context) {
         let clicked = std::mem::take(&mut self.refresh);
         self.last_started = Some(Instant::now());
+        // A press on Refresh asks for the history too: the person wants what the page shows now,
+        // not what it showed a minute ago.
+        if clicked {
+            self.closed_at = None;
+        }
         let Ok(client) = venue_account::client(self.venue, self.environment) else {
             // No key: the page says where to add one, and there is nothing to ask.
             self.key_mask.clear();
@@ -174,6 +191,37 @@ impl BybitTab {
         self.key_mask = client.key_mask();
         self.pending = Some(work_queue::start(Some(ctx), move || {
             venue_account::snapshot_cached(client.as_ref(), Instant::now(), clicked)
+        }));
+    }
+
+    /// Reads the trades that are over. The exchange keeps the history, so it is asked for once a
+    /// minute rather than on the living account's fifteen-second rhythm; only Bybit answers it.
+    fn tick_closed(&mut self, ctx: &egui::Context) {
+        if let Some(answer) = self.closed_job.as_mut().and_then(|pending| pending.poll()) {
+            self.closed_job = None;
+            self.closed_at = Some(Instant::now());
+            match answer {
+                Ok(trades) => self.closed = trades,
+                Err(_) => self.closed.clear(),
+            }
+        }
+        if self.closed_job.is_some() || self.venue != Venue::Bybit {
+            return;
+        }
+        let due = self
+            .closed_at
+            .is_none_or(|at| at.elapsed() >= HISTORY_REFRESH);
+        if !due {
+            if let Some(at) = self.closed_at {
+                ctx.request_repaint_after(HISTORY_REFRESH - at.elapsed());
+            }
+            return;
+        }
+        let (ctx, network) = (ctx.clone(), self.environment);
+        self.closed_job = Some(work_queue::start(Some(&ctx), move || {
+            crate::service::market::bybit_account::BybitAccount::from_saved(network)
+                .and_then(|account| account.closed_positions())
+                .map_err(|error| error.to_string())
         }));
     }
 
@@ -421,6 +469,8 @@ impl BybitTab {
         // What a person reaches for at the foot of the page is the position and the press that
         // closes it, not a ticket for opening another one.
         self.show_positions_with_close(ui, &snapshot);
+        ui.add_space(12.0);
+        self.show_closed(ui);
     }
 
     /// No key saved: the page is one call to action, and the way to it.
@@ -726,6 +776,69 @@ impl BybitTab {
         if let Some(symbol) = pressed {
             self.actions.push(BybitAction::ClosePosition(symbol));
         }
+    }
+
+    /// The trades that are over: what the account made on each, newest first. The exchange keeps
+    /// the history, so nothing here is stored on this computer.
+    fn show_closed(&self, ui: &mut egui::Ui) {
+        kit::card_frame(false).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(kit::text(
+                tr!("Trade history"),
+                kit::size::HEADLINE,
+                kit::SEMIBOLD,
+                theme::text_primary(),
+            ));
+            ui.add_space(8.0);
+            if self.closed.is_empty() {
+                empty_line(
+                    ui,
+                    if self.venue == Venue::Bybit {
+                        tr!("No closed trades yet.")
+                    } else {
+                        tr!("The history is read from Bybit only.")
+                    },
+                );
+                return;
+            }
+            egui::Grid::new(("bybit-history", self.id))
+                .num_columns(7)
+                .striped(true)
+                .spacing([18.0, 6.0])
+                .show(ui, |ui| {
+                    for title in [
+                        tr!("Symbol"),
+                        tr!("Side"),
+                        tr!("Size"),
+                        tr!("Entry"),
+                        tr!("Exit"),
+                        tr!("Closed P&L"),
+                        tr!("Closed"),
+                    ] {
+                        ui.label(kit::text(
+                            title,
+                            kit::size::CAPTION + 0.5,
+                            kit::SEMIBOLD,
+                            theme::text_secondary(),
+                        ));
+                    }
+                    ui.end_row();
+                    for trade in &self.closed {
+                        cell(ui, trade.symbol.clone(), theme::text_primary());
+                        cell(ui, trade.side.position_label(), theme::text_primary());
+                        cell(ui, crate::format::price(trade.qty), theme::text_primary());
+                        cell(ui, crate::format::price(trade.entry), theme::text_secondary());
+                        cell(ui, crate::format::price(trade.exit), theme::text_secondary());
+                        cell(ui, signed(trade.profit), tone_color(trade.profit));
+                        cell(
+                            ui,
+                            time_text::compact_text(trade.closed_at.saturating_mul(1000)),
+                            theme::text_secondary(),
+                        );
+                        ui.end_row();
+                    }
+                });
+        });
     }
 
     fn show_orders(&mut self, ui: &mut egui::Ui, snapshot: &AccountSnapshot) {

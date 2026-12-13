@@ -15,6 +15,9 @@ msgstr ""
 msgid "Add its script to the chart to re-arm it"
 msgstr "Добавьте его скрипт на график, чтобы снова включить оповещение"
 
+msgid "Closed P&L"
+msgstr "Закрытый P&L"
+
 #: src/ui/alert/pine_editor.rs
 msgid "Fires only while this chart shows this symbol and timeframe and its live feed is running. Taking the indicator off the chart stops the alert until you add its script again and re-arm it."
 msgstr "Срабатывает только пока на этом графике открыты этот символ и таймфрейм с активным потоком данных. Если убрать индикатор с графика, оповещение остановится, пока вы снова не добавите его скрипт и не включите оповещение."
@@ -27,6 +30,9 @@ msgstr "Его скрипт добавлен на график нескольк�
 msgid "Line {line}: {message}"
 msgstr "Строка {line}: {message}"
 
+msgid "No closed trades yet."
+msgstr "Закрытых сделок пока нет."
+
 #: src/ui/alert/script_list.rs
 msgid "Script doesn't compile"
 msgstr "Скрипт не компилируется"
@@ -34,6 +40,12 @@ msgstr "Скрипт не компилируется"
 #: src/ui/alert/script_list.rs
 msgid "Script stopped with an error"
 msgstr "Скрипт остановлен из-за ошибки"
+
+msgid "The history is read from Bybit only."
+msgstr "История читается только с Bybit."
+
+msgid "Trade history"
+msgstr "История сделок"
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"fontFamily\" is not a usable font name."
