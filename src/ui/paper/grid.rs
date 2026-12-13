@@ -40,6 +40,37 @@ pub const fn col(title: &'static str, min: f32, grow: f32, right: bool) -> Col {
     }
 }
 
+/// The narrowest a column may be squeezed to fit a table into its panel: three digits and a
+/// little air, below which a number says nothing.
+const SQUEEZE_FLOOR: f32 = 44.0;
+
+/// `cols` with the room taken from the widest ones so the table fits `width`: a table wider
+/// than its panel used to run off the edge and clip the last column — the one with the button
+/// on it. The last column keeps its width: it is what a person presses.
+pub fn squeezed(cols: &[Col], width: f32) -> Vec<Col> {
+    let minimum: f32 = cols.iter().map(|col| col.min).sum();
+    if minimum <= width || cols.is_empty() {
+        return cols.to_vec();
+    }
+    let mut fitted = cols.to_vec();
+    let last = fitted.len() - 1;
+    // The widest column gives first, then the next, until the table fits or everything but the
+    // last is on the floor.
+    while fitted.iter().map(|col| col.min).sum::<f32>() > width {
+        let widest = fitted
+            .iter()
+            .enumerate()
+            .filter(|(index, col)| *index != last && col.min > SQUEEZE_FLOOR)
+            .max_by(|left, right| left.1.min.total_cmp(&right.1.min))
+            .map(|(index, _)| index);
+        let Some(index) = widest else {
+            break;
+        };
+        fitted[index].min = (fitted[index].min - 8.0).max(SQUEEZE_FLOOR);
+    }
+    fitted
+}
+
 /// Each column's `(left, width)` across `width`: every column gets its minimum and the spare
 /// room is shared by `grow`. A table with nothing growable gives the spare room to the last
 /// column.
@@ -90,6 +121,10 @@ pub fn show(
             ..*col
         })
         .collect();
+    let cols = fitted.as_slice();
+    // A table wider than the panel is squeezed to fit rather than run off the edge: a column
+    // nobody can read is worse than a narrower one.
+    let fitted = squeezed(cols, frame.width());
     let cols = fitted.as_slice();
     let minimum: f32 = cols.iter().map(|col| col.min).sum();
     let content_width = frame.width().max(minimum);
