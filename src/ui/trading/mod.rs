@@ -1351,12 +1351,26 @@ fn position_block(
         let rungs: Vec<(f64, f64)> = plan
             .rungs
             .iter()
-            .filter(|rung| input.rules.is_tradable_qty(rung.qty))
+            // The size the exchange will be sent, not the raw share of it: a rung of twenty percent
+            // of 6097 is 1219.4, and the exchange trades whole coins.
+            .filter(|rung| input.rules.is_tradable_qty(input.rules.round_qty(rung.qty)))
             .map(|rung| (rung.step.price, rung.step.share))
             .collect();
         let ready = fits && !rungs.is_empty();
         if kit::sheet_button(ui, tr!("Place them all"), true, enabled && ready).clicked() {
             *action = Some(TileAction::ReplaceTakes(rungs));
+        }
+        // A button that cannot be pressed says why: a rung without numbers and a share the market's
+        // step cannot express are two different things to do about it.
+        if !ready {
+            let why = if !fits {
+                tr!("The shares are more than the position: take a hundred percent or less.").to_owned()
+            } else if plan.rungs.is_empty() {
+                tr!("A take needs its price and its share of the size.").to_owned()
+            } else {
+                tr!("That share is smaller than the market's step.").to_owned()
+            };
+            hint(ui, why);
         }
     });
     // Where the ladder meets, as one price: the rungs weighted by what each takes off. It is the

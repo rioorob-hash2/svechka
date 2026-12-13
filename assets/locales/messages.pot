@@ -527,6 +527,7 @@ msgstr ""
 msgid "A take is closer to the entry than the market's smallest price step."
 msgstr ""
 
+#: src/ui/trading/mod.rs
 #: src/workspace/trading.rs
 msgid "A take needs its price and its share of the size."
 msgstr ""
@@ -14534,7 +14535,6 @@ msgstr ""
 msgid "SELL"
 msgstr ""
 
-#: src/ui/trading/mod.rs
 #: src/ui/trading/position.rs
 msgid "SL"
 msgstr ""
@@ -16245,6 +16245,7 @@ msgstr ""
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/drawing/properties/coordinates.rs
 #: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/trading/mod.rs
 #: src/ui/trading/plan.rs
 msgid "Stop"
 msgstr ""
@@ -17196,6 +17197,7 @@ msgstr ""
 msgid "That script is no longer in the Pine Studio."
 msgstr ""
 
+#: src/ui/trading/mod.rs
 #: src/workspace/trading.rs
 msgid "That share is smaller than the market's step."
 msgstr ""

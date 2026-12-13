@@ -142,9 +142,48 @@ pub fn run(settings: Settings) -> Result<(), String> {
     }
 }
 
-/// Reads the account once and makes the changes every rule asks for. The network calls happen with
-/// the store unlocked: the HTTP door must not wait on Bybit.
-fn poll_once(
+/// What a trade that ended left behind, in one line for the phone: the profit after the fees and the
+/// prices it went from and to. The exchange books it, so a read that fails says so rather than
+/// guessing at the number.
+fn closed_line(client: &mut Client, symbol: &str) -> String {
+    match client.closed_trade(symbol) {
+        Ok(Some(trade)) => format!(
+            "{symbol}: {} закрыт · {:+.2} USDT · вход {} → выход {}",
+            side_word(&trade.side),
+            trade.profit,
+            price_text(trade.entry),
+            price_text(trade.exit),
+        ),
+        Ok(None) => format!("{symbol}: позиция закрыта"),
+        Err(problem) => format!("{symbol}: позиция закрыта, итог не прочитан: {problem}"),
+    }
+}
+
+/// The side as a person says it: an exchange's `Buy` is a long once it is a position.
+fn side_word(side: &str) -> &'static str {
+    match side {
+        "Buy" => "лонг",
+        "Sell" => "шорт",
+        _ => "сделка",
+    }
+}
+
+/// A price as the message reads it: the decimals the exchange sent, without the zeros that fill the
+/// rest of the scale.
+fn price_text(price: f64) -> String {
+    let mut text = format!("{price:.8}");
+    while text.ends_with('0') {
+        text.pop();
+    }
+    if text.ends_with('.') {
+        text.pop();
+    }
+    text
+}
+
+    /// Reads the account once and makes the changes every rule asks for. The network calls happen with
+    /// the store unlocked: the HTTP door must not wait on Bybit.
+    fn poll_once(
     client: &mut Client,
     shared: &Arc<Mutex<Store>>,
     mut notifier: Option<&mut Notifier>,
@@ -156,21 +195,23 @@ fn poll_once(
         let Some(position) = positions
             .iter()
             .find(|position| position.symbol.eq_ignore_ascii_case(&rule.symbol))
-        else {
-            // The trade is over. Its progress goes, so the next trade in this market starts from
-            // its own size and its own ladder.
-            let mut store = lock(shared)?;
-            let tracked = store.tracked(&rule.symbol);
-            if rules::forget(tracked)
-                && let Some(notifier) = notifier.as_deref_mut()
-            {
-                notifier.queue(format!(
-                    "{}: позиция закрыта, правило ждёт новой",
-                    rule.symbol
-                ));
-            }
-            continue;
-        };
+            else {
+                // The trade is over. Its progress goes, so the next trade in this market starts from
+                // its own size and its own ladder.
+                let closed = {
+                    let mut store = lock(shared)?;
+                    let tracked = store.tracked(&rule.symbol);
+                    rules::forget(tracked)
+                };
+                // A trade that ended is news at once, whatever the hour: it is the one message that
+                // says how it went, and a digest of small moves is not a place to learn it.
+                if closed && let Some(notifier) = notifier.as_deref_mut() {
+                    let said = closed_line(client, &rule.symbol);
+                    println!("svechka-watcher: {said}");
+                    notifier.urgent(&said)?;
+                }
+                continue;
+            };
         let orders = match client.orders(&rule.symbol) {
             Ok(orders) => orders,
             Err(problem) => {

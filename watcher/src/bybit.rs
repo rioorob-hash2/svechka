@@ -49,6 +49,7 @@ const CANCEL_PATH: &str = "/v5/order/cancel";
 const AMEND_PATH: &str = "/v5/order/amend";
 const INSTRUMENTS_PATH: &str = "/v5/market/instruments-info";
 const CREATE_PATH: &str = "/v5/order/create";
+const CLOSED_PATH: &str = "/v5/position/closed-pnl";
 
 /// Bybit's code for a request whose time is outside the window — and, because the exchange tells
 /// the three apart by nothing else, for a signature that does not match and a key it does not know
@@ -152,6 +153,17 @@ impl Client {
         let query = format!("category={CATEGORY}&symbol={symbol}&openOnly=0&limit={ORDER_LIMIT}");
         let result = self.request(ORDERS_PATH, Payload::Query(&query))?;
         orders_of(&result).map_err(|problem| format!("{ORDERS_PATH}: {problem}"))
+    }
+
+    /// The last trade that ended in this market, as the exchange books it: what it made after the
+    /// fees, and the average prices it opened and closed at. This is what the message about a closed
+    /// position is written from, so it says what the person earned rather than what the watcher
+    /// remembered before the exit.
+    pub fn closed_trade(&mut self, symbol: &str) -> Result<Option<ClosedTrade>, String> {
+        let symbol = symbol.trim();
+        let query = format!("category={CATEGORY}&symbol={symbol}&limit=1");
+        let result = self.request(CLOSED_PATH, Payload::Query(&query))?;
+        closed_of(&result).map_err(|problem| format!("{CLOSED_PATH}: {problem}"))
     }
 
     /// Sets the position's protection in ONE request: Bybit clears a field a request leaves out, so
@@ -630,12 +642,44 @@ fn orders_of(result: &Value) -> Result<Vec<Order>, String> {
     Ok(orders)
 }
 
+/// A trade that ended, as the exchange books it: the profit after every fee, and the two averages it
+/// went from and to.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct ClosedTrade {
+    pub profit: f64,
+    pub entry: f64,
+    pub exit: f64,
+    pub qty: f64,
+    pub side: String,
+    pub closed_at_ms: i64,
+}
+
 /// The two steps a symbol is traded on, both as decimals: a price moves by `tick` and a size by
 /// `qty_step`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Market {
     pub tick: f64,
     pub qty_step: f64,
+}
+
+/// The last trade that ended in a market out of a `closed-pnl` answer: the fields the exchange
+/// writes as camelCase text, and no row at all when the market has never closed one.
+fn closed_of(result: &Value) -> Result<Option<ClosedTrade>, String> {
+    let list = result
+        .get("list")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "the answer holds no list of trades".to_owned())?;
+    let Some(row) = list.first() else {
+        return Ok(None);
+    };
+    Ok(Some(ClosedTrade {
+        profit: number(row, "closedPnl"),
+        entry: number(row, "avgEntryPrice"),
+        exit: number(row, "avgExitPrice"),
+        qty: number(row, "qty"),
+        side: text(row, "side"),
+        closed_at_ms: number(row, "updatedTime") as i64,
+    }))
 }
 
 /// One order to place: a limit, good until cancelled.
@@ -739,6 +783,36 @@ mod tests {
     fn client() -> Client {
         Client::new("demo", "TESTKEY".to_owned(), "SvechkaTestSecret".to_owned())
             .expect("a demo client")
+    }
+
+    /// The trade the message about a closed position is written from: a row as the exchange sends it,
+    /// and no row at all for a market that has never closed one.
+    #[test]
+    fn a_closed_trade_is_read_from_the_exchanges_own_row() {
+        let body = serde_json::json!({
+            "retCode": 0,
+            "result": {"list": [{
+                "symbol": "HYPEUSDT",
+                "side": "Sell",
+                "qty": "4.89",
+                "avgEntryPrice": "61.069",
+                "avgExitPrice": "61.23",
+                "closedPnl": "-0.7912",
+                "updatedTime": "1797165000000"
+            }]}
+        });
+        let trade = closed_of(&body["result"]).expect("an answer").expect("a trade");
+        assert_eq!(trade.side, "Sell");
+        assert!((trade.profit + 0.7912).abs() < 1e-9, "a loss stays negative");
+        assert!((trade.entry - 61.069).abs() < 1e-9);
+        assert!((trade.exit - 61.23).abs() < 1e-9);
+        assert_eq!(trade.closed_at_ms, 1_797_165_000_000);
+    }
+
+    #[test]
+    fn a_market_that_never_closed_a_trade_has_no_row_to_read() {
+        let body = serde_json::json!({"retCode": 0, "result": {"list": []}});
+        assert_eq!(closed_of(&body["result"]).expect("an answer"), None);
     }
 
     fn header<'a>(headers: &'a [(&'static str, String)], name: &str) -> &'a str {
