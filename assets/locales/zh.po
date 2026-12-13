@@ -23,8 +23,14 @@ msgstr "已平仓盈亏"
 msgid "No closed trades yet."
 msgstr "还没有已平仓的交易。"
 
+msgid "Place them all"
+msgstr "全部挂上"
+
 msgid "Take the trailing stop off the exchange"
 msgstr "撤下交易所的追踪止损"
+
+msgid "Takes placed: {count}, called off: {cancelled}."
+msgstr "已挂止盈 {count} 个，撤下 {cancelled} 个。"
 
 msgid "The exchange is following the price {distance} behind it now."
 msgstr "交易所已在追踪：距价格 {distance}。"

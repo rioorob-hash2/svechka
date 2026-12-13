@@ -182,10 +182,9 @@ pub enum TileAction {
     ClosePosition,
     /// Set the position's own take profit and stop loss.
     SetStops,
-    /// Take `share` of the position off at `price`, as a reduce-only limit of its own.
-    PlaceTake {
-        index: usize,
-    },
+    /// Take the position off in `price`/`share` rungs: every ladder order this app placed on the
+    /// market is called off first, then the rungs are placed, so the set is the one on screen.
+    ReplaceTakes(Vec<(f64, f64)>),
     /// Set the market's leverage to the typed number.
     SetLeverage,
     /// Hand the plan to the watcher again, for a position that is already open: the trailing and
@@ -261,9 +260,9 @@ pub struct TileState {
     pub stops_open: bool,
     /// The close button was pressed once: the market order waits for its second press.
     pub closing: bool,
-    /// The shares a position is taken off in: a price and a percent of the size each, three rows
-    /// as a person sets them. They are orders of their own when placed, not levels of the position.
-    pub takes: [TakeRow; TAKE_ROWS],
+    /// The shares a position is taken off in: a price and a percent of the size each, as many rows
+    /// as the person sets. They are orders of their own when placed, not levels of the position.
+    pub takes: Vec<TakeRow>,
     /// The leverage typed for this market; empty until the person sets one.
     pub leverage: String,
     /// The plan this ticket opens a trade by: a stop and a ladder of takes, as percentages.
@@ -284,8 +283,11 @@ pub struct TileState {
     pub avg_pending: bool,
 }
 
-/// How many take profits a position may be split into.
+/// How many rows a position's ladder starts with: a shape a person can edit, not a limit.
 pub const TAKE_ROWS: usize = 5;
+
+/// The most rungs one position may be taken off in: as many as the plan itself allows.
+pub const MAX_TAKE_ROWS: usize = crate::service::market::deal_plan::MAX_RUNGS;
 
 /// One share: a typed price and a typed percent of the position's size.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1220,19 +1222,53 @@ fn position_block(
         caption(ui, tr!("Size"), TAKE_QTY_WIDTH);
         caption(ui, tr!("Profit %"), TAKE_PERCENT_WIDTH);
     });
-    for index in 0..TAKE_ROWS {
+    if state.takes.is_empty() {
+        state.takes = vec![TakeRow::default(); TAKE_ROWS];
+    }
+    // A ladder that already stands is a shape to adjust, not a form to retype: the rows open on the
+    // rungs the exchange holds, with the share each takes off, while they are still untouched.
+    if !input.takes_placed.is_empty()
+        && state
+            .takes
+            .iter()
+            .all(|row| row.step().price <= 0.0 && row.step().share <= 0.0)
+    {
+        let size = position.size.abs();
+        let mut rows: Vec<TakeRow> = input
+            .takes_placed
+            .iter()
+            .map(|(price, qty)| TakeRow {
+                price: format!("{price}"),
+                percent: if size > 0.0 {
+                    format!("{:.1}", (qty / size * 100.0).clamp(0.0, 100.0))
+                } else {
+                    String::new()
+                },
+            })
+            .take(MAX_TAKE_ROWS)
+            .collect();
+        if rows.len() < TAKE_ROWS {
+            rows.resize(TAKE_ROWS, TakeRow::default());
+        }
+        state.takes = rows;
+    }
+    // A rung taken out is asked for inside the row and done after it: the row is borrowed by the
+    // fields while it is drawn.
+    let mut removed = None;
+    let count = state.takes.len();
+    for index in 0..count {
         let row = &mut state.takes[index];
         let step = row.step();
         let worth = plan.rungs.iter().find(|rung| rung.step == step).copied();
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
-            let label = ui.label(kit::text(
+            ui.label(kit::text(
                 tr!("Take {number}", number = index + 1),
                 kit::size::CAPTION + 0.5,
                 kit::SEMIBOLD,
                 theme::text_secondary(),
             ));
-            let button = kit::sheet_button_width(ui, tr!("Place"), false);
+            let button = kit::push_button_width(ui, Some(crate::ui::icons::Icon::Xmark), "");
             let price = (ui.available_width()
                 - button
                 - TAKE_SHARE_WIDTH
@@ -1291,13 +1327,38 @@ fn position_block(
                     ui.add_space(TAKE_QTY_WIDTH + TAKE_PERCENT_WIDTH + 2.0 * ui.spacing().item_spacing.x);
                 }
             }
-            let ready = plan.ready(index, |qty| input.rules.is_tradable_qty(qty));
-            if kit::sheet_button(ui, tr!("Place"), false, enabled && ready).clicked() {
-                *action = Some(TileAction::PlaceTake { index });
+            if count > 1
+                && kit::push_button(ui, Some(crate::ui::icons::Icon::Xmark), "", enabled)
+                    .on_hover_text(tr!("Remove this take"))
+                    .clicked()
+            {
+                removed = Some(index);
             }
-            let _ = label;
         });
     }
+    if let Some(index) = removed {
+        state.takes.remove(index);
+    }
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        if state.takes.len() < MAX_TAKE_ROWS
+            && kit::accent_button(ui, None, tr!("Add a take"), enabled).clicked()
+        {
+            state.takes.push(TakeRow::default());
+        }
+        // One press for the whole ladder: the takes standing on the exchange are called off and the
+        // rungs on screen are placed, so what a person edited is what the position ends up with.
+        let rungs: Vec<(f64, f64)> = plan
+            .rungs
+            .iter()
+            .filter(|rung| input.rules.is_tradable_qty(rung.qty))
+            .map(|rung| (rung.step.price, rung.step.share))
+            .collect();
+        let ready = fits && !rungs.is_empty();
+        if kit::sheet_button(ui, tr!("Place them all"), true, enabled && ready).clicked() {
+            *action = Some(TileAction::ReplaceTakes(rungs));
+        }
+    });
     // Where the ladder meets, as one price: the rungs weighted by what each takes off. It is the
     // number a person compares with the market, not the rungs one by one.
     if !plan.rungs.is_empty() {

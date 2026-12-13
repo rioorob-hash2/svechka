@@ -499,8 +499,8 @@ impl ChartWorkspace {
             Some(TileAction::SetLeverage) => {
                 self.set_tile_leverage(ctx, network, symbol.as_deref())
             }
-            Some(TileAction::PlaceTake { index }) => {
-                self.place_tile_take(ctx, network, symbol.as_deref(), index)
+            Some(TileAction::ReplaceTakes(rungs)) => {
+                self.replace_tile_takes(ctx, network, symbol.as_deref(), rungs)
             }
             Some(TileAction::OpenDeal(plan)) => self.open_tile_deal(
                 ctx,
@@ -660,12 +660,12 @@ impl ChartWorkspace {
     /// Takes one share of the position off at its price: a reduce-only limit of its own, sized by
     /// the share's percent of the position. Splitting a position into several targets is several
     /// orders, which is what an exchange can hold: the position's own stop stays on the position.
-    fn place_tile_take(
+    fn replace_tile_takes(
         &mut self,
         ctx: &egui::Context,
         network: Network,
         symbol: Option<&str>,
-        index: usize,
+        rungs: Vec<(f64, f64)>,
     ) {
         let Some(symbol) = symbol.map(str::to_owned) else {
             self.trade_tile.message = Some((
@@ -674,18 +674,6 @@ impl ChartWorkspace {
             ));
             return;
         };
-        let Some(row) = self.trade_tile.state.takes.get(index) else {
-            return;
-        };
-        let price = typed_money(&row.price);
-        let share = typed_money(&row.percent);
-        if price <= 0.0 || share <= 0.0 {
-            self.trade_tile.message = Some((
-                crate::i18n::tr!("A take needs its price and its share of the size.").to_owned(),
-                true,
-            ));
-            return;
-        }
         let Some((side, size)) = self.trade_tile.snapshot.as_ref().and_then(|snapshot| {
             snapshot
                 .open_positions()
@@ -699,43 +687,88 @@ impl ChartWorkspace {
             ));
             return;
         };
-        let rules = self.trade_tile.rules_value;
-        let qty = rules.round_qty(size * (share / 100.0).min(1.0));
-        if !rules.is_tradable_qty(qty) {
+        if rungs.is_empty() {
             self.trade_tile.message = Some((
-                crate::i18n::tr!("That share is smaller than the market's step.").to_owned(),
+                crate::i18n::tr!("A take needs its price and its share of the size.").to_owned(),
                 true,
             ));
             return;
         }
-        let request = crate::service::market::bybit_trading::TradeRequest {
-            symbol,
-            // A long is taken off by selling into it, a short by buying back.
-            side: match side {
-                crate::service::market::venue_account::Side::Buy => {
-                    crate::service::market::venue_account::Side::Sell
-                }
-                crate::service::market::venue_account::Side::Sell => {
-                    crate::service::market::venue_account::Side::Buy
-                }
-            },
-            kind: crate::service::market::bybit_trading::Kind::Limit,
-            qty,
-            price: rules.round_price(price),
-            trigger_price: 0.0,
-            take_profit: 0.0,
-            stop_loss: 0.0,
-            reduce_only: true,
-            post_only: false,
-            client_id: client_id(),
+        let rules = self.trade_tile.rules_value;
+        // A long is taken off by selling into it, a short by buying back.
+        let take_side = match side {
+            crate::service::market::venue_account::Side::Buy => {
+                crate::service::market::venue_account::Side::Sell
+            }
+            crate::service::market::venue_account::Side::Sell => {
+                crate::service::market::venue_account::Side::Buy
+            }
         };
+        let mut requests = Vec::new();
+        for (price, share) in &rungs {
+            let qty = rules.round_qty(size * (share / 100.0).min(1.0));
+            if !rules.is_tradable_qty(qty) {
+                self.trade_tile.message = Some((
+                    crate::i18n::tr!("That share is smaller than the market's step.").to_owned(),
+                    true,
+                ));
+                return;
+            }
+            requests.push(crate::service::market::bybit_trading::TradeRequest {
+                symbol: symbol.clone(),
+                side: take_side,
+                kind: crate::service::market::bybit_trading::Kind::Limit,
+                qty,
+                price: rules.round_price(*price),
+                trigger_price: 0.0,
+                take_profit: 0.0,
+                stop_loss: 0.0,
+                reduce_only: true,
+                post_only: false,
+                client_id: client_id(),
+            });
+        }
+        // Only this app's own ladder is called off: a take the person placed by hand carries no name
+        // of ours, and an add is named differently again.
+        let cancel: Vec<String> = self
+            .trade_tile
+            .snapshot
+            .as_ref()
+            .map(|snapshot| {
+                snapshot
+                    .orders
+                    .iter()
+                    .filter(|order| {
+                        order.symbol == symbol
+                            && order.reduce_only
+                            && order.client_id.starts_with("svechka-")
+                            && !order
+                                .client_id
+                                .starts_with(crate::service::market::averaging::CLIENT_PREFIX)
+                    })
+                    .map(|order| order.order_id.clone())
+                    .collect()
+            })
+            .unwrap_or_default();
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
-            BybitTrader::from_saved(network)
-                .and_then(|trader| trader.place(&request))
-                .map(|ack| ack.order_id)
-                .map_err(|error| error.to_string())
+            let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+            for id in &cancel {
+                trader
+                    .cancel(&symbol, id)
+                    .map_err(|error| error.to_string())?;
+            }
+            for request in &requests {
+                trader
+                    .place(request)
+                    .map_err(|error| error.to_string())?;
+            }
+            Ok(tr!(
+                "Takes placed: {count}, called off: {cancelled}.",
+                count = requests.len().to_string(),
+                cancelled = cancel.len().to_string()
+            ))
         }));
         self.trade_tile.read_at = None;
     }

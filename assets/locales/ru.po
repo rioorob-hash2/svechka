@@ -39,6 +39,9 @@ msgstr "Строка {line}: {message}"
 msgid "No closed trades yet."
 msgstr "Закрытых сделок пока нет."
 
+msgid "Place them all"
+msgstr "Поставить все"
+
 #: src/ui/alert/script_list.rs
 msgid "Script doesn't compile"
 msgstr "Скрипт не компилируется"
@@ -49,6 +52,9 @@ msgstr "Скрипт остановлен из-за ошибки"
 
 msgid "Take the trailing stop off the exchange"
 msgstr "Снять трейлинг с биржи"
+
+msgid "Takes placed: {count}, called off: {cancelled}."
+msgstr "Тейков поставлено: {count}, снято: {cancelled}."
 
 msgid "The exchange is following the price {distance} behind it now."
 msgstr "Биржа уже ведёт цену: {distance} позади неё."

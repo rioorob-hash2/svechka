@@ -23,8 +23,14 @@ msgstr "P&L cerrado"
 msgid "No closed trades yet."
 msgstr "Todavía no hay operaciones cerradas."
 
+msgid "Place them all"
+msgstr "Colocar todos"
+
 msgid "Take the trailing stop off the exchange"
 msgstr "Quitar el trailing stop de la bolsa"
+
+msgid "Takes placed: {count}, called off: {cancelled}."
+msgstr "Takes colocados: {count}, retirados: {cancelled}."
 
 msgid "The exchange is following the price {distance} behind it now."
 msgstr "La bolsa ya sigue el precio {distance} por detrás."

@@ -870,6 +870,7 @@ msgstr ""
 msgid "Add a stock, crypto, or prediction-market item to follow it here."
 msgstr ""
 
+#: src/ui/trading/mod.rs
 #: src/ui/trading/plan.rs
 msgid "Add a take"
 msgstr ""
@@ -12533,6 +12534,10 @@ msgstr ""
 msgid "Place the averaging order"
 msgstr ""
 
+#: src/ui/trading/mod.rs
+msgid "Place them all"
+msgstr ""
+
 #: src/model/paper/format.rs
 #: src/ui/bybit/mod.rs
 msgid "Placed"
@@ -13724,6 +13729,7 @@ msgstr ""
 msgid "Remove this range"
 msgstr ""
 
+#: src/ui/trading/mod.rs
 #: src/ui/trading/plan.rs
 msgid "Remove this take"
 msgstr ""
@@ -16936,6 +16942,10 @@ msgstr ""
 
 #: src/ui/market_flow/flow.rs
 msgid "Takers bought {bought} and sold {sold}"
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "Takes placed: {count}, called off: {cancelled}."
 msgstr ""
 
 #: src/workspace/trading.rs

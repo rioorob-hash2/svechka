@@ -23,8 +23,14 @@ msgstr "Realisierter G&V"
 msgid "No closed trades yet."
 msgstr "Noch keine geschlossenen Trades."
 
+msgid "Place them all"
+msgstr "Alle platzieren"
+
 msgid "Take the trailing stop off the exchange"
 msgstr "Den Trailing-Stop von der Börse nehmen"
+
+msgid "Takes placed: {count}, called off: {cancelled}."
+msgstr "Takes platziert: {count}, aufgehoben: {cancelled}."
 
 msgid "The exchange is following the price {distance} behind it now."
 msgstr "Die Börse folgt dem Preis jetzt {distance} dahinter."
