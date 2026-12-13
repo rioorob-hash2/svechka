@@ -129,6 +129,17 @@ impl SvechkaApp {
                 AppAction::OpenBybitSettings => {
                     self.open_settings_page(ctx, SettingsHost::open_bybit);
                 }
+                AppAction::ClosePosition(symbol) => {
+                    // The account page reads; the workspace trades. A Close press there is the
+                    // ticket's own reduce-only market order, sent for the focused chart's tab.
+                    let id = self.tabs.focused_tab();
+                    if let Some(content) = self.tabs.shared().content(id)
+                        && let Ok(mut held) = content.lock()
+                        && let TabContent::Chart(workspace) = &mut *held
+                    {
+                        workspace.close_position_on(ctx, &symbol);
+                    }
+                }
                 AppAction::OpenPine => self.open_pine(ctx),
                 AppAction::ScriptsImported => self.sync.note_scripts_changed(),
                 AppAction::AcceptImportOffer => self.import_tradingview(Start::Choose, ctx),

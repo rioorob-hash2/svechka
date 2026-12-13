@@ -21873,26 +21873,9 @@ msgstr "Trigger, Take-Profit und Stop dürfen nicht negativ sein."
 msgid "That order cannot be cancelled: it has no market or no id."
 msgstr "Diese Order lässt sich nicht stornieren: Markt oder Id fehlen."
 
-
-#: src/ui/bybit/order_card.rs
-msgid "A check first, then the send: nothing leaves this page in one press."
-msgstr "Erst die Prüfung, dann das Senden: Mit einem Druck verlässt nichts diese Seite."
-
-#: src/ui/bybit/order_card.rs
-msgid "A market order has no price."
-msgstr "Eine Market-Order hat keinen Preis."
-
-#: src/ui/bybit/order_card.rs
-msgid "In the market's base coin, for example 0.001 BTC."
-msgstr "In der Basiswährung des Marktes, zum Beispiel 0,001 BTC."
-
 #: src/ui/bybit/order_card.rs
 msgid "Order sent: {id}"
 msgstr "Order gesendet: {id}"
-
-#: src/ui/bybit/order_card.rs
-msgid "Orders are sent to Bybit only for now."
-msgstr "Orders gehen vorerst nur an Bybit."
 
 #: src/ui/bybit/order_card.rs
 msgid "{side} {amount} at {price} · limit · {network}"
@@ -21907,18 +21890,6 @@ msgid "Send the order"
 msgstr "Order senden"
 
 #: src/ui/bybit/order_card.rs
-msgid "Talking to Bybit…"
-msgstr "Abgleich mit Bybit…"
-
-#: src/ui/bybit/order_card.rs
-msgid "The exchange's own name, such as BTCUSDT."
-msgstr "Der eigene Name der Börse, etwa BTCUSDT."
-
-#: src/ui/bybit/order_card.rs
-msgid "The most a buy pays, or the least a sell takes."
-msgstr "Das Höchste, was ein Kauf zahlt, oder das Niedrigste, was ein Verkauf nimmt."
-
-#: src/ui/bybit/order_card.rs
 msgid "The order checks out."
 msgstr "Die Order ist geprüft."
 
@@ -21929,10 +21900,6 @@ msgstr "Die Order ließ sich nicht stornieren: {error}"
 #: src/ui/bybit/order_card.rs
 msgid "The order was not sent: {error}"
 msgstr "Die Order wurde nicht gesendet: {error}"
-
-#: src/ui/bybit/order_card.rs
-msgid "This is Bybit mainnet: the order spends real money."
-msgstr "Das ist Bybit-Mainnet: die Order gibt echtes Geld aus."
 
 #: src/service/market/venue_account.rs
 msgid "Demo"

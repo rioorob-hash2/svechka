@@ -77,6 +77,8 @@ enum AppAction {
     OpenBybit,
     /// Open Settings on the Bybit page, where the key is saved.
     OpenBybitSettings,
+    /// Close a market's position at the market, reduce-only, from the account page.
+    ClosePosition(String),
     OpenPine,
     /// Open the Pine Studio on the source of a Pine logs message.
     OpenPineSource(crate::model::pine::logs_view::SourceTarget),

@@ -21,9 +21,7 @@ use crate::ui::kit;
 use crate::ui::kit::time_text;
 use crate::ui::theme;
 use eframe::egui;
-use order_card::OrderCard;
 
-mod order_card;
 use std::time::{Duration, Instant};
 
 /// Whether a key is saved for an exchange: the page's empty state asks before a request can.
@@ -38,10 +36,12 @@ const REFRESH: Duration = Duration::from_secs(15);
 const DASH: &str = "—";
 
 /// What a press on the page asks the app to do.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum BybitAction {
     /// Open Settings on the Bybit page, where the key is saved.
     OpenSettings,
+    /// Close this market's position at the market, reduce-only.
+    ClosePosition(String),
 }
 
 /// One exchange account, as the tab shows it.
@@ -63,8 +63,7 @@ pub struct BybitTab {
     last_started: Option<Instant>,
     /// The Refresh button was pressed: ask again even inside the fifteen seconds.
     refresh: bool,
-    /// The order card at the foot of the page, and a cancellation in flight.
-    order: OrderCard,
+    /// A cancellation in flight.
     cancelling: Option<Pending<Result<(), String>>>,
     cancel_error: Option<String>,
     actions: Vec<BybitAction>,
@@ -102,7 +101,7 @@ impl BybitTab {
             pending: None,
             last_started: None,
             refresh: false,
-            order: OrderCard::default(),
+
             cancelling: None,
             cancel_error: None,
             actions: Vec::new(),
@@ -418,14 +417,10 @@ impl BybitTab {
         self.show_positions(ui, &snapshot);
         ui.add_space(12.0);
         self.show_orders(ui, &snapshot);
-        // The market defaults to what the account already holds: closing a position is
-        // the order most people place from here.
-        if let Some(symbol) = default_symbol(&snapshot) {
-            self.order.suggest_symbol(&symbol);
-        }
-        if self.order.show(ui, self.venue, self.environment) {
-            self.refresh = true;
-        }
+        ui.add_space(12.0);
+        // What a person reaches for at the foot of the page is the position and the press that
+        // closes it, not a ticket for opening another one.
+        self.show_positions_with_close(ui, &snapshot);
     }
 
     /// No key saved: the page is one call to action, and the way to it.
@@ -676,6 +671,63 @@ impl BybitTab {
         });
     }
 
+    /// The same positions again, at the foot of the page, with the press that closes one: the order
+    /// card that stood here opened trades nobody asked this page for, while the thing a person
+    /// reaches for after reading the table is the way out of the position.
+    fn show_positions_with_close(&mut self, ui: &mut egui::Ui, snapshot: &AccountSnapshot) {
+        let mut pressed = None;
+        kit::card_frame(false).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(kit::text(
+                tr!("Positions"),
+                kit::size::HEADLINE,
+                kit::SEMIBOLD,
+                theme::text_primary(),
+            ));
+            ui.add_space(8.0);
+            let positions = snapshot.open_positions();
+            if positions.is_empty() {
+                empty_line(ui, tr!("No open position."));
+                return;
+            }
+            egui::Grid::new(("bybit-positions-close", self.id))
+                .num_columns(9)
+                .striped(true)
+                .spacing([18.0, 6.0])
+                .show(ui, |ui| {
+                    for title in [
+                        tr!("Symbol"),
+                        tr!("Side"),
+                        tr!("Size"),
+                        tr!("Entry"),
+                        tr!("Mark"),
+                        tr!("Unrealised P&L"),
+                        tr!("Leverage"),
+                        tr!("Liquidation"),
+                        tr!("Close"),
+                    ] {
+                        ui.label(kit::text(
+                            title,
+                            kit::size::CAPTION + 0.5,
+                            kit::SEMIBOLD,
+                            theme::text_secondary(),
+                        ));
+                    }
+                    ui.end_row();
+                    for position in positions {
+                        position_row(ui, position);
+                        if kit::sheet_button(ui, tr!("Close"), false, true).clicked() {
+                            pressed = Some(position.symbol.clone());
+                        }
+                        ui.end_row();
+                    }
+                });
+        });
+        if let Some(symbol) = pressed {
+            self.actions.push(BybitAction::ClosePosition(symbol));
+        }
+    }
+
     fn show_orders(&mut self, ui: &mut egui::Ui, snapshot: &AccountSnapshot) {
         kit::card_frame(false).show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -832,17 +884,6 @@ fn position_row(ui: &mut egui::Ui, position: &Position) {
         crate::format::price(position.liq_price),
         theme::text_secondary(),
     );
-}
-
-/// The market the order card opens with: the first open position's, else the first working
-/// order's, else nothing (the field keeps its placeholder).
-fn default_symbol(snapshot: &AccountSnapshot) -> Option<String> {
-    snapshot
-        .positions
-        .iter()
-        .find(|position| position.is_open())
-        .map(|position| position.symbol.clone())
-        .or_else(|| snapshot.orders.first().map(|order| order.symbol.clone()))
 }
 
 fn order_row(ui: &mut egui::Ui, order: &OpenOrder) {

@@ -181,6 +181,7 @@ pub(super) fn show_tab(
             {
                 pending.extend(actions.into_iter().map(|action| match action {
                     BybitAction::OpenSettings => AppAction::OpenBybitSettings,
+                    BybitAction::ClosePosition(symbol) => AppAction::ClosePosition(symbol),
                 }));
             }
         }

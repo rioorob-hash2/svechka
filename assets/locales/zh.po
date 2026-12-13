@@ -21609,26 +21609,9 @@ msgstr "触发价、止盈和止损不能为负数。"
 msgid "That order cannot be cancelled: it has no market or no id."
 msgstr "该订单无法撤单：缺少市场或编号。"
 
-
-#: src/ui/bybit/order_card.rs
-msgid "A check first, then the send: nothing leaves this page in one press."
-msgstr "先检查，后发送：一次点击不会从这里发出任何东西。"
-
-#: src/ui/bybit/order_card.rs
-msgid "A market order has no price."
-msgstr "市价单没有价格。"
-
-#: src/ui/bybit/order_card.rs
-msgid "In the market's base coin, for example 0.001 BTC."
-msgstr "以市场的基准币计，例如 0.001 BTC。"
-
 #: src/ui/bybit/order_card.rs
 msgid "Order sent: {id}"
 msgstr "订单已发送：{id}"
-
-#: src/ui/bybit/order_card.rs
-msgid "Orders are sent to Bybit only for now."
-msgstr "目前订单只发送到 Bybit。"
 
 #: src/ui/bybit/order_card.rs
 msgid "{side} {amount} at {price} · limit · {network}"
@@ -21643,18 +21626,6 @@ msgid "Send the order"
 msgstr "发送订单"
 
 #: src/ui/bybit/order_card.rs
-msgid "Talking to Bybit…"
-msgstr "正在与 Bybit 通信…"
-
-#: src/ui/bybit/order_card.rs
-msgid "The exchange's own name, such as BTCUSDT."
-msgstr "交易所自己的名称，例如 BTCUSDT。"
-
-#: src/ui/bybit/order_card.rs
-msgid "The most a buy pays, or the least a sell takes."
-msgstr "买单最多支付的价格，或卖单最少接受的价格。"
-
-#: src/ui/bybit/order_card.rs
 msgid "The order checks out."
 msgstr "订单检查通过。"
 
@@ -21665,10 +21636,6 @@ msgstr "无法撤销订单：{error}"
 #: src/ui/bybit/order_card.rs
 msgid "The order was not sent: {error}"
 msgstr "订单未发送：{error}"
-
-#: src/ui/bybit/order_card.rs
-msgid "This is Bybit mainnet: the order spends real money."
-msgstr "这是 Bybit 主网：该订单会花费真实资金。"
 
 #: src/service/market/venue_account.rs
 msgid "Demo"
