@@ -9566,10 +9566,6 @@ msgstr ""
 msgid "Lower line"
 msgstr ""
 
-#: src/ui/account_panel.rs
-msgid "Lower the panel"
-msgstr ""
-
 #: src/ui/market_flow/mod.rs
 msgid "Lower the size to see the smaller ones."
 msgstr ""
@@ -12736,6 +12732,7 @@ msgstr ""
 #: src/ui/account_panel.rs
 #: src/ui/bybit/mod.rs
 #: src/ui/paper/tables.rs
+#: src/workspace/mod.rs
 msgid "Positions"
 msgstr ""
 
@@ -13216,10 +13213,6 @@ msgstr ""
 
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Radius point"
-msgstr ""
-
-#: src/ui/account_panel.rs
-msgid "Raise the panel"
 msgstr ""
 
 #: src/ui/replay/bar.rs

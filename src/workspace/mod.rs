@@ -712,28 +712,23 @@ impl ChartWorkspace {
         self.show_market_flow_panel(ui, &ctx);
         self.show_trade_tile(ui, &ctx);
         if self.account.open {
-            // The panel's height belongs to egui while the person drags its edge: forcing a size
-            // every frame — which is what an exact size does — takes the drag away and leaves the
-            // panel frozen. A press on its own raise or lower button forces one frame instead, so
-            // egui stores the height the button asked for and hands it back next frame.
-            let id = egui::Id::new(("account_panel", self.id));
-            let mut panel = egui::Panel::bottom(id)
-                .min_size(crate::ui::account_panel::MIN_SIZE)
-                .frame(egui::Frame::new().fill(ui::kit::window()));
-            panel = if self.account.force {
-                self.account.force = false;
-                panel.exact_size(self.account.size)
-            } else if self.account.size <= 0.0 {
-                // The first frame: the height it opens at.
-                panel.resizable(true).default_size(crate::ui::account_panel::OPEN_SIZE)
-            } else {
-                panel.resizable(true)
-            };
-            let answer = panel.show(ui, |ui| self.show_account_panel(ui, &ctx));
-            // What the panel stands at, for the buttons to start from.
-            let height = answer.response.rect.height();
-            if height.is_finite() && height > 0.0 {
-                self.account.size = height;
+            // The account is a window of its own: it is dragged and resized by the window's own
+            // frame, which behaves, while a panel docked to the chart kept forgetting its height.
+            let title = crate::i18n::tr!("Positions");
+            // The cross in the window's corner closes it: it is read after the window, so the
+            // closure may borrow the state it draws.
+            let mut open = self.account.open;
+            egui::Window::new(title)
+                .open(&mut open)
+                .resizable(true)
+                .collapsible(false)
+                .default_size(egui::vec2(620.0, 320.0))
+                .min_size(egui::vec2(360.0, 160.0))
+                .default_pos(egui::pos2(120.0, 120.0))
+                .frame(egui::Frame::new().fill(ui::kit::window()).inner_margin(8.0))
+                .show(&ctx, |ui| self.show_account_panel(ui, &ctx));
+            if !open {
+                self.account.open = false;
             }
         }
 

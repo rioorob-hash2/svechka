@@ -22715,10 +22715,4 @@ msgstr "Der Schlüssel darf nicht handeln."
 msgid "This market has no position to set a stop on."
 msgstr "Dieser Markt hat keine Position für einen Stop."
 
-#: src/ui/account_panel.rs
-msgid "Raise the panel"
-msgstr "Panel anheben"
 
-#: src/ui/account_panel.rs
-msgid "Lower the panel"
-msgstr "Panel absenken"

@@ -24414,10 +24414,4 @@ msgstr "У ключа нет права торговли."
 msgid "This market has no position to set a stop on."
 msgstr "На этом рынке нет позиции, чтобы ставить стоп."
 
-#: src/ui/account_panel.rs
-msgid "Raise the panel"
-msgstr "Поднять панель"
 
-#: src/ui/account_panel.rs
-msgid "Lower the panel"
-msgstr "Опустить панель"

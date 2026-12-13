@@ -22649,10 +22649,4 @@ msgstr "La clave no puede operar."
 msgid "This market has no position to set a stop on."
 msgstr "Este mercado no tiene posición para un stop."
 
-#: src/ui/account_panel.rs
-msgid "Raise the panel"
-msgstr "Subir el panel"
 
-#: src/ui/account_panel.rs
-msgid "Lower the panel"
-msgstr "Bajar el panel"

@@ -160,32 +160,8 @@ fn header(
                 state.tab = tab;
             }
         }
-        // The height, in two presses: a panel pulled only by a hairline is a panel nobody pulls
-        // — the buttons do the same work as the edge and cannot be missed.
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.spacing_mut().item_spacing.x = 2.0;
-            if kit::push_button(ui, Some(Icon::ArrowDown), "", state.size > MIN_SIZE)
-                .on_hover_text(tr!("Lower the panel"))
-                .clicked()
-            {
-                state.size = (state.size - STEP).max(MIN_SIZE);
-                state.force = true;
-            }
-            if kit::push_button(ui, Some(Icon::ArrowUp), "", state.size < MAX_SIZE)
-                .on_hover_text(tr!("Raise the panel"))
-                .clicked()
-            {
-                state.size = (state.size + STEP).min(MAX_SIZE);
-                state.force = true;
-            }
-        });
     });
 }
-
-/// The panel's height and how far one press of its own buttons moves it.
-pub const MIN_SIZE: f32 = 96.0;
-pub const MAX_SIZE: f32 = 900.0;
-pub const STEP: f32 = 80.0;
 
 /// The positions: every market the account is in, the nearest to the eye first being the one the
 /// chart shows.
