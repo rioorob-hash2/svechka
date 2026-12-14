@@ -36,6 +36,8 @@ impl InstrumentId {
     pub fn market(&self) -> Market {
         match self.source {
             DataSource::Binance => split_market(&self.symbol).1,
+            // Bitunix lists USDT-M perpetuals only; its ids carry no suffix.
+            DataSource::Bitunix => Market::Perpetual,
             _ => Market::Spot,
         }
     }
@@ -47,7 +49,11 @@ impl InstrumentId {
     /// The short name of this market, given `asset`, the name of what it trades: `BTC`, or
     /// `BTC.P` for a perpetual, which is not to be read as the asset's spot market.
     pub fn short_name(&self, asset: &str) -> String {
-        join_market(asset, self.market())
+        match self.source {
+            // Bitunix's perpetuals are its only market and have no suffix: its ids are `BTCUSDT`.
+            DataSource::Bitunix => asset.to_owned(),
+            _ => join_market(asset, self.market()),
+        }
     }
 
     /// The one spelling of the market the app stores and compares, which a provider's answers
@@ -55,7 +61,8 @@ impl InstrumentId {
     /// `BASE-QUOTE` (a bare asset is quoted in USD) and so are OKX's (in USDT); Kraken's are
     /// `BASE/QUOTE` (USD) in the common tickers, never the legacy `XBT`. It is also the id the
     /// provider's API takes, except for a Binance perpetual (`BTCUSDT.P`), whose suffix the
-    /// Binance adapter takes off (`split_market`).
+    /// Binance adapter takes off (`split_market`). Bitunix's perpetuals are written `BTCUSDT`,
+    /// with no suffix, and a bare asset is quoted in USDT.
     pub fn canonical_symbol(&self) -> String {
         match self.source {
             DataSource::Mexc => {
@@ -74,6 +81,14 @@ impl InstrumentId {
             }
             DataSource::Bybit => {
                 quoted_in_usdt(&self.symbol.to_uppercase().replace(['/', '-'], ""))
+            }
+            DataSource::Bitunix => {
+                let upper = self.symbol.to_uppercase().replace(['/', '-', '_', ' '], "");
+                if crate::model::market::source::split_bitunix_pair(&upper).is_some() {
+                    upper
+                } else {
+                    format!("{upper}USDT")
+                }
             }
             DataSource::Coinbase | DataSource::Okx => {
                 let id = self.symbol.to_uppercase().replace('/', "-");
@@ -145,6 +160,7 @@ impl InstrumentId {
         match source {
             DataSource::Binance
             | DataSource::Bybit
+            | DataSource::Bitunix
             | DataSource::Mexc
             | DataSource::Coinbase
             | DataSource::Okx
@@ -245,6 +261,23 @@ mod tests {
         for symbol in ["BTC", "btc", "BTCUSDT", "btc-usdt", "BTC/USDT"] {
             assert_eq!(key(DataSource::Bybit, symbol), "BYBIT:BTCUSDT", "{symbol}");
         }
+        for symbol in [
+            "BTC", "btc", "BTCUSDT", "btcusdt", "btc-usdt", "btc_usdt", "BTC/USDT",
+        ] {
+            assert_eq!(
+                key(DataSource::Bitunix, symbol),
+                "BITUNIX:BTCUSDT",
+                "{symbol}"
+            );
+        }
+        assert_eq!(
+            InstrumentId::new(DataSource::Bitunix, "BTCUSDT").market(),
+            Market::Perpetual
+        );
+        assert_eq!(
+            InstrumentId::new(DataSource::Bitunix, "BTCUSDT").short_name("BTC"),
+            "BTC"
+        );
         for symbol in ["BTC", "btc_usdt", "BTC/USDT", "btc-usdt"] {
             assert_eq!(key(DataSource::Gate, symbol), "GATEIO:BTC_USDT", "{symbol}");
         }

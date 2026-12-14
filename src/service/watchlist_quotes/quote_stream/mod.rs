@@ -1,6 +1,7 @@
 //! One shared ticker socket per streamed source, for every market a visible watchlist shows of
 //! it. The ticker carries the last trade plus the 24h open and volume, which is all a row needs.
 
+mod bitunix;
 mod bybit;
 mod coinbase;
 mod gateio;
@@ -38,21 +39,25 @@ impl QuoteSocket {
         products: Vec<String>,
         sender: Sender<StreamTick>,
     ) -> Option<Self> {
-        let (session, parse): (Session, Parser) = match source {
-            DataSource::Coinbase => (coinbase::session(&products), coinbase::parse_tick),
-            DataSource::Okx => (okx::session(&products), okx::parse_tick),
-            DataSource::Kraken => (kraken::session(&products), kraken::parse_tick),
-            DataSource::Bybit => (bybit::session(&products), bybit::parse_tick),
-            DataSource::Gate => (gateio::session(&products), gateio::parse_tick),
+        let (sessions, parse): (Vec<Session>, Parser) = match source {
+            DataSource::Coinbase => (vec![coinbase::session(&products)], coinbase::parse_tick),
+            DataSource::Okx => (vec![okx::session(&products)], okx::parse_tick),
+            DataSource::Kraken => (vec![kraken::session(&products)], kraken::parse_tick),
+            DataSource::Bybit => (vec![bybit::session(&products)], bybit::parse_tick),
+            DataSource::Gate => (vec![gateio::session(&products)], gateio::parse_tick),
+            DataSource::Bitunix => (bitunix::sessions(&products), bitunix::parse_tick),
             _ => return None,
         };
         let shutdown = Arc::new(AtomicBool::new(false));
-        let thread_shutdown = Arc::clone(&shutdown);
-        std::thread::spawn(move || {
-            session.run(&thread_shutdown, |text| {
-                parse(text).is_none_or(|tick| sender.send(tick).is_ok())
+        for session in sessions {
+            let thread_shutdown = Arc::clone(&shutdown);
+            let thread_sender = sender.clone();
+            std::thread::spawn(move || {
+                session.run(&thread_shutdown, |text| {
+                    parse(text).is_none_or(|tick| thread_sender.send(tick).is_ok())
+                });
             });
-        });
+        }
         Some(Self { shutdown, products })
     }
 
@@ -153,5 +158,24 @@ mod tests {
         assert!(
             QuoteSocket::connect(DataSource::Binance, vec!["BTCUSDT".to_owned()], sender).is_none()
         );
+    }
+
+    /// Run with `cargo test --lib quote_stream::tests::live_bitunix -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "needs the network"]
+    fn live_bitunix_streams_a_ticker() {
+        let (sender, receiver) = std::sync::mpsc::channel();
+        let _socket = QuoteSocket::connect(
+            DataSource::Bitunix,
+            vec!["BTCUSDT".to_owned(), "ETHUSDT".to_owned()],
+            sender,
+        )
+        .expect("Bitunix has a ticker socket");
+        let tick = receiver
+            .recv_timeout(std::time::Duration::from_secs(30))
+            .expect("a tick in 30 s");
+        assert_eq!(tick.source, DataSource::Bitunix);
+        assert!(["BTCUSDT", "ETHUSDT"].contains(&tick.product_id.as_str()));
+        assert!(tick.quote.price > 0.0 && tick.quote.previous_day_price.is_some());
     }
 }

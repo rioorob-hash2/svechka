@@ -34,7 +34,8 @@ impl Directory {
             | DataSource::Kraken
             | DataSource::Bybit
             | DataSource::Gate
-            | DataSource::Mexc => AssetNames {
+            | DataSource::Mexc
+            | DataSource::Bitunix => AssetNames {
                 base: own.base.or_else(|| self.coin(&base)),
                 quote: own.quote.or_else(|| {
                     let quote = quote?;

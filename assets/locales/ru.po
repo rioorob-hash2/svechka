@@ -24420,3 +24420,15 @@ msgstr "Запрос в пути: кнопки вернутся, когда би
 #: src/ui/trading/mod.rs
 msgid "No key is set for this account: the ticket cannot send anything."
 msgstr "Ключ для этого счёта не настроен: тикет ничего не отправит."
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Bitunix error: {message}"
+msgstr "Ошибка Bitunix: {message}"
+
+#: src/model/watchlist/text.rs
+msgid "Not a Bitunix symbol like BTCUSDT"
+msgstr "Это не символ Bitunix вида BTCUSDT"
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Unexpected Bitunix response"
+msgstr "Неожиданный ответ Bitunix"

@@ -22438,3 +22438,15 @@ msgstr "请求进行中：交易所回复后按钮恢复。"
 #: src/ui/trading/mod.rs
 msgid "No key is set for this account: the ticket cannot send anything."
 msgstr "此账户未设置密钥：票据无法发送。"
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Bitunix error: {message}"
+msgstr "Bitunix 错误：{message}"
+
+#: src/model/watchlist/text.rs
+msgid "Not a Bitunix symbol like BTCUSDT"
+msgstr "不是 BTCUSDT 这样的 Bitunix 交易对"
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Unexpected Bitunix response"
+msgstr "Bitunix 返回了意外的响应"

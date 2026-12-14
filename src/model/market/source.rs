@@ -2,8 +2,9 @@ use crate::model::market::binance::split_market;
 use serde::{Deserialize, Serialize};
 
 /// A market data provider. The symbol alone never identifies a market: `BTCUSDT`
-/// on Binance and Bybit (the same name on both: they are still two markets), `BTC-USD` on Coinbase, `BTC-USDT` on OKX and `BTC/USD` on Kraken `BTC_USDT` on Gate.io and `BTCUSDT` on MEXC are different
-/// instruments.
+/// on Binance, Bybit, MEXC and Bitunix (the same name on all: they are still different markets),
+/// `BTC-USD` on Coinbase, `BTC-USDT` on OKX and `BTC/USD` on Kraken `BTC_USDT` on Gate.io are
+/// different instruments.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum DataSource {
@@ -14,6 +15,7 @@ pub enum DataSource {
     Bybit,
     Gate,
     Mexc,
+    Bitunix,
     CoinGecko,
     DexScreener,
     Alpaca,
@@ -33,6 +35,7 @@ impl DataSource {
             Self::Bybit => "Bybit",
             Self::Gate => "Gate.io",
             Self::Mexc => "MEXC",
+            Self::Bitunix => "Bitunix",
             Self::CoinGecko => "CoinGecko",
             Self::DexScreener => "DEXScreener",
             Self::Alpaca => "Alpaca (IEX)",
@@ -53,6 +56,7 @@ impl DataSource {
             Self::Bybit => "BYBIT",
             Self::Gate => "GATEIO",
             Self::Mexc => "MEXC",
+            Self::Bitunix => "BITUNIX",
             Self::CoinGecko => "COINGECKO",
             Self::DexScreener => "DEXSCREENER",
             Self::Alpaca => "ALPACA",
@@ -64,7 +68,7 @@ impl DataSource {
     }
 
     /// Every source, in the order the pickers list them.
-    pub const ALL: [DataSource; 14] = [
+    pub const ALL: [DataSource; 15] = [
         DataSource::Binance,
         DataSource::Coinbase,
         DataSource::Okx,
@@ -72,6 +76,7 @@ impl DataSource {
         DataSource::Bybit,
         DataSource::Gate,
         DataSource::Mexc,
+        DataSource::Bitunix,
         DataSource::CoinGecko,
         DataSource::DexScreener,
         DataSource::Alpaca,
@@ -90,22 +95,24 @@ impl DataSource {
 
     /// The sources whose forming candle a chart takes from a socket instead of waiting for the
     /// next refresh.
-    pub const CANDLE_STREAMS: [DataSource; 6] = [
+    pub const CANDLE_STREAMS: [DataSource; 7] = [
         DataSource::Binance,
         DataSource::Okx,
         DataSource::Kraken,
         DataSource::Bybit,
         DataSource::Gate,
         DataSource::Mexc,
+        DataSource::Bitunix,
     ];
 
     /// The sources whose watchlist prices come from a shared ticker socket, REST filling in.
-    pub const QUOTE_STREAMS: [DataSource; 5] = [
+    pub const QUOTE_STREAMS: [DataSource; 6] = [
         DataSource::Coinbase,
         DataSource::Okx,
         DataSource::Kraken,
         DataSource::Bybit,
         DataSource::Gate,
+        DataSource::Bitunix,
     ];
 
     /// Whether watchlist prices of this source come from a ticker socket.
@@ -130,6 +137,7 @@ impl DataSource {
                 | Self::Bybit
                 | Self::Gate
                 | Self::Mexc
+                | Self::Bitunix
                 | Self::DexScreener
                 | Self::Alpaca
                 | Self::Oanda
@@ -160,6 +168,7 @@ impl DataSource {
             | Self::Bybit
             | Self::Gate
             | Self::Mexc
+            | Self::Bitunix
             | Self::CoinGecko
             | Self::Alpaca
             | Self::Oanda => raw.to_uppercase(),
@@ -183,6 +192,9 @@ impl DataSource {
                 .map(|(base, _)| base)
                 .unwrap_or(head),
             Self::Mexc => split_mexc_pair(head).map(|(base, _)| base).unwrap_or(head),
+            Self::Bitunix => split_bitunix_pair(head)
+                .map(|(base, _)| base)
+                .unwrap_or(head),
             _ => head,
         }
         .to_owned()
@@ -201,6 +213,7 @@ impl DataSource {
             }
             Self::Bybit => split_binance_pair(&upper).map(|(_, quote)| quote.to_owned()),
             Self::Mexc => split_mexc_pair(&upper).map(|(_, quote)| quote.to_owned()),
+            Self::Bitunix => split_bitunix_pair(&upper).map(|(_, quote)| quote.to_owned()),
             Self::Kraken => {
                 let (base, quote) = upper.split_once('/')?;
                 (!base.is_empty() && !quote.is_empty() && !quote.contains(['-', '/', ' ']))
@@ -335,6 +348,14 @@ pub fn split_mexc_pair(symbol: &str) -> Option<(&str, &'static str)> {
     split_joined(symbol, &MEXC_QUOTES)
 }
 
+/// Splits an upper-case Bitunix USDT-M perpetual id like `BTCUSDT` into `("BTC", "USDT")`, or
+/// `None` when it names no pair of the venue (a bare asset such as `SOL`). Bitunix lists only
+/// USDT-margined perpetuals, so USDT is the only quote an id can end in.
+pub fn split_bitunix_pair(symbol: &str) -> Option<(&str, &'static str)> {
+    let base = symbol.strip_suffix("USDT")?;
+    (!base.is_empty()).then_some((base, "USDT"))
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -357,6 +378,10 @@ mod tests {
         assert_eq!(Mexc.quote_asset("BTCUSD1").as_deref(), Some("USD1"));
         assert_eq!(Mexc.quote_asset("SUSDT").as_deref(), Some("USDT"));
         assert_eq!(Mexc.quote_asset("WBTC"), None);
+        assert_eq!(Bitunix.quote_asset("btcusdt").as_deref(), Some("USDT"));
+        assert_eq!(Bitunix.quote_asset("BTC/USDT").as_deref(), Some("USDT"));
+        assert_eq!(Bitunix.quote_asset("WBTC"), None);
+        assert_eq!(Bitunix.quote_asset("BTCUSD"), None);
         assert_eq!(Bybit.quote_asset("SOL"), None);
         assert_eq!(Binance.quote_asset("SOL"), None);
         assert_eq!(Coinbase.quote_asset("BTC"), None);
@@ -376,6 +401,7 @@ mod tests {
         assert_eq!(DataSource::Kraken.display_symbol("btc/usd"), "BTC/USD");
         assert_eq!(DataSource::Gate.display_symbol("btc_usdt"), "BTC_USDT");
         assert_eq!(DataSource::Mexc.display_symbol("btcusdt"), "BTCUSDT");
+        assert_eq!(DataSource::Bitunix.display_symbol("btcusdt"), "BTCUSDT");
         assert_eq!(DataSource::Alpaca.display_symbol(" aapl "), "AAPL");
         assert_eq!(DataSource::Oanda.display_symbol(" eur_usd "), "EUR_USD");
         // A DEX pair address is an id, not a name: it is left alone.
@@ -401,6 +427,9 @@ mod tests {
         assert_eq!(base(DataSource::Mexc, "BTCUSD1"), "BTC");
         assert_eq!(base(DataSource::Mexc, "susdt"), "S");
         assert_eq!(base(DataSource::Mexc, "WBTC"), "WBTC");
+        assert_eq!(base(DataSource::Bitunix, "solusdt"), "SOL");
+        assert_eq!(base(DataSource::Bitunix, "WBTCUSDT"), "WBTC");
+        assert_eq!(base(DataSource::Bitunix, "WBTC"), "WBTC");
         assert_eq!(base(DataSource::Gate, "BTC3L_USDT"), "BTC3L");
         assert_eq!(base(DataSource::Alpaca, "AAPL — Apple Inc."), "AAPL");
         assert_eq!(base(DataSource::DexScreener, "PEPE/WETH"), "PEPE");
@@ -415,6 +444,7 @@ mod tests {
         assert!(DataSource::Bybit.provides_volume());
         assert!(DataSource::Gate.provides_volume());
         assert!(DataSource::Mexc.provides_volume());
+        assert!(DataSource::Bitunix.provides_volume());
         assert!(!DataSource::CoinGecko.provides_volume());
         assert!(!DataSource::Polymarket.provides_volume());
         assert!(!DataSource::CoinMarketCap.provides_volume());

@@ -4,7 +4,7 @@ use super::disk::{self, CacheStats, ClearOutcome, Limits};
 use super::lookup;
 use crate::service::{
     image::{icon, loader},
-    market::{alpaca, binance, bybit, coinbase, gateio, kraken, mexc, oanda, okx},
+    market::{alpaca, binance, bitunix, bybit, coinbase, gateio, kraken, mexc, oanda, okx},
     work_queue,
 };
 use eframe::egui;
@@ -56,6 +56,7 @@ fn clear_memory() {
     bybit::clear_catalog();
     gateio::clear_catalog();
     mexc::clear_catalog();
+    bitunix::clear_catalog();
     alpaca::clear_catalog();
     oanda::clear_catalog();
     loader::clear_memory();

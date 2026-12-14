@@ -1,5 +1,6 @@
 //! A source and which of its markets: what decides the candle lengths, the stream and the request
-//! a market is served by. Only Binance lists perpetuals; every other source is spot.
+//! a market is served by. Binance lists spot and perpetuals (the `.P` suffix); Bitunix lists
+//! USDT-M perpetuals only; every other source is spot.
 
 use crate::i18n::tr;
 use crate::model::exchange::Market;
@@ -22,6 +23,7 @@ impl From<DataSource> for Listing {
 
 impl Listing {
     pub const BINANCE_PERPETUAL: Self = Self::new(DataSource::Binance, Market::Perpetual);
+    pub const BITUNIX: Self = Self::new(DataSource::Bitunix, Market::Perpetual);
 
     pub const fn new(source: DataSource, market: Market) -> Self {
         Self { source, market }
@@ -31,7 +33,10 @@ impl Listing {
     pub fn candle_streams() -> impl Iterator<Item = Self> {
         DataSource::CANDLE_STREAMS
             .into_iter()
-            .map(Self::from)
+            .map(|source| match source {
+                DataSource::Bitunix => Self::BITUNIX,
+                _ => Self::from(source),
+            })
             .chain([Self::BINANCE_PERPETUAL])
     }
 
@@ -86,14 +91,20 @@ mod tests {
     }
 
     #[test]
-    fn only_binance_reads_the_perpetual_suffix() {
+    fn only_binance_reads_the_perpetual_suffix_and_bitunix_is_only_perpetual() {
         for source in DataSource::ALL {
             let listing = InstrumentId::new(source, "BTCUSDT.P").listing();
             let expected = match source {
-                DataSource::Binance => Market::Perpetual,
+                DataSource::Binance | DataSource::Bitunix => Market::Perpetual,
                 _ => Market::Spot,
             };
             assert_eq!(listing.market, expected, "{source:?}");
         }
+        let bitunix = InstrumentId::new(DataSource::Bitunix, "BTCUSDT").listing();
+        assert_eq!(bitunix, Listing::BITUNIX);
+        assert_eq!(bitunix.label(), "Bitunix perp");
+        assert!(bitunix.serves(Timeframe::parse("3D").unwrap()));
+        assert!(!bitunix.serves(Timeframe::SECOND_1));
+        assert!(Listing::candle_streams().any(|listing| listing == bitunix));
     }
 }

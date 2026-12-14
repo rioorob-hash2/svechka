@@ -70,6 +70,7 @@ mod tests {
             ("BYBIT", DataSource::Bybit),
             ("GATEIO", DataSource::Gate),
             ("MEXC", DataSource::Mexc),
+            ("BITUNIX", DataSource::Bitunix),
             ("COINGECKO", DataSource::CoinGecko),
             ("DEXSCREENER", DataSource::DexScreener),
             ("ALPACA", DataSource::Alpaca),

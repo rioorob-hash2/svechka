@@ -215,6 +215,7 @@ impl Chart {
             | DataSource::Bybit
             | DataSource::Gate
             | DataSource::Mexc
+            | DataSource::Bitunix
             | DataSource::CoinGecko
             | DataSource::Alpaca
             | DataSource::Oanda => self.source.display_symbol(&self.symbol),

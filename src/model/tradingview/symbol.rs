@@ -5,7 +5,7 @@
 use crate::model::DataSource;
 use crate::model::exchange::Market;
 use crate::model::market::binance::split_market;
-use crate::model::market::source::{split_binance_pair, split_mexc_pair};
+use crate::model::market::source::{split_binance_pair, split_bitunix_pair, split_mexc_pair};
 use crate::model::market::venue;
 use std::fmt;
 
@@ -84,6 +84,7 @@ impl TvSymbol {
         let split = match self.source() {
             Some(DataSource::Binance | DataSource::Bybit) => split_binance_pair(ticker),
             Some(DataSource::Mexc) => split_mexc_pair(ticker),
+            Some(DataSource::Bitunix) => split_bitunix_pair(ticker),
             _ => QUOTES.iter().find_map(|quote| {
                 let base = ticker.strip_suffix(quote)?;
                 (!base.is_empty()).then_some((base, *quote))
@@ -121,7 +122,7 @@ pub fn substitutes(quote: &str) -> [DataSource; 7] {
 /// How `source` writes the pair `base`/`quote`; `None` for a provider that has no pair names.
 pub fn pair_on(source: DataSource, base: &str, quote: &str) -> Option<String> {
     match source {
-        DataSource::Binance | DataSource::Bybit | DataSource::Mexc => {
+        DataSource::Binance | DataSource::Bybit | DataSource::Mexc | DataSource::Bitunix => {
             Some(format!("{base}{quote}"))
         }
         DataSource::Coinbase | DataSource::Okx => Some(format!("{base}-{quote}")),

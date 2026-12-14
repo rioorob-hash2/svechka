@@ -111,6 +111,7 @@ fn quote_order(result: &SearchResult) -> usize {
         DataSource::Bybit => Some("USDT"),
         DataSource::Gate => Some("USDT"),
         DataSource::Mexc => Some("USDT"),
+        DataSource::Bitunix => Some("USDT"),
         _ => None,
     };
     match result.quote.as_deref() {

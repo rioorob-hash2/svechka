@@ -135,6 +135,14 @@ mod tests {
     }
 
     #[test]
+    fn bitunix_prefix_narrows_the_venue_and_keeps_the_symbol() {
+        let lookup = of(" BITUNIX : btcusdt ", Scope::Crypto);
+        assert_eq!(lookup.query, "btcusdt");
+        assert_eq!(lookup.venue, Some(DataSource::Bitunix));
+        assert_eq!(lookup.unsupported, None);
+    }
+
+    #[test]
     fn a_prefix_alone_narrows_the_venue_and_waits_for_a_symbol() {
         let lookup = of("COINBASE:", Scope::All);
         assert!(lookup.is_empty());
@@ -232,6 +240,7 @@ mod tests {
                 "Bybit",
                 "Gate.io",
                 "MEXC",
+                "Bitunix",
                 "DEXScreener",
                 "CoinGecko",
                 "Alpaca",

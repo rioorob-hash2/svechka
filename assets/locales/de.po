@@ -22721,3 +22721,15 @@ msgstr "Eine Anfrage läuft: die Knöpfe kommen zurück, sobald die Börse antwo
 #: src/ui/trading/mod.rs
 msgid "No key is set for this account: the ticket cannot send anything."
 msgstr "Für dieses Konto ist kein Schlüssel hinterlegt: das Ticket kann nichts senden."
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Bitunix error: {message}"
+msgstr "Bitunix-Fehler: {message}"
+
+#: src/model/watchlist/text.rs
+msgid "Not a Bitunix symbol like BTCUSDT"
+msgstr "Kein Bitunix-Symbol wie BTCUSDT"
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Unexpected Bitunix response"
+msgstr "Unerwartete Antwort von Bitunix"

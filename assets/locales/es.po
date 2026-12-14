@@ -22655,3 +22655,15 @@ msgstr "Hay una solicitud en curso: los botones vuelven cuando responda la bolsa
 #: src/ui/trading/mod.rs
 msgid "No key is set for this account: the ticket cannot send anything."
 msgstr "No hay clave para esta cuenta: el ticket no puede enviar nada."
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Bitunix error: {message}"
+msgstr "Error de Bitunix: {message}"
+
+#: src/model/watchlist/text.rs
+msgid "Not a Bitunix symbol like BTCUSDT"
+msgstr "No es un símbolo de Bitunix como BTCUSDT"
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Unexpected Bitunix response"
+msgstr "Respuesta inesperada de Bitunix"

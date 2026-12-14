@@ -65,6 +65,35 @@ pub enum Keepalive {
         ping: &'static str,
         pong: &'static str,
     },
+    /// Bitunix's JSON heartbeat: `{"op":"ping","ping":<Unix seconds>}`, answered by a JSON object
+    /// with `"op":"ping"` and a `"pong"` field. The answer is a heartbeat, not data.
+    JsonPing,
+}
+
+impl Keepalive {
+    /// Whether a text message is this heartbeat's answer.
+    pub fn is_pong(self, text: &str) -> bool {
+        match self {
+            Self::Frame => false,
+            Self::Text { pong, .. } => text.starts_with(pong),
+            Self::JsonPing => serde_json::from_str::<serde_json::Value>(text).is_ok_and(|value| {
+                value.get("op").and_then(serde_json::Value::as_str) == Some("ping")
+                    && value.get("pong").is_some()
+            }),
+        }
+    }
+
+    /// The text to send for a quiet socket; `None` for a protocol ping frame.
+    pub fn ping_message(self) -> Option<String> {
+        match self {
+            Self::Frame => None,
+            Self::Text { ping, .. } => Some(ping.to_owned()),
+            Self::JsonPing => Some(format!(
+                r#"{{"op":"ping","ping":{}}}"#,
+                crate::clock::now_ms() / 1_000
+            )),
+        }
+    }
 }
 
 pub struct Health {
@@ -110,8 +139,7 @@ impl Health {
                 self.ping_sent = None;
                 Ok(None)
             }
-            Ok(Message::Text(text)) if matches!(self.keepalive, Keepalive::Text { pong, .. } if text.as_str().starts_with(pong)) =>
-            {
+            Ok(Message::Text(text)) if self.keepalive.is_pong(text.as_str()) => {
                 self.last_message = Instant::now();
                 self.ping_sent = None;
                 Ok(None)
@@ -164,9 +192,9 @@ impl Health {
             )));
         }
         if self.ping_sent.is_none() && now.duration_since(self.last_message) >= PING_AFTER {
-            socket.send(match self.keepalive {
-                Keepalive::Frame => Message::Ping(Vec::new().into()),
-                Keepalive::Text { ping, .. } => Message::Text(ping.into()),
+            socket.send(match self.keepalive.ping_message() {
+                Some(ping) => Message::Text(ping.into()),
+                None => Message::Ping(Vec::new().into()),
             })?;
             self.ping_sent = Some(now);
         }
@@ -478,6 +506,26 @@ mod tests {
         });
         assert_eq!(seen, [r#"{"topic":"tickers.BTCUSDT","data":{}}"#]);
         server.join().unwrap();
+    }
+
+    #[test]
+    fn a_json_ping_carries_unix_seconds_and_its_answer_is_not_data() {
+        let ping = Keepalive::JsonPing.ping_message().expect("a text ping");
+        let value: serde_json::Value = serde_json::from_str(&ping).unwrap();
+        assert_eq!(value["op"], "ping");
+        let now_s = crate::clock::now_ms() / 1_000;
+        assert!((value["ping"].as_i64().unwrap() - now_s).abs() <= 2);
+        assert!(
+            Keepalive::JsonPing.is_pong(r#"{"op":"ping","pong":1732519687,"ping":1732519690}"#)
+        );
+        assert!(Keepalive::JsonPing.is_pong(r#"{"op":"ping","pong":1}"#));
+        assert!(!Keepalive::JsonPing.is_pong(r#"{"op":"connect","data":{"result":true}}"#));
+        assert!(
+            !Keepalive::JsonPing
+                .is_pong(r#"{"ch":"ticker","symbol":"BTCUSDT","data":{"s":"BTCUSDT","la":"1"}}"#)
+        );
+        assert!(!Keepalive::JsonPing.is_pong("pong"));
+        assert!(!Keepalive::Frame.is_pong("pong"));
     }
 
     /// A feed that was connected under one proxy setting reconnects when it changes, instead of

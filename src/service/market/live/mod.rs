@@ -7,6 +7,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 mod binance;
+mod bitunix;
 mod bybit;
 mod gateio;
 mod kraken;
@@ -103,6 +104,16 @@ impl LiveFeed {
                 mexc::sessions(&symbols, base)?,
                 Arc::new(move |frame| mexc::parse_kline(frame, base)),
             ),
+            DataSource::Bitunix => {
+                let parser = bitunix::KlineParser::new(base)?;
+                (
+                    bitunix::sessions(&symbols, base)?,
+                    Arc::new(move |frame| match frame {
+                        Frame::Text(text) => parser.parse(text),
+                        Frame::Binary(_) => None,
+                    }),
+                )
+            }
             _ => return None,
         };
         let inbox = Arc::new(LiveInbox::default());
@@ -370,6 +381,30 @@ mod tests {
             std::thread::sleep(std::time::Duration::from_millis(200));
         }
         assert_eq!(seen.into_iter().collect::<Vec<_>>(), ["BTCUSDT", "ETHUSDT"]);
+    }
+
+    /// Run with `cargo test --lib live::tests::live_bitunix -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "needs the network"]
+    fn live_bitunix_streams_the_forming_candle() {
+        let feed = LiveFeed::connect(
+            DataSource::Bitunix,
+            vec!["BTCUSDT".to_owned()],
+            Timeframe::MINUTE_1,
+            egui::Context::default(),
+        )
+        .expect("Bitunix streams one-minute candles");
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(30);
+        loop {
+            if let Some((symbol, kline)) = feed.inbox.drain().pop() {
+                assert_eq!(symbol, "BTCUSDT");
+                assert!(kline.close > 0.0 && kline.close_time > kline.open_time);
+                assert!(kline.open_time % 60_000 == 0);
+                return;
+            }
+            assert!(std::time::Instant::now() < deadline, "no candle in 30 s");
+            std::thread::sleep(std::time::Duration::from_millis(200));
+        }
     }
 
     #[test]

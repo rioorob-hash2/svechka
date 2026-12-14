@@ -11,7 +11,7 @@ const TABLE: [&str; 24] = [
     "3D", "5D", "1W", "2W", "1M", "2M", "3M", "6M", "1Y",
 ];
 
-const CANDLE_SOURCES: [DataSource; 10] = [
+const CANDLE_SOURCES: [DataSource; 11] = [
     DataSource::Binance,
     DataSource::Coinbase,
     DataSource::Okx,
@@ -19,6 +19,7 @@ const CANDLE_SOURCES: [DataSource; 10] = [
     DataSource::Bybit,
     DataSource::Gate,
     DataSource::Mexc,
+    DataSource::Bitunix,
     DataSource::Alpaca,
     DataSource::DexScreener,
     DataSource::Oanda,
@@ -119,6 +120,32 @@ fn mexc_has_its_ten_bars_and_folds_the_rest() {
     for text in TABLE {
         assert!(DataSource::Mexc.serves(tf(text)), "{text}");
     }
+}
+
+#[test]
+fn bitunix_has_its_perpetual_bars_and_folds_the_rest() {
+    let base = |text: &str| {
+        DataSource::Bitunix
+            .plan(tf(text))
+            .map(|plan| plan.base().label())
+    };
+    assert_eq!(base("1m").as_deref(), Some("1m"));
+    assert_eq!(base("3m").as_deref(), Some("3m"));
+    assert_eq!(base("8h").as_deref(), Some("8h"));
+    assert_eq!(base("3D").as_deref(), Some("3D"));
+    assert_eq!(base("2D").as_deref(), Some("1D"));
+    assert_eq!(base("22m").as_deref(), Some("1m"));
+    assert_eq!(base("45m").as_deref(), Some("15m"));
+    assert_eq!(base("3h").as_deref(), Some("1h"));
+    for text in ["3M", "1Y", "6M", "2M"] {
+        assert_eq!(base(text).as_deref(), Some("1M"), "{text}");
+    }
+    for text in TABLE {
+        assert!(DataSource::Bitunix.serves(tf(text)), "{text}");
+    }
+    assert!(!DataSource::Bitunix.serves(tf("1s")));
+    assert!(DataSource::Bitunix.provides_volume());
+    assert!(DataSource::Bitunix.bars_are_real_time(tf("1h")));
 }
 
 #[test]
@@ -287,6 +314,7 @@ fn exchanges_page_back_at_any_length() {
         DataSource::Bybit,
         DataSource::Gate,
         DataSource::Mexc,
+        DataSource::Bitunix,
         DataSource::Alpaca,
     ] {
         for text in TABLE {

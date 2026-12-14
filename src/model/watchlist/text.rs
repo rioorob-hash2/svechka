@@ -276,6 +276,16 @@ fn instrument_from(token: &str) -> Result<WatchlistInstrument, String> {
             }
             Ok(item(source, &symbol, &symbol, &symbol))
         }
+        DataSource::Bitunix => {
+            let symbol = InstrumentId::new(source, rest.as_str()).canonical_symbol();
+            let valid = (3..=30).contains(&symbol.len())
+                && symbol.chars().all(is_upper_alphanumeric)
+                && crate::model::market::source::split_bitunix_pair(&symbol).is_some();
+            if !valid {
+                return Err(tr!("Not a Bitunix symbol like BTCUSDT").to_owned());
+            }
+            Ok(item(source, &symbol, &symbol, &symbol))
+        }
         DataSource::Coinbase | DataSource::Okx => {
             let symbol = rest.to_uppercase();
             let valid = symbol.split_once('-').is_some_and(|(base, quote)| {
@@ -689,6 +699,26 @@ mod tests {
                 .collect::<Vec<_>>(),
             ["Not a Bybit spot symbol (perpetuals and futures aren't supported)"; 2]
         );
+    }
+
+    #[test]
+    fn bitunix_rows_are_usdt_perpetuals_written_without_a_separator() {
+        let parsed = parse("BITUNIX:BTCUSDT\nBITUNIX:ETH/USDT\nBITUNIX:BTC");
+        assert!(parsed.skipped.is_empty(), "{:?}", parsed.skipped);
+        assert_eq!(
+            instruments(&parsed),
+            [
+                ("BITUNIX", "BTCUSDT"),
+                ("BITUNIX", "ETHUSDT"),
+                ("BITUNIX", "BTCUSDT"),
+            ]
+            .map(|(source, symbol)| (source.to_owned(), symbol.to_owned()))
+        );
+        assert_eq!(
+            validate_market(DataSource::Bitunix, "btcusdt").unwrap(),
+            InstrumentId::new(DataSource::Bitunix, "BTCUSDT")
+        );
+        assert!(validate_market(DataSource::Bitunix, "BTCUSD.T").is_err());
     }
 
     #[test]

@@ -42,7 +42,11 @@ pub fn policy(listing: impl Into<Listing>, timeframe: Timeframe) -> Option<Polic
         DataSource::CoinGecko => 120,
         DataSource::DexScreener => 30,
         DataSource::Coinbase | DataSource::Okx | DataSource::Alpaca => 0,
-        DataSource::Binance | DataSource::Bybit | DataSource::Gate | DataSource::Mexc
+        DataSource::Binance
+        | DataSource::Bybit
+        | DataSource::Gate
+        | DataSource::Mexc
+        | DataSource::Bitunix
             if listing
                 .plan(timeframe)
                 .is_some_and(|plan| !plan.is_native()) =>

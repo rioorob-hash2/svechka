@@ -116,6 +116,7 @@ const KRAKEN_URL: &str = crate::service::market::kraken::BASE_URL;
 const BYBIT_URL: &str = crate::service::market::bybit::BASE_URL;
 const GATE_URL: &str = crate::service::market::gateio::BASE_URL;
 const MEXC_URL: &str = crate::service::market::mexc::BASE_URL;
+const BITUNIX_URL: &str = crate::service::market::bitunix::BASE_URL;
 const DEX_URL: &str = "https://api.dexscreener.com/latest/dex";
 
 impl QuoteProvider for LiveProvider {
@@ -132,6 +133,7 @@ impl QuoteProvider for LiveProvider {
             DataSource::Bybit => bybit(requests).map(Outcome::from_quotes),
             DataSource::Gate => gateio(requests).map(Outcome::from_quotes),
             DataSource::Mexc => mexc(requests).map(Outcome::from_quotes),
+            DataSource::Bitunix => bitunix(requests).map(Outcome::from_quotes),
             DataSource::CoinGecko => coingecko(requests).map(Outcome::from_quotes),
             DataSource::DexScreener => Ok(dexscreener(requests)),
             DataSource::Alpaca => alpaca(requests).map(Outcome::from_quotes),
@@ -310,6 +312,20 @@ fn bybit(requests: &[QuoteRequest]) -> Result<HashMap<String, SourceQuote>, Quot
         &[],
     )?;
     parse_bybit(&body, requests)
+}
+
+fn bitunix(requests: &[QuoteRequest]) -> Result<HashMap<String, SourceQuote>, QuoteFailure> {
+    let symbols = requests
+        .iter()
+        .map(|request| request.symbol.to_uppercase())
+        .collect::<Vec<_>>()
+        .join(",");
+    let body = get(
+        DataSource::Bitunix,
+        &format!("{BITUNIX_URL}/api/v1/futures/market/tickers?symbols={symbols}"),
+        &[],
+    )?;
+    parse_bitunix(&body, requests)
 }
 
 fn kraken(requests: &[QuoteRequest]) -> Result<HashMap<String, SourceQuote>, QuoteFailure> {
@@ -949,6 +965,74 @@ pub fn parse_bybit(
         .collect())
 }
 
+/// One Bitunix futures ticker (`/api/v1/futures/market/tickers`): `lastPrice` is the live last
+/// trade (the same price the socket's `ticker` channel sends as `la`; the REST field `last` was
+/// measured to lag it by tens of seconds), `open` the rolling 24-hour open, `baseVol` the base
+/// units and `quoteVol` the quote turnover. The venue lists USDT-M perpetuals only, so the
+/// turnover is a dollar figure.
+pub fn bitunix_ticker(ticker: &Value) -> Option<(String, SourceQuote)> {
+    let id = ticker.get("symbol")?.as_str()?.to_uppercase();
+    let price = number(ticker.get("lastPrice"))
+        .or_else(|| number(ticker.get("last")))
+        .filter(|price| price.is_finite() && *price > 0.0)?;
+    let mut quote = SourceQuote {
+        price,
+        previous_day_price: number(ticker.get("open"))
+            .filter(|open| open.is_finite() && *open > 0.0),
+        ..SourceQuote::default()
+    };
+    let dollar_quoted = DOLLAR_QUOTES.iter().any(|dollar| id.ends_with(dollar));
+    if let (true, Some(turnover)) = (dollar_quoted, number(ticker.get("quoteVol"))) {
+        quote.volume_24h = Some(turnover);
+        quote.volume_kind = Some(VolumeKind::QuoteCurrency);
+    } else if let Some(units) = number(ticker.get("baseVol")) {
+        quote.volume_24h = Some(units);
+        quote.volume_kind = Some(VolumeKind::Base);
+    }
+    Some((id, quote))
+}
+
+/// `/api/v1/futures/market/tickers`: the open USDT-M perpetuals the venue returned; the requested
+/// ones are kept. A business error arrives at HTTP 200 with a nonzero `code`; `10005` and `10006`
+/// are rate limits.
+pub fn parse_bitunix(
+    body: &str,
+    requests: &[QuoteRequest],
+) -> Result<HashMap<String, SourceQuote>, QuoteFailure> {
+    let value = json(body)?;
+    let code = crate::service::market::bitunix::code_of(&value)
+        .ok_or_else(|| QuoteFailure::Failed(tr!("Unexpected Bitunix response").to_owned()))?;
+    if code != 0 {
+        return Err(if crate::service::market::bitunix::is_rate_limit(code) {
+            QuoteFailure::RateLimited
+        } else {
+            let message = crate::service::market::bitunix::message_of(&value);
+            let message = tr!("Bitunix error: {message}", message = message);
+            // `20015` is the venue's refusal of a market it does not let trade (an unknown
+            // symbol in the batch): the engine isolates that symbol instead of backing off all.
+            if code == 20_015 {
+                QuoteFailure::Rejected(message)
+            } else {
+                QuoteFailure::Failed(message)
+            }
+        });
+    }
+    let tickers: HashMap<String, SourceQuote> = value
+        .get("data")
+        .and_then(Value::as_array)
+        .ok_or_else(|| QuoteFailure::Failed(tr!("Unexpected Bitunix response").to_owned()))?
+        .iter()
+        .filter_map(bitunix_ticker)
+        .collect();
+    Ok(requests
+        .iter()
+        .filter_map(|request| {
+            let quote = tickers.get(&request.symbol.to_uppercase())?;
+            Some((request.symbol.clone(), *quote))
+        })
+        .collect())
+}
+
 /// 24h volume as a dollar turnover where the pair is dollar-quoted, otherwise in base units.
 /// Kraken reports the base volume and the 24h vwap, so turnover is their product.
 pub fn kraken_volume(pair: &str, base_volume: f64, vwap: f64) -> (f64, VolumeKind) {
@@ -1479,6 +1563,78 @@ mod tests {
         ));
         assert_eq!(
             classify_status(DataSource::Gate, 429),
+            QuoteFailure::RateLimited
+        );
+    }
+
+    #[test]
+    fn bitunix_answers_every_perpetual_with_the_rolling_24h_open_and_turnover() {
+        let ask = |symbol: &str| QuoteRequest {
+            symbol: symbol.to_owned(),
+            chain: None,
+        };
+        let body = include_str!("../market/fixtures/bitunix/tickers_btcusdt_ethusdt.json");
+        let quotes =
+            parse_bitunix(body, &[ask("BTCUSDT"), ask("ETHUSDT"), ask("MISSINGUSDT")]).unwrap();
+        assert_eq!(quotes.len(), 2, "the missing market is left out");
+        let btc = &quotes["BTCUSDT"];
+        assert!(btc.price > 0.0);
+        assert!(btc.previous_day_price.unwrap() > 0.0);
+        assert!(btc.volume_24h.unwrap() > 0.0);
+        assert_eq!(btc.volume_kind, Some(VolumeKind::QuoteCurrency));
+        let eth = &quotes["ETHUSDT"];
+        assert!(eth.price > 0.0 && eth.previous_day_price.unwrap() > 0.0);
+
+        // `lastPrice` is the live last trade, matching the socket's `la`; the stale `last` is
+        // only a fallback, and a pair not quoted in dollars reports base units.
+        let (id, quote) = bitunix_ticker(&serde_json::json!({
+            "symbol": "ETHBTC", "lastPrice": "0.05", "last": "0.01", "open": "0.049",
+            "baseVol": "2000", "quoteVol": "100"
+        }))
+        .unwrap();
+        assert_eq!(id, "ETHBTC");
+        assert_eq!(quote.price, 0.05);
+        assert_eq!(quote.previous_day_price, Some(0.049));
+        assert_eq!(
+            (quote.volume_24h, quote.volume_kind),
+            (Some(2_000.0), Some(VolumeKind::Base))
+        );
+        assert!(
+            bitunix_ticker(&serde_json::json!({"symbol":"BTCUSDT","last":"0","open":"1"}))
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn bitunix_business_errors_are_rate_limits_or_refusals() {
+        let ask = [QuoteRequest {
+            symbol: "BTCUSDT".to_owned(),
+            chain: None,
+        }];
+        for code in [10_005, 10_006] {
+            let body = format!(r#"{{"code":{code},"msg":"Too many requests","data":null}}"#);
+            assert_eq!(
+                parse_bitunix(&body, &ask).unwrap_err(),
+                QuoteFailure::RateLimited,
+                "{code}"
+            );
+        }
+        let refused = r#"{"code":20015,"msg":"this Futures is not allowed to trade.","data":null}"#;
+        assert_eq!(
+            parse_bitunix(refused, &ask).unwrap_err(),
+            QuoteFailure::Rejected(
+                "Bitunix error: this Futures is not allowed to trade.".to_owned()
+            )
+        );
+        let bad_gateway = r#"{"code":10001,"msg":"Network Error","data":null}"#;
+        assert!(matches!(
+            parse_bitunix(bad_gateway, &ask).unwrap_err(),
+            QuoteFailure::Failed(_)
+        ));
+        assert!(parse_bitunix("not json", &ask).is_err());
+        assert!(parse_bitunix(r#"{"code":0,"data":1}"#, &ask).is_err());
+        assert_eq!(
+            classify_status(DataSource::Bitunix, 429),
             QuoteFailure::RateLimited
         );
     }

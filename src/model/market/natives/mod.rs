@@ -119,6 +119,28 @@ const MEXC: [Timeframe; 10] = [
     Timeframe::MONTH_1,
 ];
 
+/// Bitunix's USDT-M perpetual kline intervals: 1, 3, 5, 15 and 30 minutes, 1, 2, 4, 6, 8 and 12
+/// hours, `1d`, `3d`, `1w` and `1M`. They are cut where this app cuts: intraday bars on the UTC
+/// clock, `3d` counted from the epoch (checked against the API), weeks from Monday and months on
+/// the calendar, so the quarter and the year fold from months.
+const BITUNIX: [Timeframe; 15] = [
+    minutes(1),
+    minutes(3),
+    minutes(5),
+    minutes(15),
+    minutes(30),
+    hours(1),
+    hours(2),
+    hours(4),
+    hours(6),
+    hours(8),
+    hours(12),
+    Timeframe::DAY_1,
+    native(3, TimeUnit::Day),
+    Timeframe::WEEK_1,
+    Timeframe::MONTH_1,
+];
+
 /// Bybit's kline intervals: 1, 3, 5, 15, 30, 60, 120, 240, 360 and 720 minutes, `D`, `W` and `M`.
 /// All of them are cut where this app cuts: days at UTC midnight, weeks on Monday and months on
 /// the calendar, so the quarter and the year fold from months.
@@ -237,6 +259,7 @@ impl DataSource {
             Self::Bybit => &BYBIT,
             Self::Gate => &GATE,
             Self::Mexc => &MEXC,
+            Self::Bitunix => &BITUNIX,
             Self::Alpaca => &ALPACA,
             Self::Oanda => &OANDA,
             Self::DexScreener => &GECKOTERMINAL,
@@ -279,6 +302,7 @@ impl DataSource {
             | Self::Bybit
             | Self::Gate
             | Self::Mexc
+            | Self::Bitunix
             | Self::Alpaca
             | Self::Oanda
             | Self::DexScreener => self.plan(timeframe).is_some(),
@@ -303,6 +327,7 @@ impl DataSource {
             | Self::Bybit
             | Self::Gate
             | Self::Mexc
+            | Self::Bitunix
             | Self::Alpaca
             | Self::Oanda => true,
             Self::DexScreener => self.plan(timeframe).is_some_and(|plan| {

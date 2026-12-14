@@ -24304,3 +24304,15 @@ msgstr ""
 msgctxt "window button"
 msgid "Minimize"
 msgstr ""
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Bitunix error: {message}"
+msgstr ""
+
+#: src/model/watchlist/text.rs
+msgid "Not a Bitunix symbol like BTCUSDT"
+msgstr ""
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Unexpected Bitunix response"
+msgstr ""
