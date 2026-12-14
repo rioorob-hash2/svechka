@@ -169,11 +169,6 @@ pub struct Position {
     pub stop: f64,
     /// The trailing distance the exchange follows, in price; zero for none.
     pub trailing: f64,
-    /// The price the trailing starts at, as the exchange reports it; zero when it has none and is
-    /// therefore not following anything yet. A distance without this is a dormant trailing stop,
-    /// and it must not be taken for the exit that guards the trade.
-    #[serde(default)]
-    pub active_price: f64,
     /// The take profit the position carries, in price; zero for none.
     pub take_profit: f64,
 }
@@ -240,8 +235,10 @@ pub struct Action {
 pub enum What {
     /// The position's stop moved, in price.
     Stop { price: f64, breakeven: bool },
-    /// The trailing stop was set: a distance behind the price, becoming active at a price.
-    Trailing { distance: f64, activation: f64 },
+    /// The trailing stop was set: a distance behind the price, following from the moment the
+    /// exchange takes it. Bybit's position does not report an activation price, so the watcher
+    /// never leaves a trailing stop waiting for one: a step it asks for starts at once.
+    Trailing { distance: f64 },
     /// The position's own stop was called off: the trailing stop is what closes the trade now.
     StopCleared,
     /// Our adds were called off.

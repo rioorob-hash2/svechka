@@ -25,12 +25,15 @@ the window is shut. Rules are pushed over HTTP with a bearer token; the account 
 
 - `breakeven`: `"firstTake"`, `"atPercent": <n>` (`{"atPercent": 3.0}`), or `null` for none. The stop
   goes to the entry ± `costPercent`, so a break-even trade really breaks even.
-- `trailing`: the steps, each `atPercent` of profit starting a distance `distancePercent` behind the
-  price. Bybit follows a trailing stop by a *price distance*, not a percent, which is why the step
-  carries both.
+- `trailing`: the steps, each `atPercent` of profit (or its `atTake` rung filling) starting a
+  trailing stop a distance `distancePercent` behind the price. Bybit follows a trailing stop by a
+  *price distance*, not a percent, which is why the step carries both. The stop starts following as
+  soon as the step is reached: no activation price is sent, because Bybit's position does not report
+  one back and a trailing stop left waiting would keep the fixed stop forever.
 - `cancelStopOnTrailing`: `true` calls the position's own stop off once the exchange reports the
-  trailing distance it follows at — the trailing stop is then the trade's only exit, and the request
-  waits for that reported distance so a refused trailing stop never leaves the position unprotected.
+  trailing distance of a step the watcher took — the trailing stop is then the trade's only exit,
+  and the request waits for that reported distance so a refused trailing stop never leaves the
+  position unprotected.
 - `cancelAddsAt`: `"tp1"`, `"tp2"` or `"never"` — when the app's own adds are called off.
 - Only the app's own orders are ever cancelled or amended: they carry the client ids the terminal
   gives them (`svechka-…`, `svechka-avg-…`). The person's manual orders are read and left alone.

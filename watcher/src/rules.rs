@@ -23,24 +23,18 @@ pub fn apply(
                 // A stop moved to break-even keeps the trailing stop the exchange already follows:
                 // a request that left it out would clear it.
                 position.trailing,
-                0.0,
             ),
-            What::Trailing {
-                distance,
-                activation,
-            } => client.stop(
+            What::Trailing { distance } => client.stop(
                 &position.symbol,
                 position.take_profit,
                 position.stop,
                 *distance,
-                *activation,
             ),
             What::StopCleared => client.stop(
                 &position.symbol,
                 position.take_profit,
                 // A zero is how the position is told it carries no stop; the trailing pair stays
                 // out of the body, which leaves the distance the exchange follows untouched.
-                0.0,
                 0.0,
                 0.0,
             ),
@@ -62,12 +56,12 @@ pub fn apply(
 ///
 /// The takes that stood are called off before this runs ([`What::Cancelled`] comes first in the
 /// decisions), because two ladders for one position would each ask to take off its own share.
-fn reladder(
-    client: &mut Client,
-    position: &Position,
-    rungs: &[(f64, f64)],
-) -> Result<(), String> {
-    let side = if position.side.is_long() { "Sell" } else { "Buy" };
+fn reladder(client: &mut Client, position: &Position, rungs: &[(f64, f64)]) -> Result<(), String> {
+    let side = if position.side.is_long() {
+        "Sell"
+    } else {
+        "Buy"
+    };
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|elapsed| elapsed.as_millis())
@@ -138,17 +132,17 @@ pub fn describe(action: &Action, position: &Position) -> String {
                 format!("{} {side}: стоп {}", action.symbol, price)
             }
         }
-        What::Trailing {
-            distance,
-            activation,
-        } => format!(
-            "{} {side}: трейлинг {} от {}",
-            action.symbol, distance, activation
-        ),
+        What::Trailing { distance } => {
+            format!("{} {side}: трейлинг {}", action.symbol, distance)
+        }
         What::Cancelled { ids } => {
             // The ids say how many, not what they were: an add called off at TP1 and a take cleared
             // for a new ladder both come through here, so the word is the one that fits both.
-            format!("{} {side}: снято наших ордеров: {}", action.symbol, ids.len())
+            format!(
+                "{} {side}: снято наших ордеров: {}",
+                action.symbol,
+                ids.len()
+            )
         }
         What::StopCleared => format!(
             "{} {side}: фиксированный стоп снят, ведёт трейлинг",
@@ -273,7 +267,6 @@ mod tests {
             stop: 45_400.0,
             trailing: 0.0,
             take_profit: 0.0,
-            active_price: 0.0,
         };
         let scale = 10f64.powf(position.mark.abs().log10().floor() - 4.0);
         assert!((scale - 1.0).abs() < 1e-9, "47 200 → a step of 1");
@@ -290,7 +283,6 @@ mod tests {
             stop: 46_860.8,
             trailing: 0.0,
             take_profit: 0.0,
-            active_price: 0.0,
         };
         let action = Action {
             symbol: "BTCUSDT".to_owned(),

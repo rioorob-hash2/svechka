@@ -174,19 +174,23 @@ impl Client {
     /// loses without anyone having decided that. So both go as numbers every time, and a zero is how
     /// the call says the position carries none.
     ///
-    /// The trailing pair is the one exception, and it is why this body is written out by hand. Bybit
+    /// The trailing field is the exception, and it is why this body is written out by hand. Bybit
     /// takes `trailingStop` as a **price distance** and refuses a percentage as a malformed number
-    /// (`retCode 10001`), and the two fields act only when they are present: their absence leaves a
-    /// trailing stop the position already carries alone, which is what a later call that only moves
-    /// the stop needs. A distance of zero is not "no trailing stop" either — it is a stop no
-    /// distance behind the price — so the pair goes only when there is one to set.
+    /// (`retCode 10001`), and it acts only when present: its absence leaves a trailing stop the
+    /// position already carries alone, which is what a later call that only moves the stop needs. A
+    /// distance of zero is not "no trailing stop" either — it is a stop no distance behind the
+    /// price — so it goes only when there is one to set.
+    ///
+    /// `activePrice` is never sent: the exchange does not report it back on the position, so a
+    /// trailing stop left waiting for one would be invisible to the watcher and the fixed stop
+    /// could never be called off safely. Without it Bybit starts trailing from the current price
+    /// at once, which is the meaning of a step whose level has been reached.
     pub fn stop(
         &mut self,
         symbol: &str,
         take_profit: f64,
         stop_loss: f64,
         trailing: f64,
-        activation: f64,
     ) -> Result<(), String> {
         let mut body = json!({
             "category": CATEGORY,
@@ -199,12 +203,6 @@ impl Client {
             && trailing > 0.0
         {
             object.insert("trailingStop".to_owned(), json!(number_text(trailing)));
-            // The price the distance starts following from is the trailing stop's own number: a
-            // distance with no price follows from the moment it is set, which is not a moment
-            // anybody asked for.
-            if activation > 0.0 {
-                object.insert("activePrice".to_owned(), json!(number_text(activation)));
-            }
         }
         let body = body.to_string();
         self.request(TRADING_STOP_PATH, Payload::Body(&body))?;
@@ -274,7 +272,7 @@ impl Client {
         let body = json!({
             "category": CATEGORY,
             "symbol": order.symbol.trim(),
-            "side": order.side, 
+            "side": order.side,
             "orderType": "Limit",
             "qty": number_text(order.qty),
             "price": number_text(order.price),
@@ -604,7 +602,6 @@ fn positions_of(result: &Value) -> Result<Vec<Position>, String> {
             mark: number(row, "markPrice"),
             stop: number(row, "stopLoss"),
             trailing: number(row, "trailingStop"),
-            active_price: number(row, "activePrice"),
             take_profit: number(row, "takeProfit"),
         });
     }
@@ -720,8 +717,6 @@ pub fn steps_of(result: &Value) -> Result<Market, String> {
     })
 }
 
-
-
 /// Which way a position is, as Bybit spells it. A word the watcher does not know is refused rather
 /// than guessed at: the wrong way round is a stop on the wrong side of the market, which closes the
 /// position the moment it is set.
@@ -801,9 +796,14 @@ mod tests {
                 "updatedTime": "1797165000000"
             }]}
         });
-        let trade = closed_of(&body["result"]).expect("an answer").expect("a trade");
+        let trade = closed_of(&body["result"])
+            .expect("an answer")
+            .expect("a trade");
         assert_eq!(trade.side, "Sell");
-        assert!((trade.profit + 0.7912).abs() < 1e-9, "a loss stays negative");
+        assert!(
+            (trade.profit + 0.7912).abs() < 1e-9,
+            "a loss stays negative"
+        );
         assert!((trade.entry - 61.069).abs() < 1e-9);
         assert!((trade.exit - 61.23).abs() < 1e-9);
         assert_eq!(trade.closed_at_ms, 1_797_165_000_000);

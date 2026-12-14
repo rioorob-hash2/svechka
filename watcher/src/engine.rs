@@ -93,7 +93,10 @@ pub fn ladder_of(rule: &Rule, position: &Position, market: Market) -> Vec<(f64, 
             continue;
         }
         taken += qty;
-        rungs.push((round_to_tick(level_price(position, take.target_percent), market.tick), qty));
+        rungs.push((
+            round_to_tick(level_price(position, take.target_percent), market.tick),
+            qty,
+        ));
     }
     rungs
 }
@@ -135,7 +138,11 @@ pub fn decide(
     if position.size <= 0.0 || position.entry <= 0.0 {
         return actions;
     }
-    let tick = if market.tick > 0.0 { market.tick } else { 0.0001 };
+    let tick = if market.tick > 0.0 {
+        market.tick
+    } else {
+        0.0001
+    };
     let symbol = position.symbol.clone();
 
     // The ladder: the first look records the size the takes were built for, because a take filling
@@ -210,12 +217,14 @@ pub fn decide(
     // 1. Break-even: the trade cannot lose from here. A trade the trailing stop already leads has no
     // stop of its own to move — putting one back would hand it a second exit the person did not ask
     // for.
-    // A distance the exchange has not started following is no exit yet: only a trailing stop with
-    // an activation price it has reached leads the trade.
-    let led_by_trailing =
-        rule.cancel_stop_on_trailing && position.trailing > 0.0 && position.active_price > 0.0;
+    // Bybit does not report an activation price on a position, so the watcher never creates a
+    // trailing stop that waits for one: a step it asked the exchange to take is following at once.
+    // A trailing distance is the watcher's exit only once the watcher itself has taken a step;
+    // a distance found on a market whose steps were never reached is somebody else's stop.
+    let led_by_trailing = tracked.steps > 0 && position.trailing > 0.0;
+    let stop_goes_with_trailing = rule.cancel_stop_on_trailing && led_by_trailing;
     if !tracked.breakeven
-        && !led_by_trailing
+        && !stop_goes_with_trailing
         && let Some(trigger) = rule.breakeven
     {
         let reached = match trigger {
@@ -260,37 +269,16 @@ pub fn decide(
         && index + 1 > tracked.steps
     {
         let step = rule.trailing[index];
-        // The exchange follows a trailing stop from a price it has not reached yet: an activation the
-        // market has already passed is refused (TrailingProfit ... should greater than last_price).
-        // A step whose level is already behind the market therefore starts from the next tick, which
-        // is what "from here on" means — the alternative is a request the exchange throws away.
-        let level = round_to_tick(level_price(position, step.at_percent), tick);
-        let past = if position.side.is_long() {
-            level <= position.mark
-        } else {
-            level >= position.mark
-        };
-        let activation = if past {
-            round_to_tick(
-                position.mark + if position.side.is_long() { tick } else { -tick },
-                tick,
-            )
-        } else {
-            level
-        };
-        let distance = round_to_tick(activation * step.distance_percent / 100.0, tick);
+        // The step's condition is met, so the trailing stop starts now. Bybit takes the distance
+        // from the price it is set at; an activation price is not sent because the position never
+        // reports it back, and a trailing stop left waiting would keep the fixed stop forever.
+        let distance = round_to_tick(position.mark * step.distance_percent / 100.0, tick);
         if distance > 0.0 {
             tracked.steps = index + 1;
             actions.push(Action {
                 symbol: symbol.clone(),
-                detail: format!(
-                    "трейлинг {distance} от {activation} (шаг {} % прибыли)",
-                    step.at_percent
-                ),
-                what: What::Trailing {
-                    distance,
-                    activation,
-                },
+                detail: format!("трейлинг {distance} (шаг {} % прибыли)", step.at_percent),
+                what: What::Trailing { distance },
             });
         }
     }
@@ -300,15 +288,9 @@ pub fn decide(
     // off and the trailing stop is the only thing that can close the trade. The request waits for
     // that reported distance, so a trailing stop the exchange refused never leaves the position
     // with no stop at all.
-    // The fixed stop goes only when the exchange is really following the price: a trailing stop
-    // waiting for an activation it has not reached is dormant, and calling the stop off for it
-    // leaves the trade with no exit at all — the price then runs through where the stop was.
-    if rule.cancel_stop_on_trailing
-        && !tracked.stop_cleared
-        && position.trailing > 0.0
-        && position.active_price > 0.0
-        && position.stop > 0.0
-    {
+    // Only a step the watcher took can lead the trade: the distance the exchange reports is the
+    // confirmation that the step reached it, and the watcher never sets one to wait for a price.
+    if stop_goes_with_trailing && !tracked.stop_cleared && position.stop > 0.0 {
         tracked.stop_cleared = true;
         actions.push(Action {
             symbol: symbol.clone(),
@@ -361,7 +343,6 @@ mod tests {
             stop: 45_400.0,
             trailing: 0.0,
             take_profit: 0.0,
-            active_price: 0.0,
         }
     }
 
@@ -422,13 +403,10 @@ mod tests {
         }
     }
 
-    /// The trailing decision of a set of actions, if there is one.
-    fn trailing_of(actions: &[Action]) -> Option<(f64, f64)> {
+    /// The trailing distance of a set of actions, if there is one.
+    fn trailing_of(actions: &[Action]) -> Option<f64> {
         actions.iter().find_map(|action| match action.what {
-            What::Trailing {
-                distance,
-                activation,
-            } => Some((distance, activation)),
+            What::Trailing { distance } => Some(distance),
             _ => None,
         })
     }
@@ -470,7 +448,11 @@ mod tests {
                 _ => None,
             })
             .expect("the old takes are called off");
-        assert_eq!(cancelled, vec!["t1", "t2", "t3"], "the person's orders stay");
+        assert_eq!(
+            cancelled,
+            vec!["t1", "t2", "t3"],
+            "the person's orders stay"
+        );
         let rungs = actions
             .iter()
             .find_map(|action| match &action.what {
@@ -480,11 +462,7 @@ mod tests {
             .expect("the new ladder");
         assert_eq!(
             rungs,
-            vec![
-                (47_731.9, 0.004),
-                (49_135.8, 0.003),
-                (53_815.4, 0.005),
-            ],
+            vec![(47_731.9, 0.004), (49_135.8, 0.003), (53_815.4, 0.005),],
             "a percent, five and fifteen of the new average"
         );
         assert_eq!(state.size_at_ladder, 0.012);
@@ -614,26 +592,21 @@ mod tests {
     }
 
     /// Two percent of profit starts the trailing stop at the first step's distance, as a price; five
-    /// percent moves it to the second, tighter one.
+    /// percent moves it to the second, tighter one. Both start from the market at once: a reached
+    /// step is not left waiting for an activation price the exchange would not report back.
     #[test]
     fn the_trailing_steps_follow_the_profit() {
-        // A step is reached only when the market is at its level, so the activation is always the
-        // next tick past the market: the exchange follows from here on, by this step's distance.
-        // A step the market has already passed activates on the next tick: the exchange refuses an
-        // activation behind the last price.
         let mut position = long();
         position.mark = 47_970.0; // +2.5 %
         let mut state = tracked();
         let trailing = trailing_of(&decide(&rule(), &position, &ladder(), &mut state, market()))
             .expect("the first step, taken at once");
-        assert_eq!(trailing.1, 47_970.1, "a tick past the market");
-        assert_eq!(trailing.0, 479.7, "a percent of the activation");
+        assert_eq!(trailing, 479.7, "a percent of the market");
         // The second step follows the profit the same way.
         position.mark = 49_200.0; // +5.1 %
         let trailing = trailing_of(&decide(&rule(), &position, &ladder(), &mut state, market()))
             .expect("the second step");
-        assert_eq!(trailing.1, 49_200.1);
-        assert_eq!(trailing.0, 246.0, "half a percent of the activation");
+        assert_eq!(trailing, 246.0, "half a percent of the market");
         assert_eq!(state.steps, 2);
         // Below the step again, nothing moves back.
         position.mark = 47_000.0;
@@ -641,40 +614,45 @@ mod tests {
         assert_eq!(state.steps, 2);
     }
 
-    /// A distance the exchange has not started following is no exit: the fixed stop stays, because
-    /// a trade with a dormant trailing stop and no stop of its own has nothing to close it at all.
+    /// A trailing distance on a market where the watcher never took a step is not its exit: the
+    /// fixed stop stays. The exchange reports only the distance, so the watcher's own steps are
+    /// what says the trailing stop is following.
     #[test]
-    fn a_trailing_stop_that_is_only_waiting_keeps_the_fixed_stop() {
+    fn a_trailing_distance_the_watcher_did_not_set_keeps_the_fixed_stop() {
         let mut asked = rule();
         asked.cancel_stop_on_trailing = true;
         asked.breakeven = None;
         let mut position = long();
         position.trailing = 480.0;
-        position.active_price = 0.0;
         let mut state = tracked();
         let actions = decide(&asked, &position, &[], &mut state, market());
         assert!(
-            !actions.iter().any(|action| action.what == What::StopCleared),
+            !actions
+                .iter()
+                .any(|action| action.what == What::StopCleared),
             "{actions:?}"
         );
         assert!(!state.stop_cleared);
     }
 
-    /// When the template asks for it, the fixed stop is called off once the exchange follows the
-    /// price: the trailing stop is the trade's only exit from then on. The request waits for the
-    /// distance the exchange reports, so a trailing stop it refused never leaves the position with
-    /// no stop at all.
+    /// The fixed stop goes only on the poll after the exchange reports the trailing distance the
+    /// watcher asked for: a trailing stop the exchange refused never leaves the position with no
+    /// stop at all, and the fixed stop stays until the distance comes back on the position.
     #[test]
     fn the_fixed_stop_is_called_off_once_the_trailing_follows() {
         let mut asked = rule();
         asked.cancel_stop_on_trailing = true;
         asked.breakeven = None;
         let mut position = long();
-        position.trailing = 480.0;
-        // The exchange reports where it started following: a distance alone is dormant.
-        position.active_price = 47_900.0;
+        position.mark = 47_970.0; // the first step is reached
         let mut state = tracked();
-        let actions = decide(&asked, &position, &[], &mut state, market());
+        let actions = decide(&asked, &position, &ladder(), &mut state, market());
+        let distance = trailing_of(&actions).expect("the first step asks for a trailing stop");
+        assert!(!actions.iter().any(|a| a.what == What::StopCleared));
+        assert!(!state.stop_cleared, "the exchange has not answered yet");
+        // The exchange took the distance and reports it back on the position.
+        position.trailing = distance;
+        let actions = decide(&asked, &position, &ladder(), &mut state, market());
         assert!(
             actions
                 .iter()
@@ -686,6 +664,7 @@ mod tests {
         assert!(!again.iter().any(|a| a.what == What::StopCleared));
         // Nothing follows the price yet, so the position keeps the stop it has.
         let mut state = tracked();
+        state.steps = 1;
         let mut unprotected = long();
         unprotected.trailing = 0.0;
         let actions = decide(&asked, &unprotected, &[], &mut state, market());
@@ -693,6 +672,8 @@ mod tests {
         assert!(!state.stop_cleared);
         // A rule that does not ask for it leaves the stop where it is.
         let mut state = tracked();
+        state.steps = 1;
+        position.trailing = 480.0;
         let actions = decide(&rule(), &position, &[], &mut state, market());
         assert!(!actions.iter().any(|a| a.what == What::StopCleared));
     }
@@ -708,10 +689,9 @@ mod tests {
         position.mark = 48_400.0; // +3.4 %
         position.size = 0.005; // the first two rungs are behind it
         position.trailing = 480.0;
-        // The exchange reports where it started following: a distance alone is dormant.
-        position.active_price = 47_900.0;
         position.stop = 0.0;
         let mut state = tracked();
+        state.steps = 1;
         state.stop_cleared = true;
         let actions = decide(&asked, &position, &ladder(), &mut state, market());
         assert!(
