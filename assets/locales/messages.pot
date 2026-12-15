@@ -11643,7 +11643,15 @@ msgid "Only PNG and JPEG pictures can be added."
 msgstr ""
 
 #: src/workspace/bybit.rs
-msgid "Only a Bybit account is moved from here."
+msgid "Only a Bybit or Bitunix account is moved from here."
+msgstr ""
+
+#: src/workspace/bybit.rs
+msgid "The market's price step has not been read yet."
+msgstr ""
+
+#: src/workspace/bybit.rs
+msgid "More than one position is open on this market; move its stops from the panel."
 msgstr ""
 
 #: src/ui/chart/session_stats_view/mod.rs

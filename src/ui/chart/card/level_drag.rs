@@ -7,6 +7,7 @@
 
 use super::PriceScale;
 use crate::model::PriceFormat;
+use crate::service::market::instruments::TradingRules;
 use eframe::egui::{self, CursorIcon, Id, Rect, Sense, Ui, pos2};
 
 /// How far from a line the pointer still grabs it. A line is a hairline; a finger is not.
@@ -60,16 +61,21 @@ pub(super) fn grab(
     }
 }
 
-/// `price` on `tick` and on the chart's own places, or `None` when the result is not a price an
-/// order can carry: the same judgement a dropped alert level gets.
+/// `price` on the exchange's `tick`, or `None` when the result is not a price an order can carry.
+/// The tick's own places are kept, not the chart's display precision: a small tick on a market the
+/// chart writes fewer decimals for must still reach the exchange as a price on that tick. With no
+/// known tick (an alert, or a market whose rules were not read) the chart's places are used.
 pub(super) fn snap(price: f64, tick: f64, format: PriceFormat) -> Option<f64> {
-    let stepped = if tick > 0.0 {
-        (price / tick).round() * tick
+    let stepped = if tick.is_finite() && tick > 0.0 {
+        TradingRules {
+            tick_size: tick,
+            ..TradingRules::default()
+        }
+        .round_price(price)
     } else {
-        price
+        format.plain(price).parse::<f64>().ok()?
     };
-    let written = format.plain(stepped).parse::<f64>().ok()?;
-    (written > 0.0).then_some(written)
+    (stepped.is_finite() && stepped > 0.0).then_some(stepped)
 }
 
 #[cfg(test)]
@@ -81,6 +87,15 @@ mod tests {
         let format = PriceFormat::AUTO;
         assert_eq!(snap(58_273.7, 0.1, format), Some(58_273.7));
         assert_eq!(snap(58_273.74, 1.0, format), Some(58_274.0));
+        // Bitunix BTCUSDT trades on a tenth of a dollar: a drag lands there, not at the chart's
+        // finer display precision (which the exchange refused with 10002 Parameter error).
+        assert_eq!(snap(44_123.456, 0.1, format), Some(44_123.5));
+        // A tick finer than the chart's display precision keeps the tick's places.
+        assert_eq!(
+            snap(0.003_141_59, 0.000_01, format),
+            Some(0.003_14),
+            "five decimal places survive"
+        );
         assert_eq!(snap(-5.0, 1.0, format), None);
         assert_eq!(snap(0.0, 1.0, format), None);
         // A market whose tick is unknown still lands on what the chart can write.

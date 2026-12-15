@@ -878,17 +878,21 @@ impl ChartWorkspace {
                 .chart
                 .set_account_levels(self.bybit.levels(chart.source, &chart.symbol));
             chart.chart.set_account_palette(self.bybit.palette());
-            // The position's two stops are lines the pointer may move when the key on file has the
-            // right to trade: the tick a drop lands on is the chart's own. A replay rewinds the
-            // market past the price the exchange would judge the drop against, so nothing moves.
-            let may_move = !replaying && self.bybit.may_move_stops(chart.source, &chart.symbol);
+            // The account's lines are the pointer's to move when the key on file has the right to
+            // trade. A drop lands on the exchange's own price step for this market, not on the
+            // chart's display precision: a price between two ticks is refused. A replay rewinds
+            // the market past the price the exchange would judge the drop against, so nothing moves.
+            let tick = self.bybit.tick_for(chart.source, &chart.symbol);
+            let may_move = !replaying
+                && tick.is_some()
+                && self.bybit.may_move_lines(chart.source, &chart.symbol);
             let refusal = if may_move || replaying {
                 None
             } else {
                 self.bybit.stops_refusal(chart.source, &chart.symbol)
             };
             chart.chart.set_account_stops_movable(
-                Self::paper_instrument(chart).tick_size,
+                tick.unwrap_or(0.0),
                 may_move,
                 refusal,
             );

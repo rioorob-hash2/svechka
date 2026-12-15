@@ -22635,8 +22635,16 @@ msgid "The account is not shown on the chart."
 msgstr "La cuenta no se muestra en el gráfico."
 
 #: src/workspace/bybit.rs
-msgid "Only a Bybit account is moved from here."
-msgstr "Solo se mueve una cuenta de Bybit desde aquí."
+msgid "Only a Bybit or Bitunix account is moved from here."
+msgstr "Solo se mueve una cuenta de Bybit o Bitunix desde aquí."
+
+#: src/workspace/bybit.rs
+msgid "The market's price step has not been read yet."
+msgstr "Todavía no se ha leído el incremento de precio de este mercado."
+
+#: src/workspace/bybit.rs
+msgid "More than one position is open on this market; move its stops from the panel."
+msgstr "Hay más de una posición abierta en este mercado; mueve sus stops desde el panel."
 
 #: src/workspace/bybit.rs
 msgid "The key on file may not trade."

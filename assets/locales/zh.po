@@ -22418,8 +22418,16 @@ msgid "The account is not shown on the chart."
 msgstr "未在图表上显示账户。"
 
 #: src/workspace/bybit.rs
-msgid "Only a Bybit account is moved from here."
-msgstr "这里只能移动 Bybit 账户。"
+msgid "Only a Bybit or Bitunix account is moved from here."
+msgstr "这里只能移动 Bybit 或 Bitunix 账户。"
+
+#: src/workspace/bybit.rs
+msgid "The market's price step has not been read yet."
+msgstr "尚未读取该市场的价格步长。"
+
+#: src/workspace/bybit.rs
+msgid "More than one position is open on this market; move its stops from the panel."
+msgstr "该市场有多个未平仓持仓；请在面板中移动其止损。"
 
 #: src/workspace/bybit.rs
 msgid "The key on file may not trade."

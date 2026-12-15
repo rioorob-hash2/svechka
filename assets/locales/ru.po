@@ -24400,8 +24400,16 @@ msgid "The account is not shown on the chart."
 msgstr "Счёт не показывается на графике."
 
 #: src/workspace/bybit.rs
-msgid "Only a Bybit account is moved from here."
-msgstr "Отсюда двигается только счёт Bybit."
+msgid "Only a Bybit or Bitunix account is moved from here."
+msgstr "Отсюда двигаются только счета Bybit и Bitunix."
+
+#: src/workspace/bybit.rs
+msgid "The market's price step has not been read yet."
+msgstr "Шаг цены этого рынка ещё не прочитан."
+
+#: src/workspace/bybit.rs
+msgid "More than one position is open on this market; move its stops from the panel."
+msgstr "На этом рынке открыто несколько позиций; двигайте их стопы в панели."
 
 #: src/workspace/bybit.rs
 msgid "The key on file may not trade."

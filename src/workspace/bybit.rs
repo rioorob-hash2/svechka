@@ -29,6 +29,7 @@ use crate::service::market::account_levels::{
 };
 use crate::service::market::bybit_trading::TradingStop;
 use crate::service::market::exchange_trading;
+use crate::service::market::instruments;
 use crate::service::market::venue_account::{
     self, AccountError, AccountSnapshot, Network, OrderCategory, Position, VENUE_SETTING, Venue,
 };
@@ -37,6 +38,7 @@ use crate::store::SharedStore;
 use crate::store::frame_cache::ChangeCached;
 use eframe::egui;
 use eframe::egui::Color32;
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -112,9 +114,18 @@ pub(in crate::workspace) struct AccountOnCharts {
     snapshot: Option<Arc<AccountSnapshot>>,
     /// The stop that was dropped and not confirmed by a read, if any.
     hold: Option<Hold>,
+    /// The exchange's own price step for each market the account has levels on, by its symbol.
+    /// A line dropped on a chart lands on this tick, never on the chart's display precision.
+    ticks: HashMap<String, f64>,
     /// The read in flight. One at a time: a second would only cost a second request. Its flag says
     /// whether the read was the forced one a change asked for: only that answer ends a hold.
-    pending: Option<Pending<(bool, Result<AccountSnapshot, AccountError>)>>,
+    pending: Option<
+        Pending<(
+            bool,
+            Result<AccountSnapshot, AccountError>,
+            HashMap<String, f64>,
+        )>,
+    >,
     /// Whether the next read asks the exchange past the cache, because something changed.
     forced: bool,
     /// When the last read started, for the fifteen-second rhythm.
@@ -153,6 +164,7 @@ impl AccountOnCharts {
         if preferences.venue != self.venue || preferences.network != self.network {
             self.snapshot = None;
             self.hold = None;
+            self.ticks.clear();
             self.last_started = None;
         }
         self.enabled = preferences.show_on_chart;
@@ -181,7 +193,8 @@ impl AccountOnCharts {
     /// an older one: a chart never shows lines the account may no longer hold.
     fn poll(&mut self) {
         let answer = self.pending.as_mut().and_then(|pending| pending.poll());
-        if let Some((forced, answer)) = answer {
+        if let Some((forced, answer, ticks)) = answer {
+            self.ticks = ticks;
             self.snapshot = answer.ok().map(Arc::new);
             // A read asked for after the change has the exchange's own answer on it: from here the
             // lines are the exchange's, whatever they became.
@@ -208,10 +221,25 @@ impl AccountOnCharts {
             return;
         };
         let forced = std::mem::take(&mut self.forced);
+        let venue = self.venue;
+        let network = self.network;
         self.pending = Some(work_queue::start(Some(ctx), move || {
             let answer = venue_account::snapshot_cached(client.as_ref(), Instant::now(), forced);
-            (forced, answer)
+            let ticks = answer
+                .as_ref()
+                .map(|snapshot| market_ticks(venue, network, snapshot))
+                .unwrap_or_default();
+            (forced, answer, ticks)
         }));
+    }
+
+    /// The exchange's own price step for a chart market whose account levels are drawn here.
+    pub(in crate::workspace) fn tick_for(&self, source: DataSource, symbol: &str) -> Option<f64> {
+        let exchange = account_levels::venue_symbol(self.venue, source, symbol)?;
+        self.ticks
+            .get(&exchange)
+            .copied()
+            .filter(|tick| tick.is_finite() && *tick > 0.0)
     }
 
     /// Asks the exchange again now, past the shared cache: what a change made on the chart leaves
@@ -273,10 +301,33 @@ impl AccountOnCharts {
         self.snapshot.as_deref()
     }
 
-    /// Whether the person may move this market's stop lines from the chart: the exchange on screen
-    /// is the one this app writes to, the key on file may trade, and the market holds one position.
-    /// Why a stop on the chart cannot be taken hold of, in the words the chart shows on hover: a
-    /// line that cannot move and says nothing reads as a broken chart.
+    /// Whether the person may move the account's lines on this chart: the exchange on screen is the
+    /// one this app writes to, the key on file may trade, and the market does not hold two positions
+    /// that one stop request could not name. A resting order alone needs no position, so an empty
+    /// market is movable too.
+    pub(in crate::workspace) fn may_move_lines(&self, source: DataSource, symbol: &str) -> bool {
+        if !self.enabled || !matches!(self.venue, Venue::Bybit | Venue::Bitunix) {
+            return false;
+        }
+        let Some(snapshot) = self.snapshot.as_ref() else {
+            return false;
+        };
+        if !exchange_trading::may_trade(self.venue, &snapshot.api_key) {
+            return false;
+        }
+        let Some(exchange) = account_levels::venue_symbol(self.venue, source, symbol) else {
+            return false;
+        };
+        snapshot
+            .open_positions()
+            .into_iter()
+            .filter(|position| position.symbol.eq_ignore_ascii_case(&exchange))
+            .count()
+            <= 1
+    }
+
+    /// Why an account line on this chart cannot be taken hold of, in the words the chart shows on
+    /// hover: a line that cannot move and says nothing reads as a broken chart.
     pub(in crate::workspace) fn stops_refusal(
         &self,
         source: DataSource,
@@ -286,7 +337,9 @@ impl AccountOnCharts {
             return Some(crate::i18n::tr!("The account is not shown on the chart.").to_owned());
         }
         if !matches!(self.venue, Venue::Bybit | Venue::Bitunix) {
-            return Some(crate::i18n::tr!("Only a Bybit account is moved from here.").to_owned());
+            return Some(
+                crate::i18n::tr!("Only a Bybit or Bitunix account is moved from here.").to_owned(),
+            );
         }
         let Some(snapshot) = self.snapshot.as_ref() else {
             return Some(crate::i18n::tr!("The account has not been read yet.").to_owned());
@@ -294,23 +347,30 @@ impl AccountOnCharts {
         if !exchange_trading::may_trade(self.venue, &snapshot.api_key) {
             return Some(crate::i18n::tr!("The key on file may not trade.").to_owned());
         }
-        if self.open_position(source, symbol).is_none() {
+        let Some(exchange) = account_levels::venue_symbol(self.venue, source, symbol) else {
             return Some(
-                crate::i18n::tr!("This market has no position to set a stop on.").to_owned(),
+                crate::i18n::tr!("The market's price step has not been read yet.").to_owned(),
+            );
+        };
+        let held = snapshot
+            .open_positions()
+            .into_iter()
+            .filter(|position| position.symbol.eq_ignore_ascii_case(&exchange))
+            .count();
+        if held > 1 {
+            return Some(
+                crate::i18n::tr!(
+                    "More than one position is open on this market; move its stops from the panel."
+                )
+                .to_owned(),
+            );
+        }
+        if self.tick_for(source, symbol).is_none() {
+            return Some(
+                crate::i18n::tr!("The market's price step has not been read yet.").to_owned(),
             );
         }
         None
-    }
-
-    pub(in crate::workspace) fn may_move_stops(&self, source: DataSource, symbol: &str) -> bool {
-        if !self.enabled || !matches!(self.venue, Venue::Bybit | Venue::Bitunix) {
-            return false;
-        }
-        let Some(snapshot) = self.snapshot.as_ref() else {
-            return false;
-        };
-        exchange_trading::may_trade(self.venue, &snapshot.api_key)
-            && self.open_position(source, symbol).is_some()
     }
 
     /// The exchange's own name of a market whose resting order was dropped on a new price, when this
@@ -402,14 +462,57 @@ impl AccountOnCharts {
     /// The state after an answer, for the tests: no store and no read.
     #[cfg(test)]
     fn with(snapshot: AccountSnapshot, enabled: bool) -> Self {
+        let ticks = snapshot
+            .positions
+            .iter()
+            .map(|position| (position.symbol.clone(), 0.1))
+            .chain(
+                snapshot
+                    .orders
+                    .iter()
+                    .map(|order| (order.symbol.clone(), 0.1)),
+            )
+            .collect();
         Self {
             enabled,
             venue: snapshot.venue,
             network: snapshot.network,
             snapshot: Some(Arc::new(snapshot)),
+            ticks,
             ..Self::default()
         }
     }
+}
+
+/// The exchange's price step for every market the account holds a position or order on. The rule
+/// is public and cached, so a fifteen-second account read does not ask for it again; a market
+/// whose rules cannot be read has no tick and its lines are not draggable rather than dragged on
+/// a guessed precision.
+fn market_ticks(
+    venue: Venue,
+    network: Network,
+    snapshot: &AccountSnapshot,
+) -> HashMap<String, f64> {
+    let symbols = snapshot
+        .positions
+        .iter()
+        .filter(|position| position.is_open())
+        .map(|position| position.symbol.as_str())
+        .chain(snapshot.orders.iter().map(|order| order.symbol.as_str()));
+    let mut ticks = HashMap::new();
+    for symbol in symbols {
+        let key = symbol.to_ascii_uppercase();
+        if ticks.contains_key(&key) {
+            continue;
+        }
+        if let Ok(rules) = instruments::rules_for_venue(venue, symbol, network)
+            && rules.tick_size.is_finite()
+            && rules.tick_size > 0.0
+        {
+            ticks.insert(key, rules.tick_size);
+        }
+    }
+    ticks
 }
 
 #[cfg(test)]
@@ -563,21 +666,44 @@ mod tests {
     #[test]
     fn a_market_s_stops_are_the_pointer_s_only_when_the_key_may_trade() {
         let charts = AccountOnCharts::with(stopped(&["ContractTrade"]), true);
-        assert!(charts.may_move_stops(DataSource::Binance, "BTCUSDT"));
+        assert!(charts.may_move_lines(DataSource::Binance, "BTCUSDT"));
         // Without the trading group the lines are read and nothing more.
         let reading = AccountOnCharts::with(stopped(&["Spot"]), true);
-        assert!(!reading.may_move_stops(DataSource::Binance, "BTCUSDT"));
+        assert!(!reading.may_move_lines(DataSource::Binance, "BTCUSDT"));
         // A key that could take the money out is not a key this app trades with.
         let withdrawing = AccountOnCharts::with(stopped(&["ContractTrade", "Wallet"]), true);
-        assert!(!withdrawing.may_move_stops(DataSource::Binance, "BTCUSDT"));
+        assert!(!withdrawing.may_move_lines(DataSource::Binance, "BTCUSDT"));
         // The switch off draws nothing, and another exchange is not one this app writes to.
         let hidden = AccountOnCharts::with(stopped(&["ContractTrade"]), false);
-        assert!(!hidden.may_move_stops(DataSource::Binance, "BTCUSDT"));
+        assert!(!hidden.may_move_lines(DataSource::Binance, "BTCUSDT"));
         let mut binance = AccountOnCharts::with(stopped(&["ContractTrade"]), true);
         binance.venue = Venue::Binance;
-        assert!(!binance.may_move_stops(DataSource::Binance, "BTCUSDT"));
-        // A market the account holds nothing on has no stop to move.
-        assert!(!charts.may_move_stops(DataSource::Binance, "SOLUSDT"));
+        assert!(!binance.may_move_lines(DataSource::Binance, "BTCUSDT"));
+    }
+
+    #[test]
+    fn a_resting_order_moves_without_a_position_and_a_chart_market_gets_the_venues_tick() {
+        let mut snapshot = account(fixtures::NO_POSITIONS, fixtures::ORDERS);
+        snapshot.api_key = ApiKeyInfo {
+            permissions: vec!["ContractTrade".to_owned()],
+            ..ApiKeyInfo::default()
+        };
+        let charts = AccountOnCharts::with(snapshot, true);
+        assert!(
+            charts.may_move_lines(DataSource::Binance, "BTCUSDT"),
+            "a limit needs no position"
+        );
+        assert_eq!(charts.tick_for(DataSource::Binance, "BTCUSDT"), Some(0.1));
+        // A chart of another market has no tick of its own and draws no line to drag.
+        assert_eq!(charts.tick_for(DataSource::Binance, "SOLUSDT"), None);
+        // Before the exchange's rules are read no drag is allowed on a guessed tick.
+        let mut waiting = AccountOnCharts::with(stopped(&["ContractTrade"]), true);
+        waiting.ticks.clear();
+        assert_eq!(waiting.tick_for(DataSource::Binance, "BTCUSDT"), None);
+        assert_eq!(
+            waiting.stops_refusal(DataSource::Binance, "BTCUSDT").as_deref(),
+            Some("The market's price step has not been read yet.")
+        );
     }
 
     #[test]
@@ -594,7 +720,13 @@ mod tests {
             ..ApiKeyInfo::default()
         };
         let charts = AccountOnCharts::with(snapshot, true);
-        assert!(!charts.may_move_stops(DataSource::Binance, "BTCUSDT"));
+        assert!(!charts.may_move_lines(DataSource::Binance, "BTCUSDT"));
+        assert!(
+            charts
+                .stops_refusal(DataSource::Binance, "BTCUSDT")
+                .is_some_and(|hint| hint.contains("More than one position")),
+            "the hedged market says why its stops do not move"
+        );
         assert_eq!(
             charts.stop_request(DataSource::Binance, "BTCUSDT", Stop::StopLoss, 59_400.0),
             None

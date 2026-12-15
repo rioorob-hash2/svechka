@@ -21,7 +21,8 @@ account (`positionMode: "ONE_WAY"`), pending positions, pending orders, pending 
 leverage/margin mode and closed positions all answered `code: 0`. Order writes were also sent live
 on a one-way account: a market entry (`tradeSide: OPEN`), a position stop-loss (`LAST_PRICE`), a
 resting reduce-only limit take (`tradeSide: CLOSE` + `positionId`), cancel-all and a reduce-only
-market close (see "Live order contract" below).
+market close, and modifying the position's stop-loss to a new price by dragging its line on a
+chart (see "Live order contract" below).
 
 ## Hosts and accounts
 
@@ -184,6 +185,10 @@ Official sample code always sends it, and live orders confirmed the required sha
   `positionId` from `get_pending_positions`. A market close with those fields closed the test
   position; pending TP/SL and reduce-only takes are cancelled by the exchange with the close.
 - For a market order `effect` is omitted; a limit carries `GTC` or `POST_ONLY`.
+- Prices are sent on the market's own tick from `trading_pairs` (`quotePrecision: 1` gives 0.1 for
+  `BTCUSDT`), not on the chart's display precision. A position TP/SL modification with a price off
+  that tick (for example `43958.47`) is refused with `10002 Parameter error`; a chart drag snaps
+  to the venue's tick before sending.
 
 ### Position TP/SL
 
@@ -234,8 +239,10 @@ rules for Bitunix: tick = 10^(−quotePrecision), quantity step = 10^(−basePre
 ## Not verified / limits
 
 - Live calls were made with a real key on a one-way account: read endpoints, market open, position
-  SL, reduce-only limit take, cancel-all and reduce-only market close. Not exercised live: amend,
-  single cancel, leverage change, position TP/SL modify, short side, hedge mode.
+  SL, reduce-only limit take, cancel-all, reduce-only market close and position TP/SL modify
+  (including moving the stop-loss to a new price from a chart drag). A limit `modify_order` was
+  confirmed live with the order's existing terms only. Not exercised live: a limit amend to a new
+  price, single cancel, leverage change, short side, hedge mode.
 - Bitunix key permissions cannot be read from the API; a read-only key passes the Settings check and
   is refused by the exchange with 403 when the first order is sent.
 - No demo/testnet API host: there is no safe sandbox for a live order run.
