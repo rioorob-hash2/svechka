@@ -455,7 +455,6 @@ impl BitunixAccount {
             ("nonce", nonce),
             ("timestamp", timestamp),
             ("language", "en-US".to_owned()),
-            ("Content-Type", "application/json".to_owned()),
         ]
     }
 
@@ -547,17 +546,9 @@ impl BitunixAccount {
         symbol: &str,
     ) -> Result<Option<(String, f64, f64)>, AccountError> {
         let data = self.get(POSITIONS_PATH, &[("symbol", symbol)])?;
-        let ids = position_ids(&data);
-        let positions = parse_positions(&data)?;
-        let Some(index) = positions.iter().position(|position| {
-            position.is_open() && position.symbol.eq_ignore_ascii_case(symbol)
-        }) else {
+        let Some(position_id) = open_position_id(&data, symbol)? else {
             return Ok(None);
         };
-        let position_id = ids.get(index).cloned().unwrap_or_default();
-        if position_id.is_empty() {
-            return Err(AccountError::Data("expected the position id".to_owned()));
-        }
         let tpsl = self.get(TPSL_PENDING_PATH, &[("symbol", symbol)])?;
         let (tp, sl) = parse_tpsl(&tpsl)
             .into_iter()
@@ -565,6 +556,12 @@ impl BitunixAccount {
             .map(|(_, tp, sl)| (tp, sl))
             .unwrap_or((0.0, 0.0));
         Ok(Some((position_id, tp, sl)))
+    }
+
+    /// The exchange id of the open position in `symbol`, if the account holds one.
+    pub fn position_id(&self, symbol: &str) -> Result<Option<String>, AccountError> {
+        let data = self.get(POSITIONS_PATH, &[("symbol", symbol)])?;
+        open_position_id(&data, symbol)
     }
 
     pub fn snapshot(&self) -> Result<AccountSnapshot, AccountError> {
@@ -613,6 +610,23 @@ fn position_ids(data: &Value) -> Vec<String> {
         Value::Array(items) => items.iter().map(|item| text(item, "positionId")).collect(),
         _ => Vec::new(),
     }
+}
+
+/// The id of the open position in `symbol` from a pending-positions answer.
+fn open_position_id(data: &Value, symbol: &str) -> Result<Option<String>, AccountError> {
+    let ids = position_ids(data);
+    let positions = parse_positions(data)?;
+    let Some(index) = positions
+        .iter()
+        .position(|position| position.is_open() && position.symbol.eq_ignore_ascii_case(symbol))
+    else {
+        return Ok(None);
+    };
+    let position_id = ids.get(index).cloned().unwrap_or_default();
+    if position_id.is_empty() {
+        return Err(AccountError::Data("expected the position id".to_owned()));
+    }
+    Ok(Some(position_id))
 }
 
 #[cfg(test)]

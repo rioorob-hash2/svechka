@@ -678,12 +678,16 @@ impl ChartWorkspace {
         // The watcher is told what this trade wants before the entry is even sent: the daemon has to
         // know the plan from the position's first second, not from the moment the window closes. A
         // Mac with no watcher configured simply keeps the rule here and sends nothing.
-        self.trade_tile.deal_rule = Some(crate::service::market::watcher::rule(
-            &plan,
-            &symbol,
-            timeframe_secs,
-            self.trade_tile.state.avg.cancel_at,
-        ));
+        // The watcher daemon trades Bybit accounts only; a Bitunix plan's stop and takes are
+        // standing on the exchange itself, so there is no rule to hand over.
+        self.trade_tile.deal_rule = (venue == Venue::Bybit).then(|| {
+            crate::service::market::watcher::rule(
+                &plan,
+                &symbol,
+                timeframe_secs,
+                self.trade_tile.state.avg.cancel_at,
+            )
+        });
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.deal = Some(work_queue::start(Some(&ctx), move || {

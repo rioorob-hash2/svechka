@@ -89,19 +89,31 @@ pub fn check_request(request: &TradeRequest) -> Result<(), AccountError> {
     Ok(())
 }
 
-/// The `place_order` JSON body, compact and exactly as signed.
+/// The `place_order` JSON body, compact and exactly as signed, for an entry. A reducing order
+/// also carries the exchange id of the position it closes, so it goes through
+/// [`place_body_for_position`].
 pub fn place_body(request: &TradeRequest) -> Result<String, AccountError> {
+    place_body_for_position(request, None)
+}
+
+/// The `place_order` JSON body for `request`, with `position_id` naming the open position a
+/// reducing order closes.
+///
+/// Bitunix marks every order with `tradeSide`: `OPEN` for an entry, `CLOSE` for an order that
+/// reduces a position. A reducing order also carries the exchange id of the position it closes.
+/// The execution side stays [`TradeRequest::side`] (`SELL` closes a long, `BUY` closes a short):
+/// a long's take-profit limit is a sell above the market, which a buy limit cannot express.
+/// Without `tradeSide` the exchange refuses the order with `code: 1`.
+pub fn place_body_for_position(
+    request: &TradeRequest,
+    position_id: Option<&str>,
+) -> Result<String, AccountError> {
     check_request(request)?;
+    let position_id = position_id.map(str::trim).filter(|id| !id.is_empty());
+    let side = if request.side.is_long() { "BUY" } else { "SELL" };
     let mut object = Map::new();
     object.insert("symbol".to_owned(), json!(request.symbol.trim()));
-    object.insert(
-        "side".to_owned(),
-        json!(if request.side.is_long() {
-            "BUY"
-        } else {
-            "SELL"
-        }),
-    );
+    object.insert("side".to_owned(), json!(side));
     object.insert(
         "orderType".to_owned(),
         json!(match request.kind {
@@ -110,6 +122,19 @@ pub fn place_body(request: &TradeRequest) -> Result<String, AccountError> {
         }),
     );
     object.insert("qty".to_owned(), json!(decimal(request.qty)));
+    object.insert(
+        "tradeSide".to_owned(),
+        json!(if request.reduce_only { "CLOSE" } else { "OPEN" }),
+    );
+    object.insert("reduceOnly".to_owned(), json!(request.reduce_only));
+    if request.reduce_only {
+        let Some(position_id) = position_id else {
+            return Err(AccountError::Refused(
+                tr!("No open position on this market.").to_owned(),
+            ));
+        };
+        object.insert("positionId".to_owned(), json!(position_id));
+    }
     if !request.client_id.trim().is_empty() {
         object.insert("clientId".to_owned(), json!(request.client_id.trim()));
     }
@@ -123,9 +148,6 @@ pub fn place_body(request: &TradeRequest) -> Result<String, AccountError> {
                 "GTC"
             }),
         );
-    }
-    if request.reduce_only {
-        object.insert("reduceOnly".to_owned(), json!(true));
     }
     if request.take_profit > 0.0 {
         object.insert("tpPrice".to_owned(), json!(decimal(request.take_profit)));
@@ -296,8 +318,14 @@ impl BitunixTrader {
 
     pub fn place(&self, request: &TradeRequest) -> Result<OrderAck, AccountError> {
         self.check(request)?;
-        let body = place_body(request)?;
-        let data = self.account().post(PLACE_PATH, &body)?;
+        let account = self.account();
+        let position_id = if request.reduce_only {
+            account.position_id(request.symbol.trim())?
+        } else {
+            None
+        };
+        let body = place_body_for_position(request, position_id.as_deref())?;
+        let data = account.post(PLACE_PATH, &body)?;
         let order_id = text_field(&data, "orderId");
         if order_id.is_empty() {
             return Err(AccountError::Data(
@@ -518,6 +546,8 @@ mod tests {
         assert_eq!(body["side"], "BUY");
         assert_eq!(body["orderType"], "LIMIT");
         assert_eq!(body["qty"], "0.001");
+        assert_eq!(body["tradeSide"], "OPEN");
+        assert_eq!(body["reduceOnly"], false);
         assert_eq!(body["price"], "60000");
         assert_eq!(body["effect"], "POST_ONLY");
         assert_eq!(body["clientId"], "svechka-1");
@@ -527,23 +557,49 @@ mod tests {
         assert_eq!(body["slPrice"], "59000");
         assert_eq!(body["slStopType"], "LAST_PRICE");
         assert_eq!(body["slOrderType"], "MARKET");
-        assert!(body.get("reduceOnly").is_none());
-        assert!(body.get("tradeSide").is_none());
+        assert!(body.get("positionId").is_none());
     }
 
     #[test]
-    fn a_market_reduce_only_order_has_no_price_and_no_effect() {
+    fn a_market_reduce_only_order_carries_the_close_mark_and_the_position_id() {
         let mut order = request();
         order.kind = Kind::Market;
         order.price = 0.0;
         order.side = Side::Sell;
         order.reduce_only = true;
-        let body: Value = serde_json::from_str(&place_body(&order).expect("a body")).expect("json");
+        let body: Value = serde_json::from_str(
+            &place_body_for_position(&order, Some(" 12345678 ")).expect("a body"),
+        )
+        .expect("json");
         assert_eq!(body["orderType"], "MARKET");
         assert_eq!(body["side"], "SELL");
+        assert_eq!(body["tradeSide"], "CLOSE");
         assert_eq!(body["reduceOnly"], true);
+        assert_eq!(body["positionId"], "12345678");
         assert!(body.get("price").is_none());
         assert!(body.get("effect").is_none());
+        // Without the position id there is nothing to close: refused before the wire.
+        assert!(matches!(
+            place_body_for_position(&order, None),
+            Err(AccountError::Refused(_))
+        ));
+    }
+
+    #[test]
+    fn a_limit_take_buys_back_a_short_with_its_close_mark() {
+        let mut take = request();
+        take.side = Side::Buy;
+        take.reduce_only = true;
+        take.price = 61000.0;
+        let body: Value =
+            serde_json::from_str(&place_body_for_position(&take, Some("42")).expect("a body"))
+                .expect("json");
+        assert_eq!(body["side"], "BUY");
+        assert_eq!(body["tradeSide"], "CLOSE");
+        assert_eq!(body["reduceOnly"], true);
+        assert_eq!(body["positionId"], "42");
+        assert_eq!(body["price"], "61000");
+        assert_eq!(body["effect"], "GTC");
     }
 
     #[test]
@@ -673,4 +729,5 @@ mod tests {
         };
         assert!(stop_plan(&empty, "1", 0.0, 0.0).is_err());
     }
+
 }

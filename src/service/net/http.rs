@@ -351,8 +351,7 @@ pub fn post_json_keeping_refusal(
     body: &str,
     retry: Retry,
 ) -> Result<String, Error> {
-    let mut headers = headers.to_vec();
-    headers.push(("content-type", "application/json"));
+    let headers = with_json_content_type(headers);
     fetch_post_keeping_refusal(
         &*AGENT,
         url,
@@ -389,11 +388,23 @@ fn post_json_with(
     retry: Retry,
     sleep: impl Fn(Duration),
 ) -> Result<String, Error> {
-    let mut headers = headers.to_vec();
-    headers.push(("content-type", "application/json"));
+    let headers = with_json_content_type(headers);
     fetch_post(&*AGENT, url, &headers, body, retry, sleep, |body| {
         body.with_config().limit(MAX_BODY_BYTES).read_to_string()
     })
+}
+
+/// The headers of a JSON POST with exactly one `Content-Type`: a caller that already named one
+/// (Bitunix passes its signed headers) keeps it, and only a caller without one gets the default.
+fn with_json_content_type<'a>(headers: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
+    let mut headers = headers.to_vec();
+    if !headers
+        .iter()
+        .any(|(name, _)| name.eq_ignore_ascii_case("content-type"))
+    {
+        headers.push(("content-type", "application/json"));
+    }
+    headers
 }
 
 #[cfg(test)]
@@ -435,6 +446,27 @@ mod tests {
         );
         thread.join().unwrap();
         assert_eq!(count.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn a_json_post_carries_exactly_one_content_type() {
+        let named = with_json_content_type(&[("Content-Type", "application/json")]);
+        assert_eq!(
+            named
+                .iter()
+                .filter(|(name, _)| name.eq_ignore_ascii_case("content-type"))
+                .count(),
+            1
+        );
+        let defaulted = with_json_content_type(&[("Accept", "*/*")]);
+        assert!(defaulted.contains(&("content-type", "application/json")));
+        assert_eq!(
+            defaulted
+                .iter()
+                .filter(|(name, _)| name.eq_ignore_ascii_case("content-type"))
+                .count(),
+            1
+        );
     }
 
     #[test]

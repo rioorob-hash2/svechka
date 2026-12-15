@@ -16,10 +16,12 @@ page is about keys, the account and trading.
 - API key creation and permissions: <https://support.bitunix.com/hc/en-us/articles/41979754327065-Announcement-API-Usage-Guidelines>.
 
 The signing rule and the request shapes below were checked against the official Python helper and
-against the third-party `bitunix-mcp` signer. A real key was later confirmed against the live
-read-only API: account (`positionMode: "ONE_WAY"`), pending positions, pending orders, pending
-TP/SL, leverage/margin mode and closed positions all answered `code: 0`. Order writes were still
-not sent live.
+against the third-party `bitunix-mcp` signer. A real key was later confirmed against the live API:
+account (`positionMode: "ONE_WAY"`), pending positions, pending orders, pending TP/SL,
+leverage/margin mode and closed positions all answered `code: 0`. Order writes were also sent live
+on a one-way account: a market entry (`tradeSide: OPEN`), a position stop-loss (`LAST_PRICE`), a
+resting reduce-only limit take (`tradeSide: CLOSE` + `positionId`), cancel-all and a reduce-only
+market close (see "Live order contract" below).
 
 ## Hosts and accounts
 
@@ -120,7 +122,8 @@ Svechka maps the single USDT margin coin to the wallet:
 - `locked = frozen + margin`, available = `available` (calculated from wallet − locked)
 
 `get_pending_positions` returns an array of objects: `positionId, symbol, qty, entryValue, side
-("LONG"/"SHORT"), marginMode, positionMode, leverage, fee, funding, realizedPNL, margin,
+("BUY" for a long / "SELL" for a short on the live API; the parser also accepts "LONG"/"SHORT"),
+marginMode, positionMode, leverage, fee, funding, realizedPNL, margin,
 unrealizedPNL, liqPrice, marginRate, avgOpenPrice, ctime, mtime`. Mark price is not in the position;
 Svechka reads it from the public tickers for the held symbols. Position TP/SL are read from
 `GET /api/v1/futures/tpsl/get_pending_orders` and matched by `positionId`.
@@ -135,7 +138,7 @@ against a live account).
 
 | Action | Method | Path |
 | --- | --- | --- |
-| Place order | POST | `/api/v1/futures/trade/place_order` |
+| Place order (live: market open, reduce-only limit take) | POST | `/api/v1/futures/trade/place_order` |
 | Cancel orders | POST | `/api/v1/futures/trade/cancel_orders` `{symbol, orderList:[{orderId}|{clientId}]}` |
 | Cancel all | POST | `/api/v1/futures/trade/cancel_all_orders` `{symbol?}` |
 | Modify order | POST | `/api/v1/futures/trade/modify_order` `{orderId|clientId, symbol, qty, price, …}` |
@@ -161,6 +164,26 @@ as the exchange's refusal.
 `modify_order`: `orderId` or `clientId`, `symbol`, `qty` and `price` (both required), optional
 TP/SL fields. Bitunix applies it to a working LIMIT order in place; an amend from a chart drag sends
 the order's current qty and the new price.
+
+### Live order contract
+
+The published table says `tradeSide` is only needed in hedge mode, but the live API rejects a
+one-way `place_order` without it with `{"code":1,"data":null,"msg":"A system error occurred."}`.
+Official sample code always sends it, and live orders confirmed the required shape:
+
+- Every order carries `tradeSide`: `OPEN` for a new entry, `CLOSE` for an order that reduces a
+  position. `reduceOnly` goes as a boolean on every order.
+- A signed POST carries exactly one `Content-Type: application/json`. Two Content-Type headers on
+  the same `place_order` request (the adapter's own plus the one the HTTP helper appended) made
+  Bitunix answer `code: 1` for an otherwise valid order; `BitunixAccount` no longer supplies its own
+  and `http::post_json` adds one only when the caller has not.
+- `side` is the execution side for both entries and exits: `SELL` closes a long, `BUY` closes a
+  short. A long's take-profit limit is a sell above the market; a buy limit above the allowed band
+  is refused with `30014`.
+- An order with `reduceOnly: true` and `tradeSide: "CLOSE"` also carries the open position's
+  `positionId` from `get_pending_positions`. A market close with those fields closed the test
+  position; pending TP/SL and reduce-only takes are cancelled by the exchange with the close.
+- For a market order `effect` is omitted; a limit carries `GTC` or `POST_ONLY`.
 
 ### Position TP/SL
 
@@ -193,9 +216,13 @@ rules for Bitunix: tick = 10^(−quotePrecision), quantity step = 10^(−basePre
 - `service/market/bitunix_account.rs`: signing, private GET/POST helper, account/positions/orders/
   closed positions/TP-SL parsing, `ReadOnlyAccount` adapter, closed-trade history.
 - `service/market/bitunix_trading.rs`: `BitunixTrader` — place market/limit, cancel, amend, leverage,
-  position TP/SL, close by reduce-only market order; all in **one-way** position mode. Hedge mode is
-  refused with an explanation because closing by `positionId`/`tradeSide` is not wired into the
-  shared ticket.
+  position TP/SL, close by reduce-only market order; all in **one-way** position mode. Every body
+  carries `tradeSide`, and reducing orders carry the open position's `positionId` (read just before
+  the order). Hedge mode is refused with an explanation because the shared ticket is one-way only.
+- `service/market/bitunix_trading.rs` builds the order body: `tradeSide: OPEN` or `CLOSE` always,
+  `reduceOnly` always, the execution side from the ticket, and the open position's `positionId` on
+  every reducing order (market close, plan take limits). The watcher rule is handed over for Bybit
+  plans only; a Bitunix plan's protection lives on the exchange.
 - `service/market/exchange_trading.rs`: the `VenueTrader` trait and `from_saved(venue, network)`
   dispatch that lets the workspace, ticket and chart treat Bybit and Bitunix alike; Binance and OKX
   account reads stay read-only.
@@ -206,9 +233,9 @@ rules for Bitunix: tick = 10^(−quotePrecision), quantity step = 10^(−basePre
 
 ## Not verified / limits
 
-- Live read-only calls were made with a real key on a one-way account; order writes (place, cancel,
-  amend, leverage, TP/SL, close) have not been sent live. First live order use should start with a
-  minimal-order key (Trade only, no withdrawal/transfer) and a small size.
+- Live calls were made with a real key on a one-way account: read endpoints, market open, position
+  SL, reduce-only limit take, cancel-all and reduce-only market close. Not exercised live: amend,
+  single cancel, leverage change, position TP/SL modify, short side, hedge mode.
 - Bitunix key permissions cannot be read from the API; a read-only key passes the Settings check and
   is refused by the exchange with 403 when the first order is sent.
 - No demo/testnet API host: there is no safe sandbox for a live order run.
