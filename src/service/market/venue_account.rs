@@ -313,6 +313,9 @@ pub struct OpenOrder {
     pub take_profit: f64,
     pub stop_loss: f64,
     pub reduce_only: bool,
+    /// Whether the exchange says this working order is its own trailing exit. Its trigger is the
+    /// level the trailing stop would sit at, not a fixed price the chart can draw as a stop.
+    pub trailing: bool,
     pub created_time: i64,
     pub updated_time: i64,
 }

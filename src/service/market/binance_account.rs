@@ -430,6 +430,7 @@ pub fn parse_orders(body: &str) -> Result<Vec<OpenOrder>, AccountError> {
                 take_profit: 0.0,
                 stop_loss: 0.0,
                 reduce_only: raw.reduce_only,
+                trailing: false,
                 created_time: raw.time,
                 updated_time: raw.update_time,
             })

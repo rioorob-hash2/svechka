@@ -438,6 +438,7 @@ fn order_of(raw: RawOrder) -> OpenOrder {
         take_profit: 0.0,
         stop_loss: 0.0,
         reduce_only: raw.reduce_only,
+        trailing: false,
         created_time: raw.c_time,
         updated_time: raw.u_time,
     }

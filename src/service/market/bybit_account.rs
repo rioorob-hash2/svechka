@@ -345,6 +345,8 @@ struct RawOrder {
     stop_loss: f64,
     #[serde(default, deserialize_with = "reduce_only")]
     reduce_only: bool,
+    #[serde(default)]
+    stop_order_type: String,
     #[serde(default, deserialize_with = "millis")]
     created_time: i64,
     #[serde(default, deserialize_with = "millis")]
@@ -532,6 +534,11 @@ pub fn parse_orders(body: &str) -> Result<Vec<OpenOrder>, AccountError> {    let
                 take_profit: raw.take_profit,
                 stop_loss: raw.stop_loss,
                 reduce_only: raw.reduce_only,
+                trailing: raw
+                    .stop_order_type
+                    .trim()
+                    .to_ascii_lowercase()
+                    .starts_with("trailing"),
                 created_time: raw.created_time,
                 updated_time: raw.updated_time,
             })
@@ -1120,6 +1127,18 @@ mod tests {
         let named = parse_orders(named).expect("a named order");
         assert_eq!(named[0].client_id, "svechka-1-t2");
         assert_eq!(named[0].order_id, "5f1c", "the exchange's id is its own");
+        // A trailing exit names its own kind: its trigger is not a fixed stop the chart may draw.
+        let trailing = r#"{"retCode":0,"retMsg":"OK","result":{"category":"linear","list":[
+            {"symbol":"TWTUSDT","orderId":"trail","side":"Buy","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"2148.9","triggerPrice":"0.2356",
+             "stopOrderType":"TrailingProfit","reduceOnly":true},
+            {"symbol":"TWTUSDT","orderId":"sl","side":"Buy","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"2148.9","triggerPrice":"0.238",
+             "stopOrderType":"StopLoss","reduceOnly":true}
+        ]}}"#;
+        let trailing = parse_orders(trailing).expect("trailing and stop orders");
+        assert!(trailing[0].trailing, "TrailingProfit is the exchange's trailing exit");
+        assert!(!trailing[1].trailing, "a plain stop loss is a fixed level");
     }
 
     /// A spot order carries no `tpslMode` and no position to close, and the answer may state

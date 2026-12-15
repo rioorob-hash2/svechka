@@ -356,6 +356,12 @@ fn add_order(
     order: &OpenOrder,
     coin: &str,
 ) {
+    // A trailing exit is not a fixed level: its trigger is where the stop would sit once the
+    // trailing starts, and until then it is dormant. Drawn as a stop it becomes a second SL beside
+    // the position's real one (or a stop at a price the market never agreed to keep).
+    if order.trailing {
+        return;
+    }
     let side = LevelSide::of(order.side);
     let level = |kind, price| AccountLevel {
         kind,
@@ -832,6 +838,38 @@ mod tests {
             .filter(|level| level.kind == LevelKind::StopLoss)
             .count();
         assert_eq!(stops, 1);
+    }
+
+    #[test]
+    fn a_trailing_exit_is_not_drawn_as_a_second_stop() {
+        // A short: the fixed stop sits above the entry, and the exchange's trailing order carries
+        // the level the trailing stop would sit at once it starts. That is not a second working
+        // stop and must not be drawn beside the real one.
+        let positions = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"TWTUSDT","side":"Sell","size":"2148.9","avgPrice":"0.2333",
+             "markPrice":"0.2331","stopLoss":"0.238","trailingStop":"0.0093",
+             "unrealisedPnl":"0.43"}
+        ]}}"#;
+        let orders = r#"{"retCode":0,"result":{"category":"linear","list":[
+            {"symbol":"TWTUSDT","orderId":"sl","side":"Buy","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"2148.9","triggerPrice":"0.238",
+             "stopOrderType":"StopLoss","reduceOnly":true},
+            {"symbol":"TWTUSDT","orderId":"trail","side":"Buy","orderType":"Market",
+             "orderStatus":"Untriggered","qty":"2148.9","triggerPrice":"0.2356",
+             "stopOrderType":"TrailingProfit","reduceOnly":true}
+        ]}}"#;
+        let account = snapshot(positions, orders);
+        let found: Vec<(LevelKind, f64)> = levels(&account, DataSource::Bybit, "TWTUSDT")
+            .into_iter()
+            .filter(|level| {
+                matches!(
+                    level.kind,
+                    LevelKind::StopLoss | LevelKind::TakeProfit | LevelKind::Trigger
+                )
+            })
+            .map(|level| (level.kind, level.price))
+            .collect();
+        assert_eq!(found, [(LevelKind::StopLoss, 0.238)]);
     }
 
     #[test]
