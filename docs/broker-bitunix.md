@@ -16,8 +16,10 @@ page is about keys, the account and trading.
 - API key creation and permissions: <https://support.bitunix.com/hc/en-us/articles/41979754327065-Announcement-API-Usage-Guidelines>.
 
 The signing rule and the request shapes below were checked against the official Python helper and
-against the third-party `bitunix-mcp` signer; every private call was answered only in offline tests.
-No real Bitunix key was available for a live probe.
+against the third-party `bitunix-mcp` signer. A real key was later confirmed against the live
+read-only API: account (`positionMode: "ONE_WAY"`), pending positions, pending orders, pending
+TP/SL, leverage/margin mode and closed positions all answered `code: 0`. Order writes were still
+not sent live.
 
 ## Hosts and accounts
 
@@ -204,9 +206,9 @@ rules for Bitunix: tick = 10^(−quotePrecision), quantity step = 10^(−basePre
 
 ## Not verified / limits
 
-- No live private call was made: no Bitunix API key was available. Signing is tested against the
-  official helper's test vectors and request bodies are asserted in unit tests; first live use should
-  start with a minimal-order key (Trade only, no withdrawal/transfer) and a small size.
+- Live read-only calls were made with a real key on a one-way account; order writes (place, cancel,
+  amend, leverage, TP/SL, close) have not been sent live. First live order use should start with a
+  minimal-order key (Trade only, no withdrawal/transfer) and a small size.
 - Bitunix key permissions cannot be read from the API; a read-only key passes the Settings check and
   is refused by the exchange with 403 when the first order is sent.
 - No demo/testnet API host: there is no safe sandbox for a live order run.
