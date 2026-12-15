@@ -1,0 +1,1 @@
+﻿fixed: Keeping a trade plan as a template no longer depends on a trading request or an API key, says when that shape is already kept, and the ticket's buttons come back if a background request stops unexpectedly.

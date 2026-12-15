@@ -8613,6 +8613,14 @@ msgstr ""
 msgid "Keep this template"
 msgstr ""
 
+#: src/workspace/trading.rs
+msgid "The request stopped unexpectedly. Try again."
+msgstr ""
+
+#: src/ui/trading/plan.rs
+msgid "This plan is already kept as “{name}”."
+msgstr ""
+
 #: src/ui/settings/window.rs
 msgid ""
 "Keep your watchlists, layouts, drawings, templates, scripts, portfolios and "

@@ -22449,6 +22449,14 @@ msgstr "Aplicar esta plantilla"
 msgid "Keep this template"
 msgstr "Guardar esta plantilla"
 
+#: src/workspace/trading.rs
+msgid "The request stopped unexpectedly. Try again."
+msgstr "La solicitud se interrumpió inesperadamente. Inténtalo de nuevo."
+
+#: src/ui/trading/plan.rs
+msgid "This plan is already kept as “{name}”."
+msgstr "Este plan ya está guardado como «{name}»."
+
 #: src/ui/trading/plan.rs
 #: src/workspace/trading.rs
 msgid "A template opens a new trade: this market already holds a position."

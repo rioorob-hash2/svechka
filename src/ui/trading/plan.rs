@@ -52,6 +52,17 @@ pub const PLAN_SETTING: &str = "bybit.dealPlan";
 /// and few enough that each one is still chosen on purpose, not scrolled past.
 pub const MAX_TEMPLATES: usize = 4;
 
+/// What keeping the plan on the fields did.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum KeepOutcome {
+    /// A new chip was added.
+    Added,
+    /// The same shape is already kept under this place in the row.
+    AlreadyKept(usize),
+    /// The row holds as many chips as it may.
+    Full,
+}
+
 /// How long a name a person gives a kept plan may be: a chip is a row, not a paragraph.
 const MAX_NAME_CHARS: usize = 32;
 
@@ -131,6 +142,8 @@ pub struct PlanState {
     pub rename_text: String,
     /// The rename field has just appeared and takes the keyboard once.
     pub rename_focused: bool,
+    /// A chip that already keeps the plan's shape, named under the row when the save found it.
+    pub keep_notice: Option<usize>,
 }
 
 impl Default for PlanState {
@@ -162,6 +175,7 @@ impl Default for PlanState {
             renaming: None,
             rename_text: String::new(),
             rename_focused: false,
+            keep_notice: None,
         }
     }
 }
@@ -169,7 +183,7 @@ impl Default for PlanState {
 /// The saved templates as one row of chips, for the tab that opens the order: a shape of trade is
 /// picked where the order is placed, not on the tab where it was written down. Pressing one
 /// fills the fields the template was saved from; the press that opens the trade follows them.
-pub fn template_row(ui: &mut egui::Ui, state: &mut PlanState, enabled: bool) -> bool {
+pub fn template_row(ui: &mut egui::Ui, state: &mut PlanState) -> bool {
     if state.templates.is_empty() {
         return false;
     }
@@ -191,12 +205,12 @@ pub fn template_row(ui: &mut egui::Ui, state: &mut PlanState, enabled: bool) -> 
         ));
         // One press writes the fields by hand: the chip says so and takes the light away from any
         // template, because nothing is what the fields are following.
-        if kit::choice_button(ui, tr!("By hand"), state.active.is_none(), enabled).clicked() {
+        if kit::choice_button(ui, tr!("By hand"), state.active.is_none(), true).clicked() {
             none = true;
         }
         for (index, name) in kept.iter().enumerate() {
             let chosen = state.active == Some(index);
-            if kit::choice_button(ui, name, chosen, enabled)
+            if kit::choice_button(ui, name, chosen, true)
                 .on_hover_text(tr!("Fill the fields from this template"))
                 .clicked()
             {
@@ -355,6 +369,7 @@ impl PlanState {
             renaming: None,
             rename_text: String::new(),
             rename_focused: false,
+            keep_notice: None,
         }
     }
 
@@ -373,15 +388,20 @@ impl PlanState {
     /// Keeps the plan as it stands for later. A plan already kept is not saved twice: tapping the
     /// same shape back in adds nothing a person would want to choose between — and a name already
     /// given to that shape stays.
-    pub fn save_template(&mut self) {
-        if self.templates.len() >= MAX_TEMPLATES {
-            return;
-        }
+    pub fn save_template(&mut self) -> KeepOutcome {
         let template = self.snapshot();
-        if self.templates.iter().any(|kept| kept.same_shape(&template)) {
-            return;
+        if let Some(index) = self
+            .templates
+            .iter()
+            .position(|kept| kept.same_shape(&template))
+        {
+            return KeepOutcome::AlreadyKept(index);
+        }
+        if self.templates.len() >= MAX_TEMPLATES {
+            return KeepOutcome::Full;
         }
         self.templates.push(template);
+        KeepOutcome::Added
     }
 
     /// Names a kept plan as the person types it. An empty field falls back to the numbers the plan
@@ -413,6 +433,7 @@ impl PlanState {
         if index < self.templates.len() {
             self.templates.remove(index);
         }
+        self.keep_notice = None;
     }
 
     /// A rung was added, and the position is split between all of them evenly: two takes take half
@@ -632,10 +653,9 @@ pub fn block(
                 }
                 let entered =
                     edit.lost_focus() && ui.input(|input| input.key_pressed(egui::Key::Enter));
-                let kept_it =
-                    kit::push_button(ui, Some(Icon::Check), "", enabled).clicked() || entered;
+                let kept_it = kit::push_button(ui, Some(Icon::Check), "", true).clicked() || entered;
                 let dropped_it = !kept_it
-                    && (kit::push_button(ui, Some(Icon::Xmark), "", enabled).clicked()
+                    && (kit::push_button(ui, Some(Icon::Xmark), "", true).clicked()
                         || edit.lost_focus());
                 if kept_it {
                     renamed = Some((index, state.rename_text.clone()));
@@ -645,19 +665,19 @@ pub fn block(
                 ui.add_space(4.0);
                 continue;
             }
-            if kit::sheet_button(ui, name, false, enabled)
+            if kit::sheet_button(ui, name, false, true)
                 .on_hover_text(tr!("Apply this template"))
                 .clicked()
             {
                 apply = Some(index);
             }
-            if kit::push_button(ui, Some(Icon::Pencil), "", enabled)
+            if kit::push_button(ui, Some(Icon::Pencil), "", true)
                 .on_hover_text(tr!("Rename"))
                 .clicked()
             {
                 renaming = Some(index);
             }
-            if kit::push_button(ui, Some(Icon::Xmark), "", enabled)
+            if kit::push_button(ui, Some(Icon::Xmark), "", true)
                 .on_hover_text(tr!("Remove this template"))
                 .clicked()
             {
@@ -666,11 +686,25 @@ pub fn block(
             ui.add_space(4.0);
         }
         if kept.len() < MAX_TEMPLATES
-            && kit::accent_button(ui, None, tr!("Keep this template"), enabled).clicked()
+            && kit::accent_button(ui, None, tr!("Keep this template"), true).clicked()
         {
             keep = true;
         }
     });
+    if let Some(index) = state.keep_notice {
+        let name = state
+            .templates
+            .get(index)
+            .filter(|kept| kept.same_shape(&state.snapshot()))
+            .map(|kept| kept.name.clone());
+        match name {
+            Some(name) => hint(
+                ui,
+                tr!("This plan is already kept as “{name}”.", name = name),
+            ),
+            None => state.keep_notice = None,
+        }
+    }
     if let Some(index) = renaming {
         state.renaming = Some(index);
         state.rename_text = kept[index].clone();
@@ -686,12 +720,16 @@ pub fn block(
         state.rename_focused = false;
     }
     if keep {
-        state.save_template();
+        state.keep_notice = match state.save_template() {
+            KeepOutcome::AlreadyKept(index) => Some(index),
+            KeepOutcome::Added | KeepOutcome::Full => None,
+        };
         state.renaming = None;
     }
     if let Some(index) = apply {
         state.apply_template(index);
         state.renaming = None;
+        state.keep_notice = None;
     }
     if let Some(index) = remove {
         state.remove_template(index);
@@ -1383,14 +1421,20 @@ mod tests {
     #[test]
     fn the_kept_plans_stop_at_four_and_are_not_repeated() {
         let mut state = PlanState::default();
-        state.save_template();
-        state.save_template();
+        assert_eq!(state.save_template(), KeepOutcome::Added);
+        assert_eq!(state.save_template(), KeepOutcome::AlreadyKept(0));
         assert_eq!(state.templates.len(), 1, "the same plan twice is one chip");
-        for stop in ["4", "5", "6", "7"] {
+        for stop in ["4", "5", "6"] {
             state.stop = stop.to_owned();
-            state.save_template();
+            assert_eq!(state.save_template(), KeepOutcome::Added);
         }
         assert_eq!(state.templates.len(), MAX_TEMPLATES);
+        state.stop = "7".to_owned();
+        assert_eq!(state.save_template(), KeepOutcome::Full);
+        state.stop = "8".to_owned();
+        assert_eq!(state.save_template(), KeepOutcome::Full);
+        state.stop = "6".to_owned();
+        assert_eq!(state.save_template(), KeepOutcome::AlreadyKept(3));
         state.remove_template(0);
         assert_eq!(state.templates.len(), MAX_TEMPLATES - 1);
         assert_eq!(state.templates[0].name, "4% · 2/5/15");

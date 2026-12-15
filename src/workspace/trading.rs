@@ -36,6 +36,13 @@ fn seconds_of(timeframe: crate::model::Timeframe) -> u64 {
     }
 }
 
+/// A background request that ended without an answer — a panic inside its worker — as an ordinary
+/// refusal. The caller clears its handle and says what happened, rather than keeping the ticket
+/// busy for the rest of the session.
+fn request_stopped<T>() -> Result<T, String> {
+    Err(tr!("The request stopped unexpectedly. Try again.").to_owned())
+}
+
 /// How often the account behind the tile is read again: the same rhythm the account page keeps.
 const REFRESH: Duration = Duration::from_secs(15);
 
@@ -247,7 +254,7 @@ impl ChartWorkspace {
             .trade_tile
             .closed_job
             .as_mut()
-            .and_then(|pending| pending.poll())
+            .and_then(|pending| pending.poll_or(request_stopped))
         {
             self.trade_tile.closed_job = None;
             self.trade_tile.closed_at = Some(Instant::now());
@@ -896,7 +903,7 @@ impl ChartWorkspace {
             .trade_tile
             .avg_job
             .as_mut()
-            .and_then(|pending| pending.poll())
+            .and_then(|pending| pending.poll_or(request_stopped))
         {
             self.trade_tile.avg_job = None;
             self.trade_tile.read_at = None;
@@ -1225,7 +1232,7 @@ impl ChartWorkspace {
             .trade_tile
             .account
             .as_mut()
-            .and_then(|pending| pending.poll())
+            .and_then(|pending| pending.poll_or(request_stopped))
         {
             self.trade_tile.account = None;
             match answer {
@@ -1267,7 +1274,7 @@ impl ChartWorkspace {
             .trade_tile
             .rules
             .as_mut()
-            .and_then(|pending| pending.poll())
+            .and_then(|pending| pending.poll_or(request_stopped))
         {
             self.trade_tile.rules = None;
             match answer {
@@ -1423,7 +1430,7 @@ impl ChartWorkspace {
             .trade_tile
             .amend
             .as_mut()
-            .and_then(|pending| pending.poll())
+            .and_then(|pending| pending.poll_or(request_stopped))
         {
             self.trade_tile.amend = None;
             self.trade_tile.read_at = None;
@@ -1445,7 +1452,7 @@ impl ChartWorkspace {
             .trade_tile
             .deal
             .as_mut()
-            .and_then(|pending| pending.poll())
+            .and_then(|pending| pending.poll_or(request_stopped))
         {
             self.trade_tile.deal = None;
             self.trade_tile.read_at = None;
@@ -1486,7 +1493,7 @@ impl ChartWorkspace {
             .trade_tile
             .watch_push
             .as_mut()
-            .and_then(|pending| pending.poll())
+            .and_then(|pending| pending.poll_or(request_stopped))
         {
             self.trade_tile.watch_push = None;
             self.trade_tile.message = Some(match answer {
@@ -1505,7 +1512,7 @@ impl ChartWorkspace {
             .trade_tile
             .stops
             .as_mut()
-            .and_then(|pending| pending.poll())
+            .and_then(|pending| pending.poll_or(request_stopped))
         {
             self.trade_tile.stops = None;
             self.trade_tile.read_at = None;
@@ -1537,7 +1544,7 @@ impl ChartWorkspace {
             .trade_tile
             .order
             .as_mut()
-            .and_then(|pending| pending.poll())
+            .and_then(|pending| pending.poll_or(request_stopped))
         {
             self.trade_tile.order = None;
             self.trade_tile.read_at = None;

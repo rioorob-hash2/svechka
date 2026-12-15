@@ -446,8 +446,7 @@ fn body(
             // fills the stop, the ladder and the trailing, turns the protection on and leaves the
             // size to the person. It stands here whether the switch is on or off — a template is
             // what turns it on, and a chip behind the switch is a chip nobody finds.
-            let armed = input.key_present && !input.busy;
-            if plan::template_row(ui, &mut state.plan, armed) {
+            if plan::template_row(ui, &mut state.plan) {
                 state.form.protection = true;
                 state.disarm();
             }

@@ -22232,6 +22232,14 @@ msgstr "应用此模板"
 msgid "Keep this template"
 msgstr "保存此模板"
 
+#: src/workspace/trading.rs
+msgid "The request stopped unexpectedly. Try again."
+msgstr "请求意外中断，请重试。"
+
+#: src/ui/trading/plan.rs
+msgid "This plan is already kept as “{name}”."
+msgstr "此计划已保存为“{name}”。"
+
 #: src/ui/trading/plan.rs
 #: src/workspace/trading.rs
 msgid "A template opens a new trade: this market already holds a position."
