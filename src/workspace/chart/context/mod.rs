@@ -959,16 +959,15 @@ impl ChartWorkspace {
                     .map(move |moved| (source, symbol.clone(), moved))
             })
             .collect();
-        let (_, network) = self.tile_venue();
+        let (venue, network) = self.tile_venue();
         for symbol in closing {
             if self.trade_tile.writing() {
-                self.trade_tile.refuse(tr!(
-                    "A request is still on its way: the position was not closed."
-                )
-                .to_owned());
+                self.trade_tile.refuse(
+                    tr!("A request is still on its way: the position was not closed.").to_owned(),
+                );
                 break;
             }
-            self.close_tile_position(ctx, network, Some(&symbol));
+            self.close_tile_position(ctx, venue, network, Some(&symbol));
             break;
         }
         if moved.is_empty() {
@@ -992,7 +991,7 @@ impl ChartWorkspace {
                     };
                     self.bybit
                         .hold_move(&request.symbol, AccountMove::Stop(stop));
-                    self.set_position_stops(ctx, network, request);
+                    self.set_position_stops(ctx, venue, network, request);
                 }
                 AccountMove::Order(order) => {
                     // An order is named by its own id, so it needs no position to be moved.
@@ -1001,7 +1000,7 @@ impl ChartWorkspace {
                     };
                     self.bybit
                         .hold_move(&exchange, AccountMove::Order(order.clone()));
-                    self.amend_tile_order(ctx, network, &exchange, &order);
+                    self.amend_tile_order(ctx, venue, network, &exchange, &order);
                 }
             }
         }

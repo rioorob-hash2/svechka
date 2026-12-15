@@ -585,6 +585,7 @@ msgstr ""
 msgid "A trailing stop that accelerates toward price."
 msgstr ""
 
+#: src/service/market/bitunix_trading.rs
 #: src/service/market/bybit_trading.rs
 msgid "A trailing stop's distance and price cannot be negative."
 msgstr ""
@@ -2435,6 +2436,34 @@ msgstr ""
 msgid "Bitcoin price"
 msgstr ""
 
+#: src/service/market/bitunix_trading.rs
+msgid ""
+"Bitunix does not accept trigger orders through Svechka. Use the position's "
+"stop loss and take profit instead."
+msgstr ""
+
+#: src/service/market/bitunix_trading.rs
+msgid ""
+"Bitunix does not support trailing stops through Svechka yet. Move the stop "
+"loss or take profit by price instead."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid ""
+"Bitunix does not support trailing stops through Svechka yet. Use a plan "
+"without trailing, or trade on Bybit."
+msgstr ""
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Bitunix error: {message}"
+msgstr ""
+
+#: src/service/market/bitunix_trading.rs
+msgid ""
+"Bitunix hedge mode is not supported by Svechka. Switch the account to one-way "
+"mode to trade from the terminal."
+msgstr ""
+
 #: src/model/tab/link/mod.rs
 #: src/model/watchlist/mod.rs
 msgid "Blue"
@@ -3520,6 +3549,7 @@ msgstr ""
 msgid "Choose the asset this transaction is for."
 msgstr ""
 
+#: src/service/market/bitunix_trading.rs
 #: src/service/market/bybit_trading.rs
 msgid "Choose the market this order is for."
 msgstr ""
@@ -10828,6 +10858,7 @@ msgstr ""
 msgid "No open order."
 msgstr ""
 
+#: src/service/market/bitunix_trading.rs
 #: src/workspace/trading.rs
 msgid "No open position on this market."
 msgstr ""
@@ -11051,6 +11082,10 @@ msgstr ""
 msgid ""
 "Not a Binance symbol like BTCUSDT or BTCUSDT.P (dated futures aren't "
 "supported)"
+msgstr ""
+
+#: src/model/watchlist/text.rs
+msgid "Not a Bitunix symbol like BTCUSDT"
 msgstr ""
 
 #: src/ui/pine/logs_view/mod.rs
@@ -17165,10 +17200,12 @@ msgstr ""
 msgid "That name would clash with another name in scope."
 msgstr ""
 
+#: src/service/market/bitunix_trading.rs
 #: src/service/market/bybit_trading.rs
 msgid "That order cannot be cancelled: it has no market or no id."
 msgstr ""
 
+#: src/service/market/bitunix_trading.rs
 #: src/service/market/bybit_trading.rs
 msgid "That order cannot be moved: it has no market or no id."
 msgstr ""
@@ -17739,10 +17776,6 @@ msgstr ""
 msgid "The highlighted row of the suggestion list."
 msgstr ""
 
-#: src/ui/bybit/mod.rs
-msgid "The history is read from Bybit only."
-msgstr ""
-
 #: src/model/portfolio/card.rs
 msgid "The holdings that gained the most over a range"
 msgstr ""
@@ -17795,6 +17828,13 @@ msgid ""
 "cleared. Choose Reset MCP Access again."
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid ""
+"The key is checked by reading the account. Give it Trade permission and no "
+"withdrawal or transfer permission; Svechka never moves funds out of the "
+"exchange."
+msgstr ""
+
 #: src/workspace/bybit.rs
 msgid "The key on file may not trade."
 msgstr ""
@@ -17830,6 +17870,12 @@ msgid ""
 "The key works, but it may not trade: make a key with the trade permission."
 msgstr ""
 
+#: src/ui/settings/api_keys.rs
+msgid ""
+"The key works. Bitunix does not report key permissions over the API: make sure"
+" the key has Trade permission and no withdrawal or transfer permission."
+msgstr ""
+
 #: src/ui/workspace/toolbar.rs
 msgid "The last autosave could not be written. Choose Save layout."
 msgstr ""
@@ -17849,6 +17895,10 @@ msgstr ""
 #: src/service/market/bybit_trading.rs
 #: src/workspace/trading.rs
 msgid "The leverage is a number from 1 to 100."
+msgstr ""
+
+#: src/service/market/bitunix_trading.rs
+msgid "The leverage is a whole number from 1 to 200."
 msgstr ""
 
 #: src/ui/risk/mod.rs
@@ -18020,10 +18070,12 @@ msgstr ""
 msgid "The order was not sent: {error}"
 msgstr ""
 
+#: src/service/market/bitunix_trading.rs
 #: src/service/market/bybit_trading.rs
 msgid "The order's price is a number above zero."
 msgstr ""
 
+#: src/service/market/bitunix_trading.rs
 #: src/service/market/bybit_trading.rs
 msgid "The order's size is a number above zero."
 msgstr ""
@@ -18559,6 +18611,10 @@ msgstr ""
 
 #: src/workspace/trading.rs
 msgid "The watcher has the rule."
+msgstr ""
+
+#: src/workspace/trading.rs
+msgid "The watcher works with Bybit accounts only."
 msgstr ""
 
 #: src/model/chart/snapshot/studio.rs
@@ -19320,6 +19376,10 @@ msgstr ""
 msgid "Trade history"
 msgstr ""
 
+#: src/ui/bybit/mod.rs
+msgid "Trade history is not available for this exchange."
+msgstr ""
+
 #: src/ui/trading/plan.rs
 msgid "Trade template"
 msgstr ""
@@ -19348,6 +19408,10 @@ msgstr ""
 
 #: src/ui/webhook/editor.rs
 msgid "Trading Bot"
+msgstr ""
+
+#: src/ui/settings/api_keys.rs
+msgid "Trading access"
 msgstr ""
 
 #: src/ui/trade/order_sheet/form.rs
@@ -19669,6 +19733,10 @@ msgstr ""
 
 #: src/service/watchlist_quotes/provider.rs
 msgid "Unexpected Binance response"
+msgstr ""
+
+#: src/service/watchlist_quotes/provider.rs
+msgid "Unexpected Bitunix response"
 msgstr ""
 
 #: src/service/watchlist_quotes/provider.rs
@@ -23478,6 +23546,8 @@ msgstr ""
 msgid "{venue} could not be searched"
 msgstr ""
 
+#: src/service/market/bitunix_account.rs
+#: src/service/market/bitunix_trading.rs
 #: src/service/market/venue_account.rs
 msgid "{venue} has no account on this network."
 msgstr ""
@@ -24303,16 +24373,4 @@ msgstr ""
 #: src/ui/window/chrome.rs
 msgctxt "window button"
 msgid "Minimize"
-msgstr ""
-
-#: src/service/watchlist_quotes/provider.rs
-msgid "Bitunix error: {message}"
-msgstr ""
-
-#: src/model/watchlist/text.rs
-msgid "Not a Bitunix symbol like BTCUSDT"
-msgstr ""
-
-#: src/service/watchlist_quotes/provider.rs
-msgid "Unexpected Bitunix response"
 msgstr ""

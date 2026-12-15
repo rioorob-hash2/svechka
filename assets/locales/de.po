@@ -35,8 +35,6 @@ msgstr "Takes platziert: {count}, aufgehoben: {cancelled}."
 msgid "The exchange is following the price {distance} behind it now."
 msgstr "Die Börse folgt dem Preis jetzt {distance} dahinter."
 
-msgid "The history is read from Bybit only."
-msgstr "Die Historie wird nur von Bybit gelesen."
 
 msgid "The stop stands at {stop}."
 msgstr "Der Stop steht bei {stop}."
@@ -22733,3 +22731,34 @@ msgstr "Kein Bitunix-Symbol wie BTCUSDT"
 #: src/service/watchlist_quotes/provider.rs
 msgid "Unexpected Bitunix response"
 msgstr "Unerwartete Antwort von Bitunix"
+
+msgid "Bitunix does not accept trigger orders through Svechka. Use the position's stop loss and take profit instead."
+msgstr "Bitunix akzeptiert über Svechka keine Trigger-Orders. Verwende stattdessen den Stop-Loss und das Take-Profit der Position."
+
+msgid "Bitunix does not support trailing stops through Svechka yet. Move the stop loss or take profit by price instead."
+msgstr "Bitunix unterstützt über Svechka noch keine Trailing-Stops. Verschiebe stattdessen den Stop-Loss oder das Take-Profit über den Preis."
+
+msgid "Bitunix does not support trailing stops through Svechka yet. Use a plan without trailing, or trade on Bybit."
+msgstr "Bitunix unterstützt über Svechka noch keine Trailing-Stops. Verwende einen Plan ohne Trailing oder handle auf Bybit."
+
+msgid "Bitunix hedge mode is not supported by Svechka. Switch the account to one-way mode to trade from the terminal."
+msgstr "Der Hedge-Modus von Bitunix wird von Svechka nicht unterstützt. Stelle das Konto auf den Einwegmodus um, um über das Terminal zu handeln."
+
+
+msgid "The key works. Bitunix does not report key permissions over the API: make sure the key has Trade permission and no withdrawal or transfer permission."
+msgstr "Der Schlüssel funktioniert. Bitunix meldet die Schlüsselberechtigungen nicht über die API: Stelle sicher, dass der Schlüssel die Berechtigung Trade und keine Auszahlungs- oder Überweisungsberechtigung hat."
+
+msgid "The leverage is a whole number from 1 to 200."
+msgstr "Der Hebel ist eine ganze Zahl von 1 bis 200."
+
+msgid "The watcher works with Bybit accounts only."
+msgstr "Der Wächter arbeitet nur mit Bybit-Konten."
+
+msgid "Trading access"
+msgstr "Handelszugriff"
+
+msgid "The key is checked by reading the account. Give it Trade permission and no withdrawal or transfer permission; Svechka never moves funds out of the exchange."
+msgstr "Der Schlüssel wird durch Lesen des Kontos geprüft. Gib ihm die Berechtigung Trade und keine Auszahlungs- oder Überweisungsberechtigung; Svechka bewegt niemals Gelder aus der Börse."
+
+msgid "Trade history is not available for this exchange."
+msgstr "Der Handelsverlauf ist für diese Börse nicht verfügbar."

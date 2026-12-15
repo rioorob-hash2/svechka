@@ -720,7 +720,7 @@ pub struct ExchangeForm {
     mask: String,
     pub status: Option<StatusMessage>,
     /// The check in flight, and what it answered: the exchange's own verdict on this key.
-    checking: Option<Pending<Result<(String, bool), String>>>,
+    checking: Option<Pending<Result<(String, bool, bool), String>>>,
 }
 
 impl ExchangeForm {
@@ -838,11 +838,16 @@ impl ExchangeForm {
             .map_err(|error| error.to_string())?;
             let snapshot = client.snapshot().map_err(|error| error.to_string())?;
             let key = snapshot.api_key;
+            let bitunix = venue == Venue::Bitunix;
             let can_trade = key
                 .permissions
                 .iter()
                 .any(|group| group == crate::service::market::bybit_trading::TRADE_PERMISSION);
-            Ok((key.permissions.join(", "), key.read_only || !can_trade))
+            Ok((
+                key.permissions.join(", "),
+                key.read_only || !can_trade,
+                bitunix,
+            ))
         }));
     }
 
@@ -854,7 +859,13 @@ impl ExchangeForm {
         self.checking = None;
         // Two whole sentences each, never one assembled from pieces: the catalogue keeps them.
         self.status = Some(match answer {
-            Ok((permissions, read_only)) if read_only => {
+            Ok((_, _, true)) => StatusMessage::ok(
+                tr!(
+                    "The key works. Bitunix does not report key permissions over the API: make sure the key has Trade permission and no withdrawal or transfer permission."
+                )
+                .to_owned(),
+            ),
+            Ok((permissions, read_only, false)) if read_only => {
                 StatusMessage::error(if permissions.is_empty() {
                     tr!(
                         "The key works, but it may not trade: make a key with the trade permission."
@@ -867,7 +878,7 @@ impl ExchangeForm {
                     )
                 })
             }
-            Ok((permissions, _)) => StatusMessage::ok(if permissions.is_empty() {
+            Ok((permissions, _, false)) => StatusMessage::ok(if permissions.is_empty() {
                 tr!("The key works and may trade.").to_owned()
             } else {
                 tr!(
@@ -902,10 +913,12 @@ impl ExchangeForm {
 
 /// How many characters an exchange's key id has. Bybit and OKX hand out eighteen; Binance,
 /// twenty-four. The card only uses it to spot a copy that lost or gained a character.
-fn expected_key_length(venue: Venue) -> usize {
+fn expected_key_length(venue: Venue) -> Option<usize> {
     match venue {
-        Venue::Bybit | Venue::Okx => 18,
-        Venue::Binance => 24,
+        Venue::Bybit | Venue::Okx => Some(18),
+        Venue::Binance => Some(24),
+        // Bitunix does not publish a key length, so there is no copy warning to give.
+        Venue::Bitunix => None,
     }
 }
 
@@ -959,20 +972,21 @@ pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) 
                 );
                 // A key id is a fixed length per exchange, and the mistake a person makes is a
                 // character lost or gained in the copy: say so while the field is still open.
-                let expected = expected_key_length(venue);
-                let typed = form.api_key.trim().chars().count();
-                if typed > 0 && typed != expected {
-                    ui.add_space(4.0);
-                    ui.label(kit::text(
-                        tr!(
-                            "A key of this exchange has {expected} characters; this one has {typed}.",
-                            expected = expected,
-                            typed = typed
-                        ),
-                        kit::size::CAPTION,
-                        kit::REGULAR,
-                        theme::ORANGE,
-                    ));
+                if let Some(expected) = expected_key_length(venue) {
+                    let typed = form.api_key.trim().chars().count();
+                    if typed > 0 && typed != expected {
+                        ui.add_space(4.0);
+                        ui.label(kit::text(
+                            tr!(
+                                "A key of this exchange has {expected} characters; this one has {typed}.",
+                                expected = expected,
+                                typed = typed
+                            ),
+                            kit::size::CAPTION,
+                            kit::REGULAR,
+                            theme::ORANGE,
+                        ));
+                    }
                 }
                 let secret_id = format!("{}-api-secret", venue.name());
                 field(
@@ -1022,16 +1036,29 @@ pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) 
             status_message(ui, &status.text(), status.is_error);
         }
     });
-    kit::notice_card(
-        ui,
-        Icon::InfoCircle,
-        theme::text_secondary(),
-        tr!("Read-only access"),
-        Some(tr!(
-            "Svechka reads the balance, the positions and the open orders. Give the key no trading permission and no withdrawal permission; the panel shows which permissions it carries."
-        )),
-        None,
-    );
+    if matches!(venue, Venue::Bybit | Venue::Bitunix) {
+        kit::notice_card(
+            ui,
+            Icon::InfoCircle,
+            theme::text_secondary(),
+            tr!("Trading access"),
+            Some(tr!(
+                "The key is checked by reading the account. Give it Trade permission and no withdrawal or transfer permission; Svechka never moves funds out of the exchange."
+            )),
+            None,
+        );
+    } else {
+        kit::notice_card(
+            ui,
+            Icon::InfoCircle,
+            theme::text_secondary(),
+            tr!("Read-only access"),
+            Some(tr!(
+                "Svechka reads the balance, the positions and the open orders. Give the key no trading permission and no withdrawal permission; the panel shows which permissions it carries."
+            )),
+            None,
+        );
+    }
     ui.add_space(6.0);
     let documentation = tr!("Open the {venue} API documentation", venue = venue.label());
     open_button(
@@ -1043,6 +1070,7 @@ pub fn exchange_body(ui: &mut egui::Ui, state: &mut ApiKeysState, venue: Venue) 
                 "https://developers.binance.com/docs/derivatives/usds-margined-futures/account"
             }
             Venue::Okx => "https://www.okx.com/docs-v5/en/",
+            Venue::Bitunix => "https://openapidoc.bitunix.com/",
         },
     );
 }

@@ -36,10 +36,11 @@ pub enum Venue {
     Bybit,
     Binance,
     Okx,
+    Bitunix,
 }
 
 impl Venue {
-    pub const ALL: [Self; 3] = [Self::Bybit, Self::Binance, Self::Okx];
+    pub const ALL: [Self; 4] = [Self::Bybit, Self::Binance, Self::Okx, Self::Bitunix];
 
     /// The name the setting is saved under.
     pub fn name(self) -> &'static str {
@@ -47,6 +48,7 @@ impl Venue {
             Self::Bybit => "bybit",
             Self::Binance => "binance",
             Self::Okx => "okx",
+            Self::Bitunix => "bitunix",
         }
     }
 
@@ -55,6 +57,7 @@ impl Venue {
             "bybit" => Some(Self::Bybit),
             "binance" => Some(Self::Binance),
             "okx" => Some(Self::Okx),
+            "bitunix" => Some(Self::Bitunix),
             _ => None,
         }
     }
@@ -65,6 +68,7 @@ impl Venue {
             Self::Bybit => "Bybit",
             Self::Binance => "Binance",
             Self::Okx => "OKX",
+            Self::Bitunix => "Bitunix",
         }
     }
 
@@ -79,6 +83,8 @@ impl Venue {
         match self {
             Self::Bybit => &[Network::Mainnet, Network::Testnet, Network::Demo],
             Self::Binance | Self::Okx => &[Network::Mainnet, Network::Testnet],
+            // Bitunix publishes one futures API host; no testnet or demo API is documented.
+            Self::Bitunix => &[Network::Mainnet],
         }
     }
 
@@ -451,6 +457,18 @@ pub trait ReadOnlyAccount: Send {
     fn equity(&self) -> Result<f64, AccountError> {
         Ok(self.snapshot()?.wallet.total_equity)
     }
+
+    /// Trades that ended, when the exchange keeps a closed-position list. An exchange that does
+    /// not answer it returns none rather than an error.
+    fn closed_positions(&self) -> Result<Vec<ClosedPosition>, AccountError> {
+        Ok(Vec::new())
+    }
+
+    /// The open positions alone, for a caller that polls them while an order fills. The default
+    /// reads the whole account; an adapter with a cheaper positions call says so.
+    fn positions(&self) -> Result<Vec<Position>, AccountError> {
+        Ok(self.snapshot()?.positions)
+    }
 }
 
 /// The client for the key saved for this exchange, or [`AccountError::NoKeys`] when nothing is
@@ -475,6 +493,9 @@ pub fn client(venue: Venue, network: Network) -> Result<Box<dyn ReadOnlyAccount>
         )),
         Venue::Okx => Ok(Box::new(
             crate::service::market::okx_account::OkxAccount::from_saved(network)?,
+        )),
+        Venue::Bitunix => Ok(Box::new(
+            crate::service::market::bitunix_account::BitunixAccount::from_saved(network)?,
         )),
     }
 }
@@ -525,6 +546,13 @@ pub fn client_for(
                 credentials.api_key,
                 credentials.api_secret,
                 credentials.passphrase,
+            ),
+        )),
+        Venue::Bitunix => Ok(Box::new(
+            crate::service::market::bitunix_account::BitunixAccount::new(
+                network,
+                credentials.api_key,
+                credentials.api_secret,
             ),
         )),
     }
@@ -618,11 +646,16 @@ mod tests {
         }
         assert_eq!(Network::parse(" DEMO "), Some(Network::Demo));
         assert_eq!(Network::parse("paper"), None);
-        // Every exchange has a mainnet and a testnet; only Bybit keeps a demo beside them.
+        // Every exchange has a mainnet; Bitunix documents only the production API host.
         for venue in Venue::ALL {
             assert!(venue.has(Network::Mainnet), "{venue:?}");
-            assert!(venue.has(Network::Testnet), "{venue:?}");
         }
+        assert!(Venue::Bybit.has(Network::Testnet));
+        assert!(Venue::Binance.has(Network::Testnet));
+        assert!(Venue::Okx.has(Network::Testnet));
+        assert!(!Venue::Bitunix.has(Network::Testnet));
+        assert!(!Venue::Bitunix.has(Network::Demo));
+        assert_eq!(Venue::Bitunix.networks().len(), 1);
         assert!(Venue::Bybit.has(Network::Demo));
         assert!(!Venue::Binance.has(Network::Demo));
         assert!(!Venue::Okx.has(Network::Demo));

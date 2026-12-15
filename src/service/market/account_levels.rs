@@ -113,7 +113,7 @@ pub fn venue_symbol(venue: Venue, source: DataSource, symbol: &str) -> Option<St
         return None;
     }
     Some(match venue {
-        Venue::Bybit | Venue::Binance => format!("{base}{quote}"),
+        Venue::Bybit | Venue::Binance | Venue::Bitunix => format!("{base}{quote}"),
         Venue::Okx => format!("{base}-{quote}"),
     })
 }

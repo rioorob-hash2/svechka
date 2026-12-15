@@ -35,8 +35,6 @@ msgstr "已挂止盈 {count} 个，撤下 {cancelled} 个。"
 msgid "The exchange is following the price {distance} behind it now."
 msgstr "交易所已在追踪：距价格 {distance}。"
 
-msgid "The history is read from Bybit only."
-msgstr "历史记录仅从 Bybit 读取。"
 
 msgid "The stop stands at {stop}."
 msgstr "止损在 {stop}。"
@@ -22450,3 +22448,34 @@ msgstr "不是 BTCUSDT 这样的 Bitunix 交易对"
 #: src/service/watchlist_quotes/provider.rs
 msgid "Unexpected Bitunix response"
 msgstr "Bitunix 返回了意外的响应"
+
+msgid "Bitunix does not accept trigger orders through Svechka. Use the position's stop loss and take profit instead."
+msgstr "Bitunix 不接受通过 Svechka 发出的触发单。请改用持仓的止损和止盈。"
+
+msgid "Bitunix does not support trailing stops through Svechka yet. Move the stop loss or take profit by price instead."
+msgstr "Bitunix 暂不支持通过 Svechka 设置追踪止损。请改为按价格调整止损或止盈。"
+
+msgid "Bitunix does not support trailing stops through Svechka yet. Use a plan without trailing, or trade on Bybit."
+msgstr "Bitunix 暂不支持通过 Svechka 设置追踪止损。请使用不含追踪的计划，或在 Bybit 上交易。"
+
+msgid "Bitunix hedge mode is not supported by Svechka. Switch the account to one-way mode to trade from the terminal."
+msgstr "Svechka 不支持 Bitunix 的对冲模式。请将账户切换为单向模式后从终端交易。"
+
+
+msgid "The key works. Bitunix does not report key permissions over the API: make sure the key has Trade permission and no withdrawal or transfer permission."
+msgstr "密钥可用。Bitunix 不通过 API 报告密钥权限：请确保密钥具有 Trade 权限，且没有提现或划转权限。"
+
+msgid "The leverage is a whole number from 1 to 200."
+msgstr "杠杆为 1 到 200 的整数。"
+
+msgid "The watcher works with Bybit accounts only."
+msgstr "守护程序仅支持 Bybit 账户。"
+
+msgid "Trading access"
+msgstr "交易权限"
+
+msgid "The key is checked by reading the account. Give it Trade permission and no withdrawal or transfer permission; Svechka never moves funds out of the exchange."
+msgstr "密钥通过读取账户进行验证。请仅授予 Trade 权限，不要授予提现或划转权限；Svechka 绝不会将资金转出交易所。"
+
+msgid "Trade history is not available for this exchange."
+msgstr "该交易所暂不支持查看成交历史。"

@@ -27,7 +27,8 @@ use crate::model::DataSource;
 use crate::service::market::account_levels::{
     self, AccountLevel, LevelMove, SHOW_ON_CHART_SETTING, Stop,
 };
-use crate::service::market::bybit_trading::{self, TradingStop};
+use crate::service::market::bybit_trading::TradingStop;
+use crate::service::market::exchange_trading;
 use crate::service::market::venue_account::{
     self, AccountError, AccountSnapshot, Network, OrderCategory, Position, VENUE_SETTING, Venue,
 };
@@ -284,13 +285,13 @@ impl AccountOnCharts {
         if !self.enabled {
             return Some(crate::i18n::tr!("The account is not shown on the chart.").to_owned());
         }
-        if self.venue != Venue::Bybit {
+        if !matches!(self.venue, Venue::Bybit | Venue::Bitunix) {
             return Some(crate::i18n::tr!("Only a Bybit account is moved from here.").to_owned());
         }
         let Some(snapshot) = self.snapshot.as_ref() else {
             return Some(crate::i18n::tr!("The account has not been read yet.").to_owned());
         };
-        if !bybit_trading::may_trade(&snapshot.api_key) {
+        if !exchange_trading::may_trade(self.venue, &snapshot.api_key) {
             return Some(crate::i18n::tr!("The key on file may not trade.").to_owned());
         }
         if self.open_position(source, symbol).is_none() {
@@ -302,13 +303,14 @@ impl AccountOnCharts {
     }
 
     pub(in crate::workspace) fn may_move_stops(&self, source: DataSource, symbol: &str) -> bool {
-        if !self.enabled || self.venue != Venue::Bybit {
+        if !self.enabled || !matches!(self.venue, Venue::Bybit | Venue::Bitunix) {
             return false;
         }
         let Some(snapshot) = self.snapshot.as_ref() else {
             return false;
         };
-        bybit_trading::may_trade(&snapshot.api_key) && self.open_position(source, symbol).is_some()
+        exchange_trading::may_trade(self.venue, &snapshot.api_key)
+            && self.open_position(source, symbol).is_some()
     }
 
     /// The exchange's own name of a market whose resting order was dropped on a new price, when this
@@ -319,11 +321,11 @@ impl AccountOnCharts {
         source: DataSource,
         symbol: &str,
     ) -> Option<String> {
-        if !self.enabled || self.venue != Venue::Bybit {
+        if !self.enabled || !matches!(self.venue, Venue::Bybit | Venue::Bitunix) {
             return None;
         }
         let snapshot = self.snapshot.as_ref()?;
-        if !bybit_trading::may_trade(&snapshot.api_key) {
+        if !exchange_trading::may_trade(self.venue, &snapshot.api_key) {
             return None;
         }
         account_levels::venue_symbol(self.venue, source, symbol)
@@ -478,7 +480,7 @@ mod tests {
     fn every_venue_the_panel_offers_can_be_read() {
         assert_eq!(
             AccountOnCharts::venues(),
-            [Venue::Bybit, Venue::Binance, Venue::Okx]
+            [Venue::Bybit, Venue::Binance, Venue::Okx, Venue::Bitunix]
         );
     }
 

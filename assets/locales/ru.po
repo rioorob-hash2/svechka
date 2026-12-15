@@ -59,8 +59,6 @@ msgstr "Тейков поставлено: {count}, снято: {cancelled}."
 msgid "The exchange is following the price {distance} behind it now."
 msgstr "Биржа уже ведёт цену: {distance} позади неё."
 
-msgid "The history is read from Bybit only."
-msgstr "История читается только с Bybit."
 
 msgid "The stop stands at {stop}."
 msgstr "Стоп сейчас {stop}."
@@ -23181,7 +23179,7 @@ msgstr "Плечо должно быть целым числом."
 
 #: src/ui/risk/mod.rs
 msgid "The leverage must be from 1 to 125."
-msgstr "Плечо должно быть от 1 до 125."
+msgstr "Плечо должно быть от 1 до 200."
 
 #: src/ui/risk/mod.rs
 msgid "The maintenance rate must be from 0 to 100%."
@@ -24432,3 +24430,34 @@ msgstr "Это не символ Bitunix вида BTCUSDT"
 #: src/service/watchlist_quotes/provider.rs
 msgid "Unexpected Bitunix response"
 msgstr "Неожиданный ответ Bitunix"
+
+msgid "Bitunix does not accept trigger orders through Svechka. Use the position's stop loss and take profit instead."
+msgstr "Bitunix не принимает через Svechka условные ордера с триггером. Используй вместо них стоп-лосс и тейк-профит позиции."
+
+msgid "Bitunix does not support trailing stops through Svechka yet. Move the stop loss or take profit by price instead."
+msgstr "Bitunix пока не поддерживает трейлинг-стопы через Svechka. Двигай стоп-лосс или тейк-профит ценой."
+
+msgid "Bitunix does not support trailing stops through Svechka yet. Use a plan without trailing, or trade on Bybit."
+msgstr "Bitunix пока не поддерживает трейлинг-стопы через Svechka. Используй план без трейлинга или торгуй на Bybit."
+
+msgid "Bitunix hedge mode is not supported by Svechka. Switch the account to one-way mode to trade from the terminal."
+msgstr "Svechka не поддерживает хедж-режим Bitunix. Переключи счёт в однонаправленный режим, чтобы торговать из терминала."
+
+
+msgid "The key works. Bitunix does not report key permissions over the API: make sure the key has Trade permission and no withdrawal or transfer permission."
+msgstr "Ключ работает. Bitunix не сообщает права ключа через API: убедись, что у ключа есть право Trade и нет права на вывод или перевод средств."
+
+msgid "The leverage is a whole number from 1 to 200."
+msgstr "Плечо — целое число от 1 до 200."
+
+msgid "The watcher works with Bybit accounts only."
+msgstr "Сторож работает только со счетами Bybit."
+
+msgid "Trading access"
+msgstr "Доступ для торговли"
+
+msgid "The key is checked by reading the account. Give it Trade permission and no withdrawal or transfer permission; Svechka never moves funds out of the exchange."
+msgstr "Ключ проверяется чтением счёта. Дай ему право Trade и не давай права на вывод или перевод средств; Svechka никогда не выводит средства с биржи."
+
+msgid "Trade history is not available for this exchange."
+msgstr "История сделок для этой биржи недоступна."

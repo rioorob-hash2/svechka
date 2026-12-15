@@ -76,6 +76,12 @@ impl TradeRequest {
         // A key that is read-only or cannot trade at all is refused before anything else: the rest
         // of the check is about the order, and there is no order to discuss without it.
         trading_key(key)?;
+        self.validate_fields()
+    }
+
+    /// The order's own numbers and required fields, without the exchange's key rules: shared with
+    /// the other venues, whose keys are described differently (or not at all).
+    pub fn validate_fields(&self) -> Result<(), AccountError> {
         if self.symbol.trim().is_empty() {
             return Err(AccountError::Refused(
                 tr!("Choose the market this order is for.").to_owned(),
@@ -177,6 +183,11 @@ impl TradingStop {
     /// Whether this key may move these stops at all. Pure: it reads no network and sends nothing.
     pub fn validate(&self, key: &ApiKeyInfo) -> Result<(), AccountError> {
         trading_key(key)?;
+        self.validate_fields()
+    }
+
+    /// The stop levels' own numbers, without the key rules of one exchange.
+    pub fn validate_fields(&self) -> Result<(), AccountError> {
         if self.symbol.trim().is_empty() {
             return Err(AccountError::Refused(
                 tr!("Choose the market this order is for.").to_owned(),

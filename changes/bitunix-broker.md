@@ -1,0 +1,1 @@
+new: Bitunix is a broker: save its API key in Settings ▸ API keys, read the balance, positions and orders on the Exchange Account page, and trade USDT-M perpetuals from the ticket, the chart's stops and the account page (one-way mode; no trailing stops yet).

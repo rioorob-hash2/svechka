@@ -9,7 +9,7 @@
 
 use crate::i18n::tr;
 use crate::service::market::account_levels::SHOW_ON_CHART_SETTING;
-use crate::service::market::bybit_trading::BybitTrader;
+use crate::service::market::exchange_trading;
 use crate::service::market::venue_account::{
     self, AccountError, AccountSnapshot, ApiKeyInfo, ClosedPosition, CoinBalance, NETWORK_SETTING,
     Network, OpenOrder, Position, VENUE_SETTING, Venue,
@@ -93,6 +93,13 @@ impl BybitTab {
             .and_then(|store| store.setting::<String>(NETWORK_SETTING))
             .and_then(|name| Network::parse(&name))
             .unwrap_or_default();
+        // A venue saved with a network it no longer offers (Bitunix has only Mainnet) opens on the
+        // network it does have rather than on an error the segmented switch cannot even undo.
+        let environment = if venue.has(environment) {
+            environment
+        } else {
+            Network::Mainnet
+        };
         let show_on_chart = store
             .lock()
             .ok()
@@ -198,7 +205,7 @@ impl BybitTab {
     }
 
     /// Reads the trades that are over. The exchange keeps the history, so it is asked for once a
-    /// minute rather than on the living account's fifteen-second rhythm; only Bybit answers it.
+    /// minute rather than on the living account's fifteen-second rhythm; Bybit and Bitunix answer it.
     fn tick_closed(&mut self, ctx: &egui::Context) {
         if let Some(answer) = self.closed_job.as_mut().and_then(|pending| pending.poll()) {
             self.closed_job = None;
@@ -208,7 +215,7 @@ impl BybitTab {
                 Err(_) => self.closed.clear(),
             }
         }
-        if self.closed_job.is_some() || self.venue != Venue::Bybit {
+        if self.closed_job.is_some() || !matches!(self.venue, Venue::Bybit | Venue::Bitunix) {
             return;
         }
         let due = self
@@ -220,11 +227,11 @@ impl BybitTab {
             }
             return;
         }
-        let (ctx, network) = (ctx.clone(), self.environment);
+        let (ctx, network, venue) = (ctx.clone(), self.environment, self.venue);
         self.closed_job = Some(work_queue::start(Some(&ctx), move || {
-            crate::service::market::bybit_account::BybitAccount::from_saved(network)
-                .and_then(|account| account.closed_positions())
-                .map_err(|error| error.to_string())
+            let client =
+                venue_account::client(venue, network).map_err(|error| error.to_string())?;
+            client.closed_positions().map_err(|error| error.to_string())
         }));
     }
 
@@ -305,8 +312,12 @@ impl BybitTab {
             return;
         }
         self.venue = venue;
+        if !venue.has(self.environment) {
+            self.environment = Network::Mainnet;
+        }
         if let Ok(store) = self.store.lock() {
             let _ = store.set_setting(VENUE_SETTING, &venue.name().to_owned());
+            let _ = store.set_setting(NETWORK_SETTING, &self.environment.name().to_owned());
         }
         self.key_mask.clear();
         self.snapshot = None;
@@ -740,7 +751,8 @@ impl BybitTab {
                     for position in positions {
                         position_row(ui, position);
                         if kit::destructive_button(ui, tr!("Close")).clicked() && !busy {
-                            pressed = Some((position.symbol.clone(), position.side, position.size.abs()));
+                            pressed =
+                                Some((position.symbol.clone(), position.side, position.size.abs()));
                         }
                         ui.end_row();
                     }
@@ -758,8 +770,9 @@ impl BybitTab {
         if let Some((symbol, side, size)) = pressed {
             let (network, ctx) = (self.environment, ui.ctx().clone());
             self.close_error = None;
+            let venue = self.venue;
             self.closing = Some(work_queue::start(Some(&ctx), move || {
-                BybitTrader::from_saved(network)
+                exchange_trading::from_saved(venue, network)
                     .and_then(|trader| trader.close_position(&symbol, side, size))
                     .map(|_| ())
                     .map_err(|error| error.to_string())
@@ -782,10 +795,10 @@ impl BybitTab {
             if self.closed.is_empty() {
                 empty_line(
                     ui,
-                    if self.venue == Venue::Bybit {
+                    if matches!(self.venue, Venue::Bybit | Venue::Bitunix) {
                         tr!("No closed trades yet.")
                     } else {
-                        tr!("The history is read from Bybit only.")
+                        tr!("Trade history is not available for this exchange.")
                     },
                 );
                 return;
@@ -816,8 +829,16 @@ impl BybitTab {
                         cell(ui, trade.symbol.clone(), theme::text_primary());
                         cell(ui, trade.side.position_label(), theme::text_primary());
                         cell(ui, crate::format::price(trade.qty), theme::text_primary());
-                        cell(ui, crate::format::price(trade.entry), theme::text_secondary());
-                        cell(ui, crate::format::price(trade.exit), theme::text_secondary());
+                        cell(
+                            ui,
+                            crate::format::price(trade.entry),
+                            theme::text_secondary(),
+                        );
+                        cell(
+                            ui,
+                            crate::format::price(trade.exit),
+                            theme::text_secondary(),
+                        );
                         cell(ui, signed(trade.profit), tone_color(trade.profit));
                         cell(
                             ui,
@@ -875,10 +896,11 @@ impl BybitTab {
                         let id = order.order_id.clone();
                         if kit::destructive_button(ui, tr!("Cancel")).clicked() && !busy {
                             let network = self.environment;
+                            let venue = self.venue;
                             let symbol = order.symbol.clone();
                             self.cancel_error = None;
                             self.cancelling = Some(work_queue::start(Some(&ctx), move || {
-                                BybitTrader::from_saved(network)
+                                exchange_trading::from_saved(venue, network)
                                     .and_then(|trader| trader.cancel(&symbol, &id))
                                     .map_err(|error| error.to_string())
                             }));

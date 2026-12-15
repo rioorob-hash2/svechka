@@ -17,7 +17,7 @@
 use crate::i18n::tr;
 use crate::lock::lock;
 use crate::service::market::bybit_account;
-use crate::service::market::venue_account::Network;
+use crate::service::market::venue_account::{Network, Venue};
 use crate::service::net::http;
 use serde_json::Value;
 use std::sync::Mutex;
@@ -132,13 +132,32 @@ fn trimmed(multiple: f64, step: f64) -> f64 {
 /// is Bybit's own name for the market (`BTCUSDT`); a market Bybit does not list is an error, never
 /// a set of rules that take everything.
 pub fn rules_for(symbol: &str, network: Network) -> Result<TradingRules, RulesError> {
+    rules_for_venue(Venue::Bybit, symbol, network)
+}
+
+/// The rules of `symbol` on `venue` and `network`. Bybit keeps its own filter shape; Bitunix states
+/// the decimals of price and size (`quotePrecision`, `basePrecision`) and a minimum trade volume,
+/// from which the step is the power of ten of the decimals.
+pub fn rules_for_venue(
+    venue: Venue,
+    symbol: &str,
+    network: Network,
+) -> Result<TradingRules, RulesError> {
     let symbol = symbol.trim();
     let now = Instant::now();
-    if let Some(hit) = cached(symbol, network, now) {
+    if let Some(hit) = cached(venue, symbol, network, now) {
         return Ok(hit);
     }
-    let rules = fetch(symbol, network)?;
-    store(symbol, network, rules, now);
+    let rules = match venue {
+        Venue::Bybit => fetch(symbol, network)?,
+        Venue::Bitunix => fetch_bitunix(symbol, network)?,
+        Venue::Binance | Venue::Okx => {
+            return Err(RulesError::Data(
+                "this exchange's trading rules are not read yet".to_owned(),
+            ));
+        }
+    };
+    store(venue, symbol, network, rules, now);
     Ok(rules)
 }
 
@@ -194,6 +213,78 @@ fn parse_rules(body: &str) -> Result<TradingRules, RulesError> {
     })
 }
 
+/// Bitunix's public `trading_pairs` for one market. The answer carries a business `code`, and the
+/// market is the entry whose symbol matches (usually the only one asked for).
+fn fetch_bitunix(symbol: &str, _network: Network) -> Result<TradingRules, RulesError> {
+    let url = format!(
+        "{}/api/v1/futures/market/trading_pairs?symbols={symbol}",
+        crate::service::market::bitunix_account::HOST
+    );
+    let body = http::get_text(&url, &[], http::Retry::Transient)
+        .map_err(|error| RulesError::Network(error.to_string()))?;
+    parse_bitunix_rules(&body, symbol)
+}
+
+fn parse_bitunix_rules(body: &str, wanted: &str) -> Result<TradingRules, RulesError> {
+    let value: Value =
+        serde_json::from_str(body).map_err(|error| RulesError::Data(error.to_string()))?;
+    let code = value
+        .get("code")
+        .and_then(Value::as_i64)
+        .ok_or_else(|| RulesError::Data("expected a code".to_owned()))?;
+    if code != 0 {
+        let message = value
+            .get("msg")
+            .and_then(Value::as_str)
+            .filter(|message| !message.is_empty())
+            .unwrap_or("the request failed");
+        return Err(RulesError::Rejected {
+            code,
+            message: message.to_owned(),
+        });
+    }
+    let list = value
+        .get("data")
+        .and_then(Value::as_array)
+        .ok_or_else(|| RulesError::Data("expected a market list".to_owned()))?;
+    let market = list
+        .iter()
+        .find(|market| {
+            market
+                .get("symbol")
+                .and_then(Value::as_str)
+                .is_some_and(|symbol| symbol.eq_ignore_ascii_case(wanted))
+        })
+        .ok_or_else(|| RulesError::Data("the exchange lists no such market".to_owned()))?;
+    let decimals = |name: &str| -> Option<u32> {
+        market
+            .get(name)
+            .and_then(|value| match value {
+                Value::Number(number) => number.as_u64().map(|n| n as u32),
+                Value::String(text) => text.trim().parse::<u32>().ok(),
+                _ => None,
+            })
+            .filter(|places| *places <= 18)
+    };
+    let number = |name: &str| -> f64 {
+        market
+            .get(name)
+            .and_then(|value| match value {
+                Value::String(text) => text.trim().parse::<f64>().ok(),
+                Value::Number(number) => number.as_f64(),
+                _ => None,
+            })
+            .filter(|value| value.is_finite() && *value >= 0.0)
+            .unwrap_or(0.0)
+    };
+    Ok(TradingRules {
+        tick_size: decimals("quotePrecision").map_or(0.0, |places| 10f64.powi(-(places as i32))),
+        qty_step: decimals("basePrecision").map_or(0.0, |places| 10f64.powi(-(places as i32))),
+        min_qty: number("minTradeVolume"),
+        max_qty: number("maxLimitOrderVolume"),
+    })
+}
+
 /// A number Bybit writes as a string. A field it does not send, or one that is not a number, reads
 /// as zero, which is unknown: nothing a network answer controls is allowed to panic here.
 fn field(market: &Value, filter: &str, name: &str) -> f64 {
@@ -210,6 +301,7 @@ fn field(market: &Value, filter: &str, name: &str) -> f64 {
 
 /// One market's answer, and when it arrived.
 struct Cached {
+    venue: Venue,
     symbol: String,
     network: Network,
     at: Instant,
@@ -225,22 +317,29 @@ fn is_fresh(at: Instant, now: Instant) -> bool {
     now.saturating_duration_since(at) < CACHE_TTL
 }
 
-fn cached(symbol: &str, network: Network, now: Instant) -> Option<TradingRules> {
+fn cached(venue: Venue, symbol: &str, network: Network, now: Instant) -> Option<TradingRules> {
     lock(&CACHE)
         .iter()
-        .find(|entry| entry.network == network && entry.symbol == symbol && is_fresh(entry.at, now))
+        .find(|entry| {
+            entry.venue == venue
+                && entry.network == network
+                && entry.symbol == symbol
+                && is_fresh(entry.at, now)
+        })
         .map(|entry| entry.rules)
 }
 
 /// Keeps the answer, replacing the one for the same market. A stale answer is no answer: dropping it
 /// here is the whole of the list's upkeep, so it holds only the markets still in use and never grows
 /// with every market a session happened to open.
-fn store(symbol: &str, network: Network, rules: TradingRules, now: Instant) {
+fn store(venue: Venue, symbol: &str, network: Network, rules: TradingRules, now: Instant) {
     let mut cache = lock(&CACHE);
     cache.retain(|entry| {
-        is_fresh(entry.at, now) && !(entry.network == network && entry.symbol == symbol)
+        is_fresh(entry.at, now)
+            && !(entry.venue == venue && entry.network == network && entry.symbol == symbol)
     });
     cache.push(Cached {
+        venue,
         symbol: symbol.to_owned(),
         network,
         at: now,
@@ -389,6 +488,35 @@ mod tests {
     }
 
     #[test]
+    fn bitunix_decimal_precisions_become_the_tick_and_the_lot_step() {
+        let body = r#"{"code":0,"data":[{"symbol":"BTCUSDT","base":"BTC","quote":"USDT","minTradeVolume":"0.0001","maxLimitOrderVolume":"100000","basePrecision":4,"quotePrecision":1,"maxLeverage":125,"symbolStatus":"OPEN"},{"symbol":"ETHUSDT","base":"ETH","quote":"USDT","minTradeVolume":"0.01","maxLimitOrderVolume":"5000","basePrecision":2,"quotePrecision":2}],"msg":"Success"}"#;
+        let rules = parse_bitunix_rules(body, "BTCUSDT").expect("rules");
+        assert!((rules.tick_size - 0.1).abs() < 1e-12);
+        assert!((rules.qty_step - 0.0001).abs() < 1e-12);
+        assert_eq!(rules.min_qty, 0.0001);
+        assert_eq!(rules.max_qty, 100_000.0);
+        assert_eq!(rules.round_price(60_623.84), 60_623.8);
+        assert_eq!(rules.round_qty_down(0.01234), 0.0123);
+        let eth = parse_bitunix_rules(body, "ETHUSDT").expect("rules");
+        assert!((eth.tick_size - 0.01).abs() < 1e-12);
+        // Another symbol asked for is not silently answered with the first one's rules.
+        assert!(matches!(
+            parse_bitunix_rules(body, "SOLUSDT"),
+            Err(RulesError::Data(_))
+        ));
+        assert_eq!(
+            parse_bitunix_rules(
+                r#"{"code":20015,"data":null,"msg":"This futures is not supported"}"#,
+                "BTCUSDT"
+            ),
+            Err(RulesError::Rejected {
+                code: 20_015,
+                message: "This futures is not supported".to_owned(),
+            })
+        );
+    }
+
+    #[test]
     fn a_failure_to_reach_the_exchange_reads_as_one() {
         let message = RulesError::Network("connection refused".to_owned()).to_string();
         assert!(message.contains("could not be reached"), "{message}");
@@ -494,25 +622,48 @@ mod tests {
             ..TradingRules::default()
         };
         forget();
-        store("BTCUSDT", Network::Mainnet, rules, start);
+        store(Venue::Bybit, "BTCUSDT", Network::Mainnet, rules, start);
         assert_eq!(
-            cached("BTCUSDT", Network::Mainnet, start + Duration::from_secs(1)),
+            cached(
+                Venue::Bybit,
+                "BTCUSDT",
+                Network::Mainnet,
+                start + Duration::from_secs(1)
+            ),
             Some(rules)
         );
         // Another network, and another market, are answers of their own.
-        assert_eq!(cached("BTCUSDT", Network::Testnet, start), None);
-        assert_eq!(cached("ETHUSDT", Network::Mainnet, start), None);
-        assert_eq!(cached("BTCUSDT", Network::Mainnet, start + CACHE_TTL), None);
+        assert_eq!(
+            cached(Venue::Bybit, "BTCUSDT", Network::Testnet, start),
+            None
+        );
+        assert_eq!(
+            cached(Venue::Bybit, "ETHUSDT", Network::Mainnet, start),
+            None
+        );
+        assert_eq!(
+            cached(Venue::Bybit, "BTCUSDT", Network::Mainnet, start + CACHE_TTL),
+            None
+        );
 
         // One market has one entry, and the newer answer is the one it keeps.
-        store("BTCUSDT", Network::Mainnet, TradingRules::default(), start);
+        store(
+            Venue::Bybit,
+            "BTCUSDT",
+            Network::Mainnet,
+            TradingRules::default(),
+            start,
+        );
         assert_eq!(
-            cached("BTCUSDT", Network::Mainnet, start),
+            cached(Venue::Bybit, "BTCUSDT", Network::Mainnet, start),
             Some(TradingRules::default())
         );
 
         forget();
-        assert_eq!(cached("BTCUSDT", Network::Mainnet, start), None);
+        assert_eq!(
+            cached(Venue::Bybit, "BTCUSDT", Network::Mainnet, start),
+            None
+        );
     }
 
     // MARK: The boundary

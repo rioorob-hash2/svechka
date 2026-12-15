@@ -7,8 +7,9 @@ use super::ChartWorkspace;
 use crate::i18n::{join_list, join_sentences, tr, tr_n};
 use crate::model::PriceFormat;
 use crate::service::market::account_levels::venue_symbol;
-use crate::service::market::bybit_trading::{BybitTrader, TradeRequest, TradingStop};
+use crate::service::market::bybit_trading::{TradeRequest, TradingStop};
 use crate::service::market::deal_plan::DealPlan;
+use crate::service::market::exchange_trading;
 use crate::service::market::instruments::{self, TradingRules};
 use crate::service::market::order_form::Budget;
 use crate::service::market::venue_account::{
@@ -51,10 +52,11 @@ pub(super) struct TradePane {
     /// The trades that ended, read when a person opens their table rather than on the account's
     /// own rhythm: the exchange charges a request for a page nobody asked to see.
     closed: Vec<crate::service::market::venue_account::ClosedPosition>,
-    closed_job: Option<Pending<Result<Vec<crate::service::market::venue_account::ClosedPosition>, String>>>,
+    closed_job:
+        Option<Pending<Result<Vec<crate::service::market::venue_account::ClosedPosition>, String>>>,
     closed_at: Option<Instant>,
     rules: Option<Pending<Result<TradingRules, String>>>,
-    rules_for: Option<(String, Network)>,
+    rules_for: Option<(String, Network, Venue)>,
     order: Option<Pending<Result<String, String>>>,
     /// The position's take profit and stop loss being set: from the panel's fields, or a line
     /// dropped on a chart. Both numbers went in one request.
@@ -229,6 +231,11 @@ impl ChartWorkspace {
             .as_deref()
             .and_then(Network::parse)
             .unwrap_or_default();
+        let network = if venue.has(network) {
+            network
+        } else {
+            Network::Mainnet
+        };
         (venue, network)
     }
 
@@ -236,7 +243,11 @@ impl ChartWorkspace {
     /// The trades that ended, read when the table is opened and read again only once it has aged:
     /// a page of history is not something to ask for every fifteen seconds.
     fn tick_closed_trades(&mut self, ctx: &egui::Context, venue: Venue, network: Network) {
-        if let Some(answer) = self.trade_tile.closed_job.as_mut().and_then(|pending| pending.poll())
+        if let Some(answer) = self
+            .trade_tile
+            .closed_job
+            .as_mut()
+            .and_then(|pending| pending.poll())
         {
             self.trade_tile.closed_job = None;
             self.trade_tile.closed_at = Some(Instant::now());
@@ -252,14 +263,17 @@ impl ChartWorkspace {
             .trade_tile
             .closed_at
             .is_none_or(|at| at.elapsed() >= Duration::from_secs(60));
-        if !due || self.trade_tile.closed_job.is_some() || venue != Venue::Bybit {
+        if !due
+            || self.trade_tile.closed_job.is_some()
+            || !matches!(venue, Venue::Bybit | Venue::Bitunix)
+        {
             return;
         }
         let ctx = ctx.clone();
         self.trade_tile.closed_job = Some(work_queue::start(Some(&ctx), move || {
-            crate::service::market::bybit_account::BybitAccount::from_saved(network)
-                .and_then(|account| account.closed_positions())
-                .map_err(|error| error.to_string())
+            let client =
+                venue_account::client(venue, network).map_err(|error| error.to_string())?;
+            client.closed_positions().map_err(|error| error.to_string())
         }));
     }
     /// The account is read for the panel under the chart even when the ticket is closed: the panel is
@@ -276,10 +290,7 @@ impl ChartWorkspace {
         // The panel's own grip: a hairline at its top that the pointer pulls. egui's resizable
         // panels forgot the height between frames on this panel, so the height is the workspace's
         // own number and this strip is the only thing that changes it.
-        let grip = ui.allocate_response(
-            egui::vec2(ui.available_width(), 6.0),
-            egui::Sense::drag(),
-        );
+        let grip = ui.allocate_response(egui::vec2(ui.available_width(), 6.0), egui::Sense::drag());
         if grip.hovered() || grip.dragged() {
             ctx.set_cursor_icon(egui::CursorIcon::ResizeVertical);
         }
@@ -314,7 +325,9 @@ impl ChartWorkspace {
             .snapshot
             .clone()
             .or_else(|| self.bybit.snapshot().cloned());
-        let focused = self.focused_market_chart().map(|chart| chart.symbol.clone());
+        let focused = self
+            .focused_market_chart()
+            .map(|chart| chart.symbol.clone());
         let asked = crate::ui::account_panel::show(
             ui,
             &mut self.account,
@@ -330,6 +343,7 @@ impl ChartWorkspace {
                     Venue::Binance => crate::model::DataSource::Binance,
                     Venue::Okx => crate::model::DataSource::Okx,
                     Venue::Bybit => crate::model::DataSource::Bybit,
+                    Venue::Bitunix => crate::model::DataSource::Bitunix,
                 };
                 let result =
                     crate::service::SearchResult::new(source, symbol.clone(), symbol.clone());
@@ -337,10 +351,10 @@ impl ChartWorkspace {
             }
             None => {}
             Some(crate::ui::account_panel::Action::Close(symbol)) => {
-                self.close_tile_position(ctx, network, Some(&symbol))
+                self.close_tile_position(ctx, venue, network, Some(&symbol))
             }
             Some(crate::ui::account_panel::Action::Cancel { symbol, order_id }) => {
-                self.cancel_tile_adds(ctx, network, Some(&symbol), vec![order_id])
+                self.cancel_tile_adds(ctx, venue, network, Some(&symbol), vec![order_id])
             }
         }
     }
@@ -371,10 +385,10 @@ impl ChartWorkspace {
         self.tick_tile_account(ctx, venue, network);
         // An add that filled grows the position, and the ladder has to be rebuilt for the size it
         // now has; a take that filled is the moment the standing adds are called off.
-        self.tick_averaging(ctx, network, symbol.as_deref());
+        self.tick_averaging(ctx, venue, network, symbol.as_deref());
         // The exchange's own rules for this market, once per market and network.
         if let Some(symbol) = symbol.as_deref() {
-            self.tick_tile_rules(ctx, symbol, network);
+            self.tick_tile_rules(ctx, venue, symbol, network);
         }
 
         let available = self.trade_tile.snapshot.as_ref().and_then(available_usdt);
@@ -490,26 +504,29 @@ impl ChartWorkspace {
                 self.check_tile_order(ctx, venue, network, symbol.as_deref(), budget)
             }
             Some(TileAction::PushRule(plan)) => {
-                self.push_tile_rule(ctx, network, plan, symbol.as_deref())
+                self.push_tile_rule(ctx, venue, plan, symbol.as_deref())
             }
             Some(TileAction::Send) => {
                 self.send_tile_order(ctx, venue, network, symbol.as_deref(), budget)
             }
             Some(TileAction::ClosePosition) => {
-                self.close_tile_position(ctx, network, symbol.as_deref())
+                self.close_tile_position(ctx, venue, network, symbol.as_deref())
             }
-            Some(TileAction::SetStops) => self.set_tile_stops(ctx, network, symbol.as_deref()),
+            Some(TileAction::SetStops) => {
+                self.set_tile_stops(ctx, venue, network, symbol.as_deref())
+            }
             Some(TileAction::ClearTrailing) => {
-                self.clear_tile_trailing(ctx, network, symbol.as_deref())
+                self.clear_tile_trailing(ctx, venue, network, symbol.as_deref())
             }
             Some(TileAction::SetLeverage) => {
-                self.set_tile_leverage(ctx, network, symbol.as_deref())
+                self.set_tile_leverage(ctx, venue, network, symbol.as_deref())
             }
             Some(TileAction::ReplaceTakes(rungs)) => {
-                self.replace_tile_takes(ctx, network, symbol.as_deref(), rungs)
+                self.replace_tile_takes(ctx, venue, network, symbol.as_deref(), rungs)
             }
             Some(TileAction::OpenDeal(plan)) => self.open_tile_deal(
                 ctx,
+                venue,
                 network,
                 symbol.as_deref(),
                 plan,
@@ -518,10 +535,10 @@ impl ChartWorkspace {
                 timeframe_secs,
             ),
             Some(TileAction::PlaceAveraging { price, qty }) => {
-                self.place_tile_averaging(ctx, network, symbol.as_deref(), price, qty, last)
+                self.place_tile_averaging(ctx, venue, network, symbol.as_deref(), price, qty, last)
             }
             Some(TileAction::CancelOrders { ids }) => {
-                self.cancel_tile_adds(ctx, network, symbol.as_deref(), ids)
+                self.cancel_tile_adds(ctx, venue, network, symbol.as_deref(), ids)
             }
             None => {}
         }
@@ -529,7 +546,13 @@ impl ChartWorkspace {
 
     /// Sets the market's leverage from the ticket's field. It changes what a position costs in
     /// margin, so it is the account's own number on the exchange, not something the app keeps.
-    fn set_tile_leverage(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+    fn set_tile_leverage(
+        &mut self,
+        ctx: &egui::Context,
+        venue: Venue,
+        network: Network,
+        symbol: Option<&str>,
+    ) {
         let Some(symbol) = symbol.map(str::to_owned) else {
             self.trade_tile.message = Some((
                 crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
@@ -548,7 +571,7 @@ impl ChartWorkspace {
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
-            BybitTrader::from_saved(network)
+            exchange_trading::from_saved(venue, network)
                 .and_then(|trader| trader.set_leverage(&symbol, leverage))
                 .map(|()| String::new())
                 .map_err(|error| error.to_string())
@@ -561,6 +584,7 @@ impl ChartWorkspace {
     fn cancel_tile_adds(
         &mut self,
         ctx: &egui::Context,
+        venue: Venue,
         network: Network,
         symbol: Option<&str>,
         ids: Vec<String>,
@@ -575,17 +599,14 @@ impl ChartWorkspace {
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
-            let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+            let trader =
+                exchange_trading::from_saved(venue, network).map_err(|error| error.to_string())?;
             for id in &ids {
                 trader
                     .cancel(&symbol, id)
                     .map_err(|error| error.to_string())?;
             }
-            Ok(tr!(
-                "Adds called off: {count}.",
-                count = count
-            )
-            .to_owned())
+            Ok(tr!("Adds called off: {count}.", count = count).to_owned())
         }));
         // The account is read again as soon as the exchange has answered.
         self.trade_tile.read_at = None;
@@ -599,6 +620,7 @@ impl ChartWorkspace {
     fn open_tile_deal(
         &mut self,
         ctx: &egui::Context,
+        venue: Venue,
         network: Network,
         symbol: Option<&str>,
         plan: DealPlan,
@@ -630,11 +652,7 @@ impl ChartWorkspace {
         } else {
             last.unwrap_or(0.0)
         };
-        let size = self
-            .trade_tile
-            .state
-            .form
-            .qty_value(&rules);
+        let size = self.trade_tile.state.form.qty_value(&rules);
         if !(size > 0.0) || !rules.is_tradable_qty(size) {
             self.trade_tile.message =
                 Some((tr!("The size must be greater than zero.").to_owned(), true));
@@ -642,6 +660,18 @@ impl ChartWorkspace {
         }
         if let Some(refusal) = plan.refuse() {
             self.trade_tile.message = Some((refusal.text(), true));
+            return;
+        }
+        // Bitunix has no trailing stop in Svechka; a plan that relies on one must not open an entry
+        // that no server-side stop will ever follow.
+        if venue == Venue::Bitunix && plan.trail.is_some() {
+            self.trade_tile.message = Some((
+                tr!(
+                    "Bitunix does not support trailing stops through Svechka yet. Use a plan without trailing, or trade on Bybit."
+                )
+                .to_owned(),
+                true,
+            ));
             return;
         }
         let entry = plan.entry(&symbol, self.trade_tile.state.form.side, size, &client_id());
@@ -657,7 +687,7 @@ impl ChartWorkspace {
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.deal = Some(work_queue::start(Some(&ctx), move || {
-            run_deal(network, entry, plan)
+            run_deal(venue, network, entry, plan)
         }));
         // The account is read again as soon as the chain has answered.
         self.trade_tile.read_at = None;
@@ -669,6 +699,7 @@ impl ChartWorkspace {
     fn replace_tile_takes(
         &mut self,
         ctx: &egui::Context,
+        venue: Venue,
         network: Network,
         symbol: Option<&str>,
         rungs: Vec<(f64, f64)>,
@@ -759,16 +790,15 @@ impl ChartWorkspace {
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
-            let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+            let trader =
+                exchange_trading::from_saved(venue, network).map_err(|error| error.to_string())?;
             for id in &cancel {
                 trader
                     .cancel(&symbol, id)
                     .map_err(|error| error.to_string())?;
             }
             for request in &requests {
-                trader
-                    .place(request)
-                    .map_err(|error| error.to_string())?;
+                trader.place(request).map_err(|error| error.to_string())?;
             }
             Ok(tr!(
                 "Takes placed: {count}, called off: {cancelled}.",
@@ -785,6 +815,7 @@ impl ChartWorkspace {
     fn place_tile_averaging(
         &mut self,
         ctx: &egui::Context,
+        venue: Venue,
         network: Network,
         symbol: Option<&str>,
         price: f64,
@@ -838,7 +869,7 @@ impl ChartWorkspace {
         self.trade_tile.message = None;
         self.trade_tile.state.avg_pending = true;
         self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
-            BybitTrader::from_saved(network)
+            exchange_trading::from_saved(venue, network)
                 .and_then(|trader| trader.place(&request))
                 .map(|ack| ack.order_id)
                 .map_err(|error| error.to_string())
@@ -850,7 +881,13 @@ impl ChartWorkspace {
     /// take ladder — orders with a size each — has to be rebuilt for the new position; a smaller
     /// one means a take filled, and the adds still standing are called off at the rung the person
     /// chose. Only this app's own orders are touched: they are the ones carrying its name.
-    fn tick_averaging(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+    fn tick_averaging(
+        &mut self,
+        ctx: &egui::Context,
+        venue: Venue,
+        network: Network,
+        symbol: Option<&str>,
+    ) {
         if let Some(answer) = self
             .trade_tile
             .avg_job
@@ -972,7 +1009,8 @@ impl ChartWorkspace {
                 .collect();
             let ctx = ctx.clone();
             self.trade_tile.avg_job = Some(work_queue::start(Some(&ctx), move || {
-                let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+                let trader = exchange_trading::from_saved(venue, network)
+                    .map_err(|error| error.to_string())?;
                 for id in &ids {
                     trader
                         .cancel(&symbol, id)
@@ -1007,7 +1045,8 @@ impl ChartWorkspace {
             let count = ids.len();
             let ctx = ctx.clone();
             self.trade_tile.avg_job = Some(work_queue::start(Some(&ctx), move || {
-                let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+                let trader = exchange_trading::from_saved(venue, network)
+                    .map_err(|error| error.to_string())?;
                 for id in &ids {
                     trader
                         .cancel(&symbol, id)
@@ -1028,6 +1067,7 @@ impl ChartWorkspace {
     pub(super) fn close_tile_position(
         &mut self,
         ctx: &egui::Context,
+        venue: Venue,
         network: Network,
         symbol: Option<&str>,
     ) {
@@ -1055,7 +1095,7 @@ impl ChartWorkspace {
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
-            BybitTrader::from_saved(network)
+            exchange_trading::from_saved(venue, network)
                 .and_then(|trader| trader.close_position(&symbol, side, size))
                 .map(|ack| ack.order_id)
                 .map_err(|error| error.to_string())
@@ -1065,7 +1105,13 @@ impl ChartWorkspace {
 
     /// Sets the position's own take profit and stop loss: the two numbers the exchange keeps for a
     /// position, changed on the position itself rather than on an order.
-    fn set_tile_stops(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+    fn set_tile_stops(
+        &mut self,
+        ctx: &egui::Context,
+        venue: Venue,
+        network: Network,
+        symbol: Option<&str>,
+    ) {
         let Some(symbol) = symbol else {
             self.trade_tile.message = Some((
                 crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
@@ -1080,14 +1126,20 @@ impl ChartWorkspace {
             trailing_stop: 0.0,
             active_price: 0.0,
         };
-        self.set_position_stops(ctx, network, stop);
+        self.set_position_stops(ctx, venue, network, stop);
     }
 
     /// Takes the exchange's trailing stop off the position and leaves its stop and its take where
     /// they stand: the trailing is the one level a request removes without naming a price, and a zero
     /// is how the exchange is told there is none. The other two must still go, or the request clears
     /// them as well.
-    fn clear_tile_trailing(&mut self, ctx: &egui::Context, network: Network, symbol: Option<&str>) {
+    fn clear_tile_trailing(
+        &mut self,
+        ctx: &egui::Context,
+        venue: Venue,
+        network: Network,
+        symbol: Option<&str>,
+    ) {
         let Some(symbol) = symbol else {
             self.trade_tile.message = Some((
                 crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
@@ -1109,7 +1161,7 @@ impl ChartWorkspace {
             trailing_stop: 0.0,
             active_price: 0.0,
         };
-        self.set_position_stops(ctx, network, stop);
+        self.set_position_stops(ctx, venue, network, stop);
     }
 
     /// Sends a position's two stops as one request: the exchange clears a level a request leaves
@@ -1118,13 +1170,14 @@ impl ChartWorkspace {
     pub(super) fn set_position_stops(
         &mut self,
         ctx: &egui::Context,
+        venue: Venue,
         network: Network,
         stop: TradingStop,
     ) {
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.stops = Some(work_queue::start(Some(&ctx), move || {
-            BybitTrader::from_saved(network)
+            exchange_trading::from_saved(venue, network)
                 .and_then(|trader| trader.set_trading_stop(&stop))
                 .map_err(|error| error.to_string())
         }));
@@ -1137,6 +1190,7 @@ impl ChartWorkspace {
     pub(super) fn amend_tile_order(
         &mut self,
         ctx: &egui::Context,
+        venue: Venue,
         network: Network,
         symbol: &str,
         order: &crate::service::market::account_levels::OrderMoved,
@@ -1147,7 +1201,7 @@ impl ChartWorkspace {
         let ctx = ctx.clone();
         self.trade_tile.message = None;
         self.trade_tile.amend = Some(work_queue::start(Some(&ctx), move || {
-            BybitTrader::from_saved(network)
+            exchange_trading::from_saved(venue, network)
                 .and_then(|trader| trader.amend(&symbol, &order_id, qty, price))
                 .map(|()| {
                     crate::i18n::tr!(
@@ -1198,7 +1252,13 @@ impl ChartWorkspace {
     }
 
     /// Asks for the market's trading rules when the market or the network changed.
-    fn tick_tile_rules(&mut self, ctx: &egui::Context, symbol: &str, network: Network) {
+    fn tick_tile_rules(
+        &mut self,
+        ctx: &egui::Context,
+        venue: Venue,
+        symbol: &str,
+        network: Network,
+    ) {
         if let Some(answer) = self
             .trade_tile
             .rules
@@ -1213,7 +1273,7 @@ impl ChartWorkspace {
                 Err(_) => self.trade_tile.rules_value = TradingRules::default(),
             }
         }
-        let wanted = (symbol.to_owned(), network);
+        let wanted = (symbol.to_owned(), network, venue);
         if self.trade_tile.rules_for.as_ref() == Some(&wanted) || self.trade_tile.rules.is_some() {
             return;
         }
@@ -1221,7 +1281,7 @@ impl ChartWorkspace {
         let ctx = ctx.clone();
         let symbol = symbol.to_owned();
         self.trade_tile.rules = Some(work_queue::start(Some(&ctx), move || {
-            instruments::rules_for(&symbol, network).map_err(|error| error.to_string())
+            instruments::rules_for_venue(venue, &symbol, network).map_err(|error| error.to_string())
         }));
     }
 
@@ -1259,7 +1319,7 @@ impl ChartWorkspace {
     fn check_tile_order(
         &mut self,
         ctx: &egui::Context,
-        _venue: Venue,
+        venue: Venue,
         network: Network,
         symbol: Option<&str>,
         budget: Budget,
@@ -1270,7 +1330,7 @@ impl ChartWorkspace {
                 self.trade_tile.message = None;
                 let ctx = ctx.clone();
                 self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
-                    BybitTrader::from_saved(network)
+                    exchange_trading::from_saved(venue, network)
                         .and_then(|trader| trader.check(&request))
                         .map(|()| String::new())
                         .map_err(|error| error.to_string())
@@ -1285,10 +1345,17 @@ impl ChartWorkspace {
     fn push_tile_rule(
         &mut self,
         ctx: &egui::Context,
-        _network: Network,
+        venue: Venue,
         plan: crate::service::market::deal_plan::DealPlan,
         symbol: Option<&str>,
     ) {
+        if venue != Venue::Bybit {
+            self.trade_tile.message = Some((
+                tr!("The watcher works with Bybit accounts only.").to_owned(),
+                true,
+            ));
+            return;
+        }
         let Some(symbol) = symbol.map(str::to_owned) else {
             self.trade_tile.message = Some((
                 crate::i18n::tr!("The chart's market is not one this exchange trades.").to_owned(),
@@ -1325,7 +1392,7 @@ impl ChartWorkspace {
     fn send_tile_order(
         &mut self,
         ctx: &egui::Context,
-        _venue: Venue,
+        venue: Venue,
         network: Network,
         symbol: Option<&str>,
         budget: Budget,
@@ -1335,7 +1402,7 @@ impl ChartWorkspace {
             Ok(request) => {
                 let ctx = ctx.clone();
                 self.trade_tile.order = Some(work_queue::start(Some(&ctx), move || {
-                    BybitTrader::from_saved(network)
+                    exchange_trading::from_saved(venue, network)
                         .and_then(|trader| trader.place(&request))
                         .map(|ack| ack.order_id)
                         .map_err(|error| error.to_string())
@@ -1508,13 +1575,18 @@ impl ChartWorkspace {
 ///
 /// The chain reports each step in the exchange's own words: an entry that went in and a stop that
 /// did not is not a failure to hide, it is the one thing the person has to act on now.
-fn run_deal(network: Network, entry: TradeRequest, plan: DealPlan) -> Result<String, String> {
-    let trader = BybitTrader::from_saved(network).map_err(|error| error.to_string())?;
+fn run_deal(
+    venue: Venue,
+    network: Network,
+    entry: TradeRequest,
+    plan: DealPlan,
+) -> Result<String, String> {
+    let trader = exchange_trading::from_saved(venue, network).map_err(|error| error.to_string())?;
     let symbol = entry.symbol.clone();
     let side = entry.side;
     let base = entry.client_id.clone();
     let ordered = entry.qty;
-    let rules = instruments::rules_for(&symbol, network).map_err(|error| {
+    let rules = instruments::rules_for_venue(venue, &symbol, network).map_err(|error| {
         tr!(
             "The plan was not opened: the market's rules could not be read: {error}.",
             error = error.to_string()
@@ -1524,13 +1596,14 @@ fn run_deal(network: Network, entry: TradeRequest, plan: DealPlan) -> Result<Str
     // The exchange's own answer, not the panel's fifteen-second-old copy: an entry on top of a
     // position already held would blend the two, and every level of the plan would be a percentage
     // of an average nobody planned.
-    let held = trader.account().positions().map_err(|error| {
-        tr!(
-            "The plan was not opened: the account could not be read: {error}.",
-            error = error.to_string()
-        )
-        .to_owned()
-    })?;
+    let reader = venue_account::client(venue, network).map_err(|error| error.to_string())?;
+    let held = reader.positions().map_err(|error| {
+            tr!(
+                "The plan was not opened: the account could not be read: {error}.",
+                error = error.to_string()
+            )
+            .to_owned()
+        })?;
     if held
         .iter()
         .any(|position| position.symbol == symbol && position.is_open())
@@ -1548,7 +1621,7 @@ fn run_deal(network: Network, entry: TradeRequest, plan: DealPlan) -> Result<Str
     })?;
     // A market order answers with an id, not a fill: the levels are percentages of the price the
     // position actually opened at, which the exchange reports once it has one.
-    let (price, size) = wait_for_fill(&trader, &symbol, side).map_err(|reason| {
+    let (price, size) = wait_for_fill(venue, network, &symbol, side).map_err(|reason| {
         tr!(
             "The entry of {size} {symbol} went in, and no stop was set: {reason}. Check the position.",
             size = format!("{ordered}"),
@@ -1646,16 +1719,17 @@ fn run_deal(network: Network, entry: TradeRequest, plan: DealPlan) -> Result<Str
 /// it never appears. The position must be the side the entry was on: another one on the same market
 /// is somebody else's trade, not this plan's fill.
 fn wait_for_fill(
-    trader: &BybitTrader,
+    venue: Venue,
+    network: Network,
     symbol: &str,
     side: crate::service::market::venue_account::Side,
 ) -> Result<(f64, f64), String> {
-    let account = trader.account();
+    let client = venue_account::client(venue, network).map_err(|error| error.to_string())?;
     for attempt in 0..20 {
         if attempt > 0 {
             std::thread::sleep(Duration::from_millis(250));
         }
-        let Ok(positions) = account.positions() else {
+        let Ok(positions) = client.positions() else {
             continue;
         };
         if let Some(position) = positions.into_iter().find(|position| {
@@ -1722,6 +1796,7 @@ fn client_id() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::service::market::bybit_trading::BybitTrader;
 
     /// Two orders sent in one breath carry two names: the exchange refuses the second of a pair that
     /// shares one (`110072`), and a ladder is exactly such a pair.
@@ -1815,7 +1890,7 @@ mod tests {
             );
             return;
         }
-        let report = run_deal(network, entry, plan);
+        let report = run_deal(Venue::Bybit, network, entry, plan);
         eprintln!("the chain said: {report:?}");
         let snapshot = venue_account::snapshot_cached(client.as_ref(), Instant::now(), true)
             .expect("the account");

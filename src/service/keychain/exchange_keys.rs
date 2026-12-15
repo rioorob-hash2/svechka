@@ -62,6 +62,9 @@ const fn scope(venue: Venue, network: Network) -> Scope {
         (Venue::Okx, Network::Mainnet) => "es.nico.degenview.okx.mainnet",
         (Venue::Okx, Network::Testnet) => "es.nico.degenview.okx.testnet",
         (Venue::Okx, Network::Demo) => "es.nico.degenview.okx.demo",
+        (Venue::Bitunix, Network::Mainnet) => "es.nico.degenview.bitunix.mainnet",
+        (Venue::Bitunix, Network::Testnet) => "es.nico.degenview.bitunix.testnet",
+        (Venue::Bitunix, Network::Demo) => "es.nico.degenview.bitunix.demo",
     };
     Scope {
         service,
@@ -76,6 +79,7 @@ const fn scope_before_networks(venue: Venue) -> Scope {
             Venue::Bybit => "es.nico.degenview.bybit",
             Venue::Binance => "es.nico.degenview.binance",
             Venue::Okx => "es.nico.degenview.okx",
+            Venue::Bitunix => "es.nico.degenview.bitunix",
         },
         shared_group: false,
     }
@@ -92,6 +96,9 @@ pub fn store(venue: Venue, network: Network) -> &'static ExchangeKeyStore {
     static OKX_MAINNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static OKX_TESTNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static OKX_DEMO: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static BITUNIX_MAINNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static BITUNIX_TESTNET: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static BITUNIX_DEMO: OnceLock<ExchangeKeyStore> = OnceLock::new();
     let store = match (venue, network) {
         (Venue::Bybit, Network::Mainnet) => &BYBIT_MAINNET,
         (Venue::Bybit, Network::Testnet) => &BYBIT_TESTNET,
@@ -102,6 +109,9 @@ pub fn store(venue: Venue, network: Network) -> &'static ExchangeKeyStore {
         (Venue::Okx, Network::Mainnet) => &OKX_MAINNET,
         (Venue::Okx, Network::Testnet) => &OKX_TESTNET,
         (Venue::Okx, Network::Demo) => &OKX_DEMO,
+        (Venue::Bitunix, Network::Mainnet) => &BITUNIX_MAINNET,
+        (Venue::Bitunix, Network::Testnet) => &BITUNIX_TESTNET,
+        (Venue::Bitunix, Network::Demo) => &BITUNIX_DEMO,
     };
     store.get_or_init(|| {
         ExchangeKeyStore::new(default_backend(), scope(venue, network), ACCOUNT, None)
@@ -113,10 +123,12 @@ fn legacy_store(venue: Venue) -> &'static ExchangeKeyStore {
     static BYBIT: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static BINANCE: OnceLock<ExchangeKeyStore> = OnceLock::new();
     static OKX: OnceLock<ExchangeKeyStore> = OnceLock::new();
+    static BITUNIX: OnceLock<ExchangeKeyStore> = OnceLock::new();
     let store = match venue {
         Venue::Bybit => &BYBIT,
         Venue::Binance => &BINANCE,
         Venue::Okx => &OKX,
+        Venue::Bitunix => &BITUNIX,
     };
     store.get_or_init(|| {
         ExchangeKeyStore::new(
@@ -232,7 +244,11 @@ mod tests {
             scope(Venue::Okx, Network::Testnet).service,
             "es.nico.degenview.okx.testnet"
         );
-        // Six slots, six services: no two keys can ever replace each other.
+        assert_eq!(
+            scope(Venue::Bitunix, Network::Mainnet).service,
+            "es.nico.degenview.bitunix.mainnet"
+        );
+        // Eight slots, eight services: no two keys can ever replace each other.
         let mut services = std::collections::BTreeSet::new();
         for venue in Venue::ALL {
             for network in [Network::Mainnet, Network::Testnet] {
@@ -241,7 +257,7 @@ mod tests {
                 assert!(services.insert(scope.service), "{venue:?} {network:?}");
             }
         }
-        assert_eq!(services.len(), 6);
+        assert_eq!(services.len(), 8);
         // The item of a key saved before the networks had their own: read as mainnet's.
         assert_eq!(
             scope_before_networks(Venue::Bybit).service,

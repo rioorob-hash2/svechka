@@ -35,8 +35,6 @@ msgstr "Takes colocados: {count}, retirados: {cancelled}."
 msgid "The exchange is following the price {distance} behind it now."
 msgstr "La bolsa ya sigue el precio {distance} por detrás."
 
-msgid "The history is read from Bybit only."
-msgstr "El historial solo se lee de Bybit."
 
 msgid "The stop stands at {stop}."
 msgstr "El stop está en {stop}."
@@ -22667,3 +22665,34 @@ msgstr "No es un símbolo de Bitunix como BTCUSDT"
 #: src/service/watchlist_quotes/provider.rs
 msgid "Unexpected Bitunix response"
 msgstr "Respuesta inesperada de Bitunix"
+
+msgid "Bitunix does not accept trigger orders through Svechka. Use the position's stop loss and take profit instead."
+msgstr "Bitunix no acepta órdenes con disparador a través de Svechka. Usa en su lugar el stop loss y el take profit de la posición."
+
+msgid "Bitunix does not support trailing stops through Svechka yet. Move the stop loss or take profit by price instead."
+msgstr "Bitunix aún no admite stops dinámicos a través de Svechka. Mueve en su lugar el stop loss o el take profit por precio."
+
+msgid "Bitunix does not support trailing stops through Svechka yet. Use a plan without trailing, or trade on Bybit."
+msgstr "Bitunix aún no admite stops dinámicos a través de Svechka. Usa un plan sin trailing o opera en Bybit."
+
+msgid "Bitunix hedge mode is not supported by Svechka. Switch the account to one-way mode to trade from the terminal."
+msgstr "Svechka no admite el modo de cobertura de Bitunix. Cambia la cuenta al modo unidireccional para operar desde la terminal."
+
+
+msgid "The key works. Bitunix does not report key permissions over the API: make sure the key has Trade permission and no withdrawal or transfer permission."
+msgstr "La clave funciona. Bitunix no informa los permisos de la clave por la API: asegúrate de que la clave tenga permiso Trade y ningún permiso de retiro o transferencia."
+
+msgid "The leverage is a whole number from 1 to 200."
+msgstr "El apalancamiento es un número entero de 1 a 200."
+
+msgid "The watcher works with Bybit accounts only."
+msgstr "El vigilante solo funciona con cuentas de Bybit."
+
+msgid "Trading access"
+msgstr "Acceso de trading"
+
+msgid "The key is checked by reading the account. Give it Trade permission and no withdrawal or transfer permission; Svechka never moves funds out of the exchange."
+msgstr "La clave se comprueba leyendo la cuenta. Dale permiso Trade y ningún permiso de retiro o transferencia; Svechka nunca mueve fondos fuera de la bolsa."
+
+msgid "Trade history is not available for this exchange."
+msgstr "El historial de operaciones no está disponible para esta bolsa."
