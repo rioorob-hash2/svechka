@@ -178,7 +178,13 @@ pub fn summary(rule: &Rule) -> String {
         let steps: Vec<String> = rule
             .trailing
             .iter()
-            .map(|step| format!("+{} % → {} %", step.at_percent, step.distance_percent))
+            .map(|step| {
+                if step.at_once {
+                    format!("сразу → {} %", step.distance_percent)
+                } else {
+                    format!("+{} % → {} %", step.at_percent, step.distance_percent)
+                }
+            })
             .collect();
         // The fixed stop that goes with them is worth saying: from the moment the exchange
         // follows the price, nothing else closes the trade.
@@ -222,6 +228,7 @@ mod tests {
                 at_percent: 2.0,
                 distance_percent: 1.0,
                 at_take: None,
+                at_once: false,
             }],
             cancel_adds_at: CancelAt::Tp1,
             cancel_stop_on_trailing: false,

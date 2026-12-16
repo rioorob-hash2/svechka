@@ -1388,7 +1388,7 @@ impl ChartWorkspace {
             .focused_market_chart()
             .map(|chart| seconds_of(chart.timeframe))
             .unwrap_or(0);
-        let rule = crate::service::market::watcher::rule(
+        let rule = crate::service::market::watcher::rule_for_position(
             &plan,
             &symbol,
             timeframe,

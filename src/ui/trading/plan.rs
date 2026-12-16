@@ -913,7 +913,7 @@ pub fn block(
             ));
         }
     });
-    if state.trail_on {
+    if state.trail_on && !position_open {
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
             for index in &starts {

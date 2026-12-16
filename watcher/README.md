@@ -29,7 +29,9 @@ the window is shut. Rules are pushed over HTTP with a bearer token; the account 
   trailing stop a distance `distancePercent` behind the price. Bybit follows a trailing stop by a
   *price distance*, not a percent, which is why the step carries both. The stop starts following as
   soon as the step is reached: no activation price is sent, because Bybit's position does not report
-  one back and a trailing stop left waiting would keep the fixed stop forever.
+  one back and a trailing stop left waiting would keep the fixed stop forever. A step with
+  `"atOnce": true` starts on the next poll regardless of profit or filled takes — this is how the
+  ticket's stop tab arms trailing on an already-open position, with no take to wait for.
 - `cancelStopOnTrailing`: `true` calls the position's own stop off once the exchange reports the
   trailing distance of a step the watcher took — the trailing stop is then the trade's only exit,
   and the request waits for that reported distance so a refused trailing stop never leaves the

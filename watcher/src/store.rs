@@ -85,13 +85,32 @@ impl Store {
     /// The change is written to disk before it is applied.
     pub fn put_rule(&mut self, rule: Rule) -> Result<(), String> {
         let mut data = self.data.clone();
-        match data
+        let symbol = rule.symbol.clone();
+        // A new trailing plan is a new instruction, even if the old step was already taken: the
+        // person may have changed the distance or turned trailing on again after clearing it on
+        // the exchange. The trailing progress starts over while the ladder's own history stays,
+        // because a take that already filled is still behind the position.
+        let retrail = rule.trailing.iter().any(|step| step.at_once);
+        let changed_trailing = match data
             .rules
             .iter_mut()
             .find(|held| held.symbol == rule.symbol)
         {
-            Some(held) => *held = rule,
-            None => data.rules.push(rule),
+            Some(held) => {
+                let changed = held.trailing != rule.trailing || retrail;
+                *held = rule;
+                Some(changed)
+            }
+            None => {
+                data.rules.push(rule);
+                None
+            }
+        };
+        if changed_trailing == Some(true)
+            && let Some(progress) = data.tracked.get_mut(&symbol)
+        {
+            progress.steps = 0;
+            progress.stop_cleared = false;
         }
         self.commit(data)
     }
@@ -209,6 +228,7 @@ mod tests {
                 at_percent: 2.0,
                 distance_percent: 1.0,
                 at_take: None,
+                at_once: false,
             }],
             cancel_adds_at: CancelAt::Tp1,
             cancel_stop_on_trailing: false,
@@ -274,6 +294,41 @@ mod tests {
         // And a reopen sees the same: the replacement was on disk too.
         let reopened = Store::open(path.clone()).expect("the store reads back");
         assert_eq!(reopened.data().rules.len(), 2);
+        clean_up(&path);
+    }
+
+    /// A changed or immediate trailing plan starts its progress over, keeping the ladder's own
+    /// take history so a first take that already filled still counts.
+    #[test]
+    fn a_new_trailing_plan_retakes_its_step_but_keeps_the_ladder_history() {
+        let path = temp_path("retrail");
+        let mut store = Store::open(path.clone()).expect("a new store");
+        store.put_rule(rule("BTCUSDT")).expect("the first rule");
+        {
+            let progress = store.tracked("BTCUSDT");
+            progress.size_at_ladder = 0.012;
+            progress.rungs = vec![0.004, 0.003, 0.005];
+            progress.steps = 1;
+            progress.stop_cleared = true;
+            progress.breakeven = true;
+            progress.adds_cancelled = true;
+        }
+        let mut immediate = rule("BTCUSDT");
+        immediate.trailing[0].at_once = true;
+        immediate.trailing[0].at_percent = 0.0;
+        immediate.trailing[0].distance_percent = 8.0;
+        store.put_rule(immediate).expect("the new trailing plan");
+        let progress = &store.data().tracked["BTCUSDT"];
+        assert_eq!(progress.steps, 0, "the new step has not been taken yet");
+        assert!(!progress.stop_cleared, "the fixed stop is judged again");
+        assert_eq!(
+            progress.rungs,
+            vec![0.004, 0.003, 0.005],
+            "the takes behind the position stay counted"
+        );
+        assert_eq!(progress.size_at_ladder, 0.012);
+        assert!(progress.breakeven);
+        assert!(progress.adds_cancelled);
         clean_up(&path);
     }
 

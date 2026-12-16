@@ -19459,7 +19459,7 @@ msgid "Traditional"
 msgstr ""
 
 #: src/ui/trading/mod.rs
-msgid "Trailing starts once TP{rung} fills: {distance} behind the price."
+msgid "Trailing starts now: {distance} behind the price."
 msgstr ""
 
 #: src/ui/trading/plan.rs

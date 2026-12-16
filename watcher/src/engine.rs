@@ -223,8 +223,29 @@ pub fn decide(
     // a distance found on a market whose steps were never reached is somebody else's stop.
     let led_by_trailing = tracked.steps > 0 && position.trailing > 0.0;
     let stop_goes_with_trailing = rule.cancel_stop_on_trailing && led_by_trailing;
+    let profit = position.profit_percent();
+    let reached = rule
+        .trailing
+        .iter()
+        .enumerate()
+        // A step that starts at once is following from the next poll: the ticket's stop tab uses
+        // it for a position already open, where there is no take to wait for and the profit may be
+        // anything. A step that names a take waits for it; otherwise the profit starts the step.
+        .filter(|(_, step)| {
+            if step.at_once {
+                return true;
+            }
+            match step.at_take {
+                Some(rung) => takes_filled >= usize::from(rung),
+                None => profit >= step.at_percent,
+            }
+        })
+        .map(|(index, _)| index)
+        .next_back();
+    let trailing_leads_now = reached.is_some_and(|index| index + 1 > tracked.steps);
     if !tracked.breakeven
         && !stop_goes_with_trailing
+        && !trailing_leads_now
         && let Some(trigger) = rule.breakeven
     {
         let reached = match trigger {
@@ -252,19 +273,6 @@ pub fn decide(
     }
 
     // 2. Trailing: from each step's profit, the exchange follows the price by that step's distance.
-    let profit = position.profit_percent();
-    let reached = rule
-        .trailing
-        .iter()
-        .enumerate()
-        // A step that names a take waits for it: the trade is led by the trailing only once the
-        // plan has been paid something, which is what a person setting it up expects.
-        .filter(|(_, step)| match step.at_take {
-            Some(rung) => takes_filled >= usize::from(rung),
-            None => profit >= step.at_percent,
-        })
-        .map(|(index, _)| index)
-        .next_back();
     if let Some(index) = reached
         && index + 1 > tracked.steps
     {
@@ -277,7 +285,11 @@ pub fn decide(
             tracked.steps = index + 1;
             actions.push(Action {
                 symbol: symbol.clone(),
-                detail: format!("трейлинг {distance} (шаг {} % прибыли)", step.at_percent),
+                detail: if step.at_once {
+                    format!("трейлинг {distance} (сразу)")
+                } else {
+                    format!("трейлинг {distance} (шаг {} % прибыли)", step.at_percent)
+                },
                 what: What::Trailing { distance },
             });
         }
@@ -390,11 +402,13 @@ mod tests {
                     at_percent: 2.0,
                     distance_percent: 1.0,
                     at_take: None,
+                    at_once: false,
                 },
                 Step {
                     at_percent: 5.0,
                     distance_percent: 0.5,
                     at_take: None,
+                    at_once: false,
                 },
             ],
             cancel_adds_at: CancelAt::Tp1,
@@ -612,6 +626,50 @@ mod tests {
         position.mark = 47_000.0;
         assert!(decide(&rule(), &position, &ladder(), &mut state, market()).is_empty());
         assert_eq!(state.steps, 2);
+    }
+
+    /// A step marked `atOnce` starts on the next poll even underwater and even after the first take
+    /// has already filled and left the ladder, and no break-even fixed stop is written beside it:
+    /// the trailing stop is the one exit the ticket asked for.
+    #[test]
+    fn an_immediate_trailing_step_starts_without_waiting_for_a_take_or_profit() {
+        let mut asked = rule();
+        asked.breakeven = Some(Breakeven::FirstTake);
+        asked.cancel_stop_on_trailing = true;
+        asked.trailing = vec![Step {
+            at_percent: 0.0,
+            distance_percent: 8.0,
+            at_take: None,
+            at_once: true,
+        }];
+        assert!(asked.checked().is_ok(), "atOnce needs no profit threshold");
+        let mut position = long();
+        position.size = 0.008; // 0.004 was taken by the first rung
+        position.mark = 44_000.0; // underwater: profit is negative
+        let mut state = Tracked {
+            size_at_ladder: 0.012,
+            rungs: vec![0.004, 0.003, 0.005],
+            ..Tracked::default()
+        };
+        let actions = decide(&asked, &position, &[], &mut state, market());
+        let trailing = trailing_of(&actions).expect("the immediate step is taken at once");
+        assert_eq!(trailing, 3520.0, "eight percent of the mark");
+        assert_eq!(state.steps, 1);
+        assert!(
+            !actions
+                .iter()
+                .any(|action| matches!(action.what, What::Stop { .. })),
+            "the trailing stop replaces the fixed stop rather than writing break-even: {actions:?}"
+        );
+        assert!(
+            !state.breakeven,
+            "break-even is not recorded beside a trailing exit"
+        );
+        let again = decide(&asked, &position, &[], &mut state, market());
+        assert!(
+            trailing_of(&again).is_none(),
+            "an immediate step is still taken only once: {again:?}"
+        );
     }
 
     /// A trailing distance on a market where the watcher never took a step is not its exit: the

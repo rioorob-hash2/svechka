@@ -55,10 +55,41 @@ pub fn rule(
     timeframe_secs: u64,
     cancel_at: CancelAt,
 ) -> serde_json::Value {
+    rule_with(plan, symbol, timeframe_secs, cancel_at, false)
+}
+
+/// The rule for a position that is already open: its trailing stop starts on the next watcher poll
+/// rather than waiting for a take or a profit target. A position may have taken its first rungs
+/// before the person turned trailing on, and there is no take left to wait for.
+pub fn rule_for_position(
+    plan: &DealPlan,
+    symbol: &str,
+    timeframe_secs: u64,
+    cancel_at: CancelAt,
+) -> serde_json::Value {
+    rule_with(plan, symbol, timeframe_secs, cancel_at, true)
+}
+
+fn rule_with(
+    plan: &DealPlan,
+    symbol: &str,
+    timeframe_secs: u64,
+    cancel_at: CancelAt,
+    trailing_now: bool,
+) -> serde_json::Value {
     let trailing = plan
         .trail
         .as_ref()
         .and_then(|trail| {
+            if trailing_now {
+                return (trail.distance_percent > 0.0).then(|| {
+                    serde_json::json!({
+                        "atPercent": 0.0,
+                        "distancePercent": trail.distance_percent,
+                        "atOnce": true,
+                    })
+                });
+            }
             let percent = plan
                 .rungs
                 .get(trail.activation_rung)
@@ -228,6 +259,28 @@ mod tests {
             rule(&plan(Some(trail)), "BTCUSDT", 60, CancelAt::Tp1)["trailing"],
             serde_json::json!([])
         );
+    }
+
+    /// An open position's rule starts trailing at once, with no take to wait for: even rungs that
+    /// are already gone cannot hold it back.
+    #[test]
+    fn an_open_position_rule_starts_trailing_at_once() {
+        let trail = Trail {
+            activation_rung: 2,
+            distance_percent: 8.0,
+        };
+        let value = rule_for_position(&plan(Some(trail)), "BTCUSDT", 14_400, CancelAt::Tp1);
+        assert_eq!(
+            value["trailing"],
+            serde_json::json!([
+                { "atPercent": 0.0, "distancePercent": 8.0, "atOnce": true }
+            ])
+        );
+        assert_eq!(value["cancelStopOnTrailing"], true);
+        // No trailing asked for is still no trailing, never an empty immediate step.
+        let value = rule_for_position(&plan(None), "BTCUSDT", 14_400, CancelAt::Tp1);
+        assert_eq!(value["trailing"], serde_json::json!([]));
+        assert_eq!(value["cancelStopOnTrailing"], false);
     }
 
     /// The template's own break-even switch reaches the watcher: off is "no break-even at all", and

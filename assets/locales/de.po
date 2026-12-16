@@ -42,8 +42,8 @@ msgstr "Der Stop steht bei {stop}."
 msgid "Trade history"
 msgstr "Handelshistorie"
 
-msgid "Trailing starts once TP{rung} fills: {distance} behind the price."
-msgstr "Trailing beginnt, sobald TP{rung} greift: {distance} hinter dem Preis."
+msgid "Trailing starts now: {distance} behind the price."
+msgstr "Trailing startet sofort: {distance} hinter dem Preis."
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"fontFamily\" is not a usable font name."

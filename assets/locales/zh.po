@@ -42,8 +42,8 @@ msgstr "止损在 {stop}。"
 msgid "Trade history"
 msgstr "交易历史"
 
-msgid "Trailing starts once TP{rung} fills: {distance} behind the price."
-msgstr "TP{rung} 成交后开始追踪：距价格 {distance}。"
+msgid "Trailing starts now: {distance} behind the price."
+msgstr "立即开始追踪：距价格 {distance}。"
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"fontFamily\" is not a usable font name."

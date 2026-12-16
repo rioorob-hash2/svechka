@@ -1552,26 +1552,29 @@ fn rule_sentence(state: &TileState, input: &TileInput) -> Vec<String> {
     let Some(position) = input.position.as_ref() else {
         return Vec::new();
     };
-    let plan = state.plan.plan();
     let price = |value: f64| crate::format::price(value);
     let mut lines = Vec::new();
-    match &plan.trail {
-        Some(trail) => {
-            let rung = trail.activation_rung + 1;
-            let distance = position.mark_price * trail.distance_percent / 100.0;
-            lines.push(tr!(
-                "Trailing starts once TP{rung} fills: {distance} behind the price.",
-                rung = rung.to_string(),
-                distance = price(distance)
-            ));
-        }
-        None if position.trailing_stop > 0.0 => lines.push(tr!(
+    let plan = state.plan.plan();
+    let trailing = position.trailing_stop > 0.0
+        || plan
+            .trail
+            .as_ref()
+            .is_some_and(|trail| trail.distance_percent > 0.0);
+    if position.trailing_stop > 0.0 {
+        lines.push(tr!(
             "The exchange is following the price {distance} behind it now.",
             distance = price(position.trailing_stop)
-        )),
-        None => {}
+        ));
+    } else if let Some(trail) = &plan.trail {
+        let distance = position.mark_price * trail.distance_percent / 100.0;
+        lines.push(tr!(
+            "Trailing starts now: {distance} behind the price.",
+            distance = price(distance)
+        ));
     }
-    if let Some(rung) = plan.breakeven {
+    // A trailing exit is the only one the watcher lets lead: a break-even fixed stop beside it is
+    // neither set nor wanted, so the sentence must not promise one.
+    if !trailing && let Some(rung) = plan.breakeven {
         lines.push(tr!(
             "After TP{rung} the stop moves to the entry, past it by the round trip's cost.",
             rung = rung.to_string()
@@ -1647,6 +1650,66 @@ mod tests {
         assert_eq!(number(60_000.0), "60000");
         assert_eq!(number(60_623.9), "60623.9");
         assert_eq!(number(1e-9), "0.000000001");
+    }
+
+    /// The Stop tab tells the truth about an open position: before the watcher takes the step it
+    /// says trailing starts now, not after a take, and once the exchange reports the distance it
+    /// says the exchange is already following, even though the plan still carries a trailing step.
+    #[test]
+    fn an_open_positions_rule_sentence_says_trailing_starts_now_or_is_already_following() {
+        use crate::service::market::order_form::Budget;
+
+        let mut state = TileState::default();
+        state.plan.trail_on = true;
+        state.plan.trail_distance = "8".to_owned();
+        let position = PositionRow {
+            label: "Short".to_owned(),
+            side: Side::Sell,
+            size: 0.01,
+            coin: "BTC".to_owned(),
+            avg_price: 47_045.0,
+            mark_price: 43_128.0,
+            pnl: 0.0,
+            liq_price: 51_542.0,
+            stop_loss: 0.0,
+            trailing_stop: 0.0,
+        };
+        let mut input = TileInput {
+            venue: Venue::Bybit,
+            network: Network::Demo,
+            symbol: Some("BTCUSDT"),
+            last_price: Some(43_128.0),
+            change: None,
+            rules: TradingRules::default(),
+            available_usdt: Some(1000.0),
+            key_present: true,
+            busy: false,
+            message: None,
+            position: Some(position),
+            leverage: Some(10.0),
+            takes_placed: Vec::new(),
+            carried: Vec::new(),
+            budget: Budget::new(1000.0, Some(10.0)),
+        };
+        let lines = rule_sentence(&state, &input);
+        assert!(
+            lines.iter().any(|line| line.contains("starts now")),
+            "{lines:?}"
+        );
+        assert!(!lines.iter().any(|line| line.contains("TP")), "{lines:?}");
+
+        input.position.as_mut().expect("a position").trailing_stop = 3019.1;
+        let lines = rule_sentence(&state, &input);
+        assert!(
+            lines
+                .iter()
+                .any(|line| line.contains("following the price")),
+            "{lines:?}"
+        );
+        assert!(
+            !lines.iter().any(|line| line.contains("starts now")),
+            "an already-following exchange stop is not described as future: {lines:?}"
+        );
     }
 
     /// The panel's own orders carry the name it put on them; the person's manual ones do not, and a

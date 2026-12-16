@@ -56,6 +56,11 @@ pub struct Step {
     /// that starts on a profit of its own takes the trade over before the plan ever paid.
     #[serde(default)]
     pub at_take: Option<u8>,
+    /// Start following the price on the next poll, whatever the profit and whatever takes are
+    /// still standing. This is how the ticket's stop tab arms the trailing stop of a position that
+    /// is already open: there is no take to wait for.
+    #[serde(default)]
+    pub at_once: bool,
 }
 
 /// When the adds still standing are called off: at the first take, at the second, or never.
@@ -138,9 +143,11 @@ impl Rule {
             // A distance of half the price or more is a typo, not a trailing stop: the exchange
             // would follow so far behind that the step means nothing. The distance is a percent of
             // the price, so it is bounded on its own, never against the step it is reached at.
-            let sane = step.at_percent.is_finite()
-                && step.at_percent > 0.0
-                && step.at_percent < 1_000.0
+            let trigger_sane = step.at_once
+                || (step.at_percent.is_finite()
+                    && step.at_percent > 0.0
+                    && step.at_percent < 1_000.0);
+            let sane = trigger_sane
                 && step.distance_percent.is_finite()
                 && step.distance_percent > 0.0
                 && step.distance_percent < 50.0;
