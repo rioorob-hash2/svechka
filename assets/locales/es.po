@@ -22712,3 +22712,6 @@ msgstr "La clave se comprueba leyendo la cuenta. Dale permiso Trade y ningún pe
 
 msgid "Trade history is not available for this exchange."
 msgstr "El historial de operaciones no está disponible para esta bolsa."
+
+msgid "Trailing stop {price}"
+msgstr "Trailing stop {price}"

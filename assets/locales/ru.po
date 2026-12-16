@@ -24477,3 +24477,6 @@ msgstr "Ключ проверяется чтением счёта. Дай ему
 
 msgid "Trade history is not available for this exchange."
 msgstr "История сделок для этой биржи недоступна."
+
+msgid "Trailing stop {price}"
+msgstr "Трейлинг-стоп {price}"

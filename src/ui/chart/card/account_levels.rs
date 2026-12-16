@@ -47,6 +47,7 @@ fn color(level: &AccountLevel, palette: &Palette) -> Color32 {
         LevelKind::Entry => theme::text_secondary(),
         LevelKind::Liquidation => theme::DOWN,
         LevelKind::StopLoss | LevelKind::Trigger => palette.stop_loss,
+        LevelKind::TrailingStop => palette.stop_loss,
         LevelKind::TakeProfit => palette.take_profit,
         LevelKind::Limit => palette.limit(level.side),
     }
@@ -68,6 +69,7 @@ fn text(level: &AccountLevel, price: f64, format: PriceFormat) -> String {
         },
         LevelKind::Liquidation => tr!("Liq. {price}", price = price),
         LevelKind::StopLoss => tr!("SL {price}", price = price),
+        LevelKind::TrailingStop => tr!("Trailing stop {price}", price = price),
         LevelKind::TakeProfit => tr!("TP {price}", price = price),
         LevelKind::Trigger => tr!("Stop order {price}", price = price),
         // The two markets share a symbol, and the chart shows one of them: a limit of the other
@@ -524,6 +526,10 @@ mod tests {
             "Liq. 55,000"
         );
         assert_eq!(said(&level(LevelKind::StopLoss, 58_000.0)), "SL 58,000");
+        assert_eq!(
+            said(&level(LevelKind::TrailingStop, 58_600.0)),
+            "Trailing stop 58,600"
+        );
         assert_eq!(said(&level(LevelKind::TakeProfit, 62_000.0)), "TP 62,000");
         assert_eq!(said(&level(LevelKind::Trigger, 59_000.0)), "Stop order 59,000");
         assert_eq!(
@@ -860,6 +866,10 @@ mod tests {
         assert_ne!(
             color(&level(LevelKind::StopLoss, 1.0), &palette),
             theme::DOWN
+        );
+        assert_eq!(
+            color(&level(LevelKind::TrailingStop, 1.0), &palette),
+            palette.stop_loss
         );
         assert_eq!(
             color(&level(LevelKind::TakeProfit, 1.0), &palette),

@@ -22495,3 +22495,6 @@ msgstr "密钥通过读取账户进行验证。请仅授予 Trade 权限，不�
 
 msgid "Trade history is not available for this exchange."
 msgstr "该交易所暂不支持查看成交历史。"
+
+msgid "Trailing stop {price}"
+msgstr "移动止损 {price}"

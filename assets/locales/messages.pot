@@ -24390,3 +24390,7 @@ msgstr ""
 msgctxt "window button"
 msgid "Minimize"
 msgstr ""
+
+#: src/ui/chart/card/account_levels.rs
+msgid "Trailing stop {price}"
+msgstr ""

@@ -126,6 +126,9 @@ pub enum LevelKind {
     /// Where the exchange closes the position: the only level nobody asked for.
     Liquidation,
     StopLoss,
+    /// The exchange's trailing stop at the market's current mark price: the distance follows the
+    /// price, so the line moves with it instead of standing at a fixed level.
+    TrailingStop,
     TakeProfit,
     /// A resting limit order, its size on the label.
     Limit,
@@ -172,9 +175,11 @@ impl Stop {
         match level.kind {
             LevelKind::TakeProfit => Some(Self::TakeProfit),
             LevelKind::StopLoss => Some(Self::StopLoss),
-            LevelKind::Entry | LevelKind::Liquidation | LevelKind::Limit | LevelKind::Trigger => {
-                None
-            }
+            LevelKind::Entry
+            | LevelKind::Liquidation
+            | LevelKind::TrailingStop
+            | LevelKind::Limit
+            | LevelKind::Trigger => None,
         }
     }
 }
@@ -301,6 +306,9 @@ pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> V
             &mut levels,
             carried(LevelKind::StopLoss, position.stop_loss),
         );
+        if let Some(price) = trailing_price(position) {
+            add(&mut levels, carried(LevelKind::TrailingStop, price));
+        }
         add(
             &mut levels,
             carried(LevelKind::TakeProfit, position.take_profit),
@@ -315,6 +323,23 @@ pub fn levels(snapshot: &AccountSnapshot, source: DataSource, symbol: &str) -> V
     }
     levels.sort_by(|a, b| a.price.total_cmp(&b.price));
     levels
+}
+
+/// Where the exchange's trailing stop sits at the position's mark price: behind a long below the
+/// mark, behind a short above it, by the distance the exchange reports. `None` when the position
+/// carries no trailing stop.
+fn trailing_price(position: &Position) -> Option<f64> {
+    let distance = position.trailing_stop;
+    let mark = position.mark_price;
+    if !(distance.is_finite() && distance > 0.0 && mark.is_finite() && mark > 0.0) {
+        return None;
+    }
+    let price = if position.side.is_long() {
+        mark - distance
+    } else {
+        mark + distance
+    };
+    (price.is_finite() && price > 0.0).then_some(price)
 }
 
 /// `levels` with one of the position's stops at `price`, in the order a chart reads them. What a
@@ -843,8 +868,8 @@ mod tests {
     #[test]
     fn a_trailing_exit_is_not_drawn_as_a_second_stop() {
         // A short: the fixed stop sits above the entry, and the exchange's trailing order carries
-        // the level the trailing stop would sit at once it starts. That is not a second working
-        // stop and must not be drawn beside the real one.
+        // the level the trailing stop would sit at once it starts. That order is not a second
+        // fixed stop; the trailing by distance is the one dynamic line the chart draws.
         let positions = r#"{"retCode":0,"result":{"list":[
             {"symbol":"TWTUSDT","side":"Sell","size":"2148.9","avgPrice":"0.2333",
              "markPrice":"0.2331","stopLoss":"0.238","trailingStop":"0.0093",
@@ -859,8 +884,9 @@ mod tests {
              "stopOrderType":"TrailingProfit","reduceOnly":true}
         ]}}"#;
         let account = snapshot(positions, orders);
-        let found: Vec<(LevelKind, f64)> = levels(&account, DataSource::Bybit, "TWTUSDT")
-            .into_iter()
+        let levels = levels(&account, DataSource::Bybit, "TWTUSDT");
+        let found: Vec<(LevelKind, f64)> = levels
+            .iter()
             .filter(|level| {
                 matches!(
                     level.kind,
@@ -870,6 +896,56 @@ mod tests {
             .map(|level| (level.kind, level.price))
             .collect();
         assert_eq!(found, [(LevelKind::StopLoss, 0.238)]);
+        let trailing: Vec<(LevelSide, f64)> = levels
+            .iter()
+            .filter(|level| level.kind == LevelKind::TrailingStop)
+            .map(|level| (level.side, level.price))
+            .collect();
+        assert_eq!(trailing, [(LevelSide::Sell, 0.2424)]);
+        assert!(
+            Stop::of(
+                levels
+                    .iter()
+                    .find(|level| level.kind == LevelKind::TrailingStop)
+                    .expect("trailing")
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn a_trailing_stop_is_drawn_a_distance_behind_the_mark_on_the_position_s_side() {
+        let positions = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","side":"Buy","size":"1","avgPrice":"60000","markPrice":"62000",
+             "trailingStop":"1500"}
+        ]}}"#;
+        let account = snapshot(positions, fixtures::NO_ORDERS);
+        let found: Vec<(LevelKind, LevelSide, f64)> =
+            levels(&account, DataSource::Bybit, "BTCUSDT")
+                .into_iter()
+                .filter(|level| level.kind == LevelKind::TrailingStop)
+                .map(|level| (level.kind, level.side, level.price))
+                .collect();
+        assert_eq!(found, [(LevelKind::TrailingStop, LevelSide::Buy, 60_500.0)]);
+
+        // A position with no trailing distance draws no trailing line, and neither does a mark
+        // that would put the stop at or below zero.
+        let positions = r#"{"retCode":0,"result":{"list":[
+            {"symbol":"BTCUSDT","side":"Buy","size":"1","avgPrice":"60000","markPrice":"62000"},
+            {"symbol":"ETHUSDT","side":"Buy","size":"1","avgPrice":"3000","markPrice":"50",
+             "trailingStop":"60"}
+        ]}}"#;
+        let account = snapshot(positions, fixtures::NO_ORDERS);
+        assert!(
+            levels(&account, DataSource::Bybit, "BTCUSDT")
+                .iter()
+                .all(|level| level.kind != LevelKind::TrailingStop)
+        );
+        assert!(
+            levels(&account, DataSource::Bybit, "ETHUSDT")
+                .iter()
+                .all(|level| level.kind != LevelKind::TrailingStop)
+        );
     }
 
     #[test]

@@ -22778,3 +22778,6 @@ msgstr "Der Schlüssel wird durch Lesen des Kontos geprüft. Gib ihm die Berecht
 
 msgid "Trade history is not available for this exchange."
 msgstr "Der Handelsverlauf ist für diese Börse nicht verfügbar."
+
+msgid "Trailing stop {price}"
+msgstr "Trailing-Stop {price}"
